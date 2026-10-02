@@ -1,0 +1,174 @@
+/**
+ * npm run validate:content
+ *
+ * Validates everything under content/ (SPEC section 7, "Content validator"):
+ *   1. layout: every track/lesson/project folder has its module; the static registry is current
+ *   2. schemas: every module parses (lib/content/core.ts)
+ *   3. references: slugs, prerequisites, glossary terms, internal links, custom checks resolve
+ *   4. standards: per-lesson, per-project and per-track counts from SPEC section 6
+ *   5. execution: solutions pass, wrong examples fail, examples run (TODO(M3), lib/content/execution.ts)
+ *
+ * Flags
+ *   --root <dir>       validate another content folder (e.g. test fixtures); skips the registry sync
+ *   --strict-totals    also require the full curriculum totals (11 tracks, 91 lessons, ...)
+ *   --skip-standards   skip step 4 (useful for small fixture trees)
+ *   --check-registry   fail instead of rewriting a stale registry (implied when CI is set)
+ *
+ * Exits 1 when any error is found.
+ */
+import path from "node:path";
+import { pathToFileURL } from "node:url";
+import {
+  buildContent,
+  formatIssues,
+  type Content,
+  type ContentIssue,
+  type RegistryEntry,
+} from "@/lib/content/core";
+import { discoverContent } from "@/lib/content/discover";
+import { runExecutionChecks } from "@/lib/content/execution";
+import { checkReferences } from "@/lib/content/references";
+import { REGISTRY_FILE, syncRegistry } from "@/lib/content/registry-sync";
+import { checkStandards } from "@/lib/content/standards";
+
+interface Options {
+  root: string;
+  customRoot: boolean;
+  strictTotals: boolean;
+  skipStandards: boolean;
+  checkRegistry: boolean;
+}
+
+function parseArgs(argv: string[]): Options {
+  const rootIndex = argv.indexOf("--root");
+  const rootArg = rootIndex >= 0 ? argv[rootIndex + 1] : undefined;
+  if (rootIndex >= 0 && !rootArg) throw new Error("--root needs a folder");
+  return {
+    root: path.resolve(rootArg ?? "content"),
+    customRoot: rootArg !== undefined,
+    strictTotals: argv.includes("--strict-totals"),
+    skipStandards: argv.includes("--skip-standards"),
+    checkRegistry: argv.includes("--check-registry") || Boolean(process.env.CI),
+  };
+}
+
+/**
+ * Import a content module. tsx may hand back a CommonJS-shaped namespace
+ * (`{ default: { default: value } }`); unwrap it so the core always sees `{ default: value }`.
+ */
+async function importModule(absolute: string): Promise<unknown> {
+  const ns = (await import(pathToFileURL(absolute).href)) as { default?: unknown };
+  const inner = ns.default as { __esModule?: boolean; default?: unknown } | undefined;
+  if (inner && typeof inner === "object" && inner.__esModule && "default" in inner) {
+    return { default: inner.default };
+  }
+  return ns;
+}
+
+function pad(value: string | number, width: number): string {
+  return String(value).padEnd(width);
+}
+
+function printSummary(content: Content): void {
+  const rows = content.tracks.map((t) => {
+    const challenges = content.challenges.filter((c) => c.track === t.slug);
+    const by = (d: string) => challenges.filter((c) => c.difficulty === d).length;
+    return [
+      String(t.order),
+      t.slug,
+      String(content.lessons.filter((l) => l.track === t.slug).length),
+      String(content.projects.filter((p) => p.track === t.slug).length),
+      `${challenges.length} (${by("easy")}/${by("medium")}/${by("hard")})`,
+      String(content.cheatsheets.filter((s) => s.track === t.slug).length),
+    ];
+  });
+  const header = ["#", "track", "lessons", "projects", "challenges (e/m/h)", "cheat sheets"];
+  const widths = header.map((h, i) => Math.max(h.length, ...rows.map((r) => r[i]!.length)) + 2);
+  console.log(`\n${content.tracks.length} tracks`);
+  if (rows.length > 0) {
+    console.log(header.map((h, i) => pad(h, widths[i]!)).join(""));
+    for (const row of rows) console.log(row.map((c, i) => pad(c, widths[i]!)).join(""));
+  }
+  console.log(
+    `totals: ${content.lessons.length} lessons, ${content.projects.length} projects, ` +
+      `${content.challenges.length} challenges, ${content.glossary.length} glossary terms, ` +
+      `${content.cheatsheets.length} cheat sheets`,
+  );
+}
+
+async function main(): Promise<number> {
+  const options = parseArgs(process.argv.slice(2));
+  const issues: ContentIssue[] = [];
+  const display = (path.relative(process.cwd(), options.root) || ".").split(path.sep).join("/");
+  console.log(`validating ${display}/`);
+
+  // 1. Layout and registry
+  const { entries: discovered, issues: layout } = discoverContent(options.root);
+  issues.push(
+    ...layout.map((l) => ({ file: l.file, message: l.message, severity: "error" as const })),
+  );
+  if (!options.customRoot) {
+    const sync = syncRegistry({ check: options.checkRegistry });
+    if (sync.changed && options.checkRegistry) {
+      issues.push({
+        file: `../${REGISTRY_FILE}`,
+        message: "registry is stale; run `npm run content:index` and commit the result",
+        severity: "error",
+      });
+    } else if (sync.changed) {
+      console.log(`updated ${REGISTRY_FILE}`);
+    }
+  }
+
+  // 2. Schemas
+  const entries: RegistryEntry[] = [];
+  for (const entry of discovered) {
+    try {
+      entries.push({ ...entry, module: await importModule(path.join(options.root, entry.file)) });
+    } catch (error) {
+      issues.push({
+        file: entry.file,
+        message: `failed to import: ${error instanceof Error ? error.message : String(error)}`,
+        severity: "error",
+      });
+    }
+  }
+  const { content, issues: schemaIssues, sources } = buildContent(entries, options.root);
+  issues.push(...schemaIssues);
+
+  // 3. References
+  issues.push(...checkReferences(content, sources));
+
+  // 4. Standards
+  if (!options.skipStandards) {
+    issues.push(...checkStandards(content, sources, { strictTotals: options.strictTotals }));
+  }
+
+  // 5. Execution (TODO(M3): pass a Playwright-backed ExecutionHost instead of null)
+  issues.push(...(await runExecutionChecks(content, sources, null)));
+
+  printSummary(content);
+
+  const errors = issues.filter((i) => i.severity === "error");
+  const warnings = issues.filter((i) => i.severity === "warning");
+  const prefix = `${display}/`;
+  if (warnings.length > 0)
+    console.warn(`\n${warnings.length} warning(s):\n${formatIssues(warnings, prefix)}`);
+  if (errors.length > 0) {
+    console.error(`\n${errors.length} error(s):\n${formatIssues(errors, prefix)}`);
+    console.error("\ncontent validation failed");
+    return 1;
+  }
+  console.log("\ncontent valid");
+  return 0;
+}
+
+main().then(
+  (code) => {
+    process.exitCode = code;
+  },
+  (error: unknown) => {
+    console.error(error);
+    process.exitCode = 1;
+  },
+);

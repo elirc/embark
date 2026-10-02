@@ -1,0 +1,246 @@
+@import "tailwindcss";
+
+/*
+ * Hoist design tokens (SPEC section 8).
+ *
+ * Raw tokens are `--hoist-*` custom properties. Light values live on :root; dark values are
+ * repeated in two blocks that must stay identical (tests/unit/tokens.contrast.test.ts checks):
+ *   1. the system preference, unless the learner picked light;
+ *   2. an explicit `data-theme="dark"` on <html>, set by the theme script.
+ * Tailwind utilities read them through `@theme inline` below (bg-surface, text-muted, ...).
+ *
+ * Colour roles
+ *   background / surface / foreground / muted / accent / success / error / border: SPEC table.
+ *   on-accent:      text placed on an accent fill.
+ *   accent-text:    accent used as text (light accent is too pale for text, so it darkens).
+ *   success-text:   success used as text (light success misses 4.5:1 for small text).
+ *   control-border: borders of inputs and buttons (3:1 against background and surface).
+ *   focus:          focus ring (3:1 against background and surface).
+ *   syntax-*:       code highlighting, AA (4.5:1) against surface and background.
+ */
+
+:root {
+  color-scheme: light;
+
+  --hoist-background: #faf7f2;
+  --hoist-surface: #ffffff;
+  --hoist-foreground: #17202e;
+  --hoist-muted: #5b6675;
+  --hoist-accent: #e0a800;
+  --hoist-on-accent: #17202e;
+  --hoist-accent-text: #8a5a00;
+  --hoist-success: #1f8a5b;
+  --hoist-success-text: #18744c;
+  --hoist-error: #c4412f;
+  --hoist-border: #e4ded4;
+  --hoist-control-border: #857a6b;
+  --hoist-focus: #9a6b00;
+
+  --hoist-syntax-keyword: #8a5a00;
+  --hoist-syntax-string: #1a7550;
+  --hoist-syntax-number: #2e5fa3;
+  --hoist-syntax-comment: #5b6675;
+  --hoist-syntax-function: #6b3fa0;
+  --hoist-syntax-variable: #17202e;
+  --hoist-syntax-operator: #4a5566;
+  --hoist-syntax-punctuation: #5b6675;
+
+  /* Spacing: 4px scale. */
+  --hoist-space-0: 0px;
+  --hoist-space-1: 4px;
+  --hoist-space-2: 8px;
+  --hoist-space-3: 12px;
+  --hoist-space-4: 16px;
+  --hoist-space-5: 20px;
+  --hoist-space-6: 24px;
+  --hoist-space-8: 32px;
+  --hoist-space-10: 40px;
+  --hoist-space-12: 48px;
+  --hoist-space-16: 64px;
+  --hoist-space-20: 80px;
+
+  /* Radii. */
+  --hoist-radius-card: 8px;
+  --hoist-radius-control: 6px;
+  --hoist-radius-pill: 999px;
+
+  /* Type sizes (body 16px, code 14px). */
+  --hoist-text-xs: 0.75rem;
+  --hoist-text-sm: 0.875rem;
+  --hoist-text-body: 1rem;
+  --hoist-text-code: 0.875rem;
+  --hoist-text-lg: 1.125rem;
+  --hoist-text-xl: 1.25rem;
+  --hoist-text-2xl: 1.5rem;
+  --hoist-text-3xl: 1.875rem;
+  --hoist-text-4xl: 2.25rem;
+
+  /* Font families (self-hosted through @fontsource, imported in app/layout.tsx). */
+  --hoist-font-heading: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --hoist-font-body: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --hoist-font-code: "JetBrains Mono", ui-monospace, "Cascadia Code", Consolas, monospace;
+
+  /* Motion stays under 200 ms (SPEC 8). */
+  --hoist-duration-fast: 120ms;
+  --hoist-duration-base: 180ms;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+
+    --hoist-background: #0f1b2d;
+    --hoist-surface: #16263d;
+    --hoist-foreground: #e8edf4;
+    --hoist-muted: #9aa8bb;
+    --hoist-accent: #f7c948;
+    --hoist-on-accent: #0f1b2d;
+    --hoist-accent-text: #f7c948;
+    --hoist-success: #4cc38a;
+    --hoist-success-text: #4cc38a;
+    --hoist-error: #f0796a;
+    --hoist-border: #243650;
+    --hoist-control-border: #5f7899;
+    --hoist-focus: #f7c948;
+
+    --hoist-syntax-keyword: #f7c948;
+    --hoist-syntax-string: #6fd39e;
+    --hoist-syntax-number: #8cb8f2;
+    --hoist-syntax-comment: #9aa8bb;
+    --hoist-syntax-function: #c9a8f5;
+    --hoist-syntax-variable: #e8edf4;
+    --hoist-syntax-operator: #b8c4d4;
+    --hoist-syntax-punctuation: #9aa8bb;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --hoist-background: #0f1b2d;
+  --hoist-surface: #16263d;
+  --hoist-foreground: #e8edf4;
+  --hoist-muted: #9aa8bb;
+  --hoist-accent: #f7c948;
+  --hoist-on-accent: #0f1b2d;
+  --hoist-accent-text: #f7c948;
+  --hoist-success: #4cc38a;
+  --hoist-success-text: #4cc38a;
+  --hoist-error: #f0796a;
+  --hoist-border: #243650;
+  --hoist-control-border: #5f7899;
+  --hoist-focus: #f7c948;
+
+  --hoist-syntax-keyword: #f7c948;
+  --hoist-syntax-string: #6fd39e;
+  --hoist-syntax-number: #8cb8f2;
+  --hoist-syntax-comment: #9aa8bb;
+  --hoist-syntax-function: #c9a8f5;
+  --hoist-syntax-variable: #e8edf4;
+  --hoist-syntax-operator: #b8c4d4;
+  --hoist-syntax-punctuation: #9aa8bb;
+}
+
+/* Tailwind v4 theme: only Hoist tokens, no default palette. */
+@theme inline {
+  --color-*: initial;
+  --color-background: var(--hoist-background);
+  --color-surface: var(--hoist-surface);
+  --color-foreground: var(--hoist-foreground);
+  --color-muted: var(--hoist-muted);
+  --color-accent: var(--hoist-accent);
+  --color-on-accent: var(--hoist-on-accent);
+  --color-accent-text: var(--hoist-accent-text);
+  --color-success: var(--hoist-success);
+  --color-success-text: var(--hoist-success-text);
+  --color-error: var(--hoist-error);
+  --color-border: var(--hoist-border);
+  --color-control-border: var(--hoist-control-border);
+  --color-focus: var(--hoist-focus);
+  --color-syntax-keyword: var(--hoist-syntax-keyword);
+  --color-syntax-string: var(--hoist-syntax-string);
+  --color-syntax-number: var(--hoist-syntax-number);
+  --color-syntax-comment: var(--hoist-syntax-comment);
+  --color-syntax-function: var(--hoist-syntax-function);
+  --color-syntax-variable: var(--hoist-syntax-variable);
+  --color-syntax-operator: var(--hoist-syntax-operator);
+  --color-syntax-punctuation: var(--hoist-syntax-punctuation);
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  --font-*: initial;
+  --font-heading: var(--hoist-font-heading);
+  --font-sans: var(--hoist-font-body);
+  --font-mono: var(--hoist-font-code);
+
+  /* Tailwind's spacing scale is a multiple of this base: p-1 = 4px, p-4 = 16px. */
+  --spacing: 4px;
+
+  --radius-card: var(--hoist-radius-card);
+  --radius-control: var(--hoist-radius-control);
+  --radius-pill: var(--hoist-radius-pill);
+
+  --text-xs: var(--hoist-text-xs);
+  --text-sm: var(--hoist-text-sm);
+  --text-body: var(--hoist-text-body);
+  --text-code: var(--hoist-text-code);
+  --text-lg: var(--hoist-text-lg);
+  --text-xl: var(--hoist-text-xl);
+  --text-2xl: var(--hoist-text-2xl);
+  --text-3xl: var(--hoist-text-3xl);
+  --text-4xl: var(--hoist-text-4xl);
+
+  --breakpoint-xs: 360px;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background: var(--hoist-background);
+    color: var(--hoist-foreground);
+    font-family: var(--hoist-font-body);
+    font-size: var(--hoist-text-body);
+    line-height: 1.6;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--hoist-font-heading);
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+  }
+
+  code,
+  kbd,
+  pre,
+  samp {
+    font-family: var(--hoist-font-code);
+    font-size: var(--hoist-text-code);
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--hoist-accent) 35%, transparent);
+  }
+
+  /* Visible focus everywhere (WCAG 2.2 AA, 2.4.7 and 2.4.11). */
+  :focus-visible {
+    outline: 2px solid var(--hoist-focus);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}

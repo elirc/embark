@@ -1,0 +1,25 @@
+node_modules
+.next
+out
+coverage
+playwright-report
+test-results
+data
+drizzle
+package-lock.json
+public/search-index.json
+lib/content/registry.generated.ts
+# Owned by other workstreams or authored by hand
+SPEC.md
+AGENTS.md
+CLAUDE.md
+docs
+# Learner-facing files keep the exact formatting the author wrote (fix-the-bug starters, line-numbered steps)
+content/**/*.js
+content/**/*.html
+content/**/*.css
+content/**/*.mdx
+content/**/*.md
+!content/README.md
+tests/fixtures/content/**/*.js
+tests/fixtures/content/**/*.mdx
