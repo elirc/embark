@@ -14,8 +14,10 @@
  * console (NaN, undefined, "[object Object]", Infinity) that are not errors but usually mean a
  * mistake. Those hints are guesses and say so.
  */
+import type { AnyNode, Node } from "acorn";
 import type { Files } from "@/lib/content/schemas";
 import type { ConsoleEntry, RuntimeError } from "@/lib/runner/types";
+import { inlineScripts, keyName, parseSource, patternNames, walkAll } from "./parse";
 
 export interface ErrorExplanation {
   /** Stable id of the pattern that matched (for tests and analytics). */
@@ -35,10 +37,17 @@ type Parts = Omit<ErrorExplanation, "id" | "line" | "file" | "code">;
 
 interface Pattern {
   id: string;
-  test(err: RuntimeError): RegExpMatchArray | true | null | false;
-  explain(match: RegExpMatchArray | true, err: RuntimeError, files: Files): Parts;
+  /** `code` is the source line the error points at, when known (used to tell causes apart). */
+  test(err: RuntimeError, code: string | undefined): RegExpMatchArray | true | null | false;
+  explain(
+    match: RegExpMatchArray | true,
+    err: RuntimeError,
+    files: Files,
+    code: string | undefined,
+  ): Parts;
 }
 
+/** Methods that only arrays have; calling one on something else gets the "needs an array" help. */
 const ARRAY_METHODS = new Set([
   "map",
   "filter",
@@ -65,6 +74,132 @@ const ARRAY_METHODS = new Set([
   "at",
 ]);
 
+/** Method and property names by kind of value, for "did you mean" suggestions. */
+export const MEMBER_NAMES = {
+  string: [
+    "length",
+    "at",
+    "charAt",
+    "charCodeAt",
+    "codePointAt",
+    "concat",
+    "endsWith",
+    "includes",
+    "indexOf",
+    "lastIndexOf",
+    "localeCompare",
+    "match",
+    "matchAll",
+    "normalize",
+    "padEnd",
+    "padStart",
+    "repeat",
+    "replace",
+    "replaceAll",
+    "search",
+    "slice",
+    "split",
+    "startsWith",
+    "substring",
+    "toLowerCase",
+    "toUpperCase",
+    "toLocaleLowerCase",
+    "toLocaleUpperCase",
+    "toString",
+    "trim",
+    "trimEnd",
+    "trimStart",
+  ],
+  array: [
+    ...ARRAY_METHODS,
+    "length",
+    "entries",
+    "fill",
+    "findLast",
+    "findLastIndex",
+    "keys",
+    "lastIndexOf",
+    "toReversed",
+    "toSorted",
+    "toSpliced",
+    "values",
+    "with",
+  ],
+  number: ["toFixed", "toPrecision", "toString", "toLocaleString", "toExponential"],
+  object: ["hasOwnProperty", "toString", "valueOf"],
+  map: ["get", "set", "has", "delete", "clear", "forEach", "keys", "values", "entries", "size"],
+  set: ["add", "has", "delete", "clear", "forEach", "values", "entries", "size"],
+} as const;
+
+/** Members of well-known globals: `console.lgo()` can only mean a console method. */
+export const GLOBAL_MEMBERS: Readonly<Record<string, readonly string[]>> = {
+  console: [
+    "log",
+    "info",
+    "warn",
+    "error",
+    "debug",
+    "table",
+    "group",
+    "groupCollapsed",
+    "groupEnd",
+    "clear",
+    "count",
+    "countReset",
+    "time",
+    "timeEnd",
+    "timeLog",
+    "dir",
+    "assert",
+    "trace",
+  ],
+  Math: [
+    "abs",
+    "ceil",
+    "floor",
+    "round",
+    "trunc",
+    "sign",
+    "sqrt",
+    "cbrt",
+    "pow",
+    "max",
+    "min",
+    "random",
+    "sin",
+    "cos",
+    "tan",
+    "atan2",
+    "hypot",
+    "log",
+    "log2",
+    "log10",
+    "exp",
+    "PI",
+  ],
+  JSON: ["parse", "stringify"],
+  Object: ["keys", "values", "entries", "assign", "freeze", "fromEntries", "create", "groupBy"],
+  Array: ["isArray", "from", "of"],
+  Number: ["isInteger", "isNaN", "isFinite", "parseFloat", "parseInt", "isSafeInteger"],
+  String: ["fromCharCode", "raw"],
+  Promise: ["all", "allSettled", "race", "any", "resolve", "reject"],
+  Date: ["now", "parse", "UTC"],
+  localStorage: ["getItem", "setItem", "removeItem", "clear", "key", "length"],
+  document: [
+    "querySelector",
+    "querySelectorAll",
+    "getElementById",
+    "getElementsByClassName",
+    "getElementsByTagName",
+    "createElement",
+    "createTextNode",
+    "addEventListener",
+    "removeEventListener",
+    "body",
+    "title",
+  ],
+};
+
 const KNOWN_GLOBALS = [
   "console",
   "Math",
@@ -86,6 +221,7 @@ const KNOWN_GLOBALS = [
   "clearInterval",
   "parseInt",
   "parseFloat",
+  "isNaN",
   "fetch",
   "localStorage",
   "undefined",
@@ -94,38 +230,180 @@ const KNOWN_GLOBALS = [
   "false",
 ];
 
-/** Names a learner declared in their files, for "did you mean" suggestions. */
-export function declaredNames(files: Files): string[] {
-  const names = new Set<string>();
-  for (const source of Object.values(files)) {
-    for (const m of source.matchAll(
-      /\b(?:const|let|var|function\*?|class)\s+([A-Za-z_$][\w$]*)/g,
-    )) {
-      names.add(m[1]!);
-    }
-    for (const m of source.matchAll(/import\s*\{([^}]*)\}/g)) {
-      for (const part of m[1]!.split(",")) {
-        const local = part
-          .split(/\s+as\s+/)
-          .pop()
-          ?.trim();
-        if (local && /^[A-Za-z_$][\w$]*$/.test(local)) names.add(local);
-      }
-    }
-    for (const m of source.matchAll(/\(([^()]*)\)\s*(?:=>|\{)/g)) {
-      for (const part of m[1]!.split(",")) {
-        const p = part
-          .replace(/=.*$/, "")
-          .replace(/^\.\.\./, "")
-          .trim();
-        if (/^[A-Za-z_$][\w$]*$/.test(p)) names.add(p);
-      }
-    }
-  }
-  return [...names];
+/** Global functions a learner may call by name, for typos such as `parseint(...)`. */
+const GLOBAL_FUNCTIONS = [
+  "parseInt",
+  "parseFloat",
+  "isNaN",
+  "setTimeout",
+  "setInterval",
+  "clearTimeout",
+  "clearInterval",
+  "fetch",
+  "String",
+  "Number",
+  "Boolean",
+];
+
+const IDENTIFIER = /^[A-Za-z_$][\w$]*$/;
+
+/** The JavaScript of a learner file (HTML files contribute their inline scripts; CSS nothing). */
+function scriptOf(path: string, source: string): string | undefined {
+  if (/\.html?$/i.test(path)) return inlineScripts(source);
+  if (/\.css$/i.test(path)) return undefined;
+  return source;
 }
 
-function editDistance(a: string, b: string): number {
+/** The regular-expression fallback for files that do not parse (the usual case for syntax errors). */
+function declaredNamesByText(source: string, names: Set<string>): void {
+  for (const m of source.matchAll(/\b(?:const|let|var|function\*?|class)\s+([A-Za-z_$][\w$]*)/g)) {
+    names.add(m[1]!);
+  }
+  for (const m of source.matchAll(/import\s*\{([^}]*)\}/g)) {
+    for (const part of m[1]!.split(",")) {
+      const local = part
+        .split(/\s+as\s+/)
+        .pop()
+        ?.trim();
+      if (local && IDENTIFIER.test(local)) names.add(local);
+    }
+  }
+  for (const m of source.matchAll(/\(([^()]*)\)\s*(?:=>|\{)/g)) {
+    for (const part of m[1]!.split(",")) {
+      const p = part
+        .replace(/=.*$/, "")
+        .replace(/^\.\.\./, "")
+        .trim();
+      if (IDENTIFIER.test(p)) names.add(p);
+    }
+  }
+}
+
+interface Declarations {
+  /** Variables, functions, classes, parameters and imports. */
+  names: Set<string>;
+  /** Object keys, class members and assigned properties (`x.total = …`). */
+  properties: Set<string>;
+  /** What a top-level-ish `const x = <literal>` holds, by name. */
+  kinds: Map<string, ValueKind>;
+}
+
+type ValueKind = keyof typeof MEMBER_NAMES;
+
+/** The kind of value an initialiser produces, when it is obvious from the code. */
+function kindOfInit(init: AnyNode | null | undefined): ValueKind | undefined {
+  if (!init) return undefined;
+  switch (init.type) {
+    case "Literal":
+      if (typeof init.value === "string") return "string";
+      if (typeof init.value === "number") return "number";
+      return undefined;
+    case "TemplateLiteral":
+      return "string";
+    case "ArrayExpression":
+      return "array";
+    case "ObjectExpression":
+      return "object";
+    case "NewExpression":
+      if (init.callee.type === "Identifier" && init.callee.name === "Map") return "map";
+      if (init.callee.type === "Identifier" && init.callee.name === "Set") return "set";
+      return undefined;
+    case "BinaryExpression":
+      if (init.operator === "+") {
+        const l = kindOfInit(init.left as AnyNode);
+        const r = kindOfInit(init.right);
+        if (l === "string" || r === "string") return "string";
+        if (l === "number" && r === "number") return "number";
+      }
+      return ["-", "*", "/", "%", "**"].includes(init.operator) ? "number" : undefined;
+    case "CallExpression": {
+      const callee = init.callee;
+      if (callee.type !== "MemberExpression" || callee.property.type !== "Identifier") return;
+      const method = callee.property.name;
+      if (["split", "map", "filter", "slice", "concat", "toSorted"].includes(method)) {
+        return method === "slice" || method === "concat" ? undefined : "array";
+      }
+      if (
+        /^(?:to(?:Upper|Lower)Case|trim(?:Start|End)?|pad(?:Start|End)|repeat|replace(?:All)?|toFixed|join)$/.test(
+          method,
+        )
+      )
+        return "string";
+      return undefined;
+    }
+    default:
+      return undefined;
+  }
+}
+
+/** Names, properties and obvious value kinds declared in the learner's files (from the AST). */
+export function declarations(files: Files): Declarations {
+  const out: Declarations = { names: new Set(), properties: new Set(), kinds: new Map() };
+  for (const [path, raw] of Object.entries(files)) {
+    const source = scriptOf(path, raw);
+    if (source === undefined) continue;
+    const ast = parseSource(source);
+    if (!ast) {
+      declaredNamesByText(source, out.names);
+      for (const m of source.matchAll(/([A-Za-z_$][\w$]*)\s*:/g)) out.properties.add(m[1]!);
+      continue;
+    }
+    const addPattern = (p: AnyNode | null | undefined) =>
+      patternNames(p).forEach((n) => out.names.add(n));
+    walkAll(ast as Node, (node) => {
+      switch (node.type) {
+        case "VariableDeclarator": {
+          addPattern(node.id);
+          const kind = kindOfInit(node.init);
+          if (node.id.type === "Identifier" && kind) out.kinds.set(node.id.name, kind);
+          break;
+        }
+        case "FunctionDeclaration":
+        case "FunctionExpression":
+        case "ArrowFunctionExpression":
+          if ("id" in node && node.id) out.names.add(node.id.name);
+          node.params.forEach(addPattern);
+          break;
+        case "ClassDeclaration":
+        case "ClassExpression":
+          if (node.id) out.names.add(node.id.name);
+          break;
+        case "ImportSpecifier":
+        case "ImportDefaultSpecifier":
+        case "ImportNamespaceSpecifier":
+          out.names.add(node.local.name);
+          break;
+        case "CatchClause":
+          addPattern(node.param);
+          break;
+        case "Property":
+        case "MethodDefinition":
+        case "PropertyDefinition": {
+          const key = keyName(node.key as AnyNode, node.computed);
+          if (key) out.properties.add(key);
+          break;
+        }
+        case "AssignmentExpression":
+          if (node.left.type === "MemberExpression" && !node.left.computed) {
+            const key = keyName(node.left.property as AnyNode, false);
+            if (key) out.properties.add(key);
+          }
+          break;
+        default:
+          break;
+      }
+    });
+  }
+  return out;
+}
+
+/** Names a learner declared in their files, for "did you mean" suggestions. */
+export function declaredNames(files: Files): string[] {
+  return [...declarations(files).names];
+}
+
+/** Levenshtein distance where swapping two neighbouring letters counts as one typo (`lgo`). */
+export function editDistance(a: string, b: string): number {
   const dp = Array.from({ length: a.length + 1 }, (_, i) => [
     i,
     ...Array<number>(b.length).fill(0),
@@ -138,24 +416,106 @@ function editDistance(a: string, b: string): number {
         dp[i]![j - 1]! + 1,
         dp[i - 1]![j - 1]! + (a[i - 1] === b[j - 1] ? 0 : 1),
       );
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1])
+        dp[i]![j] = Math.min(dp[i]![j]!, dp[i - 2]![j - 2]! + 1);
     }
   }
   return dp[a.length]![b.length]!;
 }
 
-/** The closest known name to `name` (same letters in other capitals, or one or two typos). */
-export function closestName(name: string, candidates: readonly string[]): string | undefined {
+/**
+ * The closest known name to `name`: the same letters in other capitals, or at most two typos
+ * (one for names of three letters or fewer), compared case-insensitively. Ties go to the
+ * earlier candidate, so list the likeliest candidates first.
+ */
+export function closestName(name: string, candidates: Iterable<string>): string | undefined {
   let best: { name: string; d: number } | undefined;
+  const lower = name.toLowerCase();
+  const limit = name.length <= 3 ? 1 : 2;
   for (const c of candidates) {
     if (c === name) continue;
-    const d = c.toLowerCase() === name.toLowerCase() ? 0 : editDistance(c, name);
-    const limit = name.length <= 3 ? 1 : 2;
+    const d = c.toLowerCase() === lower ? 0 : editDistance(c.toLowerCase(), lower);
     if (d <= limit && (!best || d < best.d)) best = { name: c, d };
   }
   return best?.name;
 }
 
+/**
+ * Suggestion for `target.member` that is not a function (or not there): the members of a
+ * well-known global (`console`, `Math` …) for those, otherwise names that suit the target's
+ * kind of value when the code shows it (`const name = "Ada"` is text), the learner's own
+ * properties, and the common string, array and number methods. Console methods are never
+ * offered for anything but `console`.
+ */
+export function suggestMember(
+  target: string,
+  member: string,
+  files: Files,
+  decl: Declarations = declarations(files),
+): string | undefined {
+  const known = GLOBAL_MEMBERS[target];
+  if (known) return closestName(member, known);
+  const kind = IDENTIFIER.test(target) ? decl.kinds.get(target) : undefined;
+  const pool = kind
+    ? [...MEMBER_NAMES[kind], ...(kind === "object" ? decl.properties : [])]
+    : [
+        ...decl.properties,
+        ...MEMBER_NAMES.string,
+        ...MEMBER_NAMES.array,
+        ...MEMBER_NAMES.number,
+        ...MEMBER_NAMES.map,
+        ...MEMBER_NAMES.object,
+      ];
+  return closestName(member, pool);
+}
+
+/** "text", "a number" … for a kind of value, in feedback. */
+const KIND_WORDS: Record<ValueKind, string> = {
+  string: "text (a string)",
+  number: "a number",
+  array: "an array",
+  object: "an object",
+  map: "a Map",
+  set: "a Set",
+};
+
+/** The source line an error points at (its file, or the only file), untrimmed. */
+function lineOf(err: RuntimeError, files: Files): string | undefined {
+  if (!err.line) return undefined;
+  const source = err.file
+    ? files[err.file]
+    : Object.keys(files).length === 1
+      ? Object.values(files)[0]
+      : undefined;
+  return source?.split("\n")[err.line - 1];
+}
+
+/**
+ * The expression that turned out `undefined` in a "cannot read property" error: from the
+ * message when the engine names it (Firefox, Safari), otherwise from the highlighted line.
+ */
+function undefinedExpression(
+  err: RuntimeError,
+  code: string | undefined,
+  prop: string | undefined,
+) {
+  const named =
+    err.message.match(/,\s*([\w$.[\]]+) is (?:undefined|null)/)?.[1] ??
+    err.message.match(/^([\w$.[\]]+) is (?:undefined|null)$/)?.[1] ??
+    err.message.match(/evaluating '([\w$.[\]]+)\.[\w$]+'\)/)?.[1];
+  if (named) return named;
+  if (!code || !prop) return undefined;
+  const escaped = prop.replace(/[$]/g, "\\$&");
+  const chain = new RegExp(
+    `([A-Za-z_$][\\w$]*(?:\\??\\.[A-Za-z_$][\\w$]*|\\[\\d+\\])+)\\??\\.${escaped}\\b`,
+  );
+  return code.match(chain)?.[1]?.replace(/\?\./g, ".");
+}
+
 const q = (s: string) => `\`${s}\``;
+
+/** V8's wording for any character it cannot read (an open quote, a curly quote, `#` …). */
+const INVALID_TOKEN = /Invalid or unexpected token/;
 
 const patterns: Pattern[] = [
   {
@@ -342,13 +702,31 @@ const patterns: Pattern[] = [
       e.message.match(/can't access property [`'"]?([^`'",]*)[`'"]?, \S+ is (undefined|null)/) ??
       e.message.match(/^(undefined|null) is not an object \(evaluating '([^']*)'\)/) ??
       e.message.match(/^\S+ is (undefined|null)$/),
-    explain: (_m, e) => {
+    explain: (_m, e, files, code) => {
       const what = /\bnull\b/.test(e.message) ? "null" : "undefined";
       const prop =
         e.message.match(/\(reading '([^']*)'\)/)?.[1] ??
         e.message.match(/property '([^']*)' of/)?.[1] ??
-        e.message.match(/access property [`'"]?([^`'",]*)/)?.[1];
+        e.message.match(/access property [`'"]?([^`'",]*)/)?.[1] ??
+        e.message.match(/evaluating '[\w$.[\]]+\.([\w$]+)'\)/)?.[1];
       const propText = prop ? ` called ${q(prop)}` : "";
+      // `recipe.titel.length`: the undefined value is a misspelled property of `recipe`.
+      const expr = what === "undefined" ? undefinedExpression(e, code, prop) : undefined;
+      const parts = expr?.split(".") ?? [];
+      const missing = parts.length >= 2 ? parts.at(-1)! : undefined;
+      const decl = missing && IDENTIFIER.test(missing) ? declarations(files) : undefined;
+      const guess =
+        decl && missing && !decl.properties.has(missing)
+          ? suggestMember(parts.slice(0, -1).join("."), missing, files, decl)
+          : undefined;
+      if (guess && expr && missing) {
+        return {
+          title: `Reading from ${q(what)}`,
+          explanation: `Your code asked for a property${propText} of ${q(expr)}, but ${q(expr)} is ${q(what)}, which has no properties at all.`,
+          likelyCause: `A spelling or capital-letter difference: there is no property called ${q(missing)}, so ${q(expr)} is \`undefined\`. Did you mean ${q(guess)}?`,
+          fixHint: `Change ${q(missing)} to ${q(guess)} and run again. Property names must match exactly, including capitals.`,
+        };
+      }
       return {
         title: `Reading from ${q(what)}`,
         explanation: `Your code asked for a property${propText} of a value that is ${q(what)}, which has no properties at all.`,
@@ -472,10 +850,29 @@ const patterns: Pattern[] = [
       e.message.match(/(\S+) is not callable/),
     explain: (m, _e, files) => {
       const raw = (m as RegExpMatchArray)[1]!.replace(/\(intermediate value\)/g, "(...)");
-      const last = raw.split(".").pop() ?? raw;
-      const guess = /^[A-Za-z_$][\w$]*$/.test(last)
-        ? closestName(last, [...declaredNames(files), "log", "warn", "error", "table"])
-        : undefined;
+      const dot = raw.lastIndexOf(".");
+      const target = dot > 0 ? raw.slice(0, dot) : undefined;
+      const last = dot > 0 ? raw.slice(dot + 1) : raw;
+      const decl = declarations(files);
+      let guess: string | undefined;
+      if (IDENTIFIER.test(last)) {
+        guess = target
+          ? suggestMember(target, last, files, decl)
+          : decl.names.has(last)
+            ? undefined
+            : closestName(last, [...decl.names, ...GLOBAL_FUNCTIONS]);
+      }
+      // `const word = "hi"; word();` - a plain value called like a function.
+      const kind = !target && !guess ? decl.kinds.get(last) : undefined;
+      if (kind && kind !== "object") {
+        return {
+          title: `${q(raw)} is not a function`,
+          explanation: `Your code puts \`( )\` after ${q(raw)} to call it, but ${q(raw)} holds ${KIND_WORDS[kind]}, not a function, so it cannot be called.`,
+          likelyCause:
+            "Brackets were added after a value, or the name of a function was reused for a value.",
+          fixHint: `To use the value, write ${q(raw)} without \`( )\`. To call one of its methods, add a dot and the method name before the brackets.`,
+        };
+      }
       return {
         title: `${q(raw)} is not a function`,
         explanation: `Your code puts \`( )\` after ${q(raw)} to call it, but that value is not a function, so it cannot be called.`,
@@ -483,7 +880,7 @@ const patterns: Pattern[] = [
           ? `A typo: did you mean ${q(guess)}?`
           : "The name is misspelled, it holds a value (a number, text or object) rather than a function, or extra brackets were added after a value.",
         fixHint: guess
-          ? `Change ${q(last)} to ${q(guess)} and run again.`
+          ? `Change ${q(last)} to ${q(guess)} and run again. Names must match exactly, including capitals.`
           : `Check the spelling of ${q(raw)}. If it is a value, remove the \`( )\` after it. If it should be a function, make sure it is created with \`function\` or \`=>\` and imported if it lives in another file.`,
       };
     },
@@ -583,10 +980,12 @@ const patterns: Pattern[] = [
   },
   {
     id: "await-outside-async",
-    test: (e) =>
-      /await is only valid in async functions|await is only valid in async|Unexpected (?:identifier|reserved word)[^.]*\. await is only valid|await is a reserved word/.test(
+    test: (e, code) =>
+      /await is only valid in async functions|await is only valid in async|Unexpected (?:identifier|reserved word)[^.]*\. await is only valid|await is a reserved word|Cannot use (?:the )?keyword .await. outside an async function/.test(
         e.message,
-      ),
+      ) ||
+      (/^Unexpected reserved word$|^Unexpected identifier .?await/.test(e.message) &&
+        /\bawait\b/.test(code ?? "")),
     explain: () => ({
       title: "`await` outside an async function",
       explanation:
@@ -600,7 +999,7 @@ const patterns: Pattern[] = [
   {
     id: "duplicate-parameter",
     test: (e) =>
-      /Duplicate parameter name not allowed|duplicate formal argument|Duplicate parameter '[^']*' not allowed/.test(
+      /Duplicate parameter name not allowed|duplicate formal argument|Duplicate parameter '[^']*' not allowed|Argument name clash/.test(
         e.message,
       ),
     explain: () => ({
@@ -614,7 +1013,7 @@ const patterns: Pattern[] = [
   {
     id: "illegal-return",
     test: (e) =>
-      /Illegal return statement|return not in function|Return statements are only valid inside functions/.test(
+      /Illegal return statement|return not in function|Return statements are only valid inside functions|'return' outside of function/.test(
         e.message,
       ),
     explain: () => ({
@@ -630,7 +1029,7 @@ const patterns: Pattern[] = [
   {
     id: "illegal-break",
     test: (e) =>
-      /Illegal (?:break|continue) statement|unlabeled (?:break|continue) must be inside loop|(?:break|continue) must be inside loop|(?:break|continue) is only valid inside/i.test(
+      /Illegal (?:break|continue) statement|unlabeled (?:break|continue) must be inside loop|(?:break|continue) must be inside loop|(?:break|continue) is only valid inside|Unsyntactic (?:break|continue)/i.test(
         e.message,
       ),
     explain: () => ({
@@ -646,7 +1045,7 @@ const patterns: Pattern[] = [
   {
     id: "invalid-assignment-target",
     test: (e) =>
-      /Invalid left-hand side in assignment|invalid assignment left-hand side|Left side of assignment is not a reference|Invalid left-hand side expression/.test(
+      /Invalid left-hand side in assignment|invalid assignment left-hand side|Left side of assignment is not a reference|Invalid left-hand side expression|Assigning to rvalue/.test(
         e.message,
       ),
     explain: () => ({
@@ -660,11 +1059,60 @@ const patterns: Pattern[] = [
     }),
   },
   {
+    id: "curly-quotes",
+    test: (e, code) =>
+      /Unexpected character '[\u2018\u2019\u201c\u201d]'|illegal character U\+201[89CD]|Invalid character '\\u201[89cd]'/i.test(
+        e.message,
+      ) ||
+      (INVALID_TOKEN.test(e.message) && /[\u2018\u2019\u201c\u201d]/.test(code ?? "")),
+    explain: () => ({
+      title: "Curly quotes in your code",
+      explanation:
+        "Your code contains curly quotes (“ ” or ‘ ’). JavaScript only understands straight quotes typed on the keyboard (`\"` and `'`), so it could not read that line.",
+      likelyCause:
+        "The code was pasted from a word processor, a chat app or a web page that turns straight quotes into curly ones.",
+      fixHint:
+        "Delete each curly quote on the highlighted line and type a straight quote (`\"` or `'`) in its place.",
+    }),
+  },
+  {
+    id: "unterminated-comment",
+    test: (e, code) =>
+      /unterminated comment/i.test(e.message) ||
+      (INVALID_TOKEN.test(e.message) && /\/\*(?![\s\S]*\*\/)/.test(code ?? "")),
+    explain: () => ({
+      title: "A comment that never closes",
+      explanation:
+        "Your code starts a comment with `/*` but never ends it with `*/`, so JavaScript treats the rest of your file as part of the comment.",
+      likelyCause: "The closing `*/` is missing or was typed as `\\*` or `* /`.",
+      fixHint:
+        "Add `*/` where the comment should end, or use `//` at the start of each comment line instead.",
+    }),
+  },
+  {
+    id: "number-before-name",
+    test: (e, code) =>
+      /Identifier directly after number|identifier starts immediately after numeric literal|No identifiers allowed directly after numeric literal/i.test(
+        e.message,
+      ) ||
+      (INVALID_TOKEN.test(e.message) &&
+        /\b(?:const|let|var|function|class)\s+\d+[A-Za-z_$]/.test(code ?? "")),
+    explain: () => ({
+      title: "A name that starts with a digit",
+      explanation:
+        "Your code has a name that starts with a digit, such as `1st` or `2total`. Names in JavaScript may contain digits, but never as the first character.",
+      likelyCause:
+        "A variable was named after a position or a count, or a space is missing between a number and a word.",
+      fixHint:
+        "Start the name with a letter, for example `first` or `total2`, and change every place that uses it.",
+    }),
+  },
+  {
     id: "unterminated-string",
     test: (e) =>
-      /unterminated string literal|Unterminated string|Invalid or unexpected token|unterminated template|Unterminated template/i.test(
+      /unterminated string literal|Unterminated string|unterminated template|Unterminated template|Unexpected character|illegal character|Invalid character/i.test(
         e.message,
-      ),
+      ) || INVALID_TOKEN.test(e.message),
     explain: () => ({
       title: "A quote that never closes",
       explanation:
@@ -694,14 +1142,15 @@ const patterns: Pattern[] = [
   {
     id: "unexpected-end",
     test: (e) =>
-      /Unexpected end of input|Unexpected end of script|end of script|missing \} (?:in compound statement|after function body|after property list)|expected expression, got end of script/i.test(
+      /Unexpected end of input|Unexpected end of script|end of script|Unexpected EOF|missing [}\]] (?:in compound statement|after function body|after property list|after element list)|expected expression, got end of script/i.test(
         e.message,
       ),
     explain: () => ({
       title: "The code ends too early",
       explanation:
-        "JavaScript reached the end of your file while it was still waiting for something to close: a `}`, a `)` or a `]`.",
-      likelyCause: "A block, function, object or array was opened but never closed.",
+        "JavaScript reached the end of your file while it was still waiting for something to close: a `}`, a `)`, a `]` or the backtick of a template literal.",
+      likelyCause:
+        "A block, function, object or array was opened but never closed, or a template literal is missing its closing backtick.",
       fixHint:
         "Count your brackets: every `{` needs a `}`, every `(` a `)`, and every `[` a `]`. Formatting the code often makes the missing one easy to spot.",
     }),
@@ -724,16 +1173,17 @@ const patterns: Pattern[] = [
   {
     id: "reserved-word",
     test: (e) =>
-      /Unexpected (?:strict mode )?reserved word|is a reserved identifier|reserved word/i.test(
+      /Unexpected (?:strict mode )?reserved word|is a reserved identifier|reserved word|The keyword '[^']+' is reserved|Unexpected keyword '[^']+'|Cannot use the keyword '[^']+' as/i.test(
         e.message,
       ),
     explain: () => ({
       title: "A name JavaScript keeps for itself",
       explanation:
         "Your code uses a word that JavaScript reserves for its own syntax (such as `let`, `class`, `new`, `await` or `yield`) as a name.",
-      likelyCause: "A variable or parameter is named after a keyword.",
+      likelyCause:
+        "A variable or parameter is named after a keyword, or two statements run together on one line without a `;` or line break, so a keyword such as `let` lands in the middle of the previous one.",
       fixHint:
-        "Rename it to something descriptive that is not a keyword, for example `newItem` instead of `new`.",
+        "Rename it to something descriptive that is not a keyword, for example `newItem` instead of `new`. If the keyword starts a new statement, put it on its own line.",
     }),
   },
   {
@@ -904,11 +1354,12 @@ function fallback(err: RuntimeError): Parts & { id: string } {
 /** Explain a runtime or syntax error in plain language. Never throws. */
 export function explainError(err: RuntimeError, files: Files = {}): ErrorExplanation {
   let parts: Parts & { id: string } = fallback(err);
+  const line = lineOf(err, files);
   for (const pattern of patterns) {
     try {
-      const match = pattern.test(err);
+      const match = pattern.test(err, line);
       if (match) {
-        parts = { id: pattern.id, ...pattern.explain(match, err, files) };
+        parts = { id: pattern.id, ...pattern.explain(match, err, files, line) };
         break;
       }
     } catch {
@@ -918,12 +1369,7 @@ export function explainError(err: RuntimeError, files: Files = {}): ErrorExplana
   const out: ErrorExplanation = { ...parts };
   if (err.line) out.line = err.line;
   if (err.file) out.file = err.file;
-  const source = err.file
-    ? files[err.file]
-    : Object.keys(files).length === 1
-      ? Object.values(files)[0]
-      : undefined;
-  const code = err.line && source ? source.split("\n")[err.line - 1]?.trim() : undefined;
+  const code = line?.trim();
   if (code) out.code = code;
   return out;
 }

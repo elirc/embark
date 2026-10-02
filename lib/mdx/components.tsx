@@ -97,6 +97,18 @@ export function mdxComponents(terms: Map<string, TermInfo>) {
       <blockquote className="my-3 border-l-4 border-border pl-4 text-muted" {...props} />
     ),
     hr: () => <hr className="my-6 border-border" />,
+    // GFM tables (remark-gfm): wide tables scroll inside their box, never the page.
+    table: (props: ComponentProps<"table">) => (
+      <div className="my-4 max-w-full overflow-x-auto" tabIndex={0}>
+        <table className="w-full border-collapse text-sm" {...props} />
+      </div>
+    ),
+    th: (props: ComponentProps<"th">) => (
+      <th className="border-b border-border px-2 py-1.5 text-left font-semibold" {...props} />
+    ),
+    td: (props: ComponentProps<"td">) => (
+      <td className="border-b border-border px-2 py-1.5 align-top" {...props} />
+    ),
     pre: CodeBlock,
     code: (props: ComponentProps<"code">) =>
       props.className ? (

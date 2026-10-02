@@ -277,7 +277,7 @@ about structure.
 | `type`        | Key fields                                                                                                                                                                 |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `output`      | `mode` (`equals`, `contains`, `matches`), `expected`, `ignoreWhitespace`, `ignoreCase`                                                                                     |
-| `value`       | `name`, `expected`, `from` (`any`, `export`, `global`), `tolerance`                                                                                                        |
+| `value`       | `name` (a path: `title.length`, `list[2].name`), `expected`, `from` (`any`, `export`, `global`), `tolerance`                                                               |
 | `call`        | `fn`, `args`, `expected` or `throws` (`name`, `messageIncludes`)                                                                                                           |
 | `helperCalls` | `helper` plus one of: `sequence` + `order`; `countOf` + `min`/`max`/`exactly`; `predicate` + `args`                                                                        |
 | `dom`         | `selector`, `exists`, `count`, `text` + `textMatch`, `attribute`, `class`, `style`, `events`                                                                               |
@@ -296,6 +296,12 @@ Details worth knowing:
   require a closed outline), `travelsWithPenUp [x, y]`, and for `hoist/grid`
   `gridHasPattern [["#.#", ".#."], { "#": "navy" }?]`. Sequence `args` are compared exactly (with
   a tiny tolerance for decimals); leave `args` out to match any arguments.
+- `hoist/card` predicates (with `helper: "hoist/card"`): `cardShows [fields, options?]` (the
+  last card has these fields with these values, other fields ignored; `{ any: true }` accepts
+  any card), `cardFieldMatches ["field", "regex", flags?]` (the text the card shows for that
+  field) and `cardRendered [min?]`. See "Patterns" below.
+- `value` paths: `title.length`, `name[0]`, `items.length`, `user.address.city`,
+  `list[2].name`, `settings["dark mode"]`, `tags.size` (Map and Set). See "Patterns" below.
 - Custom checks: `logsTypes [["number", "string"]]` (the console received values of each type,
   as values, so `console.log("2")` is not a number).
 - `noHardcode` changes the plain values of `mustDeriveFrom` (`const price = 4;`) and re-runs;
@@ -356,6 +362,116 @@ that does not hold:
   `starter` does not;
 - every runnable example (explain sections, concept steps, choice exercises, glossary terms) runs
   without errors or timeouts.
+
+Before running anything it also checks, without a browser:
+
+- hints, task text, check messages and quiz/choice option text and explanations compile as the
+  player's inline Markdown (`code`, **bold**, _emphasis_, `[text](/path)`): every internal link
+  resolves, every link starts with `/` or `http(s)://` (anything else shows as plain text), no
+  link is broken by a space between `]` and `(` or a missing `)`, and every backtick has its
+  partner. Hints that look like code (several lines, ending in `;`, or a single call) are shown
+  as code blocks and are skipped. Issues name the field, e.g.
+  `@ sections.3.exercise.hints.1` or `@ quiz.2.options.1.explanation`;
+- `value` and `noHardcode` names are valid paths, and hoist/card predicate args are well formed;
+- glossary coverage (a **warning**, not an error): a lesson whose prose uses a glossary term's
+  title when neither its `glossary` list nor an earlier lesson's list includes the term. Add the
+  slug to `glossary`, or ignore the warning when the word is used in its everyday sense ("type
+  the value", "a number of"). Code-like titles (`let`, `length`, `Math`) count only when written
+  as code.
+
+## Patterns
+
+Answers to questions the track 1 authors ran into.
+
+### Two tasks in one step that change the same variable
+
+A step's `filesAfter` must pass every task of that step, so two tasks cannot both use a `value`
+check on the same variable: the first task's expected value no longer holds once the second
+task is done. Give the first task its own intermediate variable and let the second build on it:
+
+```js
+// task 1: "Split the rough note into a list"  -> value check on `list`
+const list = roughIngredients.split(",");
+// task 2: "Tidy every item"                    -> value check on `ingredients`
+const ingredients = list.map((item) => item.trim());
+```
+
+The intermediate name is worth teaching anyway: one step, one name. (The recipe-card project's
+ingredient step does this.)
+
+### Checking a card on any task
+
+`cardShows` compares only the fields you list, against the **last** `render` call, so every
+task can check its own field on the card, not just the step's last task:
+
+```ts
+{ type: "helperCalls", helper: "hoist/card", predicate: "cardShows",
+  args: [{ serves: 4 }],
+  message: "The card should show how many people the soup serves, as a number." }
+```
+
+Values are compared deeply (arrays and objects too) with a tiny tolerance for decimals; a
+number in quotes fails with "(text, not a number)", and a value that differs only by spaces at
+its ends says "(check the spaces at the start and end)". Use `{ any: true }` as a second
+argument when the program renders several cards and any of them may match, `cardFieldMatches`
+for "starts with a capital"-style rules, and `cardRendered` for "show at least 3 cards".
+
+The card shows leading spaces and line breaks (`white-space: pre-wrap`), so a learner sees the
+effect of `trim()` at the start of a value. Spaces at the end of a value still do not show, so
+check trimming with `cardShows` or `value`, not by asking the learner to look.
+
+### Checking part of a value
+
+`value` takes a path, so a check can look at exactly what the task is about:
+
+| path                      | what it reads                              |
+| ------------------------- | ------------------------------------------ |
+| `title.length`            | the length of a string                     |
+| `name[0]`                 | the first character of a string            |
+| `items.length`            | the length of an array                     |
+| `items[2]` (or `items.2`) | an array item                              |
+| `user.address.city`       | a nested property                          |
+| `list[2].name`            | a property of an array item                |
+| `settings["dark mode"]`   | a property whose name is not an identifier |
+| `tags.size`               | the size of a Map or Set                   |
+
+If the path stops early, the learner reads what is there instead ("`count` is 5, which has no
+`.length`"). Paths only read data: there are no method calls such as `.get(...)` or
+`.toUpperCase()`; add a variable in the scaffold if you need one.
+
+### Blanks with alternative answers
+
+The validator fills each `accept` spelling into its blank **with every other blank at its
+`answer`**, and that program must pass the checks. So each alternative must work on its own.
+Alternatives that only work together (swapping `trim` and `toUpperCase` across two blanks of a
+chain) cannot be expressed: list neither, or split the exercise. The player still grades a
+learner's blanks by running the checks on the filled-in code, so a learner who writes such a
+pair still passes; `accept` only documents and tests spellings you expect.
+
+### Lessons about errors
+
+- Quote error messages exactly as Hoist shows them. Syntax errors use the browser's own
+  wording, so Chrome shows `SyntaxError: missing ) after argument list`,
+  `SyntaxError: Unexpected identifier 'x'`, `SyntaxError: Invalid or unexpected token` (an
+  unclosed quote or a curly quote) and `SyntaxError: Unexpected end of input`. Runtime errors
+  read `ReferenceError: x is not defined`, `TypeError: x.y is not a function`,
+  `TypeError: Assignment to constant variable.`
+- Say that other browsers word the same problem differently (Firefox: `unterminated string
+literal`), and teach learners to read the error name, the line and the place rather than the
+  exact words.
+- A predict exercise compares the `Name: message` line exactly. Prefer runtime errors there
+  (their wording is the same in every engine you are likely to validate with); if you predict a
+  syntax error, run the validator, which uses Chromium, and quote what it reports.
+- Explain examples must run without errors. Show errors in prose, in fix exercises, and in code
+  exercises whose starters stop with an error.
+
+### Lock headers, not footers
+
+`readOnly` ranges are line numbers. While a learner types, a locked region moves with the text,
+but the editor re-applies the authored line numbers when the learner switches files, changes an
+editor setting or reloads the page. A footer below the learner's code would then lock the wrong
+lines. Lock only lines above everything the learner writes (a title comment, imports, given
+data) and leave scaffold calls at the bottom editable, as the recipe-card project does.
 
 ## A project
 
@@ -442,7 +558,8 @@ export default defineProject({
   inherit it from the step before (or from `initialFiles`). The last step's state must equal
   `solutionFiles`.
 - Only concept steps carry an `example`. Only practice steps have `tasks`.
-- `readOnly: [{ file, fromLine, toLine }]` locks scaffold lines in the editor.
+- `readOnly: [{ file, fromLine, toLine }]` locks scaffold lines in the editor. Lock only lines
+  at the top of a file (a header, imports, given data): see "Lock headers, not footers" below.
 - `kind: "capstone"` marks a track 11 project: 8 to 12 practice steps (milestones).
 - A finished guided project has 12 to 20 steps and 6 to 14 tasks, starts with an intro step and
   ends with a recap step.

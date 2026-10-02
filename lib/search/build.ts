@@ -1,0 +1,122 @@
+/**
+ * Search documents from content (SPEC 5.14): lessons (title, summary, concepts, section
+ * headings), projects (title, pitch, concepts), challenges (title, statement, concepts,
+ * difficulty), glossary terms (title, definition) and cheat sheets (title, headings).
+ *
+ * Pure: used by scripts/build-search-index.ts and by the unit tests on fixture content.
+ */
+import MiniSearch from "minisearch";
+import type { Content } from "@/lib/content/core";
+import { plainText } from "@/lib/challenges/filters";
+import { EXCERPT_LENGTH, SEARCH_OPTIONS, type SearchDoc } from "./options";
+
+/** `## Heading` lines of a Markdown/MDX body, outside code fences. */
+export function markdownHeadings(markdown: string): string[] {
+  const headings: string[] = [];
+  let inFence = false;
+  for (const line of markdown.split("\n")) {
+    if (/^\s*```/.test(line)) inFence = !inFence;
+    if (inFence) continue;
+    const m = /^#{1,6}\s+(.+?)\s*#*\s*$/.exec(line);
+    if (m) headings.push(plainText(m[1]!));
+  }
+  return headings;
+}
+
+export function excerpt(text: string, max = EXCERPT_LENGTH): string {
+  const plain = plainText(text);
+  if (plain.length <= max) return plain;
+  const cut = plain.slice(0, max - 1);
+  const space = cut.lastIndexOf(" ");
+  return `${(space > max * 0.6 ? cut.slice(0, space) : cut).trimEnd()}…`;
+}
+
+const words = (tags: readonly string[]) => tags.map((t) => t.replace(/-/g, " ")).join(" ");
+
+const DIFFICULTY = { easy: "Easy", medium: "Medium", hard: "Hard" } as const;
+
+export function buildSearchDocs(content: Content): SearchDoc[] {
+  const trackTitle = new Map(content.tracks.map((t) => [t.slug, t.title]));
+  const titleOf = (slug: string) => trackTitle.get(slug) ?? slug;
+  const docs: SearchDoc[] = [];
+
+  for (const lesson of content.lessons) {
+    const headings = lesson.sections.flatMap((s) =>
+      s.kind === "explain" ? markdownHeadings(s.body) : [],
+    );
+    docs.push({
+      id: `lesson:${lesson.track}/${lesson.slug}`,
+      type: "lesson",
+      title: lesson.title,
+      text: lesson.summary,
+      keywords: [words(lesson.concepts), headings.join(" "), titleOf(lesson.track)].join(" "),
+      excerpt: excerpt(lesson.summary),
+      meta: `${titleOf(lesson.track)} · lesson`,
+      href: `/lessons/${lesson.track}/${lesson.slug}`,
+    });
+  }
+
+  for (const project of content.projects) {
+    docs.push({
+      id: `project:${project.slug}`,
+      type: "project",
+      title: project.title,
+      text: project.pitch,
+      keywords: [words(project.concepts), titleOf(project.track)].join(" "),
+      excerpt: excerpt(project.pitch),
+      meta: `${titleOf(project.track)} · project`,
+      href: `/projects/${project.slug}`,
+    });
+  }
+
+  for (const challenge of content.challenges) {
+    docs.push({
+      id: `challenge:${challenge.id}`,
+      type: "challenge",
+      title: challenge.title,
+      text: plainText(challenge.statement),
+      keywords: [words(challenge.concepts), challenge.difficulty, titleOf(challenge.track)].join(
+        " ",
+      ),
+      excerpt: excerpt(challenge.statement),
+      meta: `${titleOf(challenge.track)} · ${DIFFICULTY[challenge.difficulty]}`,
+      href: `/challenges/${challenge.id}`,
+    });
+  }
+
+  for (const term of content.glossary) {
+    docs.push({
+      id: `term:${term.slug}`,
+      type: "term",
+      title: term.title,
+      text: plainText(term.definition),
+      keywords: term.slug.replace(/-/g, " "),
+      excerpt: excerpt(term.definition),
+      meta: "Glossary",
+      href: `/reference/${term.slug}`,
+    });
+  }
+
+  for (const sheet of content.cheatsheets) {
+    const headings = markdownHeadings(sheet.body);
+    docs.push({
+      id: `cheatsheet:${sheet.slug}`,
+      type: "cheatsheet",
+      title: sheet.title,
+      text: headings.join(" "),
+      keywords: titleOf(sheet.track),
+      excerpt: excerpt(headings.join(", ")),
+      meta: `${titleOf(sheet.track)} · cheat sheet`,
+      href: `/reference/${sheet.slug}`,
+    });
+  }
+
+  return docs;
+}
+
+/** A MiniSearch index over `docs`, serialised for `MiniSearch.loadJSON`. */
+export function buildSearchIndex(docs: readonly SearchDoc[]): string {
+  const index = new MiniSearch<SearchDoc>(SEARCH_OPTIONS);
+  index.addAll(docs as SearchDoc[]);
+  return JSON.stringify(index);
+}

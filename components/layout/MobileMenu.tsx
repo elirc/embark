@@ -1,9 +1,8 @@
 "use client";
 
 import * as Dialog from "@radix-ui/react-dialog";
-import Link from "next/link";
 import { useState } from "react";
-import { buttonClasses } from "@/components/ui/Button";
+import { MobileAuthLinks } from "@/components/auth/AuthLinks";
 import { NavLinks } from "./NavLinks";
 
 /** Navigation drawer for narrow screens (below the lg breakpoint). */
@@ -60,13 +59,8 @@ export function MobileMenu() {
               onNavigate={close}
             />
           </nav>
-          <div className="mt-auto flex flex-col gap-2">
-            <Link href="/login" onClick={close} className={buttonClasses("secondary", "md")}>
-              Log in
-            </Link>
-            <Link href="/signup" onClick={close} className={buttonClasses("primary", "md")}>
-              Sign up
-            </Link>
+          <div className="mt-auto">
+            <MobileAuthLinks onNavigate={close} />
           </div>
         </Dialog.Content>
       </Dialog.Portal>

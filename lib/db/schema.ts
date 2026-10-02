@@ -26,14 +26,20 @@ const createdAt = () =>
     .notNull()
     .default(sql`(cast(unixepoch('subsec') * 1000 as integer))`);
 
-/** User preferences (SPEC 5.16, "Settings"). Every field optional; the app fills defaults. */
+/**
+ * User preferences (SPEC 5.16, "Settings"): the client's `lib/settings/schema.ts` shape plus the
+ * time of the last edit, which decides conflicts (milestone 6). Every field optional; the app
+ * fills defaults with `parseSettings`.
+ */
 export interface UserSettings {
   theme?: "light" | "dark" | "system";
   editorFontSize?: number;
-  tabWidth?: number;
-  keyBindings?: "default" | "vim";
-  reducedMotion?: boolean;
+  tabWidth?: 2 | 4;
+  keymap?: "default" | "vim";
+  reducedMotion?: "system" | "on" | "off";
   dailyGoalMinutes?: 10 | 20 | 40;
+  /** Milliseconds; the newer copy (device or account) wins as a whole. */
+  updatedAt?: number;
 }
 
 export const users = sqliteTable("users", {
@@ -88,6 +94,9 @@ export const COMPLETION_ITEM_TYPES = [
   "step",
   "task",
   "challenge",
+  // Milestone 6: the guest store's explain sections and spaced-review answers.
+  "section",
+  "review",
 ] as const;
 export type CompletionItemType = (typeof COMPLETION_ITEM_TYPES)[number];
 
@@ -119,6 +128,11 @@ export const savedCode = sqliteTable(
     /** Project slug, exercise id, challenge id or snippet id. */
     scopeId: text("scope_id").notNull(),
     files: text("files", { mode: "json" }).$type<Files>().notNull(),
+    /** Per-file change times (milestone 6), so merges keep the newest copy of each file. */
+    fileUpdatedAt: text("file_updated_at", { mode: "json" })
+      .$type<Record<string, number>>()
+      .notNull()
+      .default({}),
     /** Current step, for projects. */
     stepId: text("step_id"),
     /** Snippet name (playground). Not in the SPEC table; see DECISIONS.md. */
@@ -140,6 +154,12 @@ export const reviewCards = sqliteTable(
     box: integer("box").notNull().default(1),
     dueOn: text("due_on").notNull(),
     lastResult: text("last_result", { enum: ["correct", "wrong"] }),
+    /** `<track>/<lesson>` the card came from (milestone 6). */
+    lessonId: text("lesson_id").notNull().default(""),
+    kind: text("kind", { enum: ["quiz", "predict"] })
+      .notNull()
+      .default("quiz"),
+    lastReviewedAt: integer("last_reviewed_at", { mode: "timestamp_ms" }),
   },
   (t) => [
     primaryKey({ columns: [t.userId, t.cardId] }),
@@ -156,8 +176,36 @@ export const activityDays = sqliteTable(
     day: text("day").notNull(),
     minutes: integer("minutes").notNull().default(0),
     xp: integer("xp").notNull().default(0),
+    /** Completed tasks, exercises, quiz answers and review cards (a streak day needs one). */
+    items: integer("items").notNull().default(0),
+    /**
+     * Per-device counters (milestone 6): `{ [deviceId]: { minutes, xp, items } }`. The totals are
+     * their sum, so merging two copies takes the larger counter per device and never double
+     * counts (lib/progress/merge.ts).
+     */
+    sources: text("sources", { mode: "json" })
+      .$type<Record<string, { minutes: number; xp: number; items: number }>>()
+      .notNull()
+      .default({}),
   },
   (t) => [primaryKey({ columns: [t.userId, t.day] })],
+);
+
+/**
+ * "Show solution" before completion (milestone 6): the guest store's `reveal:` rows. A reveal
+ * halves the item's XP when it is completed later, possibly on another device.
+ */
+export const reveals = sqliteTable(
+  "reveals",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    itemType: text("item_type", { enum: COMPLETION_ITEM_TYPES }).notNull(),
+    itemId: text("item_id").notNull(),
+    revealedAt: integer("revealed_at", { mode: "timestamp_ms" }).notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.itemType, t.itemId] })],
 );
 
 export const achievements = sqliteTable(
@@ -195,4 +243,5 @@ export type SavedCode = typeof savedCode.$inferSelect;
 export type ReviewCard = typeof reviewCards.$inferSelect;
 export type ActivityDay = typeof activityDays.$inferSelect;
 export type Achievement = typeof achievements.$inferSelect;
+export type RevealRow = typeof reveals.$inferSelect;
 export type Certificate = typeof certificates.$inferSelect;

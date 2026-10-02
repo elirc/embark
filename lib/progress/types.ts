@@ -9,9 +9,11 @@
  * | --------------- | --------------- | ---------------------------------------------------- |
  * | Completion      | completions     | union; highest xp per (itemType, itemId)             |
  * | SavedCode       | saved_code      | per file, the newer of `fileUpdatedAt[file]` wins    |
- * | ActivityDay     | activity_days   | per day, the larger minutes and xp                   |
+ * | ActivityDay     | activity_days   | per day and device, the larger counters; totals sum  |
  * | StorageSnapshot | (none yet)      | localStorage shim contents per project storageKey    |
- * | Reveal          | completions.solution_revealed, for items not yet completed     |
+ * | Reveal          | reveals         | union; also ORed into completions.solution_revealed  |
+ * | ReviewCard      | review_cards    | the most recently answered copy (milestone 6)        |
+ * | Achievement     | achievements    | union; earliest earnedAt                             |
  *
  * Timestamps are integer milliseconds; days are local `YYYY-MM-DD` strings.
  */
@@ -59,11 +61,27 @@ export interface SavedCode {
   name?: string;
 }
 
+/** One device's counters for a day (milestone 6). */
+export interface ActivityCounts {
+  minutes: number;
+  xp: number;
+  /** Completed tasks, exercises, quiz answers, challenges and review cards. */
+  items: number;
+}
+
 export interface ActivityDay {
   /** Local calendar day, `YYYY-MM-DD`. */
   day: string;
+  /** Totals over every device (minutes capped at a day's 1,440). */
   minutes: number;
   xp: number;
+  /** Milestone 6: completions that count toward the streak (absent on milestone 4 rows). */
+  items?: number;
+  /**
+   * Milestone 6: per-device counters keyed by the device's local user id. Totals are their
+   * sum, so merging copies from two devices adds their work without counting a device twice.
+   */
+  sources?: Record<string, ActivityCounts>;
 }
 
 /** A "show solution" that happened before the item was completed (halves its XP later). */
@@ -73,12 +91,44 @@ export interface Reveal {
   revealedAt: number;
 }
 
-/** Everything in the guest store, for export and the milestone 6 merge. */
-export interface GuestSnapshot {
-  localUserId: string;
+/** A spaced-review card (SPEC 5.13): a quiz question or predict exercise from a lesson. */
+export type ReviewKind = "quiz" | "predict";
+
+export interface ReviewCard {
+  /** Quiz `<track>/<lesson>/<questionId>`, predict `<track>/<lesson>/<exerciseId>`. */
+  cardId: string;
+  /** `<track>/<lesson>`. */
+  lessonId: string;
+  kind: ReviewKind;
+  /** 1 to 5: due again after 1, 3, 7, 14 or 30 days. */
+  box: number;
+  /** Local day the card is due, `YYYY-MM-DD`. */
+  dueOn: string;
+  lastResult?: "correct" | "wrong";
+  lastReviewedAt?: number;
+}
+
+export interface EarnedAchievement {
+  achievementId: string;
+  earnedAt: number;
+}
+
+/**
+ * The rows that make up a learner's progress, on the device or on the server. Milestone 6
+ * merges two of these row by row (lib/progress/merge.ts).
+ */
+export interface ProgressData {
   completions: Completion[];
   savedCode: SavedCode[];
   activity: ActivityDay[];
   reveals: Reveal[];
+  reviewCards: ReviewCard[];
+  achievements: EarnedAchievement[];
+}
+
+/** Everything in the guest store, for export and the milestone 6 merge. */
+export interface GuestSnapshot extends ProgressData {
+  localUserId: string;
+  /** Device-only: localStorage shim contents per project (not synced). */
   storage: Record<string, Record<string, string>>;
 }

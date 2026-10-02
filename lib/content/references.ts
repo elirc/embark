@@ -171,8 +171,6 @@ export function checkReferences(content: Content, sources: SourceMap): ContentIs
 
   const tracks = new Set(content.tracks.map((t) => t.slug));
   const lessons = new Set(content.lessons.map((l) => `${l.track}/${l.slug}`));
-  const projects = new Set(content.projects.map((p) => p.slug));
-  const challenges = new Set(content.challenges.map((c) => c.id));
   const terms = new Set(content.glossary.map((t) => t.slug));
 
   for (const track of content.tracks) {
@@ -265,7 +263,30 @@ export function checkReferences(content: Content, sources: SourceMap): ContentIs
     }
   }
 
-  const routeExists = (href: string): boolean => {
+  const routeExists = internalRouteResolver(content);
+  for (const { kind, id, at, text } of collectMdx(content)) {
+    for (const match of text.matchAll(LINK_PATTERN)) {
+      const href = match[1] ?? match[2];
+      if (href && !routeExists(href))
+        error(kind, id, at, `internal link "${href}" does not resolve`);
+    }
+  }
+
+  return issues;
+}
+
+/**
+ * Does an internal link (`/lessons/first-steps/printing`, `/reference/variable`) point at a page
+ * that exists for this content? Shared by the MDX link check above and the inline-Markdown checks
+ * for hints and quiz explanations (lib/content/standards.ts).
+ */
+export function internalRouteResolver(content: Content): (href: string) => boolean {
+  const tracks = new Set(content.tracks.map((t) => t.slug));
+  const lessons = new Set(content.lessons.map((l) => `${l.track}/${l.slug}`));
+  const projects = new Set(content.projects.map((p) => p.slug));
+  const challenges = new Set(content.challenges.map((c) => c.id));
+  const terms = new Set(content.glossary.map((t) => t.slug));
+  return (href: string): boolean => {
     const clean = href.length > 1 ? href.replace(/\/$/, "") : href;
     if (STATIC_ROUTES.has(clean)) return true;
     const parts = clean.split("/").slice(1);
@@ -290,13 +311,4 @@ export function checkReferences(content: Content, sources: SourceMap): ContentIs
         return false;
     }
   };
-  for (const { kind, id, at, text } of collectMdx(content)) {
-    for (const match of text.matchAll(LINK_PATTERN)) {
-      const href = match[1] ?? match[2];
-      if (href && !routeExists(href))
-        error(kind, id, at, `internal link "${href}" does not resolve`);
-    }
-  }
-
-  return issues;
 }

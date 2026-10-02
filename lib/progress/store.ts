@@ -2,6 +2,12 @@
  * Reactive view of the guest store (zustand) for the lesson player and workspace. Writes go
  * through `lib/progress/local.ts` (IndexedDB) and then update this in-memory copy, so the UI
  * re-renders only from persisted state.
+ *
+ * Milestone 6: the same hooks serve guests and signed-in learners. For a signed-in learner the
+ * IndexedDB store is the account's cache: every write there is queued and synced by
+ * `lib/progress/sync.ts` (it listens to `subscribeLocalChanges`), so nothing here changes for the
+ * UI. When the sync engine replaces the cache (log-in merge, a pull from the server, log-out) it
+ * calls `reload()` so open pages show the new state.
  */
 import { create } from "zustand";
 import {
@@ -25,6 +31,8 @@ export interface ProgressState {
   load(): Promise<void>;
   complete(input: MarkCompleteInput): Promise<MarkCompleteResult>;
   reveal(type: ItemType, id: string): Promise<void>;
+  /** Re-read everything from the store (after a log-in merge, a pull or a log-out). */
+  reload(): Promise<void>;
 }
 
 let loading: Promise<void> | null = null;
@@ -63,6 +71,14 @@ export const useProgress = create<ProgressState>()((setState, getState) => ({
   async reveal(type, id) {
     await recordReveal(type, id);
     setState((s) => ({ reveals: { ...s.reveals, [itemKey(type, id)]: true } }));
+  },
+  async reload() {
+    const [completions, reveals] = await Promise.all([listCompletions(), listReveals()]);
+    setState({
+      loaded: true,
+      completions: Object.fromEntries(completions.map((c) => [itemKey(c.itemType, c.itemId), c])),
+      reveals: Object.fromEntries(reveals.map((r) => [itemKey(r.itemType, r.itemId), true])),
+    });
   },
 }));
 

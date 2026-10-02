@@ -68,6 +68,16 @@ frame-transport.ts                     CSP blocks all network                 in
   records everything and answers eval requests. The module stays alive after `done` until the
   host disposes the frame.
 
+## Step-through tracing (milestone 7, additive)
+
+`RunRequest.trace: true` records the run for the visualizer (`lib/tracer`,
+`components/visualizer`): `prepare.ts` passes `instrumentModule` to the linker as a
+line-preserving transform (applied before the loop guard), the executor installs the recorder
+(`lib/tracer/runtime.ts`, global `__hoist$tr`) and its event-loop patches, streams `trace`
+messages (batches of steps, heap versions and event-loop events; the last carries `final`)
+before `done`, and the host folds them into `RunResult.trace`. Uncaught errors end the
+recording with an error step. Untraced runs are unchanged.
+
 ## Message flow
 
 All messages carry `v: 1` and are typed in `types.ts`.
@@ -199,5 +209,4 @@ leak into the bundle: sandbox code may import only types from `types.ts`; shared
   reports an error. Serving the sandbox from a separate origin would remove it (milestone 12
   security review). Links and form submissions are intercepted.
 - Classic-script semantics in dom mode differ slightly (modules are strict and deferred).
-- `RunRequest.trace` is accepted and ignored until the visualizer (milestone 7).
 - `RunRequest.helpers` is informational: every `hoist/*` helper can be imported.

@@ -20,6 +20,8 @@ import type {
 } from "./types";
 import type { RunMode } from "@/lib/content/schemas";
 import type { EvalReply, RunHandlers, Sandbox } from "./index";
+import { appendBatch, emptyRecording } from "@/lib/tracer/recording";
+import type { TraceRecording } from "@/lib/tracer/types";
 
 /** A run was replaced by a newer `run()` or the sandbox was disposed before it finished. */
 /** Extra time for the sandbox's own `done` (sent before the deadline) to arrive. */
@@ -77,6 +79,8 @@ interface RunState {
   reject(error: Error): void;
   timer: unknown;
   started: number;
+  /** Milestone 7 (additive): `trace` batches received so far (runs with `trace: true`). */
+  trace?: TraceRecording;
 }
 
 let counter = 0;
@@ -100,6 +104,7 @@ export function createHostSandbox(mode: RunMode, deps: HostDeps): Sandbox & { re
     state.done = true;
     clearT(state.timer);
     if (mode === "canvas") result.canvasDescription = describeCanvas(result.helperCalls);
+    if (state.request.trace) result.trace = state.trace ?? emptyRecording();
     state.resolve(result);
   };
 
@@ -157,6 +162,10 @@ export function createHostSandbox(mode: RunMode, deps: HostDeps): Sandbox & { re
         return;
       case "storage":
         state.handlers.onStorage?.(message.storage);
+        return;
+      case "trace":
+        if (!state.done && state.request.trace)
+          state.trace = appendBatch(state.trace ?? emptyRecording(), message.batch);
         return;
       case "done":
         finish(state, message.result);

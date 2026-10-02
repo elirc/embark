@@ -27,6 +27,8 @@ export const GLOBALS = {
   bind: "__hoist$bind",
   dynamicImport: "__hoist$imp",
   helper: "__hoist$helper",
+  /** Milestone 7 (additive): the step-through recorder (`lib/tracer/runtime.ts`). */
+  trace: "__hoist$tr",
 } as const;
 
 export const LOOP_GUARD_MESSAGE =

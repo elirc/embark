@@ -7,6 +7,8 @@
  * - dom mode: cards are appended to the page body. canvas mode: to the overlay above the canvas.
  *   console mode: the call is only recorded.
  * - `render` returns the card element (or null in console mode). `clear()` removes every card.
+ * - The heading and values use `white-space: pre-wrap`, so leading spaces and line breaks in a
+ *   value show on the card (trimming has a visible effect). The recorded call is unchanged.
  */
 import { describeValue, helperEnv } from "./env";
 import { recorder } from "./record";
@@ -108,7 +110,7 @@ export function createCard(): CardApi {
       if (model.title !== undefined) {
         const h = doc.createElement("h2");
         h.textContent = model.title;
-        h.style.cssText = "margin:0 0 8px;font-size:18px;line-height:1.25";
+        h.style.cssText = "margin:0 0 8px;font-size:18px;line-height:1.25;white-space:pre-wrap";
         card.appendChild(h);
       }
       if (model.fields.length > 0) {
@@ -120,7 +122,7 @@ export function createCard(): CardApi {
           dt.style.cssText = "font-weight:600;color:#4a5468";
           const dd = doc.createElement("dd");
           dd.textContent = text;
-          dd.style.cssText = "margin:0;overflow-wrap:anywhere";
+          dd.style.cssText = "margin:0;overflow-wrap:anywhere;white-space:pre-wrap";
           dl.append(dt, dd);
         }
         card.appendChild(dl);

@@ -17,6 +17,9 @@ import type { Exercise, Files, Question, RunMode } from "@/lib/content/schemas";
 import { itemKey, useProgress, type ProgressState } from "@/lib/progress/store";
 import { XP } from "@/lib/progress/xp";
 import { useActivityMinutes } from "@/lib/progress/activity";
+import { localDay } from "@/lib/progress/local";
+import { addCardsForLesson } from "@/lib/progress/review";
+import { lessonCards } from "@/components/review/session";
 import { useReducedMotionAttribute } from "@/lib/settings/use-settings";
 import { useCheckSandboxes } from "@/lib/workspace/use-runner";
 import { QuizView } from "./QuizView";
@@ -115,9 +118,22 @@ export function LessonPlayer({ lesson, track, sections, quiz, next, project }: L
   // Complete the lesson once everything in it is done (idempotent in the store).
   useEffect(() => {
     if (loaded && lessonDone && !lessonCompletion) {
-      void complete({ itemType: "lesson", itemId: ref, xp: XP.lesson });
+      void complete({ itemType: "lesson", itemId: ref, xp: XP.lesson }).then(() =>
+        // Spaced review (SPEC 5.13, milestone 8): the quiz and predict exercises join the deck.
+        addCardsForLesson(
+          ref,
+          lessonCards(
+            ref,
+            quiz.map((q) => q.question.id),
+            sections.flatMap((s) =>
+              s.kind === "exercise" && s.exercise.type === "predict" ? [s.exercise.id] : [],
+            ),
+          ),
+          localDay(),
+        ),
+      );
     }
-  }, [loaded, lessonDone, lessonCompletion, complete, ref]);
+  }, [loaded, lessonDone, lessonCompletion, complete, ref, quiz, sections]);
 
   const goTo = (index: number) => {
     setChosen(index);

@@ -43,6 +43,7 @@ import {
   type Fixture,
   type RunMode,
 } from "@/lib/content/schemas";
+import { TraceBatchSchema, TraceRecordingSchema } from "@/lib/tracer/schema";
 
 export const PROTOCOL_VERSION = 1 as const;
 
@@ -301,6 +302,11 @@ export const RunResultSchema = z.object({
   truncated: z.boolean().optional(),
   /** Milestone 2 (additive): contents of the `localStorage` shim when the run finished. */
   storage: z.record(z.string(), z.string()).optional(),
+  /**
+   * Milestone 7 (additive): the step-through recording of a run with `trace: true`, assembled
+   * by the host from the sandbox's `trace` messages (lib/tracer/types.ts, DECISIONS.md "Milestone 7").
+   */
+  trace: TraceRecordingSchema.optional(),
 });
 export type RunResult = z.output<typeof RunResultSchema>;
 
@@ -481,6 +487,17 @@ export const DoneMessageSchema = z.object({
   runId: z.string(),
   result: RunResultSchema,
 });
+/**
+ * Milestone 7 (additive): a batch of step-through recording (steps, heap versions, event-loop
+ * log) from a run with `trace: true`. Sent while the program runs and once more, with
+ * `batch.final`, just before `done`. The host folds them into `RunResult.trace`.
+ */
+export const TraceMessageSchema = z.object({
+  v,
+  type: z.literal("trace"),
+  runId: z.string(),
+  batch: TraceBatchSchema,
+});
 
 export const SandboxToHostMessageSchema = z.discriminatedUnion("type", [
   ReadyMessageSchema,
@@ -493,6 +510,7 @@ export const SandboxToHostMessageSchema = z.discriminatedUnion("type", [
   EvalResultMessageSchema,
   DoneMessageSchema,
   StorageMessageSchema,
+  TraceMessageSchema,
 ]);
 export type SandboxToHostMessage = z.output<typeof SandboxToHostMessageSchema>;
 

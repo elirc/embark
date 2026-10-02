@@ -102,6 +102,16 @@ function displaySpecifier(target: string, kind: "module" | "helper", fromFile: s
 }
 
 /**
+ * Milestone 7 (additive): an extra line-preserving transform applied to every module before the
+ * loop guard (the step-through tracer's instrumentation, `lib/tracer/instrument.ts`).
+ */
+export type ModuleTransform = (ast: Program, editor: SourceEditor, file: string) => void;
+
+export interface LinkOptions {
+  transform?: ModuleTransform;
+}
+
+/**
  * Link `entries` (and everything they import) from `files`.
  * `entries` are source modules (a file, or an inline script of index.html); other modules are
  * loaded from `files` by path.
@@ -109,6 +119,7 @@ function displaySpecifier(target: string, kind: "module" | "helper", fromFile: s
 export function linkProgram(
   entries: SourceModule[],
   files: Record<string, string>,
+  options: LinkOptions = {},
 ): PreparedProgram {
   const errors: ProgramIssue[] = [];
   const parsed = new Map<string, ParsedModule>();
@@ -299,6 +310,7 @@ export function linkProgram(
     const m = parsed.get(id)!;
     const editor = new SourceEditor(m.code);
     if (entryIds.has(id)) editor.insert(0, bindingRegistration(id, topLevelBindings(m.ast)));
+    options.transform?.(m.ast, editor, m.file);
     addLoopGuards(m.ast, editor, m.file);
     const linkIds: { id: number; dep: Dependency }[] = [];
     for (const dep of m.deps) {

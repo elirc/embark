@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { PageStub } from "@/components/layout/PageStub";
+import { DashboardView } from "@/components/dashboard/DashboardView";
+import { getContentIndex } from "@/lib/progress/server-index";
 
 export const metadata: Metadata = {
   title: "Dashboard",
@@ -8,5 +9,13 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
-  return <PageStub title="Dashboard" milestone={6} />;
+  // The curriculum outline (titles, order, challenge difficulty) is baked in at build time;
+  // the learner's progress is read in the browser.
+  const index = getContentIndex();
+  return (
+    <div className="mx-auto max-w-6xl px-4 py-8 sm:py-12">
+      <h1 className="text-3xl font-bold sm:text-4xl">Dashboard</h1>
+      <DashboardView index={index} />
+    </div>
+  );
 }

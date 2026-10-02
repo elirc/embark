@@ -7,6 +7,7 @@
  */
 import "server-only";
 import { compileMDX } from "next-mdx-remote/rsc";
+import remarkGfm from "remark-gfm";
 import type { ReactElement, ReactNode } from "react";
 import type { GlossaryTerm } from "@/lib/content/schemas";
 import { mdxComponents, type TermInfo } from "./components";
@@ -28,7 +29,8 @@ async function compile(
     const { content } = await compileMDX({
       source,
       components: components as never,
-      options: { mdxOptions: { remarkPlugins: remarkPlugins as never } },
+      // GFM: pipe tables (cheat sheets, challenge statements), strikethrough, autolinks.
+      options: { mdxOptions: { remarkPlugins: [remarkGfm, ...remarkPlugins] as never } },
     });
     return content;
   } catch (error) {

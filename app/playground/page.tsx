@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { PageStub } from "@/components/layout/PageStub";
+import { Playground } from "@/components/playground/Playground";
 
 export const metadata: Metadata = {
   title: "Playground",
@@ -8,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
-  return <PageStub title="Playground" milestone={8} />;
+  return <Playground />;
 }

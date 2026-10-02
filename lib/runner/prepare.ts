@@ -2,10 +2,11 @@
  * Host-side preparation of a run: decide the entry modules for the mode, process index.html in
  * dom mode, and link everything (`linker.ts`).
  */
-import { linkProgram, type SourceModule } from "./linker";
+import { linkProgram, type LinkOptions, type SourceModule } from "./linker";
 import { processHtml } from "./html";
 import type { PreparedProgram, ProgramIssue } from "./program";
 import type { RunRequest } from "./types";
+import { instrumentModule } from "@/lib/tracer/instrument";
 
 export interface PreparedRun {
   program: PreparedProgram;
@@ -15,8 +16,14 @@ export interface PreparedRun {
 
 const isHtml = (path: string) => /\.html?$/i.test(path);
 
-export function prepareRun(request: Pick<RunRequest, "mode" | "files" | "entry">): PreparedRun {
+export function prepareRun(
+  request: Pick<RunRequest, "mode" | "files" | "entry"> & Pick<Partial<RunRequest>, "trace">,
+): PreparedRun {
   const { files, entry } = request;
+  // Milestone 7 (additive): traced runs are instrumented for the step-through visualizer.
+  const link: LinkOptions = request.trace
+    ? { transform: (ast, editor, file) => instrumentModule(ast, editor, file) }
+    : {};
   const issue = (message: string, file?: string, line?: number): ProgramIssue => ({
     kind: "syntax",
     name: "ImportError",
@@ -55,7 +62,7 @@ export function prepareRun(request: Pick<RunRequest, "mode" | "files" | "entry">
       seen.add(source.id);
       sources.push(source);
     }
-    const program = linkProgram(sources, files);
+    const program = linkProgram(sources, files, link);
     program.warnings.push(...warnings);
     return { program, html: page.html };
   }
@@ -68,7 +75,7 @@ export function prepareRun(request: Pick<RunRequest, "mode" | "files" | "entry">
       ),
     ]);
   }
-  const program = linkProgram([{ id: entry, file: entry, code: files[entry]! }], files);
+  const program = linkProgram([{ id: entry, file: entry, code: files[entry]! }], files, link);
   return {
     program,
     html: request.mode === "dom" ? "<!DOCTYPE html><html><body></body></html>" : undefined,

@@ -77,7 +77,12 @@ async function playLesson(
           });
         }
         if (section.example.visualize) {
-          await expect(page.getByTestId("visualize")).toHaveAttribute("href", /^\/playground#v1\./);
+          // Milestone 7: Visualize opens the step-through visualizer in a dialog.
+          await page.getByTestId("visualize").click();
+          const dialog = page.getByRole("dialog", { name: "Step through the code" });
+          await expect(dialog.getByTestId("visualizer")).toBeVisible({ timeout: 60_000 });
+          await page.keyboard.press("Escape");
+          await expect(dialog).toBeHidden();
         }
       }
     } else {

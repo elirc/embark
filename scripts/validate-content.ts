@@ -4,8 +4,11 @@
  * Validates everything under content/ (SPEC section 7, "Content validator"):
  *   1. layout: every track/lesson/project folder has its module; the static registry is current
  *   2. schemas: every module parses (lib/content/core.ts)
- *   3. references: slugs, prerequisites, glossary terms, internal links, custom checks resolve
- *   4. standards: per-lesson, per-project and per-track counts from SPEC section 6
+ *   3. references: slugs, prerequisites, glossary terms, internal links, custom checks resolve;
+ *      hints, quiz options, task text and check messages compile as inline Markdown with
+ *      working links; value paths and hoist/card predicate args are well formed
+ *   4. standards: per-lesson, per-project and per-track counts from SPEC section 6; glossary
+ *      coverage warnings (a lesson uses a term no lesson so far lists)
  *   5. execution: solutions pass, wrong examples fail, examples run, in headless Chromium through
  *      the /dev/check harness (lib/content/execution.ts, lib/content/playwright-host.ts)
  *
@@ -40,7 +43,12 @@ import {
 import { createPlaywrightHost } from "@/lib/content/playwright-host";
 import { checkReferences } from "@/lib/content/references";
 import { REGISTRY_FILE, syncRegistry } from "@/lib/content/registry-sync";
-import { checkStandards } from "@/lib/content/standards";
+import {
+  checkCheckDefinitions,
+  checkGlossaryCoverage,
+  checkInlineMarkdown,
+  checkStandards,
+} from "@/lib/content/standards";
 
 interface Options {
   root: string;
@@ -151,10 +159,13 @@ async function main(): Promise<number> {
 
   // 3. References
   issues.push(...checkReferences(content, sources));
+  issues.push(...checkInlineMarkdown(content, sources));
+  issues.push(...checkCheckDefinitions(content, sources));
 
   // 4. Standards
   if (!options.skipStandards) {
     issues.push(...checkStandards(content, sources, { strictTotals: options.strictTotals }));
+    issues.push(...checkGlossaryCoverage(content, sources));
   }
 
   // 5. Execution (items that failed their schema are already left out of `content`)

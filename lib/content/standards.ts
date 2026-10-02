@@ -7,9 +7,11 @@
  * - Curriculum totals (11 tracks, 91 lessons ...) apply only with `--strict-totals`, which the
  *   final milestone turns on.
  */
+import { parseValuePath } from "@/lib/checker/checks/value";
 import type { Content, ContentIssue, SourceMap } from "./core";
 import { sourceKey } from "./core";
-import type { Lesson, Project } from "./schemas";
+import { collectChecks, internalRouteResolver } from "./references";
+import type { Check, ContentKind, Lesson, Project, Question } from "./schemas";
 
 export const CURRICULUM_TOTALS = {
   tracks: 11,
@@ -231,6 +233,251 @@ export function checkStandards(
         });
       }
     }
+  }
+  return issues;
+}
+
+// ---------------------------------------------------------------------------
+// Authoring checks added after track 1 (DECISIONS.md, "Content tooling pass")
+// ---------------------------------------------------------------------------
+
+/** A short authored string that the player renders as inline Markdown (lib/mdx/inline.tsx). */
+export interface InlineText {
+  kind: ContentKind;
+  id: string;
+  at: string;
+  text: string;
+  /** Hints that look like code are shown as code blocks, not Markdown. */
+  hint?: boolean;
+}
+
+/** Same rule as `looksLikeCode` in lib/mdx/inline.tsx (a unit test keeps them in sync). */
+export function hintLooksLikeCode(text: string): boolean {
+  const t = text.trim();
+  if (/\[[^\]]+\]\([^)\s]+\)/.test(t)) return false;
+  if (t.includes("\n")) return true;
+  if (/;\s*$/.test(t)) return true;
+  return /^[\w$.]+\(.*\);?$/.test(t);
+}
+
+/** Every hint, task text, check message, and question option text and explanation. */
+export function collectInlineText(content: Content): InlineText[] {
+  const out: InlineText[] = [];
+  const question = (kind: ContentKind, id: string, at: string, q: Question) =>
+    q.options.forEach((o, oi) => {
+      out.push({ kind, id, at: `${at}.options.${oi}.text`, text: o.text });
+      out.push({ kind, id, at: `${at}.options.${oi}.explanation`, text: o.explanation });
+    });
+  const checks = (kind: ContentKind, id: string, at: string, list: readonly Check[]) =>
+    list.forEach((c, ci) =>
+      out.push({ kind, id, at: `${at}.checks.${ci}.message`, text: c.message }),
+    );
+  for (const lesson of content.lessons) {
+    const id = `${lesson.track}/${lesson.slug}`;
+    lesson.sections.forEach((s, si) => {
+      if (s.kind !== "exercise") return;
+      const at = `sections.${si}.exercise`;
+      const ex = s.exercise;
+      ex.hints.forEach((text, hi) =>
+        out.push({ kind: "lesson", id, at: `${at}.hints.${hi}`, text, hint: true }),
+      );
+      if (ex.type === "choice") question("lesson", id, `${at}.question`, ex.question);
+      if ("checks" in ex) checks("lesson", id, at, ex.checks);
+    });
+    lesson.quiz.forEach((q, qi) => question("lesson", id, `quiz.${qi}`, q));
+  }
+  for (const project of content.projects) {
+    project.steps.forEach((step, si) =>
+      step.tasks.forEach((task, ti) => {
+        const at = `steps.${si}.tasks.${ti}`;
+        out.push({ kind: "project", id: project.slug, at: `${at}.text`, text: task.text });
+        task.hints.forEach((text, hi) =>
+          out.push({
+            kind: "project",
+            id: project.slug,
+            at: `${at}.hints.${hi}`,
+            text,
+            hint: true,
+          }),
+        );
+        checks("project", project.slug, at, task.checks);
+      }),
+    );
+  }
+  return out;
+}
+
+/**
+ * Compile hints, task text, check messages and question options with the player's inline
+ * Markdown grammar (`code`, **bold**, *emphasis*, [text](href); lib/mdx/inline.tsx) and check:
+ * - every internal link (`/…`) resolves to a page, like links in MDX prose;
+ * - every link is internal or http(s) (anything else renders as plain text);
+ * - no link is broken by a space between `]` and `(`, or by a missing `)`;
+ * - every code span is closed (a lone backtick is shown literally).
+ * Hints that look like code are shown as code blocks and are skipped.
+ */
+export function checkInlineMarkdown(content: Content, sources: SourceMap): ContentIssue[] {
+  const issues: ContentIssue[] = [];
+  const exists = internalRouteResolver(content);
+  for (const item of collectInlineText(content)) {
+    if (item.hint && hintLooksLikeCode(item.text)) continue;
+    const file = sources.get(sourceKey(item.kind, item.id)) ?? `${item.kind}:${item.id}`;
+    const report = (message: string) =>
+      issues.push({ file, at: item.at, message, severity: "error" });
+    const prose = item.text.replace(/(`+)[\s\S]*?\1/g, " ");
+    if (prose.includes("`")) {
+      report("has a backtick without its partner, so the code span is shown as plain text");
+    }
+    for (const m of prose.matchAll(/\[([^\]]+)\]\(([^)\s]+)\)/g)) {
+      const href = m[2]!;
+      if (href.startsWith("/")) {
+        if (!exists(href.replace(/[?#].*$/, ""))) {
+          report(`internal link "${href}" does not resolve`);
+        }
+      } else if (!/^https?:\/\//.test(href)) {
+        report(
+          `link "${href}" renders as plain text: internal links start with "/" (e.g. /reference/variable)`,
+        );
+      }
+    }
+    if (/\]\s+\(\//.test(prose)) report('a space between "]" and "(" breaks a link');
+    if (/\]\(\/[^)\s]*(?:\s|$)/.test(prose.replace(/\]\(\/[^)\s]*\)/g, ""))) {
+      report('a link is missing its closing ")"');
+    }
+  }
+  return issues;
+}
+
+/**
+ * Checks whose arguments can be verified without running anything: `value` and `noHardcode`
+ * names must be valid paths (lib/checker/checks/value.ts), and the hoist/card predicates need
+ * `helper: "hoist/card"` and well-formed args.
+ */
+export function checkCheckDefinitions(content: Content, sources: SourceMap): ContentIssue[] {
+  const issues: ContentIssue[] = [];
+  for (const { kind, id, at, check } of collectChecks(content)) {
+    const file = sources.get(sourceKey(kind, id)) ?? `${kind}:${id}`;
+    const report = (message: string) => issues.push({ file, at, message, severity: "error" });
+    if ((check.type === "value" || check.type === "noHardcode") && !parseValuePath(check.name)) {
+      report(
+        `"${check.name}" is not a valid value path (use name, name.prop, name[0] or name["key"])`,
+      );
+    }
+    if (check.type !== "helperCalls" || !check.predicate?.startsWith("card")) continue;
+    if (check.helper !== "hoist/card") {
+      report(`predicate "${check.predicate}" reads hoist/card calls; set helper: "hoist/card"`);
+    }
+    const args = check.args ?? [];
+    if (check.predicate === "cardShows") {
+      const [fields, options] = args;
+      if (typeof fields !== "object" || fields === null || Array.isArray(fields)) {
+        report("cardShows needs args [{ field: value, ... }] (and optionally { any: true })");
+      } else if (
+        options !== undefined &&
+        (typeof options !== "object" || options === null || Array.isArray(options))
+      ) {
+        report("the second argument of cardShows must be an options object such as { any: true }");
+      }
+    } else if (check.predicate === "cardFieldMatches") {
+      const [field, pattern, flags] = args;
+      let valid = typeof field === "string" && typeof pattern === "string";
+      try {
+        if (valid) new RegExp(pattern as string, typeof flags === "string" ? flags : "");
+      } catch {
+        valid = false;
+      }
+      if (!valid) report('cardFieldMatches needs args ["field", "regular expression", flags?]');
+    } else if (check.predicate === "cardRendered") {
+      if (args[0] !== undefined && (typeof args[0] !== "number" || args[0] < 1)) {
+        report("cardRendered takes an optional minimum count of 1 or more");
+      }
+    }
+  }
+  return issues;
+}
+
+/** Titles that are ordinary English words when they are not code (`let`, `length`, `const`). */
+const LOWERCASE_CODE = /^[a-z]+$/;
+
+/** Built-in objects whose names are also everyday words ("Math" vs "maths"). */
+const CODE_TITLES = new Set(["Math", "JSON", "Date", "Promise", "Map", "Set", "Object", "Array"]);
+
+/** A glossary title as it appears in prose: "Remainder (%)" -> "Remainder". */
+const titleWords = (title: string) => title.replace(/\s*\([^)]*\)\s*/g, " ").trim();
+
+const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/**
+ * Is the glossary title mentioned in this MDX? Word titles ("Variable", "Function call") match
+ * plain prose in any case, plurals included. Code-like titles match exactly: lowercase ones
+ * (`let`, `length`) only inside inline code, the others (`console.log`, `NaN`, `SyntaxError`)
+ * in code or prose. Fenced code, link targets and JSX tags are ignored.
+ */
+export function mentionsTerm(mdx: string, title: string): boolean {
+  const base = titleWords(title);
+  if (base === "") return false;
+  const withoutFences = mdx.replace(/```[\s\S]*?```/g, " ");
+  const codeSpans = [...withoutFences.matchAll(/(`+)([\s\S]*?)\1/g)].map((m) => m[2]!);
+  const prose = withoutFences
+    .replace(/(`+)[\s\S]*?\1/g, " ")
+    .replace(/\]\([^)]*\)/g, "]")
+    .replace(/<[^>]+>/g, " ");
+  const codeLike =
+    !/\s/.test(base) &&
+    (/[.(]/.test(base) ||
+      /.[A-Z]/.test(base) ||
+      LOWERCASE_CODE.test(base) ||
+      CODE_TITLES.has(base));
+  if (codeLike) {
+    const token = new RegExp(`(^|[^\\w$.])${escapeRegExp(base)}(?![\\w$])`);
+    if (codeSpans.some((c) => token.test(c))) return true;
+    return !LOWERCASE_CODE.test(base) && token.test(prose);
+  }
+  const word = new RegExp(
+    `(^|[^\\p{L}\\p{N}])${escapeRegExp(base)}(?:s|es)?(?![\\p{L}\\p{N}])`,
+    "iu",
+  );
+  return word.test(prose);
+}
+
+/**
+ * Warnings, never errors: a lesson whose prose (explain sections and exercise prompts) uses a
+ * glossary term's title when neither its own `glossary` list nor an earlier lesson's list (in
+ * track order) includes the term. The player only links listed terms, so the learner would
+ * meet the word without its definition. Fix by listing the term, or ignore the warning when the
+ * word is used in its everyday sense.
+ */
+export function checkGlossaryCoverage(content: Content, sources: SourceMap): ContentIssue[] {
+  const issues: ContentIssue[] = [];
+  const ordered: Lesson[] = [];
+  for (const track of [...content.tracks].sort((a, b) => a.order - b.order)) {
+    for (const slug of track.lessons) {
+      const lesson = content.lessons.find((l) => l.track === track.slug && l.slug === slug);
+      if (lesson) ordered.push(lesson);
+    }
+  }
+  for (const lesson of content.lessons) if (!ordered.includes(lesson)) ordered.push(lesson);
+
+  const introduced = new Set<string>();
+  for (const lesson of ordered) {
+    const id = `${lesson.track}/${lesson.slug}`;
+    const file = sources.get(sourceKey("lesson", id)) ?? id;
+    const own = new Set(lesson.glossary);
+    const prose = lesson.sections
+      .map((s) => (s.kind === "explain" ? s.body : s.exercise.prompt))
+      .join("\n\n");
+    for (const term of content.glossary) {
+      if (own.has(term.slug) || introduced.has(term.slug)) continue;
+      if (mentionsTerm(prose, term.title)) {
+        issues.push({
+          file,
+          at: "glossary",
+          message: `the prose mentions "${titleWords(term.title)}" (glossary term "${term.slug}"), but neither this lesson's glossary list nor an earlier lesson's includes it`,
+          severity: "warning",
+        });
+      }
+    }
+    lesson.glossary.forEach((slug) => introduced.add(slug));
   }
   return issues;
 }

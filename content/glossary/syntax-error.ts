@@ -4,7 +4,7 @@ export default defineTerm({
   slug: "syntax-error",
   title: "SyntaxError",
   definition:
-    "An error that means the code breaks the [syntax](/reference/syntax) rules, so the engine cannot read it. It is found before anything runs, so nothing is printed. Typical messages are `Unexpected token` and `Unterminated string constant`.",
+    "An error that means the code breaks the [syntax](/reference/syntax) rules, so the engine cannot read it. It is found before anything runs, so nothing is printed. Typical messages are `Unexpected token` and `missing ) after argument list`.",
   example: {
     files: {
       "main.js":

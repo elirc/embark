@@ -885,3 +885,628 @@ Written first, while milestone 2 was in progress, then reconciled with what it s
 - `lib/settings/use-settings.ts` and `lib/progress/{store,activity}.ts` sit next to the owned files.
 - The `?` shortcut list is bound in the workspace only; the lesson player has no steps to move
   between, and its editor shortcuts work as in the workspace.
+
+## Milestone 5c: landing page, skill map, track pages, catalogue, project overview
+
+### Landing page
+
+- **Tutorial tasks build on one file.** Task 1 starts from code that already draws a 60 px
+  line, so the first edit visibly changes the canvas. Each later task starts from the previous
+  reference solution. Checks are `helperCalls` only: an exact `move(100)` sequence;
+  `countOf move >= 4` plus `drawsClosedShape [4]`; `color` then `move` and `width` then
+  `move` in order. No new predicates were needed, and `lib/checker` belongs to another
+  workstream.
+- The tutorial records no XP or completions. It is a taster, not curriculum. Its place (tasks
+  passed and code) is in `localStorage["hoist-landing-tutorial"]` behind try/catch.
+- The editor mounts after that read (an effect, with a skeleton for one frame), because the
+  editor reads `files` only when a file first opens.
+- "Start your first project" goes to `firstProject(content)`: tracks by `order`, projects in
+  track order. Today that is `constellation-map`. Featured projects are the first project of
+  each track, then curriculum order, up to three; with two projects the grid shows two.
+- Unit tests run the tutorial code in the Node `vm` test sandbox (real execution, recorded pen
+  calls), not only in FakeSandbox. FakeSandbox pins the feedback wording.
+
+### Progress reads (for milestone 6)
+
+- `components/tracks/use-progress.ts` (`useProgressLookup`) calls `useProgress().load()` and
+  builds a `ProgressLookup` from `completions`. All rings, ticks, catalogue status and Continue
+  targets go through it, so an account-aware `useProgress` updates them all.
+- Statuses: lesson done = `lesson:<track>/<lesson>`; started = any `exercise` or `quiz` under
+  `<track>/<lesson>/` or `section` under `<track>/<lesson>#`. Project done = `project:<slug>`;
+  started = any `task:<slug>/…`. Challenge done = `challenge:<id>`.
+- The overview also reads `loadCode("project", slug)` for `stepId`. Next step: the saved step,
+  or the step after it when it is a practice step whose tasks all pass. With no saved step, it
+  is the first unfinished practice step if any task is done, else step 1. There is none when
+  the project is complete. The button reads "Continue" when saved code or any task exists.
+- `lib/content/queries.ts` is pure and never imports the store, so the key format stays
+  private to `lib/progress`.
+
+### Track pages and skill map
+
+- One path per track: lessons in order, each project right after its last prerequisite lesson
+  in the track, so constellation-map follows lesson 2 and recipe-card follows lesson 6. A
+  project with no prerequisite in the track goes after the lessons. Challenges are listed
+  separately, easy, then medium, then hard (no `order` field exists).
+- Continue goes to the first item not done; started items count as not done. When nothing is
+  done, or everything is done, it goes to the first item. The label is "Start: …" until
+  anything is started.
+- Challenge time estimates are fixed by difficulty (10, 15 and 25 minutes), because challenges
+  carry no `minutes`. Track totals add lessons, projects and those estimates.
+- Rings use `--hoist-success` on `--hoist-border`: success meets 3:1 for graphics, and the
+  light accent would not.
+
+### Placement quiz
+
+- One or two questions per track 1 to 10 (two each for tracks 1 and 2). The recommendation is
+  the first track with a missed question. "I'm not sure yet" and an unanswered question both
+  count as a miss. A perfect score recommends track 10 and says every track is open. Lucky
+  answers after the first miss do not count.
+- Only track 1 is published. A recommendation for an unpublished track keeps its planned name,
+  adds "That track is not published yet, so begin with <nearest earlier published track>", and
+  links there.
+- The quiz uses native radio inputs in a `fieldset` (arrow keys, focus moved to each question's
+  heading), not Radix. Results are stored as `{track, correct, total, at, missId}`.
+
+### Catalogue and overview
+
+- **Access badges render only when `isBillingEnabled()`** ("Free" or "Pro"). When billing is
+  off, everything is open, so no badge is shown, including "Free". Pages read the flag on the
+  server and pass `billing` to components. Static pages read it at build time.
+- Filters are client-side native selects (track, concept, status), not reflected in the URL.
+- The overview preview runs the solution files when scrolled within 200 px of the viewport,
+  with `animate: !reducedMotion` and a `preview:<slug>` storage key, so it never touches the
+  learner's project shim. Replay uses the pen's replay, or re-runs when motion is reduced or
+  the project is not a canvas project.
+- OG image: `next/og` `ImageResponse`, 1200x630, light tokens. Fonts are Space Grotesk 700 and
+  IBM Plex Sans 400, read from the `@fontsource` packages' `.woff` files, because satori cannot
+  read woff2. If a file is missing, it falls back to the built-in font with a server warning.
+  `generateStaticParams` prerenders one per project. The `og:image` tag comes from the file
+  convention; the page adds `openGraph` (article, section, tags) and a large Twitter card.
+
+### For milestone 11
+
+- `lib/access/flags.ts`: `isBillingEnabled(env = process.env)`, exact `"true"` only. Usage:
+  `app/page.tsx` (featured cards), `app/projects/page.tsx`, `app/projects/[project]/page.tsx`
+  and `app/tracks/[track]/page.tsx`, all through `components/catalogue/AccessBadge.tsx`. The
+  lock screen and entitlement are not built.
+
+## Content tooling pass (after track 1)
+
+Fixes for what the track 1 authors reported (M3, M5a, M5b notes above), without changing what
+existing content means.
+
+### Syntax errors in the browser's words
+
+- The host still parses with acorn (line, column, and nothing runs). When acorn rejects a `.js`
+  file, the sandbox (`Executor.engineSyntaxMessage`, `lib/runner/sandbox/executor.ts`) imports
+  the learner's file as a blob module prefixed with `import "hoist-syntax-probe";` and reports
+  the engine's `SyntaxError` message instead of acorn's. The engine parses a whole module before
+  resolving its imports, so the parse error wins; if the code parses after all, the unresolvable
+  bare specifier stops it before anything evaluates. Line and column stay acorn's. Falls back to
+  acorn's wording on a non-SyntaxError, after 1.5 s, for HTML inline scripts, and for files that
+  start with `#!`. No protocol change: the source comes from `request.files`.
+- Verified in Chromium: `console.log("a" b)` -> "missing ) after argument list", an open quote
+  -> "Invalid or unexpected token", `const x = ;` -> "Unexpected token ';'", two values side by
+  side -> "Unexpected identifier 'y'", an unclosed block -> "Unexpected end of input" (console
+  and dom modes). The Node test sandbox keeps acorn's wording.
+- **Lesson text adjusted** (quoted strings only): `first-steps/reading-errors` (the
+  `slices-each` prompt now quotes `SyntaxError: missing ) after argument list`; the
+  `packing-list` comments say `Invalid or unexpected token`; section 2 says "Chrome says things
+  like `missing ) after argument list` or `Invalid or unexpected token`") and
+  `glossary/syntax-error.ts` (`Unterminated string constant` -> `missing ) after argument list`).
+  The M5a note about "the runner's own parser" wording is superseded.
+- `explain-error.ts`: patterns accept acorn's wordings too ("'return' outside of function",
+  "Unsyntactic break", "Argument name clash", "Assigning to rvalue", "The keyword 'let' is
+  reserved", "Unexpected keyword", "Cannot use keyword 'await' outside an async function",
+  "Unexpected character", "Unterminated comment", "Identifier directly after number") and more
+  engine wordings ("Unexpected EOF", "missing ] after element list", "illegal character").
+  Patterns may read the highlighted source line: V8's catch-all "Invalid or unexpected token"
+  becomes curly quotes, an unclosed comment, a name starting with a digit, or (default) an
+  unclosed quote; "Unexpected reserved word" on a line with `await` is the async explanation.
+  Three new pattern ids: `curly-quotes`, `unterminated-comment`, `number-before-name`.
+
+### "Did you mean"
+
+- Names come from the AST of every learner file (variables, functions, classes, parameters,
+  imports, catch parameters), plus object keys, class members and assigned properties; a file
+  that does not parse falls back to the old regular expressions. The kind of an obvious
+  initialiser is recorded (`const name = "Ada"` is a string, `[...]` an array, `new Map()` a
+  Map, `a * b` a number).
+- `x.y is not a function`: well-known globals (`console`, `Math`, `JSON`, `Object`, `Array`,
+  `Number`, `String`, `Promise`, `Date`, `localStorage`, `document`) offer only their own
+  members; other targets offer members for their kind when known, otherwise the learner's
+  properties plus string, array, number, Map and object methods. Console methods are never
+  offered for other values (the reported `word()` -> "`warn`" bug). A plain call of a known
+  value (`word()` where `word` is text) is explained as "holds text (a string), not a function".
+- `Cannot read properties of undefined (reading 'y')` (V8, Firefox and Safari wordings): the
+  undefined expression comes from the message or the highlighted line; when it is a property
+  (`recipe.titel`) that the learner never wrote, the closest written property is suggested.
+- Matching is case-insensitive Levenshtein with adjacent swaps counted as one edit (`lgo` ->
+  `log`), at most 2 (1 for names of three letters or fewer).
+
+### Output hints
+
+- `closenessHint` no longer says "the punctuation differs" when only line breaks differ: "the
+  text matches but the line breaks differ: expected 3 lines, found 1". It now separates
+  blank lines, indentation, missing lines at the end or start and extra lines before or after
+  the expected ones; punctuation is compared line by line. Expected line counts are the only
+  part of the expected output it mentions (as before).
+
+### `value` paths
+
+- `name` grammar: `name ( .ident | .digits | [digits] | ["text"] | ['text'] )*`. Strings have
+  `.length` and `[i]`, arrays `.length` and `[i]`, Maps and Sets `.size`, objects any own key,
+  functions `.name`. Refs and cycles are followed across objects, arrays, Maps and Sets. A path
+  that stops early says where ("`count` is 5, which has no `.length`"); an unparsable path is a
+  validator error. `noHardcode` shares the lookup. No method calls in paths, by design.
+
+### hoist/card
+
+- Predicates `cardShows [fields, { any }?]` (last render, partial deep-equal, 1e-9 number
+  tolerance, "(text, not a number)" and "(check the spaces at the start and end)" notes),
+  `cardFieldMatches [field, pattern, flags?]` (against the text the card shows, using the
+  helper's own `textFor`) and `cardRendered [min?]`. This replaces the M5b workaround of one
+  whole-card `helperCalls` sequence per step; existing content was left as it is.
+- Card heading and values use `white-space: pre-wrap`, so leading spaces and `\n` show. Trailing
+  spaces still hang invisibly (CSS), which the docs say. Recorded calls are unchanged.
+
+### Validator
+
+- `checkInlineMarkdown` (lib/content/standards.ts, run with the reference pass): hints, task
+  text, check messages and quiz/choice options are parsed with the player's inline Markdown
+  grammar (`lib/mdx/inline.tsx`), not MDX: these strings are never compiled as MDX, and MDX
+  would reject harmless text such as `a < b` or `{`. Code-like hints (the hint panel's
+  `looksLikeCode`, mirrored as `hintLooksLikeCode` and kept in sync by a test) are skipped.
+  Errors: unresolved internal links, links that are neither `/…` nor `http(s)` (they render as
+  plain text), `] (` and unclosed `(`, unpaired backticks. The route rules moved into
+  `internalRouteResolver` in `lib/content/references.ts` (exported, same rules) so MDX links
+  and inline links agree.
+- `checkCheckDefinitions`: `value`/`noHardcode` paths parse; card predicates have
+  `helper: "hoist/card"` and well-formed args.
+- `checkGlossaryCoverage` (standards pass, warnings only): prose (explain bodies and exercise
+  prompts) that uses a glossary title when neither the lesson's list nor an earlier lesson's
+  list (track order) has the term. Word titles match case-insensitively with plurals; lowercase
+  code titles (`let`, `length`) only inside inline code; other code titles (`console.log`,
+  `NaN`, `SyntaxError`, `Math`) exactly. Track 1 currently has 13 such warnings, several of them
+  everyday uses ("type the value", "the number of"); they are left for the content owners.
+- Fixture trees: `hint-link-dangling`, `option-link-relative`, `glossary-unlisted`.
+
+### Read-only ranges (finding, `lib/editor` not changed)
+
+- `readOnlyField` maps spans through the learner's edits, so a locked range moves while they
+  type. But `CodeEditor.syncEffects` dispatches `setReadOnlyLines` with the authored line
+  numbers whenever the view is created, the active file changes, or a setting, the read-only
+  flag or the label changes, and a reload builds states from saved files with the authored
+  numbers too. After a learner adds lines above a locked footer and switches files, changes a
+  setting or reloads, the lock lands on the wrong lines (and project Format compares authored
+  line numbers as well). So only headers can be locked; content/README.md says so. A fix would
+  keep the mapped spans per file across `syncEffects` (re-applying authored lines only when the
+  step changes) and store them with the saved files.
+
+## Milestone 8: Challenges, playground, spaced review, reference, search
+
+### Challenges
+
+- **Daily pick**: `sortedIds[hash("hoist-daily:" + YYYY-MM-DD) mod n]`, hash = FNV-1a 32-bit
+  followed by murmur3's `fmix32` (plain FNV leaves consecutive dates too close). Sorting makes
+  the pick independent of load order; the learner's local date comes from
+  `useSyncExternalStore` (null on the server, so the daily card is a skeleton until hydration).
+  Adding challenges reshuffles future picks, which is acceptable.
+- **Status**: solved = a `challenge` completion; in progress = a saved-code row for the
+  challenge (the solver saves only after an edit); not started otherwise.
+- **Filters live in the URL query** through a tiny `useSyncExternalStore` over
+  `location.search` (`lib/challenges/url-query.ts`), so filtered lists can be linked (track pages
+  can link `/challenges?track=<slug>`), survive reloads and need no setState-in-effect.
+- **Run tests vs Submit**: Run calls `runChallenge` with `hiddenTests: []`; Submit runs all.
+  Until solved, hidden tests show counts only, plus the first failing hidden test's _authored_
+  label as a hint ("A hidden test failed: no words at all."), never its input. Unlabelled hidden
+  tests get a generic edge-case nudge. After solving, hidden labels are listed.
+- **XP** is `XP.challenge[difficulty]` through `useProgress.complete` (idempotent: a second
+  submit awards nothing). The solution appears only after solving (SPEC 5.9), and on every
+  later visit; there is no reveal-before-solving for challenges.
+- **Visualize** gets the learner's code plus `console.log(<fn>(<first example args>))`, so the
+  tracer has something to step through.
+
+### Playground
+
+- **Modes** shown as Console / Page / Canvas (runner `console` / `dom` / `canvas`). Switching
+  mode keeps every file and adds the files the new mode needs (blank `index.html` linking
+  `style.css` and `main.js`). Entry: `DEFAULT_ENTRY[mode]`, else the first `.html` / `.js`.
+- **Mock data**: the fetch template keeps its fixtures in a `fixtures.json` file (an array of
+  `FixtureSchema`), parsed on every run, because the share payload (`{ mode, files, helpers }`,
+  lib/share, milestone 4) has no fixtures field. Invalid JSON or schema errors are shown as a
+  sentence and the run proceeds with no fixtures. The runner ignores files nothing imports.
+- **What opens**: a `#v1.…` fragment, else the device's working copy (`localStorage`
+  `hoist-playground-draft`, try/catch), else the blank template. After the first edit of a
+  shared program the fragment is removed (`replaceState`) so a reload keeps the edits instead of
+  reopening the link. Share builds a fresh link from the current files and shows it in a
+  read-only field as well as copying it (clipboard can be denied).
+- **Snippets** are saved code rows with scope `snippet` and a `name`, so milestone 6's merge and
+  sync carry them like other code. The mode is not a column, so it rides along as a reserved
+  file `.playground.json` (`{"mode":"canvas"}`), never shown as a tab. Saving writes the device
+  copy first (the dialog closes at once), then `PUT /api/code/snippet/<id>` with
+  `{ files, name }` and a 10 s timeout; 401 (guest), 404/405 or a network error simply mean
+  "on this device". Opening prefers the device copy, then `GET`. Delete removes the device copy
+  and sends `DELETE` best-effort. The list reads the device (no list endpoint exists).
+
+### Spaced review
+
+- `lib/progress/review.ts` is milestone 6's. Milestone 8 briefly created a stand-in with the
+  agreed signatures while it was missing; milestone 6's implementation replaced it before any
+  milestone 8 code depended on details beyond the contract.
+- **Cards join the deck** in `LessonPlayer`'s lesson-completion effect, right after the lesson
+  completion is stored (quiz questions first, then predict exercises; `lessonCards()` in
+  `components/review/session.ts`). Lessons completed before milestone 8 add no cards.
+- **The page renders every possible card on the server** (quiz prompts and predict prompts as
+  MDX) and the client picks the due ones; cards whose content no longer exists are skipped,
+  not deleted.
+- **Predict cards** reuse the lesson's grading (`runExercise` with a predict submission) but not
+  `PredictExercise`, which records lesson progress (a right answer in review must not raise the
+  lesson exercise's XP). Each answer goes to `answerCard`, which awards 2 XP per answered card
+  (right or wrong) and streak credit; the summary shows answered × 2.
+- **`?today=YYYY-MM-DD`** overrides the date on /review in development builds and when
+  `HOIST_DEV_HARNESS=1` (the server page passes `allowTodayOverride`; production ignores the
+  parameter). It only changes which cards are due and the scheduling base; XP and activity still
+  land on the real day. The e2e test uses it to make tomorrow's cards due.
+
+### Reference
+
+- `/reference/[term]` resolves a glossary slug first, then a cheat sheet slug
+  (`dynamicParams = false`, so anything else is a 404). A clash would hide the sheet; none
+  exists, and the validator is the place to forbid it later.
+- **Related terms** are terms that share a teaching lesson, most shared first, at most six.
+- **Print stylesheet** (appended to `app/globals.css`): hides `body > header`, `body > footer`,
+  the skip link and `[data-print-hide]`; resets the colour tokens to a light palette on white
+  under `:root:not(#hoist-print)` (an id selector outranks both dark-theme blocks without
+  touching the token blocks the contrast test parses); `[data-print-root]` pages print in one
+  column without breaks inside code, tables and list items or after headings.
+
+### Search
+
+- Index fields `title`, `keywords` (concepts, headings, difficulty, track title, slug words) and
+  `text` (summary, statement, pitch, definition, headings); boosts title 4, keywords 2; prefix
+  search; fuzzy 0.2 only for terms longer than 4 characters ("let" must not match "net");
+  `combineWith: "AND"`; a tokenizer that splits on hyphens and punctuation so
+  "template-literal", "console.log" and "template literal" meet.
+- Only `type`, `title`, `excerpt`, `meta`, `href` are stored. The index is fetched from
+  `/search-index.json` on the first open and cached for the page; a failed load can be retried.
+- The palette is a WAI-ARIA combobox: focus stays in the input, the active option is
+  `aria-activedescendant`, options sit in labelled groups. Enter on a recent search fills the
+  query instead of navigating. A query is stored as recent only when a result is opened.
+- `build:search` also runs in `predev` and `pretest:e2e` so development servers and e2e runs
+  have an index (the file is git-ignored).
+
+### Shared files touched (targeted edits)
+
+- `package.json`: `remark-gfm` dependency; `build:search` in `predev` and `pretest:e2e`.
+- `lib/mdx/render.tsx` (adds `remarkGfm` before the glossary plugin) and
+  `lib/mdx/components.tsx` (table, th, td). Needed because the cheat sheet and challenge
+  statements use pipe tables, which rendered as raw text.
+- `components/lessons/LessonPlayer.tsx`: the completion effect also calls `addCardsForLesson`.
+- `tests/e2e/routes.spec.ts`: `/challenges/sample-challenge` (now a 404 by design) became
+  `/challenges/shout`, and `/reference/first-steps` was added.
+- `app/globals.css`: print block appended.
+
+## Milestone 6: Progress and accounts
+
+### Sessions and passwords
+
+- **Server-side sessions.** A random 256-bit token (base64url) lives only in the `hoist_session`
+  cookie (httpOnly, SameSite=Lax, Path=/, Secure when `NODE_ENV=production`; Chrome accepts
+  Secure cookies on `http://localhost`, so `next start` still works locally). The `sessions` row
+  is keyed by the token's SHA-256. Sessions last 30 days and slide: a request in the second half
+  of a session's life extends it to 30 days from that request and re-sends the cookie (every
+  authenticated route handler does this through `withSession`). Expired rows are deleted when
+  seen and when the same user logs in again.
+- **Ending sessions.** Changing the password ends every session of the user and gives the
+  current device a fresh one; a password reset and deleting the account end all of them.
+- **Constant time.** Session and reset tokens are looked up by the SHA-256 of the presented
+  value, so the secret is never compared character by character with attacker input (timing
+  only reveals hash prefixes, which are useless without a preimage). `safeEqual`
+  (`timingSafeEqual`) is available for any future direct comparison. Unknown emails at log-in
+  still run an argon2 verification against a dummy hash, so log-in time does not reveal
+  whether an account exists.
+- **argon2id** with OWASP's baseline (19 MiB, 2 passes, 1 lane) through `argon2`.
+- **Password rules.** At least 10 and at most 200 characters, not on the bundled list
+  (`lib/auth/common-passwords.ts`, about 630 entries compared case-insensitively, plus "one
+  character repeated"), not the email, its local part or the display name. Passwords are never
+  trimmed, logged or returned.
+- **Sign-up reveals taken emails** (409 `email_taken`): unavoidable for a useful sign-up form
+  and accepted; the password-reset request never reveals anything (always 200, same body).
+
+### Request checks
+
+- **CSRF**: every POST/PUT/PATCH/DELETE route requires an `Origin` header whose scheme and host
+  equal the site's (`HOIST_PUBLIC_URL` when set, else the request's own scheme + Host). A
+  missing or `null` Origin is refused (403 `forbidden_origin`); every current browser sends
+  Origin on these methods. Together with SameSite=Lax this blocks cross-site form posts and
+  fetches.
+- **Rate limiting**: an in-memory token bucket per (route, client IP) in `lib/auth/rate-limit.ts`.
+  Rules: log-in 10 then one per 30 s; sign-up 5 then one per 2 min; reset request 5 then one
+  per 5 min; reset confirm, password change and account deletion 10 then one per 30 s. Empty
+  bucket: 429 `rate_limited` with `Retry-After`. **Multi-instance limit**: buckets live in one
+  process's memory, so N instances allow N times the rate and a restart forgets them; a
+  multi-instance deployment needs a shared store (Redis or the database) behind the same
+  `RateLimiter` interface. The client IP is the first `X-Forwarded-For` entry, then
+  `X-Real-IP`; a deployment must sit behind a proxy that overwrites these headers, otherwise
+  clients choose their own bucket. End-to-end tests rely on this to give each browser context
+  its own bucket.
+- **Errors** are always `{ error: { code, message, fields? } }`; codes: `bad_request`,
+  `validation`, `unauthorized`, `forbidden_origin`, `rate_limited`, `not_found`, `email_taken`,
+  `invalid_credentials`, `weak_password`, `invalid_token`, `payload_too_large`. Bodies are read
+  as text with a size cap (16 KiB, 4 MiB for code, 8 MiB for sync) before JSON parsing.
+- **Redirects**: `?redirect=` must be a same-origin relative path (`/x`, not `//x`, `/\x`,
+  control characters or an absolute URL) and never `/login` or `/signup`; otherwise
+  `/dashboard`.
+
+### Password reset and mail
+
+- `POST /api/auth/reset-request` creates a token (SHA-256 stored, one hour, single use) and
+  sends `${origin}/login/reset?token=…` through `getMailer()`. The origin is
+  `HOIST_PUBLIC_URL` when set; **production must set it**, or the link would follow the
+  request's Host header (host-header poisoning).
+- `ConsoleMailer` prints the message in development and test. Production uses `NullMailer`
+  (logs that a message was dropped, never the link) unless `HOIST_MAILER=console`; a real
+  provider implements `Mailer` and is installed with `setMailer`.
+- The Playwright `webServer` output is not readable from tests (and a reused server's never
+  is), so development keeps the last message per recipient in memory and
+  `GET /api/dev/outbox?to=` returns it. It is a 404 in production unless
+  `HOIST_DEV_HARNESS=1`, like the `/dev/*` harnesses. **Never set `HOIST_DEV_HARNESS=1` on a
+  public deployment**: the outbox would hand out reset links.
+- Reset confirm checks the new password before using up the token, then marks every other
+  unused token of the user as used.
+
+### Data model (additive migration `drizzle/0001_progress_sync.sql`)
+
+- `review_cards` + `lesson_id`, `kind`, `last_reviewed_at`; `saved_code` + `file_updated_at`
+  (JSON per-file times); `activity_days` + `items` (completions that count for the streak) and
+  `sources` (per-device counters, JSON); new table `reveals` (M4's guest `reveal:` rows, which a
+  completion on another device must still see). `completions.item_type` also allows `section`
+  and `review` (TypeScript enum only; SQLite has no CHECK). `users.settings` holds the
+  `lib/settings` shape plus `updatedAt`.
+- Guest store keys added: `meta:owner` (account id the data belongs to), `review:<cardId>`,
+  `achievement:<id>`. The sync queue is a separate IndexedDB database, `hoist-sync`/`queue`.
+
+### Merge rules (`lib/progress/merge.ts`)
+
+The same function merges a guest snapshot into an account, every sync batch on the server and a
+device's pull. It is commutative, associative and idempotent (property tests over 300 seeded
+random snapshots), so retries, replays and the order devices sync in never change the result.
+
+- Completions: union; highest XP; `solutionRevealed` = OR of both copies and of any reveal row
+  for the item (M4's `reveal:` rows folded in); earliest `completedAt`.
+- Reveals: union, earliest time.
+- Saved code: per file, the newer `fileUpdatedAt` (a file without one uses the row's
+  `updatedAt`); ties go to the longer text, then the lexicographically greater text. Files are
+  never deleted by a merge. `stepId` and `name` come from the copy with the newer `updatedAt`
+  (ties: the greater value). The "newer copy even if it has none" rule is what keeps it
+  associative (the property test caught the first version, which fell back to the older
+  copy's value). `PUT /api/code` treats a missing `stepId`/`name` as "unchanged".
+- Activity: "summed per day, capped" and idempotent at once needs per-device counters: each row
+  keeps `sources[deviceId] = { minutes, xp, items }`; a merge takes the larger counter per
+  device and the totals are the sums (minutes capped at 1,440 a day). The device id is the
+  guest store's local user id. A row from before milestone 6 counts as one device, `_`, or
+  as this device when the device itself reads it.
+- Review cards: **deviation from the brief** ("keep the higher box with later due date"): the
+  copy answered most recently (`lastReviewedAt`) wins; only copies answered at the same time
+  (or never) compare by higher box, then later due day. With "higher box wins", a wrong
+  answer (box 1) on one device would be undone by an older box 4 on the server, and pulls
+  during a pending upload would resurrect it.
+- Achievements: union, earliest `earnedAt`.
+
+### Sync protocol
+
+- Events are state-based, not deltas: a completion, a reveal, a whole saved-code row with
+  per-file times, a delete with its time (drops the row unless it was saved again later), a
+  device's absolute counters for a day, a whole review card, an achievement, the settings
+  with their edit time. Applying one twice, or out of order, changes nothing, so the queue
+  needs no server-side table of processed ids; event ids exist so the client deletes exactly
+  what the server acknowledged. Before sending, a batch drops events superseded by a later one
+  for the same key (activity per day and device, code per row, settings).
+- Client (`lib/progress/sync.ts`): the IndexedDB store stays what the UI reads, for guests and
+  signed-in learners alike, so M4's hooks are unchanged. `subscribeLocalChanges` (new in
+  `local.ts`) announces every write that changed something; while signed in each becomes a
+  queued event, flushed one second after the last change (batches of 200, in order), on
+  `online`, and with `keepalive` when the tab is hidden. Failures back off from 1 s to 60 s;
+  a 400 drops the batch (it can never succeed); a 401 stops sync.
+- **Log-in / sign-up / page load while signed in** (`signInMerge`): a guest store (no owner) is
+  sent as a snapshot; the same account's store sends only its queue; another account's
+  leftovers are wiped first, never merged. The server's merged state is merged once more with
+  whatever the device wrote meanwhile and replaces the device rows. Changes made while the
+  request is out are queued by a temporary listener.
+- **Read gate**: on a signed-in page load the header boots the account and pulls; reads from
+  the store wait for that (at most 4 s) so a page never shows, and then autosaves over, code
+  older than the account's. Guests are released after one IndexedDB read.
+- **Log-out and deletion** clear the device copy (progress, code, shim storage, queue, owner
+  and the device id), so the next person starts as a fresh guest. A guest page load that finds
+  an owner but no session does the same. Settings stay on the device.
+- **Server trust of local days** (SPEC 5.15): an activity event's day must be within one day
+  of the UTC day of the event's own time, and that time no more than 10 minutes in the future;
+  snapshot days may not be later than tomorrow (UTC). Other rows are dropped. The client's
+  clock is otherwise trusted: it can only flatter its own streak.
+
+### Streaks, levels, goals, achievements
+
+- **Streak day**: at least one new completion of a task, exercise, quiz answer, challenge,
+  review card, lesson or project on the learner's local day (`ActivityDay.items > 0`; M4 rows
+  without `items` count when they earned XP). Explain sections and minutes alone do not count.
+- **Freezes** are derived, not stored: walking the counted days, every 7th day of a running
+  streak earns one (max 2); a missed day before today uses one (the streak survives without
+  growing) or resets the streak; today never breaks it. Every device and the server compute
+  the same streak from the same days, so there is no streak state to sync.
+- **Level curve**: level n needs `50·n·(n−1)` XP in total (100, 300, 600, 1,000 ... each level
+  100 XP more than the last); `levelFor(xp)` returns level and progress. Table in
+  `lib/progress/levels.ts`.
+- **Daily goal** uses M4's active minutes unchanged.
+- **Achievements**: 25 pure predicates over the progress rows and a content index (tracks,
+  lessons, projects, challenge difficulty). Evaluated by the dashboard (recorded locally,
+  synced) and by the server on every sync (returned as `earned`). "Used a hint 10 times without
+  revealing" is not included: hint use is not recorded anywhere; "Clean sheet" and "Built it
+  yourself" use reveals instead. No time-of-day achievements.
+- **Review XP**: every answer, right or wrong, is a `review` completion `<cardId>@<day>` worth
+  2 XP (a card is due at most once a day), which also counts the day for the streak.
+
+### Settings sync
+
+- Whole-object "newer edit wins". The device keeps the time of its last edit in
+  `localStorage["hoist-settings-updated-at"]` (set by any `writeSettings` or theme change while
+  the sync engine listens); the account keeps `users.settings.updatedAt`. On log-in the device
+  sends its settings and time; the server keeps the newer copy and returns it; the device
+  applies it when it is newer than its own edit. Later edits sync as `settings` events. A
+  device that never edited (time 0) always takes the account's settings; a new account takes
+  the guest device's.
+
+### Certificates
+
+- Issued after each sync for every track (non-draft, at least one item) whose lessons and
+  projects are all complete; one per (user, track). Public id: 10 characters of lower-case
+  RFC 4648 base32 from `crypto.randomBytes` (50 bits). `GET /api/certificates/[id]` returns
+  `{ id, displayName, trackTitle, issuedAt }` or 404; ids that do not match the format are 404
+  before any query.
+
+### UI
+
+- `/dashboard` and `/settings` are static pages; the curriculum outline (titles, order,
+  challenge difficulty) is passed as a prop from the server, and progress is read in the
+  browser, for guests and users alike.
+- The header's account area (`components/auth/AuthLinks.tsx`) is invisible (not removed) until
+  the session is known, so a signed-in learner never sees "Log in" flash; it also boots sync.
+- Server errors are shown next to their fields when they name one, otherwise above the form.
+- Auth forms expose `data-hydrated` so end-to-end tests never type before React attaches.
+
+### Deviations and notes
+
+- Review-card merge rule (above).
+- `lib/progress/review.ts` replaced M8's stand-in with the same signatures.
+- `tests/unit/progress-local-store.test.ts` (M4): the activity row assertion now expects the
+  milestone 6 fields (`items`, `sources`).
+- Header: only the auth region of `SiteHeader.tsx` and `MobileMenu.tsx` changed (now
+  `AuthLinks` / `MobileAuthLinks`); `playwright.config.ts` gained `webServer.env.HOIST_DB_PATH`
+  (`data/e2e.db`), which only applies when Playwright starts the server itself.
+- The localStorage shim contents (`storage:` rows) stay on the device; they are not synced.
+
+## Milestone 7: Step-through visualizer
+
+### Instrumentation (`lib/tracer/instrument.ts`)
+
+- **Splice, never regenerate**, like the loop guard: acorn finds the positions, short snippets
+  without newlines are inserted through the runner's `SourceEditor`, so line numbers are the
+  learner's and error columns still map back. Instrumentation is a `LinkOptions.transform` that
+  the linker runs before the loop guard, only when `RunRequest.trace` is true.
+- **One step per statement**, inserted as `__hoist$tr.s(F,line,col);` before each statement
+  (function declarations, imports and bare blocks excluded). Statements in non-list positions
+  (`if (x) y();`, loop bodies) get braces. Loop bodies also get a step at the loop's own line on
+  every iteration, so the loop variable's new value shows before the body runs. No step is put
+  between a label and its loop.
+- **Scopes as live getter frames.** Each module, function call and block that declares
+  `let`/`const`/`class`/`function` names (plus `for (let …)` heads and `catch` parameters)
+  creates a frame object holding `[()=>a, ()=>b]` getters and a pointer to the frame variable of
+  its _lexical_ parent. Reading the getters at each step gives current values; a binding in its
+  temporal dead zone throws and is left out until declared. Because parents are lexical, a
+  closure's captured variables appear under the function that created them (the counter's
+  `count` under `makeCounter`), as SPEC 5.11 asks. Imports from `hoist/*` are not listed.
+- **Call stack** from function bodies wrapped as
+  `const F=T.fn(...);try{T.c(F,names,getters); BODY ;T.e(F)}finally{T.x(F)}`: `fn` pushes, `c`
+  records the "call" step (after parameters are bound), `return x` becomes
+  `return T.r(F,line, x)` (the "return" step with its value), `e` marks falling off the end and
+  `x` records that implicit return and pops (also when an exception leaves). The getters are
+  created inside the `try` so they see the body's block-scoped names. Concise arrows become
+  blocks that `return` through the recorder. Wrapping a body in `try` would make
+  `function g(){} var g` (or two declarations of one function) a syntax error, so such functions
+  are instrumented without `try`; the recorder then repairs the stack at the next step (an
+  activation found lower in the stack pops everything above it).
+- Anonymous callbacks are named after their receiver ("then callback", "setTimeout callback",
+  "forEach callback"); methods are `Class.method`, constructors `Class (constructor)`.
+- Known differences in traced runs only: `Function.prototype.toString` shows instrumented
+  source; lexical declarations directly in `switch` cases are not listed (no frame is created
+  there). Program output, values and errors are unchanged (33-snippet equivalence test).
+
+### Async approach (event loop view)
+
+- **`await` is instrumented, promises are patched.** `await x` becomes
+  `T.ar(F, await T.aw(F,line, x))`: `aw` schedules "rest of f() after await" as a microtask,
+  pops the frame and ends the running continuation; `ar` starts the continuation on an empty
+  stack. Instrumenting is more robust than wrapping `Promise`: `await` on a native promise never
+  calls `then`, and replacing the global `Promise` would change `await`'s timing (it checks the
+  intrinsic constructor). `yield` uses `yd`/`yr` (pop, then push back onto the caller's stack).
+- Inside the sandbox (traced runs only) `setTimeout`/`setInterval`/`clear*`, `queueMicrotask`,
+  `Promise.prototype.then` (so `catch`), `finally`, `Promise.resolve` and `Promise.reject` are
+  wrapped. Callbacks are wrapped in functions that log start/end and call through; missing
+  `then` handlers become the identity/thrower functions the specification defines, so behaviour
+  is unchanged. Calls are logged only when the learner's code made them: the executor parses the
+  stack (the first module frame must be a learner module) and also returns the call-site line,
+  so the runtime's and the helpers' own promise plumbing never appears.
+- **Enqueue timing.** A reaction is enqueued when its promise is known to settle: at once for
+  `Promise.resolve`/`reject` results and other settled promises, and for promises returned by
+  `then` when the callback before them returns a non-thenable (checked through property
+  descriptors, never calling a getter). The settling of promises the tracer cannot observe
+  (async function results, `fetch`, `new Promise`) is unknown: those reactions show as "waiting
+  for its promise" and are enqueued as they start. A timer is enqueued when it fires; the view
+  lists 0 ms timers as "ready" in the task queue and longer ones as counting down, in due order.
+- **"Call stack empty" ticks** are steps too (`event: "idle"`), recorded when a task or microtask
+  ends with nothing on the stack, so the replay can stop between tasks and the log can say what
+  the event loop does next (run the next microtask, move on to the task queue, or nothing left).
+  A synchronous program ends with one idle step showing the final globals.
+- The visualizer records with `fakeClock: true`: timers fire instantly in the same order, so
+  async examples record in a moment.
+
+### Heap identity and size caps
+
+- Objects get ids from a `WeakMap<object, id>` that lives for the run, so one object keeps one
+  id at every step (two variables, same id, two arrows to one box). After each step the heap
+  reachable from that step's variables (and return value) is walked breadth first, and an object
+  gets a new **version** only when its shallow contents changed (JSON signature). The memory
+  view asks for `heapAt(step)`, the latest version per id; `mutatedAtStep` is that version's
+  step, so a mutated box pulses once.
+- Nothing runs learner code while recording: properties are read through descriptors (getters
+  are shown as "getter"), maps and sets through built-ins captured before the program ran.
+- Caps: 2,000 steps (then `capped: true`, a notice, and every hook only passes values through),
+  strings 120 characters, 40 items or entries per object, 60 variables per scope, 120 heap
+  objects walked per step, 40,000 heap versions, 40 call-stack frames per step (innermost kept,
+  the rest counted), 6,000 event-loop events; batches of 200 steps. Full scopes are stored per
+  step (they are small: the lexical chain, not every frame); the heap is stored as diffs.
+- An uncaught error records a final "throw" step on the error's line (the executor reports it
+  to the recorder) and stops recording; the recording's `error` says where.
+
+### Protocol (additive, `lib/runner`)
+
+- `GLOBALS.trace = "__hoist$tr"`; `LinkOptions.transform` on `linkProgram`; `prepareRun` accepts
+  `trace`.
+- Sandbox to host message `trace { runId, batch: { steps, heap, tasks, loop, final? } }`,
+  validated by `TraceBatchSchema` (`lib/tracer/schema.ts`). The last batch carries `final` and
+  is posted before `done`. `RunResult.trace?: TraceRecording` is added by the host (also on
+  timeouts, with `complete: false`).
+- Executor: `installTracer` when `request.trace`, `tracer.error()` from `addError`,
+  `tracer.finish()` before `done`, and `learnerCaller()` (stack-based call-site lookup).
+
+### Visualizer UI
+
+- **Current line** reuses the error-line decoration with `kind: "trace"` (additive in
+  `lib/editor/error-line.ts`, `CodeEditor`, `theme.ts`): a neutral tint with an accent bar and a
+  "▶" marker. An accent-tinted background failed axe contrast for accent-hued syntax colours in
+  dark mode. The error step uses the real error style (the only red). Trace highlights scroll
+  only inside the editor, never the page, because playback moves them several times a second.
+- Layout: controls, a one-line description of the step, then code and console on the left and
+  variables, call stack and tabs (Memory, Event loop) on the right; one column below `lg`
+  (everything stacks at 360 px). The event-loop tab is shown (and selected) only when the
+  recording has async work.
+- Changed values get a static accent mark plus "(changed)" for screen readers; the flash and the
+  box pulse last `--hoist-duration-base` (180 ms, SPEC 8) and are off under reduced motion. The
+  keyframes live in a React-hoisted `<style>` owned by the component.
+- Keyboard handling sits on the visualizer group and leaves the code editor, selects, tabs and
+  the slider their own arrow keys; Space on a button activates the button. The dialog moves
+  focus into the visualizer (so the keys work at once) and back to the opener on close.
+- Live region: announced 300 ms after a manual move; while playing, at most every 3 s.
+- `VisualizeButton` snapshots the files when clicked (the learner's edited example).
+- **Landing demo**: the real compact visualizer on the loop example, recorded only when it
+  scrolls into view (no sandbox during page load); static code is rendered until then.
+
+### Deviations from the brief
+
+- `tests/e2e/lesson-mouse.spec.ts` (milestone 4) asserted the old Visualize link to the
+  playground; it now opens and closes the visualizer dialog instead.
+- `lib/editor/{error-line.ts,CodeEditor.tsx,theme.ts}` gained the additive `kind: "trace"`
+  option (outside the owned folders, as "reuse the error-line decoration API generically"
+  implies).
+- The executor's `learnerCaller` treats non-`blob:` frames as runtime frames (the runtime is one
+  bundle in the browser; in unit tests its files are separate).

@@ -284,3 +284,71 @@
 :root[data-reduced-motion="on"] .hoist-pass {
   animation: none;
 }
+
+/*
+ * Print (milestone 8): cheat sheets and other printable pages. The site chrome (header, footer,
+ * skip link) and anything marked `data-print-hide` disappear; the page prints in the light
+ * palette on white, in one column, without splitting code blocks, tables or a heading from the
+ * text after it. `:not(#hoist-print)` only raises specificity above the dark-theme blocks.
+ */
+@media print {
+  :root:not(#hoist-print) {
+    color-scheme: light;
+    --hoist-background: #ffffff;
+    --hoist-surface: #ffffff;
+    --hoist-foreground: #000000;
+    --hoist-muted: #3d4654;
+    --hoist-accent-text: #6b4600;
+    --hoist-border: #b9b2a6;
+    --hoist-syntax-keyword: #6b4600;
+    --hoist-syntax-string: #145c3e;
+    --hoist-syntax-number: #234a80;
+    --hoist-syntax-comment: #3d4654;
+    --hoist-syntax-function: #55308a;
+    --hoist-syntax-variable: #000000;
+    --hoist-syntax-operator: #333d4a;
+    --hoist-syntax-punctuation: #3d4654;
+  }
+
+  body > header,
+  body > footer,
+  body > a[href="#main"],
+  [data-print-hide] {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff;
+    color: #000000;
+  }
+
+  [data-print-root] {
+    max-width: none !important;
+    padding: 0 !important;
+    columns: 1 !important;
+  }
+
+  [data-print-root] h1,
+  [data-print-root] h2,
+  [data-print-root] h3 {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  [data-print-root] pre,
+  [data-print-root] table,
+  [data-print-root] figure,
+  [data-print-root] li {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  [data-print-root] a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  @page {
+    margin: 16mm 14mm;
+  }
+}

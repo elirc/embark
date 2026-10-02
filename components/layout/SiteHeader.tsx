@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { buttonClasses } from "@/components/ui/Button";
+import { AuthLinks } from "@/components/auth/AuthLinks";
 import { MobileMenu } from "./MobileMenu";
 import { NavLinks } from "./NavLinks";
 import { SearchButton } from "./SearchButton";
@@ -37,12 +37,7 @@ export function SiteHeader() {
           <SearchButton />
           <ThemeToggle />
           <div className="hidden items-center gap-2 lg:flex">
-            <Link href="/login" className={buttonClasses("ghost", "sm")}>
-              Log in
-            </Link>
-            <Link href="/signup" className={buttonClasses("primary", "sm")}>
-              Sign up
-            </Link>
+            <AuthLinks />
           </div>
           <MobileMenu />
         </div>

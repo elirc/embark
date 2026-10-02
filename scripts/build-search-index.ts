@@ -1,19 +1,37 @@
 /**
- * Builds the MiniSearch index served at /search-index.json (SPEC 5.14).
+ * Builds the MiniSearch index served at /search-index.json (SPEC 5.14) from every lesson,
+ * project, challenge, glossary term and cheat sheet (lib/search/build.ts). Runs before
+ * `next dev` and `next build`, and as `npm run build:search`.
  *
- * TODO(M8): fill `docs` from content (lessons, projects, challenges, glossary, cheat sheets)
- * through `buildContent`. Until then this writes a valid, empty index so the client can load it.
+ * Content errors are reported but do not stop the index: the validator owns content
+ * correctness, and a partial index is better than a broken dev server.
  */
 import fs from "node:fs";
 import path from "node:path";
-import MiniSearch from "minisearch";
-import { SEARCH_INDEX_PATH, SEARCH_OPTIONS, type SearchDoc } from "@/lib/search/options";
+import { buildContent } from "@/lib/content/core";
+import { registry } from "@/lib/content/registry.generated";
+import { buildSearchDocs, buildSearchIndex } from "@/lib/search/build";
+import { SEARCH_INDEX_PATH } from "@/lib/search/options";
 
-const docs: SearchDoc[] = [];
-const index = new MiniSearch<SearchDoc>(SEARCH_OPTIONS);
-index.addAll(docs);
+const { content, issues } = buildContent(registry, path.join(process.cwd(), "content"));
+const errors = issues.filter((i) => i.severity === "error");
+if (errors.length > 0) {
+  console.warn(
+    `search index: ${errors.length} content error(s) left some items out (run npm run validate:content)`,
+  );
+}
 
+const docs = buildSearchDocs(content);
+const json = buildSearchIndex(docs);
 const target = path.join(process.cwd(), SEARCH_INDEX_PATH);
 fs.mkdirSync(path.dirname(target), { recursive: true });
-fs.writeFileSync(target, JSON.stringify(index));
-console.log(`search index: ${docs.length} document(s) -> ${SEARCH_INDEX_PATH}`);
+fs.writeFileSync(target, json);
+const counts = docs.reduce<Record<string, number>>((acc, d) => {
+  acc[d.type] = (acc[d.type] ?? 0) + 1;
+  return acc;
+}, {});
+console.log(
+  `search index: ${docs.length} document(s) (${Object.entries(counts)
+    .map(([t, n]) => `${n} ${t}`)
+    .join(", ")}), ${(json.length / 1024).toFixed(1)} KiB -> ${SEARCH_INDEX_PATH}`,
+);

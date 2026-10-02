@@ -19,5 +19,9 @@ export default defineConfig({
     url: baseURL,
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,
+    env: {
+      // Milestone 6: accounts created by end-to-end tests go to a separate database file.
+      HOIST_DB_PATH: process.env.HOIST_DB_PATH ?? "data/e2e.db",
+    },
   },
 });

@@ -54,7 +54,7 @@ export default defineLesson({
         id: "slices-each",
         type: "fix",
         prompt:
-          "This program should share 12 slices between 4 guests and print `Guests: 4` and then `Slices each: 3`. It prints nothing, and the console shows `SyntaxError: Unexpected token` on line 4. Read the message, find the bug and fix it.",
+          "This program should share 12 slices between 4 guests and print `Guests: 4` and then `Slices each: 3`. It prints nothing, and the console shows `SyntaxError: missing ) after argument list` on line 4. Read the message, find the bug and fix it.",
         mode: "console",
         starter: {
           "main.js":
@@ -94,11 +94,11 @@ export default defineLesson({
         mode: "console",
         starter: {
           "main.js":
-            '// Was: SyntaxError: Unterminated string constant\nconsole.log("Packing list{{quote}});\n// Was: ReferenceError: Console is not defined\n{{name}}.log("Tent");\n// Was: TypeError: Assignment to constant variable.\n{{keyword}} items = 1;\nitems = 2;\nconsole.log("Items:", items);\n',
+            '// Was: SyntaxError: Invalid or unexpected token\nconsole.log("Packing list{{quote}});\n// Was: ReferenceError: Console is not defined\n{{name}}.log("Tent");\n// Was: TypeError: Assignment to constant variable.\n{{keyword}} items = 1;\nitems = 2;\nconsole.log("Items:", items);\n',
         },
         solution: {
           "main.js":
-            '// Was: SyntaxError: Unterminated string constant\nconsole.log("Packing list");\n// Was: ReferenceError: Console is not defined\nconsole.log("Tent");\n// Was: TypeError: Assignment to constant variable.\nlet items = 1;\nitems = 2;\nconsole.log("Items:", items);\n',
+            '// Was: SyntaxError: Invalid or unexpected token\nconsole.log("Packing list");\n// Was: ReferenceError: Console is not defined\nconsole.log("Tent");\n// Was: TypeError: Assignment to constant variable.\nlet items = 1;\nitems = 2;\nconsole.log("Items:", items);\n',
         },
         blanks: [
           { id: "quote", answer: '"' },
@@ -107,7 +107,7 @@ export default defineLesson({
         ],
         wrongExample: {
           "main.js":
-            '// Was: SyntaxError: Unterminated string constant\nconsole.log("Packing list");\n// Was: ReferenceError: Console is not defined\nconsole.log("Tent");\n// Was: TypeError: Assignment to constant variable.\nconst items = 1;\nitems = 2;\nconsole.log("Items:", items);\n',
+            '// Was: SyntaxError: Invalid or unexpected token\nconsole.log("Packing list");\n// Was: ReferenceError: Console is not defined\nconsole.log("Tent");\n// Was: TypeError: Assignment to constant variable.\nconst items = 1;\nitems = 2;\nconsole.log("Items:", items);\n',
         },
         checks: [
           {

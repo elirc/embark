@@ -72,7 +72,11 @@ describe("guest progress store (IndexedDB)", () => {
     await markComplete({ itemType: "lesson", itemId: "t/l", xp: XP.lesson });
     await recordActivity({ minutes: 3 });
     await recordActivity({ minutes: 2, xp: 5 });
-    expect(await getActivity()).toEqual({ day: localDay(), minutes: 5, xp: 55 });
+    // Milestone 6: rows also count streak items and keep per-device counters.
+    expect(await getActivity()).toMatchObject({ day: localDay(), minutes: 5, xp: 55, items: 1 });
+    expect((await getActivity())!.sources).toEqual({
+      [await getLocalUserId()]: { minutes: 5, xp: 55, items: 1 },
+    });
     await recordActivity({ day: "2026-01-01", minutes: 1 });
     expect((await listActivity()).map((d) => d.day)).toEqual(["2026-01-01", localDay()]);
     expect(localDay(new Date(2026, 0, 5, 23, 59))).toBe("2026-01-05");

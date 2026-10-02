@@ -87,6 +87,20 @@ export const hoistEditorTheme = EditorView.theme({
     fontWeight: "700",
     cursor: "default",
   },
+  // Milestone 7 (additive): the visualizer's current line (not an error: accent, never red).
+  // A neutral tint keeps every syntax colour at AA contrast; the accent bar marks the line.
+  ".cm-hoist-trace-line": {
+    backgroundColor: `color-mix(in srgb, ${v("foreground")} 9%, transparent)`,
+    boxShadow: `inset 4px 0 0 ${v("accent")}`,
+  },
+  ".cm-hoist-trace-marker": {
+    display: "inline-block",
+    width: "14px",
+    textAlign: "center",
+    color: v("accent-text"),
+    fontSize: "10px",
+    cursor: "default",
+  },
   ".cm-panels": { backgroundColor: v("surface"), color: v("foreground") },
   ".cm-tooltip": {
     backgroundColor: v("surface"),

@@ -73,8 +73,12 @@ export interface CodeEditorProps {
   readOnlyLines?: Record<string, ReadOnlyLines[]>;
   /** Make the whole editor read-only. */
   readOnly?: boolean;
-  /** Highlight a line with an error (cleared by the next edit). */
-  errorLine?: { file: string; line: number; message: string } | null;
+  /**
+   * Highlight a line with an error (cleared by the next edit). Milestone 7 (additive):
+   * `kind: "trace"` marks the visualizer's current line instead (accent colour, scrolls only
+   * inside the editor).
+   */
+  errorLine?: { file: string; line: number; message: string; kind?: "error" | "trace" } | null;
   handleRef?: MutableRefObject<CodeEditorHandle | null>;
   /** Register `window.__hoistEditor` (development builds only). */
   testHook?: boolean;
@@ -216,12 +220,19 @@ export default function CodeEditor({
   }, [prefs.fontSize, prefs.tabWidth, prefs.vim, readOnly, label, readOnlyKey]);
 
   // Error line.
-  const errorKey = errorLine ? `${errorLine.file}:${errorLine.line}:${errorLine.message}` : "";
+  const errorKey = errorLine
+    ? `${errorLine.file}:${errorLine.line}:${errorLine.message}:${errorLine.kind ?? "error"}`
+    : "";
   useEffect(() => {
     const view = viewRef.current;
     if (!view) return;
     if (errorLine && errorLine.file === activeRef.current) {
-      highlightErrorLine(view, { line: errorLine.line, message: errorLine.message });
+      const kind = errorLine.kind ?? "error";
+      highlightErrorLine(
+        view,
+        { line: errorLine.line, message: errorLine.message, kind },
+        { scroll: kind === "trace" ? "editor" : "view" },
+      );
     } else {
       highlightErrorLine(view, null);
     }

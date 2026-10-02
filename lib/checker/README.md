@@ -36,7 +36,7 @@ runTask(sandbox, request, checks)
 | type          | file                     | what it looks at                                                        |
 | ------------- | ------------------------ | ----------------------------------------------------------------------- |
 | `output`      | `checks/output.ts`       | console text (equals / contains / matches, whitespace, case)            |
-| `value`       | `checks/value.ts`        | a top-level binding or export (dotted paths allowed)                    |
+| `value`       | `checks/value.ts`        | a top-level binding or export, or a path into it (see `value` paths)    |
 | `call`        | `checks/call.ts`         | the return value or thrown error of a learner function                  |
 | `helperCalls` | `checks/helper-calls.ts` | recorded helper calls: sequence, count, or a named predicate            |
 | `dom`         | `checks/dom.ts`          | the page after optional events: exists, count, text, attr, class, style |
@@ -80,7 +80,77 @@ Predicates answer questions about recorded helper calls that a plain sequence ca
 4. Add unit tests in `tests/unit/checker-predicates.test.ts` with realistic calls.
 
 Shipped: `drawsClosedShape [minLines]`, `usesAtLeastNColors [n]`, `circlesAt [points, radius?]`,
-`linesConnect [points]`, `travelsWithPenUp [x, y]`, `gridHasPattern [rows, legend?]`.
+`linesConnect [points]`, `travelsWithPenUp [x, y]`, `gridHasPattern [rows, legend?]`, and for
+hoist/card (`predicates/card.ts`, use with `helper: "hoist/card"`):
+
+- `cardShows [fields, { any: true }?]`: the LAST `render` call's object has every listed field
+  with a deep-equal value; other fields are ignored. With `{ any: true }` any render call may
+  match. Numbers compare with a 1e-9 tolerance.
+- `cardFieldMatches [field, pattern, flags?]`: the last card's `field`, as the card shows it
+  (arrays joined with ", ", booleans as yes/no), matches the regular expression `pattern`.
+- `cardRendered [min?]`: `render` was called at least `min` times (default 1).
+
+```ts
+{ type: "helperCalls", helper: "hoist/card", predicate: "cardShows",
+  args: [{ title: "Red lentil soup", serves: 4 }],
+  message: "The card should show the tidy title and how many people it serves." }
+// Found: the card `serves` is "4" (text, not a number).
+// Found: the card `title` is " Red lentil soup " (check the spaces at the start and end).
+```
+
+The validator checks the card predicates' args and that `helper` is `"hoist/card"`
+(`checkCheckDefinitions` in lib/content/standards.ts).
+
+## `value` paths
+
+`name` is a path into a top-level binding or export (`parseValuePath` in `checks/value.ts`):
+
+```
+path = name step*
+name = identifier                   a top-level variable, function or export
+step = .identifier                  a property; also .length (strings, arrays), .size (Map, Set)
+     | .digits                      an index (the older spelling, list.0)
+     | [digits]                     an index into an array or a string
+     | ["any text"] or ['any text']   a property whose name is not an identifier
+```
+
+Examples: `title.length`, `name[0]`, `items.length`, `user.address.city`, `list[2].name`,
+`settings["dark mode"]`, `tags.size`. Shared references and cycles are followed. A path that
+stops early is explained ("`count` is 5, which has no `.length`"); a path that does not parse is
+an authoring error the validator reports. `noHardcode` uses the same lookup. Strings over the
+serializer's 10,000-character limit are cut, so `.length` is exact only below that.
+
+## Output hints
+
+An `equals` failure adds a neutral hint (`closenessHint` in `checks/output.ts`) that never shows
+the expected text, checked in this order: capitals only; blank lines only; line breaks only
+("the text matches but the line breaks differ: expected 3 lines, found 1"), also with capitals or
+punctuation; lines missing at the end or the start ("the first 2 lines match, but 2 lines are
+missing at the end"); extra lines after or before the expected ones; otherwise the line counts.
+With the same number of lines: indentation only, spacing only, capitals and spacing, punctuation
+only. Trailing spaces and trailing blank lines are always ignored, so they never fail a check.
+
+## Error explanations
+
+Syntax errors carry the browser's own wording ("missing ) after argument list", "Unexpected
+identifier 'x'", "Invalid or unexpected token") at the runner's line and column; the sandbox
+falls back to acorn's wording ("Unexpected token", "Unterminated string constant") when the
+engine gives none. Patterns accept acorn, V8, SpiderMonkey and JavaScriptCore wordings; when V8
+only says "Invalid or unexpected token", the highlighted line decides between curly quotes, an
+unclosed comment, a name that starts with a digit and an unclosed quote.
+
+"Did you mean" suggestions (`closestName`: the same letters in other capitals, or up to two
+typos, one for names of three letters or fewer; swapping two neighbouring letters is one typo):
+
+- `x is not defined`: names declared in the learner's files (from the AST) and common globals.
+- `x is not a function`: for `console.x`, `Math.x`, `JSON.x`, `document.x` and similar, only
+  that object's members. For `value.x`, the members that suit the value when the code shows its
+  kind (`const name = "Ada"` offers string methods), otherwise the learner's own property names
+  plus string, array, number, Map and object methods. Console methods are never offered for
+  anything but `console`. A plain value called like a function (`word()`) is explained as one.
+- `Cannot read properties of undefined (reading 'y')` (and the Firefox and Safari wordings):
+  when the undefined value is a misspelled property (`recipe.titel.length`), the closest property
+  name the learner wrote.
 
 ## Adding a custom check
 

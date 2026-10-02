@@ -47,7 +47,8 @@ import { dispatchDomEvent, MissingElementError, snapshotHtml } from "./dom-event
 import { createMockFetch, type FetchFallback } from "./fetch";
 import { neutralize } from "./neutralize";
 import { installSeededRandom } from "./random";
-import { LoopGuardError, ModuleTable, toRuntimeError } from "./stack";
+import { LoopGuardError, ModuleTable, parseStack, toRuntimeError } from "./stack";
+import { installTracer, type TracerHandle } from "@/lib/tracer/runtime";
 import { createStorage, type StorageHandle } from "./storage";
 import { setHelperEnv, type HelperLogLevel } from "@/lib/helpers/env";
 import { getHelper, helperModuleSource, isHelperName, replayDrawings } from "@/lib/helpers";
@@ -138,6 +139,8 @@ export class Executor {
   private local?: StorageHandle;
   private finished = false;
   private storagePosted = false;
+  /** Milestone 7 (additive): the step-through recorder of a run with `trace: true`. */
+  private tracer?: TracerHandle;
 
   constructor(private readonly env: ExecutorEnv) {}
 
@@ -176,6 +179,24 @@ export class Executor {
 
   private elapsed(): number {
     return this.clock ? this.clock.elapsed() : 0;
+  }
+
+  /**
+   * Milestone 7 (additive): where the learner's code called into the runtime, or null when it
+   * did not. Skipping the runtime's own frames (its script, and anything not loaded as a
+   * module), the first module frame must be a learner module (helper wrapper modules are not).
+   * Lets the tracer's event-loop log leave out the runtime's and the helpers' own promise and
+   * timer use, and say on which line a callback was scheduled.
+   */
+  private learnerCaller(): { file: string; line: number } | null {
+    const frames = parseStack(new Error().stack);
+    const own = frames[0]?.url;
+    for (const frame of frames) {
+      if (frame.url === own || !frame.url.startsWith("blob:")) continue;
+      const mapped = this.table.mapFrame(frame);
+      return mapped ? { file: mapped.file, line: mapped.line } : null;
+    }
+    return null;
   }
 
   private locate(): { file?: string; line?: number } {
@@ -243,6 +264,7 @@ export class Executor {
       return;
     }
     this.errors.push(error);
+    this.tracer?.error(error);
     this.post({ v: PROTOCOL_VERSION, type: "error", runId: this.runId, error });
   }
 
@@ -328,6 +350,18 @@ export class Executor {
       (importer: string) => (spec: unknown) => this.dynamicImport(importer, spec),
     );
     defineHidden(g, GLOBALS.helper, (name: string) => getHelper(name));
+    // Milestone 7 (additive): step-through recording (lib/tracer). The prepared program was
+    // instrumented by the host; the recorder streams `trace` messages and patches timers and
+    // promises (after the clock shims) to log the event loop.
+    if (request.trace) {
+      this.tracer = installTracer(g, {
+        post: (batch) =>
+          this.post({ v: PROTOCOL_VERSION, type: "trace", runId: this.runId, batch }),
+        consoleCount: () => this.consoleCount,
+        now: () => this.elapsed(),
+        learnerCaller: () => this.learnerCaller(),
+      });
+    }
 
     setRecordSink((helper, fn, args) => this.recordHelper(helper, fn, args));
     setHelperEnv({
@@ -433,6 +467,37 @@ export class Executor {
     }
   }
 
+  /**
+   * The browser's own wording for a syntax error the host's parser (acorn) found, such as
+   * "missing ) after argument list" instead of acorn's "Unexpected token" (DECISIONS.md,
+   * "Content tooling pass"). The learner's file is imported as a blob module that starts with an
+   * import that can never resolve: the engine parses the whole module (and reports a
+   * SyntaxError) before it resolves imports, and when the code parses after all nothing runs.
+   * Line and column stay acorn's. Undefined when the engine gives no SyntaxError in time.
+   */
+  private async engineSyntaxMessage(file: string | undefined): Promise<string | undefined> {
+    const source = file && /\.m?js$/i.test(file) ? this.request?.files[file] : undefined;
+    if (source === undefined || source.startsWith("#!")) return undefined;
+    try {
+      const url = this.env.createModuleUrl(`import "hoist-syntax-probe";${source}`);
+      const outcome = await Promise.race([
+        this.env.importModule(url).then(
+          () => undefined,
+          (error: unknown) => error,
+        ),
+        new Promise<undefined>((resolve) =>
+          this.env.real.setTimeout(() => resolve(undefined), 1500),
+        ),
+      ]);
+      const e = outcome as { name?: unknown; message?: unknown } | undefined;
+      return e?.name === "SyntaxError" && typeof e.message === "string" && e.message.trim() !== ""
+        ? e.message
+        : undefined;
+    } catch {
+      return undefined;
+    }
+  }
+
   private dynamicImport(importer: string, spec: unknown): Promise<unknown> {
     const s = String(spec);
     try {
@@ -492,7 +557,11 @@ export class Executor {
 
     if (prepared.errors.length > 0) {
       for (const e of prepared.errors) {
-        const error: RuntimeError = { kind: e.kind, name: e.name, message: e.message };
+        const engine =
+          e.kind === "syntax" && e.name === "SyntaxError"
+            ? await this.engineSyntaxMessage(e.file)
+            : undefined;
+        const error: RuntimeError = { kind: e.kind, name: e.name, message: engine ?? e.message };
         if (e.file) error.file = e.file;
         if (e.line) error.line = e.line;
         if (e.column) error.column = e.column;
@@ -617,6 +686,7 @@ export class Executor {
         errors: [],
       });
     }
+    this.tracer?.finish();
     this.finished = true;
     this.post({ v: PROTOCOL_VERSION, type: "done", runId: this.runId, result });
   }

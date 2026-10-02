@@ -184,6 +184,13 @@ How the card is built:
   `", "`, booleans become "yes"/"no", `null`/`undefined` become "—", other objects become JSON.
 - In `dom` mode cards are appended to `<body>`; in `canvas` mode they sit in an overlay above the
   canvas. Text is set with `textContent`, so HTML in values is shown as text.
+- The heading and the values use `white-space: pre-wrap`: spaces at the start of a value and
+  line breaks (`\n`) show on the card, so `"  Soup"` and `"Soup"` look different and trimming
+  has a visible effect. Spaces at the end of a value still do not show (they hang past the
+  text), so check trimmed values with a `value` check or the `cardShows` predicate rather than
+  by eye. The recorded `render` call is the object exactly as passed.
+- Checks: `helperCalls` with `helper: "hoist/card"` and the predicates `cardShows`,
+  `cardFieldMatches` and `cardRendered` (see lib/checker/README.md and content/README.md).
 
 ```js
 import { render } from "hoist/card";

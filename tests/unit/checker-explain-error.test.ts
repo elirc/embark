@@ -268,6 +268,32 @@ const cases: [id: string, error: RuntimeError][] = [
   ["unexpected-token", err("SyntaxError", "unexpected token: identifier", "syntax")],
   ["unexpected-token", err("SyntaxError", "expected expression, got '}'", "syntax")],
   ["unexpected-token", err("SyntaxError", "missing ; before statement", "syntax")],
+  // The runner's own parser (acorn) when the engine's wording is not available.
+  ["unexpected-token", err("SyntaxError", "Unexpected token", "syntax")],
+  ["unterminated-string", err("SyntaxError", "Unterminated string constant", "syntax")],
+  ["unterminated-string", err("SyntaxError", "Invalid or unexpected token", "syntax")],
+  ["unterminated-string", err("SyntaxError", "unterminated string literal", "syntax")],
+  ["illegal-return", err("SyntaxError", "'return' outside of function", "syntax")],
+  ["illegal-break", err("SyntaxError", "Unsyntactic break", "syntax")],
+  ["duplicate-parameter", err("SyntaxError", "Argument name clash", "syntax")],
+  ["invalid-assignment-target", err("SyntaxError", "Assigning to rvalue", "syntax")],
+  ["reserved-word", err("SyntaxError", "The keyword 'let' is reserved", "syntax")],
+  ["reserved-word", err("SyntaxError", "Unexpected keyword 'new'", "syntax")],
+  ["reserved-word", err("SyntaxError", "Unexpected strict mode reserved word", "syntax")],
+  [
+    "await-outside-async",
+    err("SyntaxError", "Cannot use keyword 'await' outside an async function", "syntax"),
+  ],
+  ["unexpected-end", err("SyntaxError", "Unexpected EOF", "syntax")],
+  ["unexpected-end", err("SyntaxError", "missing ] after element list", "syntax")],
+  ["curly-quotes", err("SyntaxError", "Unexpected character '“'", "syntax")],
+  ["curly-quotes", err("SyntaxError", "illegal character U+201C", "syntax")],
+  ["unterminated-comment", err("SyntaxError", "Unterminated comment", "syntax")],
+  ["number-before-name", err("SyntaxError", "Identifier directly after number", "syntax")],
+  [
+    "number-before-name",
+    err("SyntaxError", "identifier starts immediately after numeric literal", "syntax"),
+  ],
 ];
 
 describe("explainError", () => {
@@ -340,6 +366,134 @@ describe("explainError", () => {
     );
     expect(closestName("ab", ["ac", "abc"])).toBe("ac");
     expect(closestName("x", ["x"])).toBeUndefined();
+  });
+});
+
+describe("did you mean (content tooling pass)", () => {
+  const at = (name: string, message: string, line: number): RuntimeError => ({
+    kind: "runtime",
+    name,
+    message,
+    file: "main.js",
+    line,
+  });
+
+  it("never offers console methods for a value called like a function", () => {
+    const files = { "main.js": 'const word = "hi";\nword();\n' };
+    const e = explainError(at("TypeError", "word is not a function", 2), files);
+    expect(e.id).toBe("not-a-function");
+    expect(`${e.likelyCause} ${e.fixHint}`).not.toMatch(/`(warn|log|error|table)`/);
+    expect(e.explanation).toContain("text (a string)");
+    const plain = explainError(err("TypeError", "total is not a function"), {
+      "main.js": "let total = 5;\n",
+    });
+    expect(plain.fixHint).not.toContain("warn");
+  });
+
+  it("suggests string methods for a misspelled method on a string", () => {
+    const files = { "main.js": 'const name = "ada";\nconsole.log(name.toUppercase());\n' };
+    const e = explainError(at("TypeError", "name.toUppercase is not a function", 2), files);
+    expect(e.likelyCause).toContain("`toUpperCase`");
+    expect(e.fixHint).toContain("Change `toUppercase` to `toUpperCase`");
+    // Safari's wording carries the same name.
+    const jsc = explainError(
+      at(
+        "TypeError",
+        "name.toUppercase is not a function. (In 'name.toUppercase()', 'name.toUppercase' is undefined)",
+        2,
+      ),
+      files,
+    );
+    expect(jsc.fixHint).toContain("`toUpperCase`");
+  });
+
+  it("suggests console only for a misspelled console", () => {
+    const e = explainError(at("ReferenceError", "cosole is not defined", 1), {
+      "main.js": 'cosole.log("hi");\n',
+    });
+    expect(e.fixHint).toContain("Did you mean `console`?");
+    const method = explainError(err("TypeError", "console.lgo is not a function"));
+    expect(method.fixHint).toContain("`log`");
+    const math = explainError(err("TypeError", "Math.rund is not a function"));
+    expect(math.fixHint).toContain("`round`");
+  });
+
+  it("offers the learner's own function names and global functions for plain calls", () => {
+    const files = { "main.js": "function greet(name) {}\ngret('Ada');\n" };
+    expect(explainError(at("TypeError", "gret is not a function", 2), files).fixHint).toContain(
+      "`greet`",
+    );
+    expect(explainError(err("TypeError", "parseint is not a function")).fixHint).toContain(
+      "`parseInt`",
+    );
+  });
+
+  it("uses object keys the learner wrote, and the kind of value the code shows", () => {
+    const files = {
+      "main.js": "const card = { title: 'Soup', serves: 4 };\ncard.servs();\nconst n = 3;\n",
+    };
+    expect(explainError(at("TypeError", "card.servs is not a function", 2), files).fixHint).toBe(
+      "Change `servs` to `serves` and run again. Names must match exactly, including capitals.",
+    );
+    // A number only offers number methods.
+    const num = explainError(at("TypeError", "n.toFixd is not a function", 3), files);
+    expect(num.fixHint).toContain("`toFixed`");
+  });
+
+  it("points at a misspelled property when reading from undefined", () => {
+    const files = {
+      "main.js": 'const recipe = { title: "Soup" };\nconsole.log(recipe.titel.length);\n',
+    };
+    const v8 = explainError(
+      at("TypeError", "Cannot read properties of undefined (reading 'length')", 2),
+      files,
+    );
+    expect(v8.id).toBe("read-property-of-undefined");
+    expect(v8.likelyCause).toContain("Did you mean `title`?");
+    expect(v8.fixHint).toContain("Change `titel` to `title`");
+    const firefox = explainError(
+      at("TypeError", 'can\'t access property "length", recipe.titel is undefined', 2),
+      files,
+    );
+    expect(firefox.likelyCause).toContain("`title`");
+    const safari = explainError(
+      at("TypeError", "undefined is not an object (evaluating 'recipe.titel.length')", 2),
+      files,
+    );
+    expect(safari.likelyCause).toContain("`title`");
+    // A plain variable that is undefined gets the general explanation.
+    const plain = explainError(
+      at("TypeError", "Cannot read properties of undefined (reading 'length')", 2),
+      { "main.js": "let list;\nconsole.log(list.length);\n" },
+    );
+    expect(plain.likelyCause).toContain("never given a value");
+  });
+
+  it("tells syntax errors apart by the highlighted line when the engine says only 'Invalid or unexpected token'", () => {
+    const v8 = (code: string) =>
+      explainError(
+        { kind: "syntax", name: "SyntaxError", message: "Invalid or unexpected token", line: 1 },
+        { "main.js": `${code}\n` },
+      ).id;
+    expect(v8("console.log(“hi”);")).toBe("curly-quotes");
+    expect(v8("/* notes")).toBe("unterminated-comment");
+    expect(v8("const 1st = 2;")).toBe("number-before-name");
+    expect(v8('console.log("hello);')).toBe("unterminated-string");
+    const awaitLine = explainError(
+      { kind: "syntax", name: "SyntaxError", message: "Unexpected reserved word", line: 1 },
+      { "main.js": "function load() { await fetch('/x'); }\n" },
+    );
+    expect(awaitLine.id).toBe("await-outside-async");
+  });
+
+  it("explains the browser wordings of the reading-errors lesson's mistakes", () => {
+    const syntax = (message: string) =>
+      explainError({ kind: "syntax", name: "SyntaxError", message }).id;
+    expect(syntax("missing ) after argument list")).toBe("missing-paren");
+    expect(syntax("Invalid or unexpected token")).toBe("unterminated-string");
+    expect(syntax("Unexpected identifier 'slices'")).toBe("unexpected-token");
+    expect(syntax("Unexpected token")).toBe("unexpected-token");
+    expect(syntax("Unterminated string constant")).toBe("unterminated-string");
   });
 });
 
