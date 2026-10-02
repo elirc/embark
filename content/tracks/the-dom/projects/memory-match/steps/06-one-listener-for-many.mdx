@@ -1,0 +1,26 @@
+Sixteen cards need to react to clicks. You could give every card its own listener in `render()`. But `render()` replaces all the cards after every change, so you would add sixteen new listeners every time. There is a simpler way.
+
+### Clicks bubble up
+
+When you click an element, the click event first reaches that element, then its parent, then the parent's parent, all the way up to `document`. This is called **bubbling**. So a listener on the grid hears a click on any card inside it. Using one listener on a parent for all of its children is called **event delegation**. It keeps working when the children are replaced, because the parent stays.
+
+### Which card was it?
+
+Inside the listener, `event.target` is the element that was actually clicked. `closest(".card")` starts there and walks up through the parents until it finds an element with the class `card`. It returns `null` when there is none, for example when the click landed in a gap between the cards.
+
+```js
+seatsBox.addEventListener("click", (event) => {
+  const seat = event.target.closest(".seat");
+  if (seat === null) {
+    return;
+  }
+  const index = Number(seat.dataset.index);
+  // ... change the state, then render
+});
+```
+
+### Data on the element
+
+To know which item a button stands for, store its index on it while you create it: `seat.dataset.index = index;`. That adds the attribute `data-index` to the HTML. Reading `seat.dataset.index` later gives it back, always as text, so `Number(...)` turns it into a number again.
+
+Run the example and choose a few seats. One listener handles all six.

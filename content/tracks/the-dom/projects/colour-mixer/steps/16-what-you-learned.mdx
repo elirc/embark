@@ -1,0 +1,12 @@
+You built a colour mixer from an almost empty file. Along the way you:
+
+- found elements once with `document.querySelector` and kept them in `const` variables;
+- read a slider's `value`, and converted it with `Number(...)` because input values are always text;
+- listened for the `input` event, and called `update()` once yourself so the page was right from the start;
+- changed `textContent`, an inline style with `style.backgroundColor`, and a class with `classList.toggle`;
+- wrote numbers in base 16 with `toString(16)`, and padded them to two digits with `padStart`;
+- kept `toHex`, `hexColour` and `isLight` pure, so Hoist could test them on their own and you could reuse them;
+- kept saved colours in an array of objects and drew the palette from it, emptying the list before every redraw;
+- added click and keyboard listeners to elements you created, each one remembering its own colour.
+
+Look at `update`. Every slider, every listener and every saved swatch ends up calling it, and it sets everything about the page from three numbers. One place that draws the page from data is the idea at the heart of the rest of this track.

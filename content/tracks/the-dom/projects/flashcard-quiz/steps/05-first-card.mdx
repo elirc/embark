@@ -1,0 +1,16 @@
+Time to show the first card.
+
+Below the locked lines, find the elements you need with `document.querySelector`: `#card-text` for the text on the card, `#progress` for the progress line and `#score` for the score.
+
+Then create the state. For now it holds two values:
+
+| Property | Starts as | Means |
+| --- | --- | --- |
+| `index` | `0` | the position of the current card in the array |
+| `flipped` | `false` | `true` while the card shows its answer |
+
+Write `render()` so it puts the `front` of the current card, `cards[state.index]`, into `#card-text`. Call `render()` once at the very bottom of your code. Keep that call at the bottom as your file grows, so it runs after everything else is set up.
+
+In the second task, add `score: 0` to the state and make `render()` fill in the progress line and the score. People count cards from 1, so the first card is `1 / 10`, even though its index is 0. Use `cards.length` for the total rather than typing 10.
+
+Run your code. The card should ask about spiders, and the line above it should say `1 / 10` and `Score: 0`.

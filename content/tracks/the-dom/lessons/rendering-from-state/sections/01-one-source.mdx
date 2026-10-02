@@ -1,0 +1,27 @@
+As pages grow, a sneaky kind of bug creeps in. One click handler adds an item to the list on screen, another updates a counter, a third saves to storage, and each changes the page in its own way. Sooner or later one of them forgets a step, and the page no longer matches the data: the list shows three items while the label says "2 items". This mismatch is called drift.
+
+The cure is to keep the data in one place and build the page from it:
+
+1. **One state object.** Everything the page shows comes from a single object, such as `const state = { count: 0 }`. This is the page's [state](/reference/state) and its **[single source of truth](/reference/single-source-of-truth)**: to find out what is true, you ask `state`, never the page.
+2. **One render function.** `render()` reads `state` and sets every text, class and list item that depends on it. To **[render](/reference/render)** means to draw the page from the data.
+3. **Handlers only change state.** An event handler updates `state`, then calls `render()`. It never edits the page itself.
+
+```js
+const state = { count: 0 };
+
+function render() {
+  label.textContent = `Count: ${state.count}`;
+  label.classList.toggle("big", state.count >= 10);
+}
+
+plus.addEventListener("click", () => {
+  state.count = state.count + 1;
+  render();
+});
+
+render(); // draw the page once at the start
+```
+
+`classList.toggle(name, condition)` adds the class when the condition is `true` and removes it when it is `false`, so one line keeps the class right whichever way the count moves.
+
+Because `render()` sets everything from scratch every time, it cannot forget a step. Whatever happened before, after `render()` the page matches the state. A new feature means changing `state` in one more handler, not hunting down every line that touches the page.

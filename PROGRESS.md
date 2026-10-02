@@ -1013,3 +1013,237 @@ Done. Details and reasons in DECISIONS.md, "Content tooling pass (after track 1)
 - `npm run validate:content`: zero errors and zero warnings for the three projects (every task
   fails on its step's starting files and passes on `filesAfter`; last `filesAfter` equals
   `solutionFiles`). `typecheck`, `eslint` and `prettier --check` clean.
+
+## Milestone 9 — track 5 challenges and cheat sheet
+
+- 15 challenges in `content/tracks/the-dom/challenges/`, all `access: "pro"`, console mode (the
+  challenge runner has no DOM), so each one is the pure logic behind a DOM task:
+  - easy (5): `class-names`, `escape-html`, `countdown-text`, `rgb-to-hex`, `readable-text`;
+  - medium (6): `toggle-class`, `parse-pairs`, `list-html`, `hex-to-rgb`, `signup-errors`,
+    `select-all` (querySelectorAll over a `{ tag, id, classes, children }` tree);
+  - hard (4): `selector-path` (root-to-node path, backtracking), `dispatch-order` (capture,
+    target and bubble visits with `stopPropagation`), `todo-reducer` (driver `replay` reports
+    `untouched` by comparing `JSON.stringify` before and after each `next` call), and
+    `debounce-runs` (trailing, leading and both).
+  - 2–3 visible and 5–6 labelled hidden tests each; every starter fails at least one test. No
+    regular expressions, `??`, `?.` or try/catch (later tracks).
+- Cheat sheet `content/cheatsheets/the-dom.{ts,mdx}` (slug `the-dom`): one practice page for
+  page mode, then tree, selecting, text/attributes/dataset/classes/styles, creating and
+  removing, events, bubbling and delegation, forms, timers and animation frames, localStorage
+  with JSON, rendering from state, an innerHTML security note and a common-mistakes table.
+  Links only to glossary terms that exist.
+- `npm run validate:content`: zero errors and zero warnings for these items.
+
+## Milestone 9 — track 4 challenges and cheat sheet
+
+- 15 challenges in `content/tracks/arrays-and-objects/challenges/`, all `access: "pro"`:
+  - easy (5): `sum-of-evens`, `drop-falsy`, `first-of-each`, `swap-keys-values`, `cart-total`;
+  - medium (6): `tally-items`, `group-by-field`, `zip-pairs`, `top-scorers`, `common-items`,
+    `chunk-list`;
+  - hard (4): `path-lookup`, `settings-from-json`, `top-words`, `tag-a-note`.
+  Each has 2–3 visible and 4–6 labelled hidden tests; args and expected values are arrays and
+  plain objects (deep-equal, key order ignored). Every starter fails at least one test; every
+  alternative takes a different route (loop vs `filter`/`reduce`, Set vs `includes`, recursion
+  vs loop, selection vs `sort`, JSON round trip vs copy-on-write).
+- `tag-a-note` checks "do not mutate the input" through a driver (`tryAddTag`) that returns
+  `{ result, newArray, inputUnchanged }`; its starter is the classic shallow-copy bug.
+  `settings-from-json` introduces `try`/`catch` and `Array.isArray` in its statement;
+  `top-words` introduces `localeCompare`.
+- Cheat sheet `content/cheatsheets/arrays-and-objects.{ts,mdx}` (slug `arrays-and-objects`):
+  13 sections from indexing to common mistakes, including a mutating-vs-copying table and the
+  JSON round-trip limits. Every code block was run; links only to existing glossary terms.
+- `npm run validate:content`: zero errors and zero warnings for these items. `typecheck`,
+  `eslint` and `prettier --check` clean.
+
+## Milestone 9 — track 5 projects (colour-mixer, todo-list)
+
+- 2 guided projects in `content/tracks/the-dom/projects/`, dom mode (`index.html` locked whole,
+  learners write `main.js` below a header-only `readOnly`), the track 1 arc (2 intro, "what you
+  are building" running the solution, alternating concept/practice, 2 recaps), `filesAfter` per
+  practice step, three extensions, three hints per task (hint 2 links a lesson or term):
+  - `colour-mixer` (free, 150 min): 17 steps (6 practice), 11 tasks, 39 checks: 28 `dom` (22
+    with `input`/`click`/`keydown` events, 4 on computed `background-color`), 11 `call`
+    (`toHex`, `hexColour`, `isLight`). Sliders -> labels, `rgb()` swatch, hex code, `light` class
+    by a brightness threshold, palette array of `{ r, g, b }` drawn as `<li>`s with no repeats,
+    click and Enter restore (tabIndex/role).
+  - `todo-list` (pro, 180 min): 17 steps (6 practice), 12 tasks, 44 checks: 33 `dom` (24 with
+    `input`/`submit`/`click` events), 9 `call`, 2 `structure` (`preventDefault`;
+    `list.addEventListener` for delegation). State + `render`, form with blank guard, done
+    class + `countText`, delegated tick/delete via `data-index`, filters with `visibleItems`,
+    active button, clear completed, `loadItems`/`start`/`saveItems` with JSON in localStorage.
+- `npm run validate:content`: zero errors on both projects except the expected
+  `the-dom/rendering-from-state` "not found" (prerequisite + 2 links) while that lesson is being
+  written. `typecheck`, `eslint` and `prettier --check` clean. No glossary terms created.
+
+## Milestone 9 — track 4 lessons 1–6
+
+- 6 lessons in `content/tracks/arrays-and-objects/lessons/`, all `access: "pro"`, 8 sections and a
+  5-question quiz each: `creating-arrays` (923 words; 2 code, 1 blanks, 1 predict, 1 fix),
+  `changing-arrays` (898; 2 code, 1 blanks, 1 predict, 1 fix), `for-of` (697; 2 code, 1 blanks,
+  1 `order`, 1 predict, 1 fix), `map-filter-find` (665; 3 code, 1 blanks, 1 predict with
+  `answerMode: "choose"`, 1 fix), `reduce` (721; 3 code, 1 blanks, 1 predict, 1 fix) and
+  `sorting-and-searching` (707; 2 code, 1 blanks, 1 `choice`, 1 predict, 1 fix).
+- Visualizer: `changing-arrays` steps through two names for one array, then a `slice()` copy
+  (memory view shows two arrows to one box, then two boxes); `reduce` steps through a
+  block-body callback so `sum` grows 0 -> 4 -> 14 -> 20. Four other explain examples also set
+  `visualize: true`. Visible payoffs: `hoist/grid` rows from a colour array (forward and
+  reversed) and a bar chart drawn cell by cell with `for...of`; `hoist/chart` `bar` of mapped,
+  filtered and sorted arrays (checked with `value` plus a `helperCalls` `bar` sequence);
+  `console.table` in an example. No objects in learner code (track 4 lesson 7 introduces them).
+- Checks: `value` (incl. paths `top.length`), `call` (`lastOf`, `withExtra`, `totalCost`,
+  `longestWord`), `output`, `gridHasPattern`; `structure` only where the task names the tool
+  (`for...of`, `map`, `filter`, `reduce`, `push`, `indexOf`, `for`).
+- Glossary: created `array-literal`, `for-of-loop`, `array-map`, `array-filter`, `array-find`,
+  `array-reduce`, `array-sort`, `compare-function`; extended `array`, `index`, `accumulator`,
+  and `mutation` (written concurrently by the lessons-B agent; its version kept).
+- `npm run validate:content`: zero errors and zero warnings for these lessons and terms; every
+  wrong example, fix starter and wrong order was run and its message read. `typecheck`,
+  `eslint` and `prettier --check` clean.
+
+## Content tooling pass 2
+
+- `npm run validate:content -- --only <prefix,...>` (`lib/content/scope.ts`, wired into
+  `scripts/validate-content.ts` and `runExecutionChecks`): in-scope issues only, execution only
+  for in-scope items, missing targets outside the scope downgraded to warnings
+  "(outside --only scope)", full summary table, exit code from in-scope errors. 11 tests in
+  `tests/unit/validator-scope.test.ts`.
+- `structure` construct `{ is: "functionCall", name, minCount? }` (schema, checker, both
+  READMEs); 4 new tests in `tests/unit/checker-structure.test.ts`.
+- `npm run glossary:check` (`scripts/glossary-check.ts`, `lib/content/glossary-report.ts`): a
+  read-only report of missing glossary terms and terms pointing at missing lessons; 4 tests in
+  `tests/unit/glossary-report.test.ts`.
+- content/README.md: `--only` / `glossary:check` docs and an "Order puzzles" pattern.
+- Verified: `lint`, `typecheck` clean; `validate:content -- --no-exec --only tracks/first-steps`
+  and `-- --only tracks/first-steps` (execution on the running :3000 server, 38 s) report
+  content valid; the unscoped `--no-exec` output is byte-identical to the previous script's
+  when run at the same time. `npm test`: the new and touched suites pass; the failures left
+  are timeouts under load (they pass on a re-run with fewer workers) and
+  `validator-content.test.ts`, which asserts that the real tree is clean while tracks 4 and 5
+  are still being written.
+
+## Milestone 9 — track 5 lessons 1–5
+
+- 5 lessons in `content/tracks/the-dom/lessons/`, all `access: "pro"`, dom mode (`index.html`
+  entry + `main.js`), 8 sections and a 5-question quiz each: `page-as-a-tree` (813 words;
+  2 code, 1 blanks, 1 predict, 1 fix), `selecting-elements` (684; 3 code, 1 predict, 1 fix),
+  `text-attributes-classes` (673; 3 code, 1 `choice`, 1 predict, 1 fix), `creating-and-removing`
+  (662; 3 code, 1 `order`, 1 predict, 1 fix) and `events` (685; 3 code, 1 predict with
+  `answerMode: "choose"`, 1 fix).
+- Checks are mostly `dom` (text, count, class, attribute, computed `background-color`,
+  `exists: false`), with `click`, `input` and `keydown` events for the widgets (counter, live
+  character count, Enter-to-add); `output`/`value` where the task prints or stores a number;
+  `structure` only where the task names the form (`querySelector`, a `for...of` loop, a loop).
+- Page scaffolds are built in each `lesson.ts` by a small `page(title, ...)` helper so every
+  page has the same shape (script tag last in the body). Hoist removes executable `<script>`
+  tags from the page, so no exercise depends on `document.body.children.length` or the body's
+  last child. The order puzzle has no checks: an order exercise's assembled program becomes the
+  whole `index.html` in dom mode.
+- 19 glossary terms created: `html`, `html-element`, `attribute`, `dom`, `dom-node`, `document`,
+  `text-content`, `css-selector`, `query-selector`, `node-list`, `inner-html`, `dataset`,
+  `class-list`, `inline-style`, `create-element`, `append`, `event`, `event-listener`,
+  `event-object` (slugs `html-element`/`dom-node` avoid clashing with array elements and list
+  nodes in other tracks).
+- `npm run validate:content`: zero errors and zero warnings for these lessons and terms.
+
+## Milestone 9 — track 4 projects
+
+- 3 projects in `content/tracks/arrays-and-objects/projects/`, each following the track-1 arc
+  (welcome, what you will learn, "what you are building" running `solution/`, alternating
+  concept/practice, what you learned, next steps), three hints per task, three extensions,
+  `filesAfter` per practice step (generated from one cumulative stage list, so the last equals
+  `solution/`):
+  - `playlist-manager` (free, canvas + `hoist/card`, 180 min): 19 steps, 13 tasks. Checks:
+    15 `call`, 12 `cardShows`, 4 `value`, 2 `structure` (`map`, `reduce` where the task names
+    them). Functions are tested on made-up three-track lists (`removeTrack` with a missing title,
+    `moveUp(…, 0)`, `moveDown` on the last index, `totalSeconds([])`), and the longest-track
+    task checks that `playlist` was not sorted in place.
+  - `stock-room-report` (pro, dom + `hoist/card` + `hoist/chart`, 150 min): 17 steps, 8 tasks.
+    Checks: 9 `value`, 1 `noHardcode` (low stock follows `lowStockLimit`), 1 `call`,
+    1 `structure`, 5 `cardShows`, 2 `helperCalls` on hoist/chart (`countOf bar`, exact
+    `sequence`). Ends with a titled bar chart of category totals next to the report card.
+  - `rainfall-chart` (pro, canvas + `hoist/chart`, 180 min): 17 steps, 12 tasks. Checks:
+    18 `value` (paths such as `byCity[0].name`, `byCity[2].monthly`, `totals.length`,
+    `difference[4]`, `grouped[1]`), 9 `call`, 6 `output`, 5 `helperCalls` exact `sequence`s
+    on `bar`/`line`. Ends with a labelled grouped bar chart (two series interleaved).
+- Glossary: none created (projects agent). Hints link existing terms, including the new track-4
+  ones (`array-map`, `array-filter`, `array-reduce`, `array-sort`, `compare-function`,
+  `destructuring`, `spread-syntax`, `nested-data`, `for-of-loop`).
+- `npm run validate:content`: zero errors and zero warnings for the three projects; typecheck,
+  eslint and prettier clean.
+
+## Milestone 9 — track 4 lessons 7–11
+
+- 5 lessons in `content/tracks/arrays-and-objects/lessons/`, all `access: "pro"`, 8 sections and
+  a 5-question quiz each: `objects` (831 words; 2 code, 1 blanks, 1 predict, 1 fix),
+  `nested-data` (769; 2 code, 1 blanks, 1 predict, 1 fix), `destructuring-and-spread` (783; 2
+  code, 1 blanks, 1 predict, 1 fix), `map-and-set` (726; 2 code, 1 blanks, 1 `order` with
+  `checkIndent: true`, 1 predict, 1 fix) and `json` (659; 2 code, 1 blanks, 1 `choice` with
+  `multi: true`, 1 predict with `answerMode: "choose"`, 1 fix). Every explain example sets
+  `visualize: true`; `nested-data` section 2 is the required memory-view example (two names,
+  one object, a mutation seen through both, then an independent `structuredClone` copy).
+- Visible payoffs: `hoist/card` in four lessons (`fern-card`, `guest-card`, `share-account`,
+  `product-card`, all `cardShows`), `hoist/chart` from Map entries (`vote-chart`). Checks used:
+  `call` (incl. `laps.report` and object arguments/results), `value` paths (`before.handle`,
+  `product.stock.warehouse`, `tally.size`, `inventory.size`, `account.pin`), `output`,
+  `noHardcode`, and `structure` only where the task names the form (rest `...`, a loop,
+  `map`, `JSON.stringify`/`JSON.parse`).
+- `json/parse-error` quotes Chromium's `SyntaxError: Expected property name or '}' in JSON at
+  position 1 (line 1 column 2)`, confirmed by the validator's predict check.
+- 16 glossary terms created: `object`, `key` ("Object key"), `dot-notation`,
+  `bracket-notation`, `this` ("this keyword"), `nested-data`, `reference`, `deep-copy`,
+  `destructuring`, `spread-syntax`, `shallow-copy`, `map-collection` ("Map"),
+  `set-collection` ("Set"), `json`, `serialization`; `mutation` was created here and the
+  lessons-A agent added `changing-arrays` to it. Extended: `property`, `method` (definition
+  and lessons).
+- `npm run validate:content -- --only <these lessons and terms>`: zero errors, zero warnings.
+  `typecheck`, `eslint` and `prettier --check` clean.
+
+## Milestone 9 — track 5 lessons 6–10
+
+- 5 lessons in `content/tracks/the-dom/lessons/`, all `access: "pro"`, 8 sections and a
+  5-question quiz each: `forms-and-validation` (905 words; 2 code, 1 blanks, 1 predict, 1 fix),
+  `bubbling-and-delegation` (768; 2 code, 1 blanks, 1 predict, 1 fix), `timers-and-animation`
+  (768; 2 code, 1 blanks, 1 predict, 1 fix), `local-storage` (619; 2 code, 1 blanks, 1 predict,
+  1 fix, 1 `choice` with `multi: true`) and `rendering-from-state` (627; 2 code, 1 blanks,
+  1 predict, 1 fix, 1 `order` with `checkIndent: true`).
+- Checks are `dom` with scripted `input`/`change`/`submit`/`click`/`wait` events (text, count,
+  class, `attribute`, `exists: false`, computed `left`); `value`/`output` for the JSON round
+  trip; `structure` only for `preventDefault` and reading from `localStorage`. Every timer
+  exercise sets `fakeClock: true` and advances time with `wait`.
+- Visualizer: `timers-and-animation` section 1 is a console `setTimeout`/`clearTimeout`
+  example with `visualize: true` (event loop and task queue).
+- 15 glossary terms created: `form` ("HTML form"), `prevent-default`, `validation`,
+  `event-bubbling`, `capture-phase`, `event-delegation`, `timer`, `event-loop`, `task-queue`,
+  `interval`, `animation-frame`, `local-storage`, `persistence`, `render`,
+  `single-source-of-truth`. Extended: `state`.
+- `npm run validate:content`: zero errors and zero warnings for these lessons and terms.
+  `typecheck`, `eslint` and `prettier --check` clean.
+
+## Milestone 9 — track 5 projects (flashcard-quiz, memory-match)
+
+- 2 guided projects in `content/tracks/the-dom/projects/`, both `access: "pro"`, dom mode
+  (`entry: "index.html"`, scaffold HTML/CSS given, learners write all of `main.js` below a
+  locked header of title comments and given data), 180 minutes, track-1 arc (2 intro, "what
+  you are building" runs the solution, alternating concept/practice, 2 recaps), `filesAfter`
+  per practice step, three extensions, three hints per task. Concept examples live in
+  `examples/<step>/` and use other small pages (plant shelf, lamp, tea timer, seat picker...).
+  - `flashcard-quiz` (`seed: 5`, `fakeClock: true`): 19 steps, 13 tasks, 45 checks: 38 `dom`
+    (29 with `click` / `keydown` / `wait` events) and 7 `value` (`state.index`, `state.score`,
+    `state.secondsLeft`, `deck.length`, `cards[0].front`, ...). State `{ index, flipped, score,
+    secondsLeft, finished }`, render(), flip on click/Space, answer buttons disabled until
+    flipped, finish screen via `hidden`, Fisher-Yates `shuffle` of a copy, 60 s countdown with
+    `finish()` + `clearInterval`, `startGame()` for Play again.
+  - `memory-match` (`seed: 1`, `fakeClock: true`): 15 steps, 10 tasks, 42 checks: 36 `dom`
+    (24 with events, clicks on `#grid .card:nth-child(n)` and `wait`), 5 `value`
+    (`state.deck.length`, `state.deck[0]`, `state.flipped.length`, `state.matched.length`,
+    `state.moves`), 1 `structure` (no `addEventListener` inside `render`, the delegation task).
+- Checks rely on the shuffle taught in the steps (back-to-front swap loop): the seeded deal is
+  documented in each project.ts. `value` checks read state after the initial run only, so
+  behaviour after clicks is checked with `dom` events; the fake clock fires a pending
+  `setTimeout` while settling, so memory-match's "third click is ignored" check clicks three
+  cards with no `wait` in between.
+- `npm run validate:content`: zero errors and zero warnings for both projects (every task fails
+  on its step's starting files and passes on `filesAfter`; last `filesAfter` = solution;
+  verified by a deliberate sabotage run). `typecheck`, `eslint`, `prettier --check` clean.
+- Tooling finding: `projectRequest` passes `fakeClock` to the workspace live preview and the
+  overview preview too, so with `fakeClock: true` timers never fire there (see report).

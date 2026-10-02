@@ -1,0 +1,11 @@
+The last feature: a saved swatch brings its colour back.
+
+First, write a function `showColour(colour)`. It sets the three sliders' values from the object's `r`, `g` and `b` properties, then calls `update()`, because setting a value from code fires no `input` event.
+
+Then, in `renderPalette`, add a click listener to each `<li>` that calls `showColour` with that swatch's colour.
+
+Next, make the swatches work from the keyboard. Give each `<li>` a `tabIndex` of 0 so the Tab key can reach it. Give it the attribute `role` with the value `button`, so screen readers announce it as something to press. Then add a `keydown` listener that calls `showColour` only when the key is `Enter`.
+
+Run your code. Save two different colours, drag the sliders somewhere else, and click the first swatch: the sliders, the numbers, the swatch and both codes should all jump back. Then press Tab until a swatch has a blue outline and press Enter.
+
+When these checks pass, your mixer is finished. Compare it with the one you saw at the start.

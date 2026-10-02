@@ -1,0 +1,11 @@
+The second sample to-do is already done, but nothing on the page shows it.
+
+In `createItem`, make a checkbox before the text: an `input` whose `type` is `checkbox`, with the class `toggle`, ticked when the to-do is done. Give it an `aria-label` such as `Done: ` followed by the to-do's text. Append it before the span. Then give the `<li>` itself the class `done` when the to-do is done. The style sheet crosses out the text of a done item.
+
+Next, the count line. Write a pure function `countText(n)` that returns `1 item left` when `n` is 1, and `n items left` for any other number, such as `0 items left` or `3 items left`.
+
+At the end of `render`, count the to-dos that are not done and show `countText` of that number in `#count`, which the header calls `countLine`. Because `render` runs after every change, the count is always up to date.
+
+Run your code. The second to-do should be crossed out with its box ticked, and the count should say there is 1 item left. Add a to-do and watch the count go up.
+
+Clicking a checkbox ticks it, but nothing else changes yet, because the state does not know. That is the next step.

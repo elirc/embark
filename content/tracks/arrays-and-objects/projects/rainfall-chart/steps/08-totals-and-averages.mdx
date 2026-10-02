@@ -1,0 +1,29 @@
+Two numbers sum up a year of rain: the total, and the average per month.
+
+### A total with reduce
+
+`reduce` adds up an array when you give it a callback that adds the next number to the running total, and a starting value of 0:
+
+```js
+function total(numbers) {
+  return numbers.reduce((sum, n) => sum + n, 0);
+}
+```
+
+With the starting value, an empty array gives 0 instead of an error.
+
+### An average
+
+An average is the total divided by how many numbers there are, which is the array's `length`. Use `length` rather than typing 12, so the same function works for a week or a season. The answer often has many decimal places, so round it when you print it: `toFixed(1)` gives text with one decimal place.
+
+### Looping over records
+
+`for...of` runs its body once for every item of an array, with the item in a variable you name. It reads well when every item is a record:
+
+```js
+for (const place of byPlace) {
+  console.log(place.name);
+}
+```
+
+Run the example and check the averages by hand.

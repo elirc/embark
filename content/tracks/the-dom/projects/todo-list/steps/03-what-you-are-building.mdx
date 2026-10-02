@@ -1,0 +1,11 @@
+Here is the finished list. It starts empty, because nothing has been saved yet. Run the example, then try it out:
+
+- **Add a few to-dos.** Type in the box and press Enter or the Add button. Try adding only spaces: the list refuses and tells you why.
+- **Tick one off.** Its text is crossed out and the count at the bottom goes down.
+- **Delete one** with its Delete button.
+- **Use the filters.** Active shows what is left to do, Done shows what is finished, and All shows everything. The chosen button is dark.
+- **Press Clear completed** to remove every finished to-do at once.
+
+In your own project, the list will also survive a reload of the page, because it is saved in `localStorage` after every change.
+
+Now look at the code. Below the locked header is the `state` object. Then come small functions: `saveItems` and `loadItems` for storage, `createItem` for one list item, `countText` for the count, `visibleItems` for the filter, and `render`, which draws everything. Last come the listeners, which only change `state` and call `render`.

@@ -1,0 +1,9 @@
+Two songs are in the wrong place. Your friend wants `Night Ferry` to play second, and `Copper Sky`, a slow song, to close the playlist.
+
+First write `moveUp(list, index)` in the functions section. It swaps the track at `index` with the track before it and returns `list`. When `index` is 0, there is nothing before it, so the function changes nothing.
+
+Then, in the changes section, call `moveUp` on `playlist` to bring `Night Ferry` up to second place. It needs to move two places, so you need two calls. Look at the queue row to see where it is now. The queue is numbered from 1, but indexes start at 0.
+
+Next write `moveDown(list, index)`, which swaps the track at `index` with the one after it. For the last track it changes nothing. Use it to move `Copper Sky` down until it is the last track.
+
+The queue row shows each move as soon as you run your code.

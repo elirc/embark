@@ -1,0 +1,27 @@
+Twelve months of two cities is 24 bars, too many to read. Grouping the months into **quarters**, three months at a time, makes 8.
+
+### Cutting an array into groups
+
+`slice(start, end)` copies the items from index `start` up to, but not including, index `end`. It never changes the original array. A `for` loop that counts up in steps of the group size visits the start of every group:
+
+```js
+for (let start = 0; start < numbers.length; start += 2) {
+  const part = numbers.slice(start, start + 2);
+}
+```
+
+### Two series in one chart
+
+`hoist/chart` draws one series at a time. To set two series side by side, build a single array that **interleaves** them: the first group of one series, then the first group of the other, then the second group of each, and so on. Nested loops do that. The outer loop goes through the groups, and the inner loop goes through the series:
+
+```js
+for (let p = 0; p < 3; p++) {
+  for (const place of places) {
+    side.push({ label: `P${p + 1} ${place.code}`, value: place.hours[p] });
+  }
+}
+```
+
+The label says which group and which series each bar is, so a short code such as `H` or `R` is enough when the chart explains it.
+
+Run the example and read the order of the labels.

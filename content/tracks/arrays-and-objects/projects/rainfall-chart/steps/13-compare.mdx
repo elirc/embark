@@ -1,0 +1,7 @@
+Time to answer your friend's question month by month.
+
+In section 5, set `north` to Northport's monthly array from `byCity`, and `south` to Southvale's. Then set `difference` to one `{ label, value }` object per month: the month name, and Northport's rain minus Southvale's in that month.
+
+Draw it with `line(difference, { title: "Northport minus Southvale (mm)" })`. Every point above 0 is a month in which Northport was wetter.
+
+Look for points below 0: those are the months in which Southvale was wetter. Then count the months in which Northport was wetter: set `wetterMonths` to the number of months whose difference is above 0, using `filter`. Then print the sentence `Northport is wetter in 11 of 12 months`, with your count in it.

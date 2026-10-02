@@ -1,0 +1,29 @@
+Dot notation needs a key you can type as a plain name. When that is not possible, use **[bracket notation](/reference/bracket-notation)**: the key as a string inside square brackets.
+
+```js
+const settings = { theme: "dark", "font size": 16 };
+console.log(settings["font size"]); // 16
+console.log(settings["theme"]); // dark, the same as settings.theme
+```
+
+A key with a space must be in quotes in the literal, and read with brackets. The more common reason for brackets is a key stored in a variable:
+
+```js
+const stock = { apples: 12, pears: 0, plums: 7 };
+const fruit = "plums";
+console.log(stock[fruit]); // 7
+console.log(stock.fruit); // undefined
+```
+
+`stock[fruit]` works out the variable first and looks up `"plums"`. `stock.fruit` looks for a key that is really called `fruit`, and there is none. Use a dot when you know the key while you write the code. Use brackets when the key is only known while the program runs.
+
+Objects can change after you create them. Assigning to a key changes its value, or adds the property if it was not there yet. The `delete` operator removes a property.
+
+```js
+stock.pears = 30; // change
+stock.cherries = 50; // add
+delete stock.apples; // remove
+console.log(stock); // { pears: 30, plums: 7, cherries: 50 }
+```
+
+Notice that `stock` is a `const`, yet its contents changed. `const` only stops the _variable_ from being given a different value: `stock = {}` would stop the program with a TypeError. The properties inside stay changeable. New properties go at the end, so they print last.

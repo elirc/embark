@@ -1,0 +1,21 @@
+When you want every match, use `querySelectorAll`. It gives back a **[NodeList](/reference/node-list)**: a list of the matching elements, in page order.
+
+```js
+const prices = document.querySelectorAll(".price");
+console.log(prices.length); // how many matched
+console.log(prices[0].textContent); // the first one
+```
+
+A NodeList is not an array, but you can loop over it with a **[for...of loop](/reference/for-of-loop)**. That is the clearest way to change every match:
+
+```js
+for (const price of prices) {
+  price.textContent = `${price.textContent} coins`;
+}
+```
+
+Inside the loop, `price` holds one element at a time, so anything you can do to one element you can now do to all of them. The loop variable is a `const`, because each round gets a fresh one.
+
+A NodeList also has a `forEach` method that takes a callback, like an array's. It has no `map` or `filter`, though. When you need those, copy it into a real array first with `[...prices]`.
+
+If nothing matches, `querySelectorAll` gives back an empty NodeList, with a `length` of 0. A loop over it runs zero times, so nothing happens and no error appears. That makes a mistyped selector easy to miss. When a loop seems to do nothing, print the list's `length` first.

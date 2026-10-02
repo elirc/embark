@@ -1,0 +1,25 @@
+To move an item one place along an array, swap it with its neighbour.
+
+### Swapping with a spare variable
+
+If you write `colours[0] = colours[1]` straight away, the old value at index 0 is lost. So keep it in a spare variable first:
+
+```js
+const spare = colours[0];
+colours[0] = colours[1];
+colours[1] = spare;
+```
+
+### Swapping in one line
+
+Destructuring can do the same in one line. The right side builds a small array of the two values, and the left side unpacks it back into the two places, the other way round:
+
+```js
+[colours[2], colours[3]] = [colours[3], colours[2]];
+```
+
+### Staying inside the array
+
+The first item has nothing before it, and the last item has nothing after it. If you swap past the end, JavaScript does not stop you. It quietly reads `undefined` and makes the array longer. So guard the swap with an `if`, and only swap when there is a neighbour to swap with.
+
+Run the example. The last call tries to move the last colour further along, and the guard keeps the array as it is.

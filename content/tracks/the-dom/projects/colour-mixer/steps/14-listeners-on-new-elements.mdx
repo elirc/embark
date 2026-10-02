@@ -1,0 +1,26 @@
+Elements you create can have listeners too. Add the listener right after you create the element, inside the loop.
+
+### Each listener remembers its item
+
+```js
+for (const preset of [12, 24, 36]) {
+  const item = document.createElement("li");
+  item.addEventListener("click", () => {
+    size.value = preset;
+    update();
+  });
+  presets.append(item);
+}
+```
+
+Each turn of the loop has its own `preset`, and the arrow function keeps the one from its turn. So the first item always sets 12 and the last always sets 36. This works because of a **closure**: a function remembers the variables around it when it was made.
+
+### Setting an input from code
+
+You can set a slider's `value` too. It moves the handle, but it does **not** fire an `input` event. Events are for things people do. After changing a value from code, call your update function yourself.
+
+### The keyboard
+
+A list item cannot be reached with the Tab key, so people who use a keyboard cannot click it. Setting `item.tabIndex = 0` puts it in the Tab order. Its `keydown` event then fires for each key pressed while it has focus, and `event.key` names the key, such as `"Enter"` or `"a"`.
+
+Run the example. Click a size, then press Tab until a size is focused, press a few keys, and watch the console.

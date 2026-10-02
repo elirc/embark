@@ -1,0 +1,31 @@
+One more loop shape is everywhere: boiling a whole array down to a single value, such as a total, a largest item, a count or a sentence. You have written it with an [accumulator](/reference/accumulator):
+
+```js
+const steps = [4, 10, 6];
+let total = 0;
+for (const n of steps) {
+  total = total + n;
+}
+```
+
+The array method **[reduce](/reference/array-reduce)** does the same job with a callback:
+
+```js
+const total = steps.reduce((sum, n) => sum + n, 0);
+```
+
+`reduce` takes two arguments. The first is the callback. The second, `0` here, is the starting value of the accumulator. The callback receives two arguments of its own: the accumulator so far (`sum`) and the current item (`n`). Whatever the callback returns becomes the accumulator for the next item. After the last item, `reduce` returns the final accumulator.
+
+Here is the whole run for `[4, 10, 6]`, one row per call of the callback:
+
+| `sum` (coming in) | `n` | returned |
+| --- | --- | --- |
+| 0 | 4 | 4 |
+| 4 | 10 | 14 |
+| 14 | 6 | 20 |
+
+The result is 20. Notice how each returned value becomes the next row's `sum`. That hand-over is the whole idea of `reduce`.
+
+The example on the right writes the callback with braces and a variable, so that each step is a separate statement. Click **Visualize** and step through it. Watch the callback's frame appear on the call stack three times, with `sum` growing from 0 to 4 to 14, and then watch `total` receive 20 at the end.
+
+Compared with the `for...of` version, `reduce` keeps everything in one expression and lets you use `const` for the result, because nothing is reassigned outside the callback. The loop version is still perfectly good code. Use whichever you find clearer, but learn to read `reduce`, because you will see it often.

@@ -1,0 +1,20 @@
+Taking elements away is simpler still. Every element has a `remove()` method that takes it, and everything inside it, out of the tree:
+
+```js
+document.querySelector("#banner").remove();
+```
+
+To remove several elements, select them with `querySelectorAll` and call `remove()` on each one in a loop. Removing elements while you loop over the NodeList from `querySelectorAll` is safe, because that list does not change when the page does.
+
+`replaceWith(newElement)` swaps an element for another one in the same place. It is handy for a placeholder, such as a "Loading" paragraph that gives way to the real content once it is ready:
+
+```js
+const list = document.createElement("ul");
+document.querySelector("#loading").replaceWith(list);
+```
+
+To empty an element but keep it, set its `textContent` to an empty string. Every child inside it disappears, and the element itself stays where it was, ready for new children.
+
+A removed element is not destroyed straight away. If a variable still holds it, you can attach it somewhere else later. That is also how you move an item between two lists: `done.append(item)` takes `item` out of its old list and puts it in the new one in a single step.
+
+Removing is not the only way to make something disappear. If an element will come back soon, such as a menu that opens and closes, adding a class that hides it is often simpler, because the element and everything inside it stay ready. Remove an element when it is gone for good, such as a sold item or a deleted message.

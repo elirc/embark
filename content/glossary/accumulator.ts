@@ -16,5 +16,5 @@ export default defineTerm({
     "Declaring the accumulator inside the loop, so it starts again from nothing on every iteration.",
     "Forgetting to give it a starting value. `let sum;` holds undefined, and undefined plus a number is NaN.",
   ],
-  lessons: ["decisions-and-loops/for-loops"],
+  lessons: ["decisions-and-loops/for-loops", "arrays-and-objects/reduce"],
 });

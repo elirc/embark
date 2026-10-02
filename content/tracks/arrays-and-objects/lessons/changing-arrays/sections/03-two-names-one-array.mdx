@@ -1,0 +1,28 @@
+Here is a surprise. Run this and look at what `today` holds at the end:
+
+```js
+const today = ["tea", "toast"];
+const tomorrow = today;
+tomorrow.push("eggs");
+console.log(today); // ["tea", "toast", "eggs"]
+```
+
+You only pushed to `tomorrow`, yet `today` changed too. `const tomorrow = today;` does not copy the array. It gives the _same_ array a second name. There is one array in memory with two variables pointing at it, so a change made through either name shows up through both.
+
+Numbers and strings never behave like this, because they cannot be changed in place. After `let b = a; b = b + 1;` the variable `a` is untouched. Arrays can be changed in place, so sharing one matters.
+
+Click **Visualize** on the example and step through it. The memory view draws the array as a box, with an arrow from each variable that points at it. Watch two arrows land on one box, and watch the box change when `push` runs.
+
+When you want an independent copy, call `slice()` with no arguments. It returns a new array with the same items:
+
+```js
+const copy = today.slice();
+copy.pop();
+console.log(today.length, copy.length); // 3 2
+```
+
+Now there are two boxes, and changing one leaves the other alone.
+
+This also explains how `===` treats arrays. It does not compare the items. It asks "are these the very same array?" So `today === tomorrow` is `true`, but `today === today.slice()` is `false` even though the items match, and `[1, 2] === [1, 2]` is `false` too.
+
+The same rule holds for functions. When you pass an array to a function, the parameter points at the caller's array, not at a copy. If the function pushes or pops, the caller sees the change. A function that should leave its input alone must copy it first and change the copy.

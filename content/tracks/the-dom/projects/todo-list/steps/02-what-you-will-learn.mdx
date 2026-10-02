@@ -1,0 +1,10 @@
+This project brings the whole DOM track together:
+
+1. **Rendering from state.** All the data lives in one `state` object, and `render` rebuilds the list from it after every change.
+2. **Forms.** You will handle the `submit` event, stop the page from reloading, trim what was typed and refuse blank entries.
+3. **Building elements.** Each to-do becomes a list item with a checkbox, its text and a delete button.
+4. **Event delegation.** One listener on the list handles clicks on every checkbox and every delete button, including ones added later.
+5. **Filtering.** The filter is part of the state too, so the list shows all, active or done to-dos with the same `render`.
+6. **Saving data.** You will store the list in `localStorage` as JSON text and load it again when the page starts.
+
+It helps to have finished the lessons on [forms and validation](/lessons/the-dom/forms-and-validation), [bubbling and delegation](/lessons/the-dom/bubbling-and-delegation), [saving data with localStorage](/lessons/the-dom/local-storage) and [rendering from state](/lessons/the-dom/rendering-from-state). Every idea is explained again when you need it.

@@ -1,0 +1,21 @@
+To find the wettest month, you need two things: the biggest number, and where it is.
+
+### Math.max and spread
+
+`Math.max(4, 9, 2)` returns the biggest of the numbers you pass it. But it wants separate numbers, not an array: `Math.max(hours)` gives `NaN`, which means "not a number".
+
+The **spread syntax** `...` fixes that. Written in front of an array inside a call, it spreads the items out into separate arguments, so `Math.max(...hours)` is the same as `Math.max(4, 9, 2, 9)`.
+
+### Where it is
+
+`indexOf(value)` returns the index of the first item equal to `value`, or `-1` when there is none. When two days share the top value, it finds the first one.
+
+Your month names and your rainfall figures are in the same order, so the index of the biggest figure is also the index of its month name:
+
+```js
+const most = Math.max(...hours);
+const where = hours.indexOf(most);
+console.log(days[where]);
+```
+
+Run the example. Notice that Tuesday wins, even though Thursday has as many hours.

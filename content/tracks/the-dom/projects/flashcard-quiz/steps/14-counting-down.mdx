@@ -1,0 +1,33 @@
+To run code again and again on a schedule, use `setInterval`. It takes a function and a time in milliseconds, and calls the function every time that much time has passed:
+
+```js
+timerId = setInterval(tick, 1000);
+```
+
+One second is 1000 milliseconds, so `tick` runs once a second, for as long as the page is open.
+
+### Stopping a timer
+
+`setInterval` returns an **id**, a number that names this timer. Keep it in a variable. Later, `clearInterval(timerId)` stops that timer for good.
+
+```js
+function tick() {
+  state.secondsLeft -= 1;
+  if (state.secondsLeft === 0) {
+    clearInterval(timerId);
+  }
+  render();
+}
+```
+
+Declare the variable with `let timerId = null;` near your state. `null` means "no timer yet", and `let` allows you to store the real id once the timer starts.
+
+### A countdown is state too
+
+The seconds left are part of the state, so `tick` only changes `state.secondsLeft` and calls `render()`. `render()` shows the number.
+
+### Time in checks
+
+Nobody wants to wait a whole minute for a check. While Hoist checks your work, it uses a **fake clock**: time stands still until a check says "wait 3 seconds", and then 3 seconds pass at once. Your code does not need to change for this.
+
+Run the example and wait for the tea.

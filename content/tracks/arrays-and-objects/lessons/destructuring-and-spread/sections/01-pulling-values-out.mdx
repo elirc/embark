@@ -1,0 +1,36 @@
+You often want a few values out of an object, each in its own variable. You could write one line per value:
+
+```js
+const film = { title: "Night Tide", year: 1961, minutes: 84 };
+const title = film.title;
+const year = film.year;
+```
+
+**[Destructuring](/reference/destructuring)** does the same in one line. Put curly brackets on the left of `=`, with the keys you want inside:
+
+```js
+const { title, year } = film;
+console.log(title, year); // Night Tide 1961
+```
+
+Each name in the brackets becomes a variable holding the property with that key. Keys you do not list are ignored. A key the object does not have gives `undefined`, unless you give it a default with `=`:
+
+```js
+const { rating = 0 } = film; // film has no rating, so rating is 0
+```
+
+The default is used only when the value is `undefined`. A real `0`, `""` or `false` in the object is kept.
+
+To store a property under a different name, write the key, a colon, then the new name: `const { title: filmTitle } = film;` makes a variable called `filmTitle`. Read the colon as "goes into".
+
+Arrays destructure by position, with square brackets. The first name gets item 0, the next gets item 1, and so on. An extra comma skips an item:
+
+```js
+const podium = ["Ana", "Ben", "Cleo"];
+const [gold, silver] = podium; // "Ana", "Ben"
+const [, , bronze] = podium; // "Cleo"
+```
+
+This pairs well with `Object.entries`: `for (const [player, points] of Object.entries(scores))` names both halves of each pair. Patterns can also be nested to match nested data: `const { address: { city } } = user;` reaches into `user.address` and makes a variable called `city`.
+
+Destructuring works in a parameter list too. `function filmLine({ title, year }) { ... }` takes one object and unpacks it straight away, so the body can use `title` and `year` directly, and callers can list the properties in any order.

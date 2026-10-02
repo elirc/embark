@@ -1,0 +1,34 @@
+A property can hold a function. A function stored in an object is a **[method](/reference/method)**, just like the string methods you already call. The short way to write one leaves out the colon and the word `function`:
+
+```js
+const timer = {
+  label: "Tea",
+  seconds: 180,
+  describe() {
+    return `${this.label}: ${this.seconds / 60} minutes`;
+  },
+};
+console.log(timer.describe()); // Tea: 3 minutes
+```
+
+Inside a method, the keyword **[`this`](/reference/this)** means the object the method was called on. `timer.describe()` is called on `timer`, so `this.label` is `timer.label`. A method can read and change its own object this way. There is much more to `this`, and track 7 covers it in full. For now, two rules keep it simple: call methods with a dot, as in `timer.describe()`, and write them the short way shown above, not as arrow functions. An arrow function does not get a `this` of its own.
+
+To work with every property at once, ask the built-in `Object` for a list:
+
+| Call | Gives back |
+| --- | --- |
+| `Object.keys(obj)` | an array of the keys |
+| `Object.values(obj)` | an array of the values |
+| `Object.entries(obj)` | an array of `[key, value]` pairs |
+
+These are ordinary arrays, so everything you know about arrays works on them: `for...of`, `map`, `filter`, `reduce` and `length`.
+
+```js
+const scores = { Ana: 7, Ben: 4, Cleo: 9 };
+for (const player of Object.keys(scores)) {
+  console.log(player, scores[player]);
+}
+console.log(Object.values(scores).length); // 3
+```
+
+The keys come back in the order the properties were added. (Keys that look like whole numbers, such as `"2"`, are the exception: they come first, smallest first.) Notice the brackets in `scores[player]`: the key is in a variable, so dot notation would not work.

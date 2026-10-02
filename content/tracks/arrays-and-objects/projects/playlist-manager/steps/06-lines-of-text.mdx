@@ -1,0 +1,17 @@
+The card needs the whole queue in one row, with each track on its own line. That is two jobs: turn every track into a line of text, then glue the lines together.
+
+### map
+
+`map` is an array method that calls a function once for every item and collects what the function returns into a **new** array of the same length. The function you pass in is a **callback**:
+
+```js
+const lines = shelf.map((book, i) => `${i + 1}. ${book.title}`);
+```
+
+The callback gets the item first and its index second. The index starts at 0, so `i + 1` numbers the lines from 1. The original array does not change.
+
+### join
+
+`join` turns an array into one string, with the text you pass between each pair of items. `join(", ")` puts a comma and a space between them. `join("\n")` puts a **line break** between them, because `\n` inside a string means "new line". The card shows line breaks, so each item gets its own line.
+
+Run the example. Compare the three ways the lines are printed, and notice that `map` gave back as many lines as there are books.

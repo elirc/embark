@@ -1,0 +1,30 @@
+When two cards do not match, the player needs a moment to see them before they turn back. JavaScript cannot simply stop and wait, because the page would freeze. Instead, you schedule code to run later.
+
+### setTimeout
+
+`setTimeout(fn, ms)` calls the function `fn` once, after `ms` milliseconds:
+
+```js
+setTimeout(finishSaving, 1500);
+```
+
+The line returns at once and the rest of your code carries on. A second and a half later, the browser calls `finishSaving`. Like a listener, pass the function itself, without brackets.
+
+### Ignoring clicks while you wait
+
+During the pause the page still reacts to clicks. If a handler should not run until the pause is over, give it a guard at the top: check the state, and return early.
+
+```js
+saveButton.addEventListener("click", () => {
+  if (state.saving) {
+    return;
+  }
+  state.saving = true;
+  setTimeout(finishSaving, 1500);
+  render();
+});
+```
+
+The guard needs no extra variable here. The state already says whether we are waiting, and the delayed function changes it back when the wait is over.
+
+Run the example and click Save several times quickly. Only the first click counts until the message disappears.

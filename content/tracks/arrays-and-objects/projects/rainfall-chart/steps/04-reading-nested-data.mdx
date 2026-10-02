@@ -1,0 +1,28 @@
+Data is **nested** when objects and arrays sit inside each other. The sunshine data in the example has the same shape as your rainfall:
+
+```js
+const sunshine = {
+  Hilltop: { units: "hours", daily: [6, 2, 9] },
+  Riverside: { units: "hours", daily: [4, 3, 7] },
+};
+```
+
+### Following a path
+
+To reach one number, read the path from left to right, one step at a time. `sunshine.Hilltop` is Hilltop's object. `sunshine.Hilltop.daily` is its array. `sunshine.Hilltop.daily[2]` is the third number in that array.
+
+When the key is in a variable, use square brackets instead of a dot: `sunshine[place]` reads the property whose name is stored in `place`.
+
+`Object.keys(sunshine)` gives an array of the object's keys, here the place names, in the order they were written.
+
+### The shape a chart wants
+
+`hoist/chart` draws an array of `{ label, value }` objects. Your data has the labels in one array and the values in another, at the same positions. `map` over the labels, and use the index to pick the matching value:
+
+```js
+const hilltopBars = days.map((day, i) => ({ label: day, value: sunshine.Hilltop.daily[i] }));
+```
+
+The round brackets around the curly brackets make the arrow function return an object.
+
+Run the example and compare each path with what it prints.

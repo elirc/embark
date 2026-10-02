@@ -1,0 +1,19 @@
+`JSON.parse(text)` does the opposite of `stringify`: it reads JSON text and builds the value it describes.
+
+```js
+const saved = '{"title":"Kite","colors":["red","gold"],"flown":true}';
+const kite = JSON.parse(saved);
+console.log(kite.colors[1]); // gold
+```
+
+Look at the single quotes around `saved`. They belong to the JavaScript string that holds the JSON. Inside the JSON itself, every key and every string has double quotes.
+
+A `stringify` followed by a `parse` is called a round trip. You get a brand new object with the same data, nested objects and arrays included, so it is another way to make a [deep copy](/reference/deep-copy). But everything in the table of the last section changes on the way: a Date comes back as a string, and a method is simply gone. `structuredClone` keeps Dates, Maps and Sets, so it is the better copier. JSON is for saving and sending.
+
+`JSON.parse` is strict. If the text breaks any JSON rule, it stops the program with a SyntaxError. Chrome's messages say what it expected and where, as a position counted in characters from the start of the text, starting at 0:
+
+- `{title: "Kite"}`, a key without quotes: `SyntaxError: Expected property name or '}' in JSON at position 1 (line 1 column 2)`
+- `{"speed": 4,}`, a comma after the last property: `SyntaxError: Expected double-quoted property name in JSON at position 12 (line 1 column 13)`
+- `""`, empty text: `SyntaxError: Unexpected end of JSON input`
+
+Other browsers word these differently, but every one reports a SyntaxError with a position. When you see one, look at that spot in the text. It is almost always a quote or a comma. Single quotes are the most common culprit, because they are fine in JavaScript but not allowed in JSON.

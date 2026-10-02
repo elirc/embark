@@ -1570,3 +1570,153 @@ random snapshots), so retries, replays and the order devices sync in never chang
   penDown();` so a thin twig never repaints the thick branch below it. The angle parameter is
   proved by a second call with a different angle (a bush at (150, -180), angle 40), checked by
   `turn(-40)`/`turn(80)` sequences.
+
+## Milestone 9 — track 5 projects (colour-mixer, todo-list)
+
+- **Persistence is checked with `call` checks that follow a `dom` check.** No check reads
+  `RunResult.storage`, and project checks run with empty storage, so a reload cannot be
+  replayed. `runDomEvents` re-runs only when the base run is dirty, and `callFn` reuses a dirty
+  base, so within one task a `dom` check with events (add, tick) followed by
+  `call loadItems` reads what the page saved during those events. Restore-on-load is proved by
+  `call saveItems([...])`, `call start`, then `call visibleItems` (the learner's own functions;
+  `start()` loads `state.items` and renders, and is the file's last line). Check order inside
+  `save-on-change` matters and is commented by its messages.
+- **`readOnly`**: `index.html` whole plus a `main.js` header (title comment; for todo-list also
+  `STORAGE_KEY` and the element constants). The colour mixer's first task has learners select
+  elements themselves; the to-do list hands them over so the project is about state.
+- **Properties vs attributes**: dom checks read a snapshot of attributes, so setting
+  `input.value` or `checkbox.checked` is not observable. Checks use what those changes cause
+  (labels, swatch style, the `done` class, `#error` text) instead.
+
+## Content tooling pass 2
+
+Additive tooling for authors writing tracks 4 and 5 in parallel. Developed in new modules with
+unit tests first; existing files got small final edits, and the validator stayed usable
+throughout (the new script was built as a copy, tested, then moved into place in one step).
+
+### `validate:content --only <prefix,...>` (`lib/content/scope.ts`)
+
+- The whole tree still loads, so references resolve against everyone's work. Issues are kept
+  only when their file (relative to `content/`) starts with a prefix; matching is a plain string
+  prefix (`tracks/the-dom` also covers its track file, lessons, projects and challenges). A
+  leading `content/` or `./` and backslashes are accepted. `--only=a,b` works too.
+- Issues that belong to no content file (`(execution)`, `(curriculum)`, the stale-registry
+  error) are always reported: they are about the run, not about someone else's item.
+- "Not found" downgrade: an error whose message is a missing lesson, project, track or glossary
+  term, or an internal link that does not resolve (references and inline Markdown), is mapped to
+  the content path(s) where its target would live (`/reference/x` -> `glossary/x.ts` or
+  `cheatsheets/x.ts`; a project or challenge of unknown track -> one candidate per track, plus
+  tracks named in the prefixes). If no candidate is in scope it becomes a warning ending in
+  "(outside --only scope)". Links are included although the brief said "not found", because a
+  hint linking `/reference/<term>` that another author is writing is the commonest case.
+  Messages are matched by regular expression rather than adding a structured target to
+  `ContentIssue`, to leave `references.ts`/`standards.ts` untouched; `validator-scope.test.ts`
+  runs the real reference checks on fixtures, so a reworded message fails a test.
+- Execution: `runExecutionChecks` takes an optional `{ only }` predicate and runs only lessons,
+  projects, challenges and terms whose source file it accepts (`restrictContent`). The script
+  uses the same restriction to decide whether to start a browser at all.
+- The summary table still covers the whole tree; the exit code counts in-scope errors only. The
+  script prints the prefixes, any prefix that matches no file (likely a typo), and how many
+  issues were hidden.
+
+### `structure` construct `functionCall`
+
+- `{ is: "functionCall", name, minCount? }` matches a `CallExpression` whose callee is the
+  Identifier `name` (so `name?.()` too), never member calls (`methodCall` covers those).
+  `minCount` (integer >= 1, default 1): `contains` passes with at least that many calls, `lacks`
+  with fewer. The walker no longer stops at the first hit when more are needed. With
+  `minCount > 1` the Found clause states the count ("1 call to `greet()` inside `shout`");
+  with the default the messages match the other constructs. Schema change is additive.
+
+### `npm run glossary:check` (`lib/content/glossary-report.ts`, `scripts/glossary-check.ts`)
+
+- Read-only: never writes the registry, always exits 0 (unless it crashes). Lists glossary slugs
+  referenced from lesson `glossary` lists or `/reference/<slug>` links in MDX and inline text
+  (hints, task text, check messages, quiz options) with no term file (cheat sheet slugs are not
+  reported), and terms whose `lessons` name a missing lesson, noting when the lesson file exists
+  but does not load yet.
+
+### Docs
+
+- content/README.md: `--only` and `glossary:check` under "What the validator runs";
+  `functionCall` in the check table and details; "Order puzzles" pattern (unique lines,
+  sparing distractors, `checkIndent` indentation). lib/checker/README.md: a "`structure`
+  constructs" section.
+
+## Milestone 9 — track 5 lessons 1–5
+
+- **Order puzzles in dom mode carry no checks.** `runExercise` writes the assembled lines to the
+  entry file, which is `index.html` in dom mode, so a puzzle of `main.js` lines cannot run
+  against a page. `creating-and-removing/add-a-guest` is graded by its five accepted orders
+  alone; its `wrongOrder` uses `list` before it is declared.
+- **No exercise relies on the script tag being in the page.** The runner removes executable
+  `<script>` tags from the snapshot, while a real browser keeps them as the body's last child.
+  Exercises navigate from `document.body.children[i]` with small `i`, or inside a list, and
+  never use the body's `children.length` or `lastElementChild`.
+- **Glossary slugs** `html-element` (title "HTML element") and `dom-node` ("DOM node") keep the
+  plain words free for array elements (track 4) and list nodes (track 10). Code-like titles
+  (`document`, `textContent`, `dataset`, `append`) only match inline code in the coverage check.
+- `href="/..."` anywhere in prose or a glossary definition is read as an internal link by the
+  link checker, even inside inline code, so examples in prose use relative file names
+  (`href="map.html"`).
+
+## Milestone 9 — track 4 projects
+
+- **hoist/chart has no predicates and draws one series.** `helperCalls` `sequence` args are
+  compared exactly (data and options), so chart tasks check the reshaped data with `value`
+  (paths into it first, then the whole array) and the chart call with an exact `sequence` only
+  when the task text spells out the call and its options; a task that only says "draw it" uses
+  `countOf` or no chart check. The "multi-series" finale of `rainfall-chart` is one bar series
+  that interleaves two cities (`Q1 N`, `Q1 S`, …; 8 bars so every label fits a 400 px stage),
+  with the legend in `xLabel`; "compare two cities" is a line of their monthly difference.
+  Candidates for `lib/`: a `chartShows [data?, options?]` predicate with partial option match,
+  and a `series` option for several lines or grouped bars.
+- **Card and chart together use dom mode.** In canvas mode the card overlay covers the chart,
+  so `stock-room-report` is a dom project whose locked `index.html` only lays the body out as a
+  wrapping flex row; the card (`render`) and the helper's own 400 x 400 canvas (first `bar`)
+  sit side by side, or stacked in a narrow preview. Learners never edit the page.
+- **Rainfall draws a chart per section.** Each section adds a chart call below the last, and
+  only the last chart shows (the "what you are building" step says so and how to see earlier
+  ones). Section comments `// 1.` to `// 6.` are scaffold, so learners know where code goes.
+- **Mutation is part of the playlist checks.** Changing functions take the list and return it,
+  so `call` checks can test them on fresh lists; reading functions are checked for not
+  reordering `playlist` (sorting in place is the plausible wrong answer).
+- After files are generated from cumulative stages by a throwaway script (not committed), so
+  every `after/<step>/` and `solution/` stay consistent.
+
+## Milestone 9 — track 4 lessons 7–11
+
+- **Deep copy before spread.** `nested-data` needs an independent copy for the references
+  example before spread is taught, so it introduces `structuredClone` as the deep copy;
+  `destructuring-and-spread` then teaches spread as a shallow copy and points back to it, and
+  `json` compares the JSON round trip with it (Dates, Maps and Sets survive only
+  `structuredClone`).
+- **`this` kept light**: one sentence ("the object the method was called on"), methods in
+  shorthand only, "not as arrow functions"; track 7 should extend glossary term `this`.
+- **Glossary titles chosen for the coverage check**: `key` is titled "Object key" and `this`
+  "this keyword", because "key" and a code-span `this` occur in earlier lessons in their
+  everyday sense. Map and Set use slugs `map-collection` / `set-collection` (titles "Map" and
+  "Set") so `/reference/map` stays free and never collides with the array `map` method. The
+  "Set" title still matches the code span `Set` in `first-steps/what-is-a-program`
+  ("Ready, Set, Go!"): one warning in that lesson, everyday sense, left as it is.
+- No `try`/`catch` (not taught before track 4): JSON parse errors are shown in prose, a
+  predict-choose exercise whose answer includes the `SyntaxError` line, and a fix exercise.
+
+## Milestone 9 — track 5 lessons 6–10
+
+- **dom checks read a snapshot of the HTML**, so properties that do not reflect to attributes
+  (`input.value`, `checkbox.checked`) are invisible to them. Form exercises check what the code
+  shows (text, list items) and `disabled` (which does reflect: `#join[disabled]` with
+  `exists: false` means "enabled"). Clearing a box after submit is taught but not checked.
+- **"Not yet at the end" for animations**: `#box[style*="200px"]` with `exists: false` after
+  `wait 32` catches a jump, and a computed `style` check on `left` after `wait 3000` catches
+  a missing stop condition. Fake-clock frames fall every 16 ms, so exact mid-animation
+  positions depend on whether the learner moves on the click or on the first frame; they are
+  not checked.
+- **Storage in lessons**: exercises have no `storageKey`/`storage` and checks cannot read
+  `RunResult.storage`, so every lesson run starts empty. Restore-on-load exercises start with
+  a commented `localStorage.setItem(...)` line that "plays an earlier visit" (the lesson says
+  so); saving is proven by displaying what `getItem` reads back (`best-score`) or by a `value`
+  check on the parsed result plus a `structure` check for `localStorage.getItem`.
+- The glossary term `form` is titled "HTML form": the title "Form" matched the everyday word in
+  8 earlier lessons and raised coverage warnings there.

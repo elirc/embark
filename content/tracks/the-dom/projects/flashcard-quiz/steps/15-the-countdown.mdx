@@ -1,0 +1,15 @@
+Give the quiz one minute.
+
+First, the ticking. Find `#timer`. Add `secondsLeft: 60` to the state, and make `render()` show it, like `Time: 60`. Write `tick()`, which takes 1 off `state.secondsLeft` and calls `render()`. Declare `let timerId = null;` next to your state, and at the bottom of your code, just before the call to `render()`, start the timer:
+
+```js
+timerId = setInterval(tick, 1000);
+```
+
+Run your code and watch the timer count down.
+
+Second, the end. Right now the timer keeps going: below zero, and even after the last card. A quiz can end in two ways, time running out or the last card being answered, and both should do the same two things. So write one function, `finish()`, that sets `state.finished` to `true` and stops the timer with `clearInterval(timerId)`.
+
+Call `finish()` from `tick` when the seconds reach 0, and from `answer` in place of the line that set `state.finished`. Both callers already call `render()` afterwards, so the finish screen appears either way.
+
+To try the time limit without waiting a minute, change `secondsLeft: 60` to `secondsLeft: 5` for a moment. Change it back before you check your work.

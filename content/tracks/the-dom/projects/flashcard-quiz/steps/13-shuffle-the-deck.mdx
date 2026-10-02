@@ -1,0 +1,13 @@
+Write `shuffle(list)` below your state, using the swap loop from the previous step. Then make the deck you will play with:
+
+```js
+const deck = shuffle(cards);
+```
+
+Now replace `cards` with `deck` everywhere in your own code: in `render()`, which reads the current card and the number of cards, and in `answer`, which checks for the last card. Leave the locked `cards` array alone.
+
+### Fixed random numbers
+
+`Math.random` gives different numbers every run, so how can Hoist check a shuffle? While it checks your work, Hoist **seeds** `Math.random`: it makes it return the same series of numbers every time. With the swap loop from the step, the first card is then always the same one. If the check says the first card is wrong, compare your loop with the step's: it should count down from the last index, stop before 0 and pick `j` from 0 to `i`.
+
+Run your code. The first question is no longer about spiders, and `cards` keeps its order. Play a round to check that the score and the finish screen still work.

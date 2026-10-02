@@ -4,7 +4,7 @@ export default defineTerm({
   slug: "method",
   title: "Method",
   definition:
-    'A function that belongs to a value, called with a dot, its name and round brackets: `"hi".toUpperCase()`, `console.log("hi")`. String methods give back a new string and never change the original.',
+    'A function that belongs to a value, called with a dot, its name and round brackets: `"hi".toUpperCase()`, `console.log("hi")`. String methods give back a new string and never change the original. You can give your own [objects](/reference/object) methods too: `{ describe() { ... } }`.',
   example: {
     files: {
       "main.js":
@@ -17,5 +17,5 @@ export default defineTerm({
     "Expecting a string method to change the variable. Store or print the result instead.",
     "Getting the capitals wrong, such as `toUppercase`. The program stops with a TypeError saying it is not a function.",
   ],
-  lessons: ["first-steps/strings"],
+  lessons: ["first-steps/strings", "arrays-and-objects/objects"],
 });

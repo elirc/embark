@@ -1,0 +1,11 @@
+The big label on the swatch, `#hex`, still shows question marks. Two small functions will fix that.
+
+First, write `toHex(n)`. It takes a number from 0 to 255 and returns exactly two hex digits in capitals: `toHex(255)` returns `FF`, and `toHex(10)` returns `0A`.
+
+Then write `hexColour(r, g, b)`. It returns a `#` followed by the three parts in order, red, green, blue, each written by `toHex`. So `hexColour(64, 160, 208)` returns `#40A0D0`.
+
+Finally, find `#hex` at the top of your file, and in `update`, set its text to `hexColour(r, g, b)`.
+
+Keep these two functions **pure**: they take numbers and return text, and they never touch the page. Hoist calls them directly with numbers of its own, and you will reuse `hexColour` for the palette later.
+
+Run your code. The label should say `#40A0D0`. Drag the green slider to 0 and it should say `#4000D0`.

@@ -1,0 +1,10 @@
+This project brings the whole DOM track together:
+
+1. **Rendering from state.** One `render()` function rebuilds the grid of cards from the state every time something changes.
+2. **Creating elements** with `document.createElement`, and storing data on them with `data-` attributes.
+3. **Event delegation.** One click listener on the grid handles all sixteen cards, even though they are replaced on every render.
+4. **A pause with `setTimeout`.** Two cards stay face up for a moment before they are compared, and clicks wait meanwhile.
+5. **A timer with `setInterval`** that starts on the first card and stops when you win.
+6. **Game state.** Arrays of indexes say which cards are turned over and which are matched; counters keep the moves and the seconds; a reset function deals a new game.
+
+It helps to have finished the lessons on [creating and removing elements](/lessons/the-dom/creating-and-removing), [bubbling and delegation](/lessons/the-dom/bubbling-and-delegation), [timers and animation frames](/lessons/the-dom/timers-and-animation) and [rendering from state](/lessons/the-dom/rendering-from-state), and the Flashcard quiz project, whose shuffle you will reuse.

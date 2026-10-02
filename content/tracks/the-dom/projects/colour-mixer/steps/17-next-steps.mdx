@@ -1,0 +1,7 @@
+Your mixer is done. Here are some ideas for taking it further in the [playground](/playground), starting from your finished code:
+
+- Add a small delete button inside each saved swatch. Clicking it removes that colour from `saved` and redraws the palette. Make sure a click on the button does not also restore the colour.
+- Add a fourth slider for opacity, from 0 to 1, and paint with `rgba(r, g, b, a)`. Add the opacity to the hex code as a fourth pair of digits too.
+- Add a text box where you can type a hex code such as `#FF8800`. `parseInt("FF", 16)` turns two hex digits back into a number, so you can move the sliders to match.
+
+The palette disappears when you run the code again, because `saved` starts empty every time. Later in this track you will learn to save data with `localStorage`, so a page can remember things between visits. The to-do list project uses it.

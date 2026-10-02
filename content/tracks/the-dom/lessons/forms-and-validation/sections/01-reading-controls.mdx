@@ -1,0 +1,19 @@
+A **[form](/reference/form)** is the part of a page where people type and choose things: text boxes, drop-down lists, checkboxes and buttons, usually wrapped in a `<form>` element. Each of these parts is called a form control. You already know how to find elements and listen for events (see [Events and listeners](/lessons/the-dom/events)). This lesson is about reading what people put into a form, and checking it before you use it.
+
+Each kind of control keeps the person's choice in a property:
+
+| Control        | HTML                     | Read it with                                   |
+| -------------- | ------------------------ | ---------------------------------------------- |
+| Text box       | `<input type="text">`    | `input.value`                                  |
+| Number box     | `<input type="number">`  | `input.value`                                  |
+| Drop-down list | `<select>`               | `select.value`, the chosen option's `value`    |
+| Checkbox       | `<input type="checkbox">` | `box.checked`, which is `true` or `false`      |
+
+Two things catch people out. First, `value` is always a string, even in a number box. `"7" + 1` gives `"71"`, so turn the text into a number with `Number(input.value)` before you do sums with it. Second, a checkbox's `value` is just the text `"on"`, ticked or not. Ask its `checked` property instead.
+
+To react while someone fills in the form, listen for one of two events:
+
+- `input` fires on every change to a text or number box, one keystroke at a time.
+- `change` fires when a choice is made: a new option in a `<select>`, or a checkbox ticked or unticked.
+
+The example shows a live summary of a small tea order. Pick a cup size, change the sugar or tick the box, and watch the line underneath update.

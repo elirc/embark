@@ -1,0 +1,11 @@
+Now the palette.
+
+Find the Save swatch button, `#save`, and the palette list, `#palette`. Then add an empty array called `saved`, near the top of your file.
+
+Write a function `renderPalette` that empties `#palette` and adds one `<li>` for each colour in `saved`. Then write a function `saveSwatch` that pushes the sliders' colour into `saved`, as an object with three number properties, `r`, `g` and `b`, and then calls `renderPalette`. Finally, call `saveSwatch` when the button is clicked. Put that listener with the others at the bottom.
+
+Next, make each swatch look like its colour. In `renderPalette`, give each `<li>` its colour as the background, its hex code as the text, and the class `light` when `isLight` says the colour is light. The style sheet already sizes the swatches and colours their text.
+
+Last, stop repeats. In `saveSwatch`, before pushing, check whether `saved` already holds a colour with the same red, green and blue, and return early if it does.
+
+Run your code, then mix a few colours and save each one. Press Save swatch twice in a row to check that repeats are skipped.

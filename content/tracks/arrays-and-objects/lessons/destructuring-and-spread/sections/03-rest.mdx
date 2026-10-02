@@ -1,0 +1,25 @@
+The same three dots have a second job. On the _left_ of `=`, in a destructuring pattern, they collect whatever is left over. This is called rest, the same idea as the [rest parameters](/reference/rest-parameter) you wrote in track 3:
+
+```js
+const queue = ["Ana", "Ben", "Cleo", "Dev"];
+const [first, ...waiting] = queue;
+console.log(first); // Ana
+console.log(waiting); // ["Ben", "Cleo", "Dev"]
+```
+
+In an object pattern, rest gathers every property you did not name into a new object. That is a neat way to leave a property out:
+
+```js
+const account = { user: "mo", pin: 4821, plan: "pro" };
+const { pin, ...shareable } = account;
+console.log(shareable); // { user: "mo", plan: "pro" }
+```
+
+`account` does not change. You get a new object without the `pin`. The rest part must come last in the pattern, and there can be only one.
+
+How do you tell spread and rest apart? Look at where the dots are:
+
+- **Spread** is in a value: inside `[ ]` or `{ }` on the right of `=`, or among the arguments of a call. It takes one thing apart into many.
+- **Rest** is in a pattern: on the left of `=`, or in a parameter list. It gathers many things into one.
+
+Both build new arrays or objects and leave the originals as they were. That makes them a good fit for pure functions that return an updated copy instead of changing what they were given.

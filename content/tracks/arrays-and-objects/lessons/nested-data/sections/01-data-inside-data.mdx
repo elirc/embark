@@ -1,0 +1,34 @@
+Real data is rarely flat. An order has a customer, the customer has an address, and the order has a list of items. Objects and arrays can hold each other, as many levels deep as you need. Data built this way is called **[nested data](/reference/nested-data)**.
+
+```js
+const order = {
+  id: 7,
+  customer: { name: "Ines", address: { city: "Porto", zip: "4000" } },
+  items: [
+    { product: "tea", qty: 2, price: 4.5 },
+    { product: "mug", qty: 1, price: 9 },
+  ],
+};
+```
+
+To reach a value deep inside, chain the steps and read them from left to right. Each dot or bracket takes you one level further in:
+
+```js
+console.log(order.customer.address.city); // Porto
+console.log(order.items[1].product); // mug
+console.log(order.items.length); // 2
+```
+
+Read `order.items[1].product` in small steps: `order.items` is the array, `[1]` is its second item (an object), and `.product` is that object's product. When you get lost, print one step at a time.
+
+An array of objects is the most common shape of all: a list of things that each have the same properties. Everything you know about arrays works on it, and the loop or callback gets one object at a time:
+
+```js
+let total = 0;
+for (const item of order.items) {
+  total = total + item.qty * item.price;
+}
+const products = order.items.map((item) => item.product); // ["tea", "mug"]
+```
+
+If one step in a chain gives `undefined`, the next step fails. `order.shipping.city` stops the program with `TypeError: Cannot read properties of undefined (reading 'city')`, because `order.shipping` does not exist. The message names the key it tried to read, `city`, so look one step to the left of it for the part that is missing.

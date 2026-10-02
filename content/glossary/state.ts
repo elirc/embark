@@ -16,5 +16,5 @@ export default defineTerm({
     "Keeping state in a variable that every part of the program can change, so a mistake anywhere can break it.",
     "Resetting state by accident, for example by declaring it again inside a function that runs many times.",
   ],
-  lessons: ["functions/closures"],
+  lessons: ["functions/closures", "the-dom/rendering-from-state"],
 });

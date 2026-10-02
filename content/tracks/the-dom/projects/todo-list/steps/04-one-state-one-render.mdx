@@ -1,0 +1,39 @@
+As an app grows, it gets hard to keep track of which code changed which part of the page. One habit makes it simple: keep the data in one place, and draw the page from it.
+
+### State
+
+**State** is the data a page shows and remembers. Keep all of it in one object:
+
+```js
+const state = {
+  books: [
+    { title: "Night Garden", read: true },
+    { title: "Salt and Stone", read: false },
+  ],
+};
+```
+
+### Render
+
+A **render** function empties the part of the page it owns and rebuilds it from the state. A helper makes the element for one item and returns it:
+
+```js
+function createBook(book) {
+  const li = document.createElement("li");
+  li.textContent = book.title;
+  return li;
+}
+
+function render() {
+  shelf.innerHTML = "";
+  for (const book of state.books) {
+    shelf.append(createBook(book));
+  }
+}
+```
+
+### The rule
+
+Code that reacts to people never edits the page directly. It changes `state`, then calls `render()`. The page is then always a picture of the state, however many changes happen.
+
+Redrawing everything sounds slow, but for lists of this size it takes far less time than a person needs to notice. Run the example: it renders, adds a book to the state, and renders again.

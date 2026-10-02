@@ -1,0 +1,11 @@
+The last feature: a list that remembers.
+
+First, loading. Change `state.items` to start as an empty list, `[]`, so the sample to-dos go away. Write `loadItems()`. It reads the text saved under `STORAGE_KEY`, the key from the locked header. If nothing is saved, it returns an empty list; otherwise it returns the parsed JSON. Then write `start()`, which sets `state.items` to what `loadItems()` returns and calls `render()`. At the very bottom of the file, call `start()` instead of `render()`.
+
+Run your code. The list is empty now, because nothing has been saved yet.
+
+Then, saving. Write `saveItems(items)`, which stores `items` as JSON text under `STORAGE_KEY`. Call `saveItems(state.items)` as the first line of `render`, so every change is saved before the page is drawn.
+
+Hoist checks both halves. It adds and ticks to-dos and then calls your `loadItems` to read them back. It also calls `saveItems` with a list of its own, then `start`, and asks `visibleItems` what the page would show.
+
+Run your code, add a few to-dos and tick one off. Then reload the browser tab: your list comes back exactly as you left it. When these checks pass, your to-do list is finished.

@@ -1,0 +1,35 @@
+An object already links keys to values, so why does JavaScript have something else called a Map? Objects are built for _things_ with a fixed set of named properties, like a plant or an order. When you need a lookup table that grows and shrinks while the program runs, such as a count for every word or a score for every player, a **[Map](/reference/map-collection)** is the better tool.
+
+```js
+const stock = new Map();
+stock.set("bolts", 40);
+stock.set("nuts", 25);
+console.log(stock.get("bolts")); // 40
+console.log(stock.has("screws")); // false
+console.log(stock.size); // 2
+stock.delete("nuts");
+```
+
+`new Map()` makes an empty Map. (The keyword `new` creates a fresh value of a built-in type. You will use it again for classes in track 7.) Then you work with its methods:
+
+| Method or property | What it does |
+| --- | --- |
+| `set(key, value)` | adds the pair, or replaces the value if the key is already there |
+| `get(key)` | gives the value for `key`, or `undefined` |
+| `has(key)` | gives `true` if the key is in the Map |
+| `delete(key)` | removes the pair |
+| `size` | how many pairs it holds (a property, so no brackets) |
+
+A Map differs from an object in useful ways. Its keys can be any type: the number `1` and the string `"1"` are two different keys, and even an object can be a key. It always keeps keys in the order they were first added. And it has `size`, so you never need `Object.keys(...).length`.
+
+You can start a Map from an array of pairs, `new Map([["bolts", 40], ["nuts", 25]])`, and loop over it with `for...of`. Each step gives a `[key, value]` pair, which destructuring splits:
+
+```js
+for (const [item, count] of stock) {
+  console.log(`${item}: ${count}`);
+}
+```
+
+The most common job for a Map is counting: for each item, look up its count so far, add one, and set it back. If the item is new, set its count to 1.
+
+Always use `get` and `set`, never brackets or dots. `stock["bolts"] = 40` sticks an ordinary property onto the Map object, which `get`, `has` and `size` know nothing about.

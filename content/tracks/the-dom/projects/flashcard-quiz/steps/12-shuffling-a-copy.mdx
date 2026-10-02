@@ -1,0 +1,26 @@
+A quiz that always asks the same questions in the same order is easy to learn by heart. Shuffling the cards fixes that.
+
+### The swap loop
+
+Here is a fair way to shuffle an array. Walk backwards from the last position. At each position `i`, pick a random position `j` from 0 up to and including `i`, and swap the two items:
+
+```js
+function shuffle(list) {
+  const copy = [...list];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+```
+
+- `Math.random() * (i + 1)` is a decimal from 0 up to, but not including, `i + 1`. `Math.floor` rounds it down, so `j` is a whole number from 0 to `i`.
+- `[copy[i], copy[j]] = [copy[j], copy[i]];` swaps two items in one line. The right side builds a small array of the two values, and the left side unpacks it in the other order.
+- Once a position has been filled, the loop never touches it again, so every order is equally likely.
+
+### Shuffle a copy
+
+`[...list]` spreads the items into a new array. The loop swaps items in the copy, and the original array stays in its order. That matters: other code, or a second shuffle, may still need the original.
+
+Run the example a few times. The shuffled lists change, but the original never does.

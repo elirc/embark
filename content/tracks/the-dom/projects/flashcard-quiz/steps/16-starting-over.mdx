@@ -1,0 +1,29 @@
+A Play again button has to put the program back where it started. The neatest way is to put every line that sets up a game into one function, and call that function both when the page loads and when the button is clicked.
+
+```js
+function startRound() {
+  state.taps = 0;
+  state.secondsLeft = 5;
+  state.over = false;
+  timerId = setInterval(tick, 1000);
+  render();
+}
+
+againButton.addEventListener("click", startRound);
+
+startRound();
+```
+
+### Reset every value
+
+The function sets **every** property of `state` back to its starting value. If you forget one, the old game leaks into the new one: a score that does not start from 0, or a finished flag that stays `true`.
+
+### One timer at a time
+
+The old timer was stopped with `clearInterval` when the round ended, so `startRound` can safely start a new one. If you started a new interval without stopping the old one, both would tick, and the time would drop by 2 every second.
+
+### Variables that get a new value
+
+Anything `startRound` replaces must be declared with `let`, not `const`. Changing a property of an object is fine with `const`, but giving the variable itself a new value is not.
+
+Run the example. Tap as fast as you can, then press Again.

@@ -1,0 +1,22 @@
+Bubbling makes a handy pattern possible. Instead of adding a listener to every button in a list, add **one** listener to the list and work out which button was clicked from `event.target`. This is called **[event delegation](/reference/event-delegation)**: the parent handles the events of its children.
+
+Delegation has two big advantages. You write one listener instead of many. And it works for children added later, because the listener sits on the parent, which was there all along. Listeners added to each button with a loop only cover the buttons that existed when the loop ran.
+
+The clicked element is not always the one you want. A click on the icon inside a button has the icon as its `target`. Two element methods sort this out:
+
+- `element.matches(".remove")` is `true` when the element fits the CSS selector.
+- `element.closest(".remove")` starts at the element itself and walks up through its parents. It gives back the first one that matches the selector, or `null` when none does.
+
+The usual shape of a delegated listener:
+
+```js
+list.addEventListener("click", (event) => {
+  const button = event.target.closest(".remove");
+  if (!button) {
+    return; // the click was not on a remove button
+  }
+  button.closest("li").remove();
+});
+```
+
+In the example, the form adds new rows, and their Remove buttons work without any extra code.

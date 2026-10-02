@@ -1,0 +1,29 @@
+Every game needs an ending and a way to play again.
+
+### Is the game won?
+
+You do not need a separate "won" property. The state already knows: the game is won when every card is matched. Work it out where you need it:
+
+```js
+donePanel.hidden = state.lit.length < LAMP_COUNT;
+```
+
+A value you can work out from the state is better calculated than stored. A stored copy can fall out of step with the state; a calculation cannot.
+
+When something must **happen** at the moment of winning, such as stopping a timer, do it in the code that changes the state, right after the change. In the game, that is `checkPair`, just after a pair is added.
+
+### Starting again
+
+To play again, set every property of the state back to its starting value in one function, and call `render()`:
+
+```js
+function startGame() {
+  state.lit = [];
+  state.clicks = 0;
+  render();
+}
+```
+
+Give arrays a **new** empty array, `[]`. Any variable outside the state that the game relies on, such as a timer id, must be reset too.
+
+Run the example, light all four lamps, then press Again.

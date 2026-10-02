@@ -355,7 +355,9 @@ export const LoopKindSchema = z.enum(["for", "for-of", "for-in", "while", "do-wh
  * - loop:          a loop of `kind` (default any).
  * - methodCall:    a call `x.name(...)`, e.g. `map`, `addEventListener`; `object` narrows `x`.
  * - recursiveCall: function `name` calls itself (directly) inside its own body.
- * - keyword:       a syntax feature by keyword, e.g. `async`, `await`, `return`, `class`,
+ * - functionCall:  a plain call `name(...)` (not `x.name(...)`). `minCount` (default 1) is how
+ *                  many calls `contains` needs; with `lacks`, fewer than `minCount` pass.
+ * - keyword:      a syntax feature by keyword, e.g. `async`, `await`, `return`, `class`,
  *                  `extends`, `new`, `this`, `try`, `throw`, `switch`, `break`, `continue`,
  *                  `yield`, `import`, `export`, `?.`, `??`, `...`, `=>`, `typeof`.
  */
@@ -368,6 +370,11 @@ export const ConstructSchema = z.discriminatedUnion("is", [
   z.object({ is: z.literal("loop"), kind: LoopKindSchema.default("any") }),
   z.object({ is: z.literal("methodCall"), name: z.string().min(1), object: z.string().optional() }),
   z.object({ is: z.literal("recursiveCall"), name: z.string().min(1) }),
+  z.object({
+    is: z.literal("functionCall"),
+    name: z.string().min(1),
+    minCount: z.number().int().min(1).optional(),
+  }),
   z.object({ is: z.literal("keyword"), name: z.string().min(1) }),
 ]);
 export type Construct = z.output<typeof ConstructSchema>;

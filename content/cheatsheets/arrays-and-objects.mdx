@@ -1,0 +1,346 @@
+Everything track 4 teaches, on one page. Every code block runs as it is: paste it into the [playground](/playground) to try it.
+
+## Creating and indexing arrays
+
+An [array](/reference/array) is an ordered list of values. Each item sits at a numbered position, its [index](/reference/index), starting at `0`.
+
+```js
+const planets = ["Mercury", "Venus", "Earth"];
+const empty = [];
+
+console.log(planets[0]);                  // Mercury: the first item
+console.log(planets[planets.length - 1]); // Earth: the last item
+console.log(planets.at(-1));              // Earth: at() counts back from the end
+console.log(planets[5]);                  // undefined: no item there, no error
+console.log(planets.length, empty.length); // 3 0
+```
+
+- `length` is one more than the last index, so the last item is at `length - 1`.
+- Reading past the end gives `undefined`, not an error. Look for an [off-by-one error](/reference/off-by-one-error) when you see it.
+- An array declared with `const` can still change its items; `const` only stops you pointing the name at a different array.
+- Square brackets with items inside, like `["a", "b"]`, are an [array literal](/reference/array-literal).
+
+## Changing arrays: mutating or copying
+
+Some [methods](/reference/method) **mutate** the array, changing it in place (see [mutation](/reference/mutation)); others leave it alone and **return a new array**.
+
+| Job | Mutates the array | Returns a copy instead |
+| --- | --- | --- |
+| add to the end | `push(x)` | `[...list, x]` |
+| add to the start | `unshift(x)` | `[x, ...list]` |
+| remove the last / first | `pop()` / `shift()` | `slice(0, -1)` / `slice(1)` |
+| remove or insert in the middle | `splice(start, count, ...items)` | `toSpliced(start, count, ...items)` |
+| replace one item | `list[i] = x` | `with(i, x)` |
+| sort | `sort(compare)` | `toSorted(compare)` |
+| reverse | `reverse()` | `toReversed()` |
+| join two arrays | | `concat(other)` or `[...a, ...b]` |
+| take part of it | | `slice(start, end)` |
+
+```js
+const queue = ["Ann", "Bo"];
+queue.push("Cy");             // returns the new length, 3
+const first = queue.shift();  // removes and returns "Ann"
+console.log(first, queue);    // Ann ["Bo", "Cy"]
+
+const letters = ["a", "b", "c", "d"];
+const removed = letters.splice(1, 2); // from index 1, remove 2 items
+console.log(removed, letters);        // ["b", "c"] ["a", "d"]
+
+const scores = [3, 1, 2];
+const sorted = scores.toSorted((a, b) => a - b);
+console.log(sorted, scores);          // [1, 2, 3] [3, 1, 2]: scores is untouched
+```
+
+`slice(start, end)` stops **before** `end`. `indexOf(x)` gives the first index of `x` (or `-1`), and `includes(x)` gives `true` or `false`.
+
+## Looping with for...of
+
+A [for...of loop](/reference/for-of-loop) hands you each item in turn, so you never manage an index.
+
+```js
+const prices = [4, 10, 2.5];
+let total = 0;
+for (const price of prices) {
+  total = total + price;
+}
+console.log(total); // 16.5
+
+// Need the index too? Use entries() with destructuring.
+for (const [i, price] of prices.entries()) {
+  console.log(`${i}: ${price}`); // 0: 4, then 1: 10, then 2: 2.5
+}
+```
+
+Use a classic `for (let i = 0; ...)` loop when you need to step by more than one, walk two arrays at once or go backwards.
+
+## map, filter, find, some, every
+
+These methods take a [callback](/reference/callback): a function they call once per item. None of them change the original array.
+
+```js
+const nums = [5, 12, 8, 21];
+
+console.log(nums.map((n) => n * 2));         // [10, 24, 16, 42]: same length, new values
+console.log(nums.filter((n) => n > 10));     // [12, 21]: the items that pass
+console.log(nums.find((n) => n > 10));       // 12: the first item that passes
+console.log(nums.findIndex((n) => n > 10));  // 1: its index (-1 if none)
+console.log(nums.find((n) => n > 100));      // undefined: nothing passed
+console.log(nums.some((n) => n % 2 === 0));  // true: at least one passes
+console.log(nums.every((n) => n > 0));       // true: all of them pass
+```
+
+| Method | Returns | Use it to |
+| --- | --- | --- |
+| `map` | a new array, same length | change every item |
+| `filter` | a new array, maybe shorter | keep some items |
+| `find` | one item or `undefined` | get the first match |
+| `some` / `every` | `true` or `false` | ask a yes-or-no question about the list |
+| `forEach` | `undefined` | do something per item (prefer `for...of`) |
+
+The callback also receives the index as its second parameter: `nums.map((n, i) => n * i)`. See [map](/reference/array-map), [filter](/reference/array-filter), [find](/reference/array-find) and [higher-order function](/reference/higher-order-function).
+
+## reduce patterns
+
+`reduce` walks the array carrying one value, the [accumulator](/reference/accumulator), and returns it at the end. Always pass a starting value.
+
+```js
+const items = [
+  { name: "tea", kind: "drink", price: 2 },
+  { name: "cake", kind: "food", price: 3 },
+  { name: "juice", kind: "drink", price: 4 },
+];
+
+// Total
+const total = items.reduce((sum, item) => sum + item.price, 0);
+console.log(total); // 9
+
+// Largest
+const priciest = items.reduce((best, item) => (item.price > best.price ? item : best), items[0]);
+console.log(priciest.name); // juice
+
+// Count into an object
+const perKind = items.reduce((counts, item) => {
+  counts[item.kind] = (counts[item.kind] || 0) + 1;
+  return counts;
+}, {});
+console.log(perKind); // { drink: 2, food: 1 }
+```
+
+- The callback must **return** the accumulator for the next item.
+- Without a starting value, `reduce` uses the first item, and an empty array throws `TypeError: Reduce of empty array with no initial value`.
+- If a `for...of` loop is clearer to you, use it: every `reduce` can be written as a loop. See [reduce](/reference/array-reduce).
+
+## Sorting with a compare function
+
+`sort` changes the array. With no argument it compares items **as text**, which is wrong for numbers. Pass a **compare function** `(a, b) => ...`: negative puts `a` first, positive puts `b` first, `0` keeps their order.
+
+```js
+console.log([10, 9, 100].sort());                // [10, 100, 9]: compared as text
+console.log([10, 9, 100].sort((a, b) => a - b)); // [9, 10, 100]: smallest first
+console.log([10, 9, 100].sort((a, b) => b - a)); // [100, 10, 9]: largest first
+
+const people = [
+  { name: "Zoe", age: 30 },
+  { name: "Abe", age: 25 },
+  { name: "Mia", age: 30 },
+];
+people.sort((a, b) => a.age - b.age || a.name.localeCompare(b.name));
+console.log(people.map((p) => p.name)); // ["Abe", "Mia", "Zoe"]
+```
+
+- `a.localeCompare(b)` compares text in alphabetical order.
+- `x || y` in a compare function means "by `x`, and if that is a tie (`0`), by `y`".
+- Sorting is stable: items the compare function calls equal keep their order.
+- Sort a copy (`[...list].sort(...)` or `list.toSorted(...)`) when others still need the original order.
+
+See [sort](/reference/array-sort) and [compare function](/reference/compare-function).
+
+## Objects: properties and methods
+
+An [object](/reference/object) groups named values. Each name is a [key](/reference/key), and a key with its value is a [property](/reference/property). A property whose value is a function is a method.
+
+```js
+const pet = {
+  name: "Mochi",
+  age: 3,
+  "favourite toy": "string",
+  describe() {
+    return `${pet.name} is ${pet.age}`;
+  },
+};
+
+console.log(pet.name);             // Mochi: dot notation
+const field = "age";
+console.log(pet[field]);           // 3: bracket notation reads a key held in a variable
+console.log(pet["favourite toy"]); // string: keys with spaces need brackets
+console.log(pet.colour);           // undefined: missing properties are not errors
+
+pet.age = 4;                       // change
+pet.colour = "grey";               // add
+delete pet["favourite toy"];       // remove
+console.log(pet.describe());       // Mochi is 4
+console.log(pet.colour);           // grey
+```
+
+Use [dot notation](/reference/dot-notation) when you know the key while writing the code, and [bracket notation](/reference/bracket-notation) when the key is in a variable or is not a valid name.
+
+## Object.keys, Object.values, Object.entries
+
+```js
+const stock = { apples: 12, pears: 0, plums: 7 };
+
+console.log(Object.keys(stock));   // ["apples", "pears", "plums"]
+console.log(Object.values(stock)); // [12, 0, 7]
+
+for (const [fruit, count] of Object.entries(stock)) {
+  if (count === 0) {
+    console.log(`Out of ${fruit}`); // Out of pears
+  }
+}
+```
+
+All three return plain arrays, so `map`, `filter` and `reduce` work on them. Object keys are always text: `{ 3: "x" }` has the key `"3"`.
+
+## References and copies
+
+A variable holds a [reference](/reference/reference) to an array or object, not the thing itself. Assigning it copies the reference, so both names share one object.
+
+```js
+const a = [1, 2];
+const b = a;          // the same array, two names
+b.push(3);
+console.log(a);       // [1, 2, 3]
+console.log(a === b); // true: same reference
+
+const c = [...a];     // a new array with the same items
+c.push(4);
+console.log(a, c);    // [1, 2, 3] [1, 2, 3, 4]
+console.log([1] === [1]); // false: === compares references, not contents
+```
+
+| Copy | How | Nested arrays and objects inside |
+| --- | --- | --- |
+| shallow | `[...list]`, `{ ...obj }`, `slice()` | still shared with the original |
+| deep | `structuredClone(obj)` or a JSON round trip | copied too |
+
+```js
+const team = { name: "Owls", players: ["Ana"] };
+const shallow = { ...team };
+shallow.players.push("Ben");   // changes team.players too
+console.log(team.players);     // ["Ana", "Ben"]
+
+const deep = structuredClone(team);
+deep.players.push("Cy");
+console.log(team.players);     // ["Ana", "Ben"]: untouched
+```
+
+See [shallow copy](/reference/shallow-copy), [deep copy](/reference/deep-copy) and [nested data](/reference/nested-data).
+
+## Destructuring, spread and rest
+
+```js
+// Destructuring: pull values out into variables.
+const [first, second] = ["gold", "silver", "bronze"];
+const { name, age = 0 } = { name: "Rin" };      // a default for a missing property
+const { name: label } = { name: "Mug" };        // rename while pulling out
+console.log(first, second, name, age, label);   // gold silver Rin 0 Mug
+
+// Swap two variables
+let x = 1;
+let y = 2;
+[x, y] = [y, x];
+console.log(x, y); // 2 1
+
+// Spread: lay out the items or properties of one value inside another.
+const more = [...[1, 2], 3];                     // [1, 2, 3]
+const settings = { ...{ theme: "light", size: 2 }, size: 3 }; // later keys win
+console.log(more, settings);                     // [1, 2, 3] { theme: "light", size: 3 }
+
+// Rest: gather "everything else".
+const [head, ...tail] = [1, 2, 3];
+const { id, ...details } = { id: 7, title: "Dune", year: 1965 };
+console.log(head, tail, details); // 1 [2, 3] { title: "Dune", year: 1965 }
+
+// Destructuring in parameters
+const describe = ({ title, year }) => `${title} (${year})`;
+console.log(describe(details)); // Dune (1965)
+```
+
+Spread and rest look the same (`...`): spread **lays out** values where they are used, rest **gathers** them where names are declared. See [destructuring](/reference/destructuring), [spread syntax](/reference/spread-syntax) and [rest parameter](/reference/rest-parameter).
+
+## Map and Set
+
+A [Map](/reference/map-collection) stores key-value pairs where a key can be any value and there are no inherited keys. A [Set](/reference/set-collection) stores values with no repeats. Both remember insertion order.
+
+```js
+const visits = new Map();
+visits.set("home", 1);
+visits.set("about", 1);
+visits.set("home", visits.get("home") + 1);
+console.log(visits.get("home"), visits.has("blog"), visits.size); // 2 false 2
+for (const [page, count] of visits) {
+  console.log(page, count); // home 2, then about 1
+}
+
+const tags = new Set(["red", "blue", "red"]);
+tags.add("green");
+tags.delete("blue");
+console.log(tags.has("red"), tags.size); // true 2
+console.log([...new Set([3, 1, 3, 2])]); // [3, 1, 2]: remove repeats
+```
+
+| | Object | Map | Set |
+| --- | --- | --- | --- |
+| Holds | text keys and values | any keys and values | values only |
+| Read | `obj.key`, `obj[key]` | `map.get(key)` | `set.has(value)` |
+| Write | `obj[key] = value` | `map.set(key, value)` | `set.add(value)` |
+| Size | `Object.keys(obj).length` | `map.size` | `set.size` |
+| Loop | `Object.entries(obj)` | `for (const [k, v] of map)` | `for (const v of set)` |
+
+## JSON: round trip and limits
+
+[JSON](/reference/json) is a text format for data. `JSON.stringify` turns a value into JSON text; `JSON.parse` turns the text back into a value.
+
+```js
+const order = { id: 7, items: ["tea", "cake"], paid: false };
+
+const text = JSON.stringify(order);
+console.log(text);                     // {"id":7,"items":["tea","cake"],"paid":false}
+console.log(JSON.stringify(order, null, 2).length > text.length); // true: 2 spaces of indent
+
+const back = JSON.parse(text);
+console.log(back.items[1], back === order); // cake false: a new object
+
+try {
+  JSON.parse("{ id: 7 }");             // keys need double quotes in JSON
+} catch (error) {
+  console.log(error.name);             // SyntaxError
+}
+```
+
+What a round trip loses:
+
+| Value | After `JSON.parse(JSON.stringify(value))` |
+| --- | --- |
+| `undefined` property, function, method | left out |
+| `NaN`, `Infinity` | `null` |
+| `Map`, `Set` | `{}` (convert with `[...map]` first) |
+| `Date` | a string |
+
+## Common mistakes
+
+| Mistake | What you see | Fix |
+| --- | --- | --- |
+| `numbers.sort()` on numbers | `[10, 100, 9]`: sorted as text | pass `(a, b) => a - b` |
+| Curly brackets in a `map` arrow with no `return` | an array full of `undefined` | `(n) => n * 2`, or add `return` |
+| Returning an object from an arrow: `(n) => { value: n }` | `undefined` items | wrap it: `(n) => ({ value: n })` |
+| Forgetting to return the accumulator in `reduce` | `undefined` or a TypeError on the next item | end the callback with `return acc;` |
+| `splice` or `push` on the array you are looping over | items skipped or an endless loop | loop over a copy, or build a new array with `filter` |
+| A "copy" made with `=` | changing the copy changes the original | spread into a new array or object |
+| Thinking spread copies nested data | inner arrays and objects still change together | copy each level you change, or use `structuredClone` |
+| `obj.key` when the key is in a variable | `undefined` | use `obj[key]` |
+| `list[list.length]` for the last item | `undefined` | `list[list.length - 1]` or `list.at(-1)` |
+| Comparing arrays or objects with `===` | `false` even with the same contents | compare items, or the JSON text of simple data |
+| `JSON.parse` on text that is not JSON | `SyntaxError` stops the program | wrap it in `try` and `catch` |
+
+Other browsers word errors differently. Read the error name and the line number first. See [type error](/reference/type-error), [undefined](/reference/undefined) and [strict equality](/reference/strict-equality).

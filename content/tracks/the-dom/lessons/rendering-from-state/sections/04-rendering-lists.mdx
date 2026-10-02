@@ -1,0 +1,19 @@
+A list works the same way. Keep the items in an array inside `state`, and let `render()` rebuild the whole list each time: empty the container, then create one element per item.
+
+```js
+function render() {
+  list.textContent = ""; // remove the old items
+  for (const item of state.items) {
+    const li = document.createElement("li");
+    li.textContent = item;
+    list.append(li);
+  }
+  total.textContent = `${state.items.length} items`;
+}
+```
+
+Notice that the total is not stored anywhere. `render()` works it out from `state.items`, so it can never disagree with the list. Keep in state only what you cannot work out from something else.
+
+Rebuilding everything on each change sounds wasteful, but for tens or hundreds of items it is quick, and far simpler than finding the one element to update. It pairs well with [event delegation](/reference/event-delegation), too: the listener sits on the list, which `render()` never replaces, so new items work at once. To tell which item was clicked, give each element its position in the array as a `data-index` attribute while rendering, and read it back with `Number(li.getAttribute("data-index"))`.
+
+Saving fits in neatly. Call `localStorage.setItem("items", JSON.stringify(state.items))` at the end of `render()`, and every change is saved with no handler left out. The example does exactly that.

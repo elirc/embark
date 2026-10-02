@@ -1,0 +1,27 @@
+An array is not frozen once you make it. You can change, add and remove items later. Changing a value in place like this is called **[mutation](/reference/mutation)**: it is still the same array afterwards, but what is inside it is different.
+
+To change one item, assign a new value to its index:
+
+```js
+const lights = ["red", "amber", "green"];
+lights[1] = "yellow";
+console.log(lights); // ["red", "yellow", "green"]
+```
+
+But `lights` is a `const`. Why is that allowed? `const` means the _variable_ can never be given a different value. `lights = ["blue"];` would stop with `TypeError: Assignment to constant variable.` The array itself can still change on the inside. The name stays tied to the same array while its items change freely. That is why `const` is the normal choice for arrays, even ones you plan to change.
+
+Two methods work at the end of an array:
+
+- `push(item)` adds one or more items to the end. It returns the new length.
+- `pop()` removes the last item and returns it.
+
+```js
+const stack = ["plate"];
+stack.push("bowl", "cup");
+const top = stack.pop();
+console.log(top, stack); // cup ["plate", "bowl"]
+```
+
+Notice that `pop()` hands back the item it removed. Store it in a variable when you still need it. On an empty array, `pop()` changes nothing and gives `undefined`.
+
+You could also add an item by assigning to the index just past the end, `stack[stack.length] = "jug"`, but `push` says what you mean and cannot leave gaps by mistake. Assigning to an index far past the end, such as `lights[10]`, makes the array longer and leaves empty slots in between, which is rarely what you want.

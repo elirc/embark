@@ -1,0 +1,19 @@
+Now hide the symbols and let the player turn cards over.
+
+### Face down
+
+Add `flipped: []` to the state. It will hold the **indexes** of the cards that are face up, such as `[2, 4]`. Keeping indexes rather than symbols matters: two cards of a pair have the same symbol, but each has its own index.
+
+In `render()`, ask for the index as the second parameter of `forEach`. When `state.flipped` includes the index, give the card the class `face-up` and show its symbol. Otherwise show `?`. The page's styles draw face-up cards in white and face-down cards in grey.
+
+Run your code: all sixteen cards should show `?`.
+
+### Click to flip
+
+In `render()`, store each card's index with `card.dataset.index = index;`.
+
+Then write `flipCard(index)`, which pushes the index into `state.flipped` and calls `render()`. Below it, add one `click` listener to the grid. It finds the clicked card with `event.target.closest(".card")`, returns early when that is `null`, and otherwise calls `flipCard` with the card's index as a number.
+
+The listener goes outside `render()`, next to it, so it is added once. Hoist checks that `render()` adds no listeners.
+
+Run your code and click a few cards. For now you can turn over all sixteen; the next step adds the rules.

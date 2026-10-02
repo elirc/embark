@@ -1,0 +1,11 @@
+Look at `index.html`. Below the `#quiz` section there is a second section, `#finish`, with the `hidden` attribute. It holds a heading, a paragraph `#final-score` and the Play again button.
+
+Find `#quiz`, `#finish` and `#final-score` at the top of your code. Then add three lines to `render()`:
+
+- hide `#quiz` when `state.finished` is `true`;
+- show `#finish` at the same time, and hide it while the quiz is running;
+- put the result in `#final-score`, worded like this: `You knew 7 of 10 cards.`
+
+You do not need to change `answer`. It already sets `state.finished` and calls `render()`, and `render()` now knows what a finished quiz looks like.
+
+Run your code and play to the end. The finish screen should replace the card. The Play again button does nothing yet; it gets its job in the last practice step.

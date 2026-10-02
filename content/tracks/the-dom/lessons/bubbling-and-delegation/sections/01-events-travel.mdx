@@ -1,0 +1,13 @@
+Click a button inside a list inside a page, and in a sense you have clicked all three: the button, the list around it and the page around that. The browser models this by letting the event travel. It first reaches the element you clicked, called the event's **target**. Then it moves up through each parent, one level at a time, all the way to `document`. At every stop, that element's listeners for the event run. This journey upwards is called **[event bubbling](/reference/event-bubbling)**.
+
+```
+click on the <button>
+  button     its listeners run first
+  li         then the li's
+  ul         then the list's
+  body, html, document
+```
+
+So a listener on a parent hears the clicks on all of its children. The order depends only on where each element sits in the tree, not on the order in which you added the listeners. Most events bubble, including `click`, `input`, `change`, `submit` and `keydown`. A few, such as `focus` and `blur`, do not.
+
+In the example, three nested boxes each have a click listener. The last line calls `buy.click()`, which clicks the button from code, so the console shows the order the listeners ran in. Then click the outer boxes yourself: only the listeners from that box upwards run.

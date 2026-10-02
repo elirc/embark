@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Light the lamps</title>
+    <style>
+      body { font-family: system-ui, sans-serif; margin: 24px; color: #1f2933; background: #ffffff; }
+      #lamps { display: flex; gap: 8px; }
+      .lamp { width: 60px; height: 60px; border: 2px solid #9aa5b1; border-radius: 50%; background: #e4e7eb; cursor: pointer; }
+      .lamp.lit { border-color: #f0b429; background: #fce588; }
+    </style>
+  </head>
+  <body>
+    <div id="lamps"></div>
+    <section id="done" hidden>
+      <p id="done-text"></p>
+      <button id="again" type="button">Again</button>
+    </section>
+    <script src="main.js"></script>
+  </body>
+</html>

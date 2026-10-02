@@ -25,5 +25,4 @@ export default defineTrack({
     "rendering-from-state",
   ],
   projects: ["colour-mixer", "todo-list", "flashcard-quiz", "memory-match"],
-  draft: true,
 });

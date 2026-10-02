@@ -1,0 +1,11 @@
+You turned a stock sheet of twelve records into a report and a chart. Along the way you:
+
+- kept the records that pass a test with `filter`, using a variable for the limit, and picked one field out of each with `map`;
+- wrote a function that takes a record and works out a value from its properties;
+- added those values up with `reduce` and a starting value of 0;
+- kept the most valuable record with `reduce` and no starting value, without changing the order of the sheet;
+- grouped records into an object with `reduce`, bracket notation and `|| 0` for a group's first record;
+- turned an object into an array with `Object.entries`, unpacked each pair with destructuring, and sorted the rows with a compare function;
+- reshaped rows into `{ label, value }` objects and drew a labelled bar chart with `hoist/chart`.
+
+Look at the order of your code: filter, value, total, best, group, rank, chart. Each line builds on values from the lines above it. That is how most data reports are put together, whatever the data is.

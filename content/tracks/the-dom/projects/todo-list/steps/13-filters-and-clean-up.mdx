@@ -1,0 +1,11 @@
+Three features in this step, all built on the state.
+
+**Filters.** `state.filter` already exists and starts as `all`. Write `visibleItems()`, which returns the to-dos that are not done when the filter is `active`, the done ones when it is `done`, and all of them otherwise. In `render`, loop over `visibleItems()` instead of `state.items`, still passing `state.items.indexOf(item)` as the index.
+
+Each filter button in `index.html` has a `data-filter` attribute: `all`, `active` or `done`. Write `handleFilterClick(event)` and add it as a click listener on `filterBar`, the `#filters` box. It finds the clicked button with `closest`, sets `state.filter` from the button's `dataset.filter`, and calls `render()`. One listener handles all three buttons, by delegation again.
+
+**The chosen button.** The All button starts with the class `active`, which makes it dark. At the end of `render`, loop over the buttons in `filterBar` and give each one the class `active` only if its `data-filter` equals `state.filter`.
+
+**Clear completed.** Write `clearDone()`, which replaces `state.items` with only the to-dos that are not done and calls `render()`. Connect it to `clearButton`.
+
+Run your code and try every button. In the Done view, untick a to-do: it should leave the view, and the count should go up.

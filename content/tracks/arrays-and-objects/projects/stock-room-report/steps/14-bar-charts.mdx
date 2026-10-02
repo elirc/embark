@@ -1,0 +1,23 @@
+Hoist has a helper library called `hoist/chart` that draws charts. Its `bar` function draws a bar chart:
+
+```js
+import { bar } from "hoist/chart";
+
+bar(bars, { title: "Bags per shelf", yLabel: "Bags" });
+```
+
+### The shape of the data
+
+`bar` accepts an array of objects, each with a `label` and a `value`. The label goes under the bar and the value sets its height. Your records rarely have exactly those property names, so you **reshape** them first with `map`:
+
+```js
+const bars = rows.map((row) => ({ label: row.shelf, value: row.bags }));
+```
+
+Every value must be a number. Text such as `"$307"` makes `bar` stop with an error that says which value is wrong.
+
+### Options
+
+The second argument is an object of options, and every option is optional. `title` writes a heading above the chart, `yLabel` labels the value axis on the left, and `xLabel` labels the axis along the bottom. The bars appear in the order of the array, so sort the data first if order matters.
+
+Run the example. Then remove the options object and see what changes.

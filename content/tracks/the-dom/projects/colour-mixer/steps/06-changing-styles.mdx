@@ -1,0 +1,24 @@
+Text is not the only thing you can change. Every element has a `style` property, and setting one of its properties changes how the element looks.
+
+### Inline styles
+
+```js
+box.style.backgroundColor = "rgb(250, 200, 40)";
+box.style.width = "140px";
+```
+
+The property names are the CSS names written in camel case: `background-color` becomes `backgroundColor`, and `border-radius` becomes `borderRadius`. The value is text, written exactly as you would write it in CSS, units included. A style set this way is called an **inline style**, and it wins over the style sheet in `index.html`.
+
+### Building colour text
+
+CSS can describe a colour by the strength of its three lights: `rgb(250, 200, 40)`. A template literal builds that text from variables:
+
+```js
+const colour = `rgb(${r}, ${g}, ${b})`;
+```
+
+### Text or number?
+
+Slider values are text, and that will matter soon. `"42" + 1` joins the two into `"421"`, while `Number("42") + 1` gives `43`. When you need a number, convert it with `Number(...)` as soon as you read it. The CSS text does not mind either way, but the work in later steps will.
+
+Run the example to see a box styled entirely from JavaScript.

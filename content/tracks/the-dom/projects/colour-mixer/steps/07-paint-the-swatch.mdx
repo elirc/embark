@@ -1,0 +1,11 @@
+Now the swatch itself.
+
+Find the element with the id `swatch` at the top of your file. Then, in `update`, read the three slider values as numbers with `Number(...)`, keeping them in `const` variables called `r`, `g` and `b`. Build the text `rgb(r, g, b)` from them, with a comma and a space between the numbers, and set it as the swatch's background colour.
+
+Because `update` already runs when the page loads and whenever a slider moves, the swatch is painted at the start and repainted as you drag. You do not need any new listeners.
+
+Next, the swatch shows its colour code in `#rgb`, which still says `rgb(?, ?, ?)`. Find that element too, and set its text to the same `rgb(...)` text you gave the style. Keep the text in a variable so you build it only once.
+
+You can use `r`, `g` and `b` for the three outputs as well. Setting `textContent` to a number shows it as text.
+
+Run your code, then drag the sliders and watch the swatch change colour.

@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Seat picker</title>
+    <style>
+      body { font-family: system-ui, sans-serif; margin: 24px; color: #1f2933; background: #ffffff; }
+      #seats { display: grid; grid-template-columns: repeat(3, 70px); gap: 8px; }
+      .seat { height: 50px; border: 2px solid #9aa5b1; border-radius: 8px; background: #ffffff; font: inherit; cursor: pointer; }
+      .seat.chosen { border-color: #2680c2; background: #e3f8ff; }
+    </style>
+  </head>
+  <body>
+    <div id="seats"></div>
+    <p id="summary"></p>
+    <script src="main.js"></script>
+  </body>
+</html>

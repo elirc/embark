@@ -1,0 +1,32 @@
+Every item has a checkbox, and soon a delete button too. You could add a listener to each one inside `createItem`. But there is a simpler way.
+
+### Events bubble
+
+When something is clicked, the click event first fires on it, then on its parent, then on that element's parent, all the way up the page. This is called **bubbling**. So a click on a checkbox inside the list also reaches the list.
+
+### One listener for many elements
+
+Listen once, on the list. `event.target` is the element that was really clicked. This is called **event delegation**:
+
+```js
+team.addEventListener("click", (event) => {
+  const li = event.target.closest("li");
+  if (li === null) {
+    return;
+  }
+  if (event.target.matches(".bench")) {
+    // ... the bench button in this li was clicked
+  }
+});
+```
+
+- `closest("li")` walks up from the clicked element and returns the first `li` it meets, or `null` if there is none.
+- `matches(".bench")` is `true` when the element itself fits the selector.
+
+Delegation keeps working after `render` replaces every item, because the list itself never changes.
+
+### Which item?
+
+The listener needs to know which to-do an item stands for. Store its index on the element with a **data attribute**: `li.dataset.index = 2` writes `data-index="2"` on the element. Reading `li.dataset.index` gives the text `"2"`, so convert it with `Number`.
+
+Run the example and bench a player.

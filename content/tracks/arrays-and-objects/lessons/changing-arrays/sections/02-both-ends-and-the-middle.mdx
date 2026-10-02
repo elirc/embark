@@ -1,0 +1,34 @@
+`push` and `pop` have partners that work at the start of the array:
+
+- `unshift(item)` adds items to the start. Every other item moves up one index.
+- `shift()` removes the first item and returns it. Every other item moves down one index.
+
+```js
+const queue = ["Ben", "Cleo"];
+queue.unshift("Ada");
+const next = queue.shift();
+console.log(next, queue); // Ada ["Ben", "Cleo"]
+```
+
+A queue at a shop counter works like this: people join at the end with `push` and are served from the front with `shift`.
+
+To change the middle, use `splice(start, count, ...items)`. It goes to index `start`, removes `count` items there, and puts any extra arguments in their place. It returns the removed items as a new array.
+
+```js
+const seats = ["A1", "A2", "A3", "A4"];
+const removed = seats.splice(1, 2);       // remove 2 items from index 1
+console.log(removed, seats);              // ["A2", "A3"] ["A1", "A4"]
+seats.splice(1, 0, "B1");                 // remove nothing, insert at 1
+console.log(seats);                       // ["A1", "B1", "A4"]
+```
+
+With `indexOf` you can find where an item is, then remove it with `splice(index, 1)`.
+
+`slice(start, end)` sounds almost the same, but it is very different. Like the string method of the same name, it copies the items from `start` up to, but not including, `end`, and returns them as a new array. It never changes the original. `slice()` with no arguments copies the whole array, which you will need in a moment.
+
+| Method | Changes the array? | Returns |
+| --- | --- | --- |
+| `push`, `unshift` | yes | the new length |
+| `pop`, `shift` | yes | the removed item |
+| `splice` | yes | the removed items, as an array |
+| `slice` | no | a new array |

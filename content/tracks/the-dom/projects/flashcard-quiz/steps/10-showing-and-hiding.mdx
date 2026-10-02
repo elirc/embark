@@ -1,0 +1,27 @@
+Many pages have parts that only appear at certain times: a menu, an error message, a results screen. The simplest way to show and hide them is the `hidden` property.
+
+```html
+<section id="all-done" hidden>
+  <p>You have read every book on the list.</p>
+</section>
+```
+
+The `hidden` attribute in the HTML hides the section when the page loads. In JavaScript, every element has a matching `hidden` property:
+
+```js
+allDoneSection.hidden = false; // show it
+allDoneSection.hidden = true;  // hide it again
+```
+
+### Let state decide
+
+As with everything else on the page, set `hidden` in `render()`, from the state. When two parts of a page take turns, they always get opposite values:
+
+```js
+readingSection.hidden = state.finished;
+allDoneSection.hidden = !state.finished;
+```
+
+While `finished` is `false`, the reading section shows and the other is hidden. When it becomes `true`, they swap. The handler that ends the list only sets `state.finished = true` and calls `render()`.
+
+Run the example and mark all three books as read.

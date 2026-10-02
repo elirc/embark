@@ -1,0 +1,32 @@
+A score makes a game worth replaying. Memory match has two: the number of moves and the time.
+
+### Counting is state
+
+Counters belong in the state, next to everything else that changes. A handler adds to them, and `render()` shows them:
+
+```js
+state.steps += 1;
+render();
+```
+
+Count at the moment the thing really happens. In the game, a move happens when the **second** card of a try turns over, not on every click.
+
+### A timer that starts once
+
+A timer should start when the player starts, not when the page loads. But the code that turns a card over runs many times. To start the interval only the first time, keep its id in a variable that starts as `null`, and check it:
+
+```js
+let timerId = null;
+
+stepButton.addEventListener("click", () => {
+  if (timerId === null) {
+    timerId = setInterval(tick, 1000);
+  }
+  state.steps += 1;
+  render();
+});
+```
+
+After the first click, `timerId` holds a number, so the `if` is skipped from then on. Without the check, every click would start another interval, and the seconds would run faster and faster.
+
+Run the example. The time stays at 0 until your first step.

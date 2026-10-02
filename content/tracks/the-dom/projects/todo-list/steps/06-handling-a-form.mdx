@@ -1,0 +1,32 @@
+A form is the right home for a text box and its button. People can press Enter or click the button, and the form fires one event for both: `submit`.
+
+### Stopping the reload
+
+By default, submitting a form sends it away and reloads the page, which would wipe out everything your code has done. Call `preventDefault()` on the event to stop that:
+
+```js
+function greet(event) {
+  event.preventDefault();
+  // ... use what was typed
+}
+
+greetForm.addEventListener("submit", greet);
+```
+
+Listen on the form, not on the button, so Enter works too.
+
+### Checking the input
+
+People type stray spaces. `trim()` removes spaces from both ends, so `"  hi  "` becomes `"hi"`, and a box of only spaces becomes `""`. Check for that before using the text. When it is empty, show a message and stop with an early `return`:
+
+```js
+const typed = nameBox.value.trim();
+if (typed === "") {
+  reply.textContent = "Please type your name.";
+  return;
+}
+```
+
+Set the box's `value` to `""` afterwards to empty it, ready for the next entry. In your list, an element with `role="alert"` holds the message, so screen readers announce it as soon as it changes.
+
+Run the example. Submit an empty box, then a name.

@@ -1,0 +1,38 @@
+A memory game needs every picture twice. You already have one of each in an array, so make a new array that holds the list twice:
+
+```js
+const pairs = [...COLOURS, ...COLOURS];
+```
+
+The spread syntax `...` lays out the items of an array inside a new one. Spreading the same array twice gives you each item two times, and the original stays as it was.
+
+### Shuffle the pairs
+
+Wrap the doubled array in the `shuffle` function you wrote for the flashcard quiz. It returns a shuffled copy, so the cards land in new places:
+
+```js
+const state = {
+  tiles: shuffle(pairs),
+};
+```
+
+### Build the page from the array
+
+The grid starts empty in the HTML, so `render()` creates the cards. It first empties the container, then makes one button per item:
+
+```js
+function render() {
+  tilesBox.innerHTML = "";
+  state.tiles.forEach((colour, index) => {
+    const tile = document.createElement("button");
+    tile.type = "button";
+    tile.className = "tile";
+    tile.textContent = colour;
+    tilesBox.append(tile);
+  });
+}
+```
+
+Setting `innerHTML` to an empty string removes everything inside an element. `document.createElement("button")` makes a new button that is not on the page yet, and `append` adds it at the end of the container. Because `render()` always starts from an empty container, running it twice never doubles the cards.
+
+Run the example a few times. The console shows the pairs before shuffling, and the page shows them shuffled.

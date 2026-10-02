@@ -18,6 +18,13 @@
  *   --skip-standards   skip step 4 (useful for small fixture trees)
  *   --check-registry   fail instead of rewriting a stale registry (implied when CI is set)
  *   --no-exec          skip step 5 (no browser or dev server needed)
+ *   --only <a,b,...>   report and execute only items whose path (relative to content/) starts
+ *                      with one of these prefixes, e.g. `--only tracks/the-dom/lessons,glossary`.
+ *                      The whole tree still loads so references resolve; a missing lesson,
+ *                      project, track, glossary term or link target that would live OUTSIDE the
+ *                      prefixes is a warning "(outside --only scope)"; issues of other items are
+ *                      not shown; the summary table still covers everything; the exit code
+ *                      counts in-scope errors only (lib/content/scope.ts)
  *
  * Environment for step 5: HOIST_VALIDATE_URL (use this running app), HOIST_VALIDATE_CONCURRENCY
  * (pages in parallel, default 4). Without a URL it reuses a dev server on :3000 or :3977, or
@@ -44,6 +51,13 @@ import { createPlaywrightHost } from "@/lib/content/playwright-host";
 import { checkReferences } from "@/lib/content/references";
 import { REGISTRY_FILE, syncRegistry } from "@/lib/content/registry-sync";
 import {
+  parseScope,
+  restrictContent,
+  scopeIssues,
+  unmatchedPrefixes,
+  type ContentScope,
+} from "@/lib/content/scope";
+import {
   checkCheckDefinitions,
   checkGlossaryCoverage,
   checkInlineMarkdown,
@@ -57,12 +71,19 @@ interface Options {
   skipStandards: boolean;
   checkRegistry: boolean;
   exec: boolean;
+  only: ContentScope | null;
 }
 
 function parseArgs(argv: string[]): Options {
   const rootIndex = argv.indexOf("--root");
   const rootArg = rootIndex >= 0 ? argv[rootIndex + 1] : undefined;
   if (rootIndex >= 0 && !rootArg) throw new Error("--root needs a folder");
+  const onlyIndex = argv.indexOf("--only");
+  const onlyInline = argv.find((a) => a.startsWith("--only="));
+  const onlyNext = onlyIndex >= 0 ? argv[onlyIndex + 1] : undefined;
+  const onlyArg = onlyNext?.startsWith("--")
+    ? undefined
+    : (onlyNext ?? onlyInline?.slice("--only=".length));
   return {
     root: path.resolve(rootArg ?? "content"),
     customRoot: rootArg !== undefined,
@@ -70,6 +91,7 @@ function parseArgs(argv: string[]): Options {
     skipStandards: argv.includes("--skip-standards"),
     checkRegistry: argv.includes("--check-registry") || Boolean(process.env.CI),
     exec: !argv.includes("--no-exec"),
+    only: onlyIndex >= 0 || onlyInline !== undefined ? parseScope(onlyArg) : null,
   };
 }
 
@@ -125,6 +147,12 @@ async function main(): Promise<number> {
 
   // 1. Layout and registry
   const { entries: discovered, issues: layout } = discoverContent(options.root);
+  if (options.only) {
+    console.log(`--only: ${options.only.prefixes.map((p) => p || "(everything)").join(", ")}`);
+    const files = discovered.map((e) => e.file);
+    for (const prefix of unmatchedPrefixes(options.only, files))
+      console.warn(`--only: "${prefix}" matches no content file under ${display}/`);
+  }
   issues.push(
     ...layout.map((l) => ({ file: l.file, message: l.message, severity: "error" as const })),
   );
@@ -172,12 +200,18 @@ async function main(): Promise<number> {
   let host: ExecutionHost | null = null;
   if (!options.exec) {
     console.log("execution pass skipped (--no-exec)");
-  } else if (hasExecutableContent(content)) {
+  } else if (
+    hasExecutableContent(
+      options.only ? restrictContent(content, sources, options.only.includes) : content,
+    )
+  ) {
     host = createPlaywrightHost({ log: (m) => console.log(m) });
   }
   try {
     const started = Date.now();
-    const exec = await runExecutionChecks(content, sources, host);
+    const exec = await runExecutionChecks(content, sources, host, {
+      only: options.only?.includes,
+    });
     issues.push(...exec);
     if (host)
       console.log(`execution pass finished in ${((Date.now() - started) / 1000).toFixed(1)}s`);
@@ -187,8 +221,14 @@ async function main(): Promise<number> {
 
   printSummary(content);
 
-  const errors = issues.filter((i) => i.severity === "error");
-  const warnings = issues.filter((i) => i.severity === "warning");
+  let reported = issues;
+  if (options.only) {
+    const scoped = scopeIssues(issues, options.only, content);
+    reported = scoped.issues;
+    console.log(`--only: ${scoped.hidden} issue(s) outside the scope not shown`);
+  }
+  const errors = reported.filter((i) => i.severity === "error");
+  const warnings = reported.filter((i) => i.severity === "warning");
   const prefix = `${display}/`;
   if (warnings.length > 0)
     console.warn(`\n${warnings.length} warning(s):\n${formatIssues(warnings, prefix)}`);

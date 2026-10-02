@@ -1,0 +1,37 @@
+Many loops over arrays have the same shape. One very common shape builds a new array by changing every item:
+
+```js
+const cm = [12, 30, 7];
+const mm = [];
+for (const length of cm) {
+  mm.push(length * 10);
+}
+```
+
+Only one part of that loop is special: `length * 10`. The empty array, the loop and the `push` are the same every time. Arrays have [methods](/reference/method) that do this bookkeeping for you. Each one takes a [callback](/reference/callback), calls it for the items, and handles the rest.
+
+The first is **[map](/reference/array-map)**:
+
+```js
+const mm = cm.map((length) => length * 10);
+console.log(mm); // [120, 300, 70]
+```
+
+`map` calls the callback once per item and passes the item in. Whatever the callback returns becomes the item at the same position in a brand new array. So the new array always has the same length as the old one, in the same order, and the old array is left unchanged. Read it as "map each length to length times ten".
+
+The callback is usually a short arrow function. Remember the rule from the functions track: with no braces, the value after the arrow is returned for you. With braces, you need `return`. Forget it and the callback returns `undefined`, so every item of the new array is `undefined`:
+
+```js
+const broken = cm.map((length) => {
+  length * 10;
+}); // [undefined, undefined, undefined]
+```
+
+`map` passes a second argument as well: the index of the item. Use it when the position matters, for example to number a list:
+
+```js
+const names = ["Ada", "Lin"];
+console.log(names.map((name, i) => `${i + 1}. ${name}`)); // ["1. Ada", "2. Lin"]
+```
+
+The example on the right uses `map` to turn temperatures in Celsius into Fahrenheit and then draws them with `bar` from `hoist/chart`. `bar(list)` draws one bar per number in the array. Change the temperatures and run it again.

@@ -1,0 +1,20 @@
+`setInterval` is like `setTimeout`, but it keeps going. It runs the function again and again, once every so many milliseconds, until you stop it with `clearInterval(id)`. A timer that repeats like this is called an **[interval](/reference/interval)**, and each run of its function is a tick.
+
+A countdown is the classic example. Keep the number in a variable, change it on every tick, show it, and stop the interval when the count reaches zero:
+
+```js
+let count = 3;
+const id = setInterval(() => {
+  count = count - 1;
+  console.log(count);
+  if (count === 0) {
+    clearInterval(id);
+  }
+}, 1000);
+```
+
+Two habits keep interval code safe. Always keep the id, because without it you cannot stop the interval. And stop it from inside the tick as soon as its work is done; otherwise it runs forever, counting down into negative numbers.
+
+Timers are not exact clocks. A tick that falls due while other code is running waits its turn in the task queue, so over many ticks an interval can drift a little behind real time. For a countdown or a slideshow that does not matter.
+
+When Hoist checks your code, time is simulated. The checker jumps the clock forward in an instant, so a ten-second countdown is checked without waiting ten seconds.

@@ -1,0 +1,26 @@
+Pages become interactive when your code runs in response to what the visitor does. Each thing that happens, such as a click, a key press or a change to a text box, is an **[event](/reference/event)**. The browser announces every event on the element where it happened, whether or not anyone is listening.
+
+To run code when an event happens, add an **[event listener](/reference/event-listener)**: a function the browser calls each time that event happens on that element. `addEventListener` takes the event type as a string and the function to call:
+
+```js
+const button = document.querySelector("#add");
+let count = 0;
+
+button.addEventListener("click", () => {
+  count = count + 1;
+  document.querySelector("#count").textContent = count;
+});
+```
+
+The listener is a [callback](/reference/callback), so adding it does not run it. The script runs from top to bottom and finishes, and the page sits waiting. Each click then calls the arrow function once.
+
+Notice where `count` lives: outside the listener. The listener runs afresh on every click, so a variable declared inside it would start from 0 each time. A value that has to survive between events, like this count, is the page's [state](/reference/state), and it belongs outside.
+
+Pass the function; don't call it. `button.addEventListener("click", update())` runs `update` once, straight away, and hands its return value, usually `undefined`, to `addEventListener`. Write `update` without brackets, or wrap the call in an arrow function.
+
+| Type | Happens when |
+| --- | --- |
+| `"click"` | the element is clicked, tapped or activated with the keyboard |
+| `"input"` | the text in a box changes, on every keystroke |
+| `"keydown"` | a key is pressed while the element has focus |
+| `"change"` | a new value is settled, such as when a text box loses focus |

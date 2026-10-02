@@ -1,0 +1,31 @@
+**[sort](/reference/array-sort)** puts the items of an array in order. Two things about it surprise almost everyone.
+
+First, `sort()` changes the array you call it on. It is a [mutation](/reference/mutation), like `push` and `splice`: the items are rearranged in place, and `sort` returns that same array.
+
+Second, with no arguments it sorts the items **as text**, comparing them character by character, the way words are ordered in a dictionary. That is right for words, but wrong for numbers:
+
+```js
+console.log(["pear", "apple", "fig"].sort()); // ["apple", "fig", "pear"]
+console.log([10, 9, 1, 100].sort()); // [1, 10, 100, 9]
+```
+
+As text, `"100"` comes before `"9"` because its first character, `1`, comes before `9`.
+
+To sort numbers, pass a **[compare function](/reference/compare-function)**. It is a callback that receives two items, `a` and `b`, and returns a number. A negative number puts `a` first, a positive number puts `b` first, and `0` leaves them as they are. Subtraction gives exactly that:
+
+```js
+[10, 9, 1, 100].sort((a, b) => a - b); // [1, 9, 10, 100]  smallest first
+[10, 9, 1, 100].sort((a, b) => b - a); // [100, 10, 9, 1]  largest first
+```
+
+Text sorting has a catch of its own: capital letters come before small ones, so `"Zoe"` sorts before `"ana"`. The string method `a.localeCompare(b)` compares two strings the way people expect and returns a negative, zero or positive number, so `(a, b) => a.localeCompare(b)` is a good compare function for names.
+
+Because `sort` changes the array, sorting data you still need in its old order destroys that order. Sort a copy instead. You can copy first with `slice()`, or use `toSorted()`, which takes the same compare function, returns a sorted new array and leaves the original alone:
+
+```js
+const scores = [40, 95, 70];
+const ranked = scores.toSorted((a, b) => b - a);
+console.log(ranked, scores); // [95, 70, 40] [40, 95, 70]
+```
+
+`reverse()` also changes the array in place. Its copying partner is `toReversed()`.

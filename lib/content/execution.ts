@@ -31,6 +31,7 @@ import { exampleRequest, projectRequest } from "@/lib/checker/request";
 import type { CheckResult, TaskResult } from "@/lib/checker/types";
 import type { RunRequest, RunResult } from "@/lib/runner/types";
 import { sourceKey, type Content, type ContentIssue, type SourceMap } from "./core";
+import { restrictContent } from "./scope";
 import type {
   Challenge,
   Check,
@@ -552,13 +553,16 @@ export function hasExecutableContent(content: Content): boolean {
 
 /**
  * Entry point used by the validator. With no host (`--no-exec`) or nothing to run it returns
- * no issues and never starts the host.
+ * no issues and never starts the host. `only` (from `--only`, lib/content/scope.ts) limits the
+ * pass to items whose source file it accepts.
  */
 export async function runExecutionChecks(
-  content: Content,
+  allContent: Content,
   sources: SourceMap,
   host: ExecutionHost | null,
+  options: { only?: (file: string) => boolean } = {},
 ): Promise<ContentIssue[]> {
+  const content = options.only ? restrictContent(allContent, sources, options.only) : allContent;
   if (!host || !hasExecutableContent(content)) return [];
   let fatal: HostUnavailableError | undefined;
   const limiter = createLimiter(host.concurrency ?? 1);

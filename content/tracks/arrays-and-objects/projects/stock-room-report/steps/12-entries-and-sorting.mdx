@@ -1,0 +1,21 @@
+An object has no order you can sort by. To rank the groups, turn the object into an array first.
+
+### Object.entries
+
+`Object.entries(object)` gives an array with one small array per property: `[key, value]`. So `{ dry: 7, tins: 7 }` becomes `[["dry", 7], ["tins", 7]]`.
+
+### Pairs into records
+
+Pairs are hard to read, so turn each one into a record with named properties. Destructuring in the callback's parameter unpacks the pair into two names:
+
+```js
+const rows = pairs.map(([shelf, bags]) => ({ shelf, bags }));
+```
+
+`{ shelf, bags }` is short for `{ shelf: shelf, bags: bags }`. The round brackets around it tell the arrow function to return an object, rather than start a function body.
+
+### Sorting by a number
+
+`sort` takes a compare function that gets two items, `a` and `b`. Return a negative number to put `a` first, or a positive one to put `b` first. So `b.bags - a.bags` sorts from the biggest down. Remember that `sort` changes the array it sorts. Here that is fine, because `rows` is a new array that `map` just made.
+
+Run the example and follow the data through each shape.

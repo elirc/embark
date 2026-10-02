@@ -1,0 +1,21 @@
+A **series** is a list of values in order, such as one city's rain month by month. To compare two series, line them up by index: the value at index 0 of one goes with the value at index 0 of the other.
+
+### The difference, item by item
+
+`map` over the labels, and use the index to read both series at the same position:
+
+```js
+const gap = days.map((day, i) => ({ label: day, value: hilltop[i] - riverside[i] }));
+```
+
+A positive value means the first series is higher that day, a negative one means the second is higher, and 0 means they are equal.
+
+### A line chart
+
+`line` from `hoist/chart` takes exactly the same data as `bar`, and draws a line with a dot at each value. A line suits values that follow each other in time, such as months. Unlike a bar chart, its axis does not have to start at 0, so negative values show up clearly below the others.
+
+### Counting with filter
+
+To count how many items pass a test, `filter` them and read the `length` of what is left.
+
+Run the example. Find the day where Hilltop and Riverside had the same sunshine.

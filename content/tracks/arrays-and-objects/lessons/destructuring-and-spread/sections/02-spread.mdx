@@ -1,0 +1,23 @@
+Three dots in front of an array or object **[spread](/reference/spread-syntax)** it out: its items or properties are laid out one by one where the dots stand. Inside a new array literal, that copies or joins arrays:
+
+```js
+const morning = ["tea", "toast"];
+const lunch = ["soup"];
+const day = [...morning, ...lunch, "apple"]; // ["tea", "toast", "soup", "apple"]
+const copy = [...morning]; // a new array with the same items
+```
+
+Spread works in object literals too. `{ ...a }` makes a new object with all of the properties of `a`. Listing two objects merges them, and when both have the same key, the one that comes later wins:
+
+```js
+const defaults = { theme: "light", size: 12, sound: true };
+const saved = { size: 16 };
+const settings = { ...defaults, ...saved }; // { theme: "light", size: 16, sound: true }
+const quiet = { ...settings, sound: false };
+```
+
+So "defaults first, then the user's choices" is the usual order. Swap them and the defaults would overwrite every choice. You can also change or add properties after a spread, as `quiet` shows, without touching `settings`.
+
+Spread can also pass an array to a function as separate arguments: `Math.max(...[3, 9, 4])` is the same as `Math.max(3, 9, 4)`, which is `9`.
+
+A copy made with spread is a **[shallow copy](/reference/shallow-copy)**. The new object gets its own top-level properties, but an object or array _inside_ it is not copied: both copies point at the same inner value. After `const b = { ...a };`, setting `b.title` leaves `a` alone, but `b.tags.push("new")` changes `a.tags` as well. When the data is nested and you need a fully separate copy, use `structuredClone` from the last lesson.

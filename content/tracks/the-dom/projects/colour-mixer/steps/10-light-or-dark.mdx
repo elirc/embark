@@ -1,0 +1,25 @@
+The codes on the swatch are white. On a pale colour, white text is hard to read. The fix is to switch to dark text whenever the colour is light.
+
+### How bright is a colour?
+
+Our eyes are most sensitive to green and least sensitive to blue, so a plain average of the three numbers gets it wrong. A common rule of thumb gives each part a weight:
+
+```js
+function brightness(r, g, b) {
+  return (r * 299 + g * 587 + b * 114) / 1000;
+}
+```
+
+The answer runs from 0 for black to 255 for white. Pure yellow scores about 226, while pure blue scores only about 29, even though both use a 255.
+
+### Switching a class
+
+The style sheet in `index.html` already has a rule for the swatch with the class `light`: it makes the text dark. Your code only has to switch that class on and off.
+
+`classList.toggle` with one argument flips a class. With a second argument, a boolean, it decides instead: the class is added when the boolean is `true` and removed when it is `false`.
+
+```js
+note.classList.toggle("night", hour >= 20);
+```
+
+This is better than `classList.add`, which never takes the class away again. Run the example: the note gets the class `night` because the hour is 22.

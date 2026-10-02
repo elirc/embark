@@ -1,0 +1,15 @@
+Time to score the cards. Find `#knew` and `#missed`, the two answer buttons.
+
+Write one function, `answer(knewIt)`, for both buttons. When `knewIt` is `true` it adds 1 to the score. Either way it moves `state.index` on by one, sets `state.flipped` back to `false` so the next card shows its question, and calls `render()`. The I knew it button calls `answer(true)` and the Didn't know button calls `answer(false)`.
+
+Then make the buttons honest. In `render()`, disable both of them while the card shows its question. Nobody can mark an answer they have not looked at.
+
+### The last card
+
+There are ten cards, so the last index is 9. If `answer` moved on from there, `state.index` would become 10, and `cards[10]` does not exist: `render()` would fail when it reads `.front`. Until you finish the last task, answering the tenth card shows that error.
+
+So add `finished: false` to the state. In `answer`, check whether the current card is the last one. If it is, set `state.finished` to `true` and leave the index where it is. If not, move on as before.
+
+Once the quiz is finished, nothing should change any more. Start both `answer` and `flip` with a guard: if `state.finished` is `true`, return straight away.
+
+Run your code and play through all ten cards. The page stays on the last card for now. The next step adds the finish screen.

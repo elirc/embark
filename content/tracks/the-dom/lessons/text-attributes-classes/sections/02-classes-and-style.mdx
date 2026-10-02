@@ -1,0 +1,21 @@
+How an element looks usually comes from CSS rules for its classes. In this lesson's pages, a `<style>` block in `index.html` holds rules such as `.late { color: crimson; }`: every element with the class `late` turns red. So to change how something looks, change its classes. Every element has a **[`classList`](/reference/class-list)** for that:
+
+| Call | Does |
+| --- | --- |
+| `classList.add("late")` | adds the class (nothing happens if it is already there) |
+| `classList.remove("late")` | removes the class |
+| `classList.toggle("late")` | adds it if missing, removes it if present |
+| `classList.contains("late")` | gives `true` if the element has it |
+
+Write the class name without a dot. The dot belongs to selectors, not to the name. Because `contains` gives back a boolean, it fits straight into an `if`, so a script can ask an element which state it is in before deciding what to do next.
+
+`classList` changes one class and leaves the others alone. The older `className` property holds the whole `class` attribute as one string, so `card.className = "selected"` throws away every class the card already had.
+
+You can also set a single style directly through the `style` property. CSS names with dashes become camel case, so `background-color` is `style.backgroundColor`:
+
+```js
+banner.style.backgroundColor = "gold";
+banner.style.width = `${percent}%`;
+```
+
+This sets an **[inline style](/reference/inline-style)**, written into the element's own `style` attribute. Use it for values your code works out, such as a width from a number or a colour from a data attribute. For on and off states, such as selected, hidden or late, prefer a class. The look stays in the CSS, in one place, and switching it back is a single `remove` or `toggle`.

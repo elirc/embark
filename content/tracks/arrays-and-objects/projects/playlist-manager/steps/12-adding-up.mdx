@@ -1,0 +1,19 @@
+To know how long the playlist lasts, you add up the `seconds` of every track. An array method can do that for you.
+
+### reduce
+
+`reduce` walks through an array and boils it down to one value. You give it a callback and a starting value:
+
+```js
+const pages = shelf.reduce((sum, book) => sum + book.pages, 0);
+```
+
+The callback gets two things: the **accumulator**, which is the result so far, and the next item. Whatever the callback returns becomes the accumulator for the next item. Here `sum` starts at `0`, then becomes `0 + 212`, then `212 + 348`, and so on. When the items run out, `reduce` returns the last accumulator.
+
+Always pass the starting value. Without it, `reduce` uses the first item as the start, which is wrong for a sum of a property, and on an empty array it throws a `TypeError`.
+
+### Minutes and seconds
+
+`Math.floor(seconds / 60)` gives the whole minutes, rounding down. The remainder `seconds % 60` gives the seconds left over. Times are written with two digits of seconds, `3:05` rather than `3:5`. The string method `padStart(2, "0")` adds zeros at the start until the text is two characters long. It works on strings, so turn the number into text first with `String(...)`.
+
+Run the example. It adds up pages and turns 500 minutes into hours and minutes.

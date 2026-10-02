@@ -1,0 +1,22 @@
+Here is something that surprises almost everyone. Run the example, then press **Visualize**, open the **Memory** tab and step through it:
+
+```js
+const original = { title: "Coast walk", stops: 3 };
+const same = original;
+same.stops = 4;
+console.log(original.stops); // 4
+console.log(same === original); // true
+
+const copy = structuredClone(original);
+copy.stops = 10;
+console.log(original.stops); // 4
+console.log(copy === original); // false
+```
+
+A variable does not hold an object itself. It holds a **[reference](/reference/reference)** to it: an arrow that points at the object, which lives somewhere in memory. `const same = original;` copies the arrow, not the object. The memory view shows two variables with arrows to one box. So when `same.stops` changes, `original.stops` changes too. There is only one object.
+
+Changing an object in place, by assigning, adding or deleting a property, is called **[mutation](/reference/mutation)**. Every variable that points at the object sees the change. Arrays are objects too, so `push` on one name shows up through every other name for the same array. Numbers, strings and booleans never behave like this, because they cannot be changed in place.
+
+`===` on two objects asks "are these the same object?", not "do they look alike?". Two separate objects with equal contents are not `===`.
+
+To get an object of your own, make a copy. The built-in function `structuredClone(value)` makes a **[deep copy](/reference/deep-copy)**: a new object, with new copies of every object and array inside it. In the memory view, `copy` points at a second box. Changing the copy leaves the original alone.

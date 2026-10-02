@@ -1,0 +1,30 @@
+A **[Set](/reference/set-collection)** is a collection in which each value appears at most once. Adding a value that is already there does nothing.
+
+```js
+const visited = new Set();
+visited.add("Oslo");
+visited.add("Lima");
+visited.add("Oslo"); // already there, so nothing changes
+console.log(visited.size); // 2
+console.log(visited.has("Lima")); // true
+```
+
+A Set has `add`, `has`, `delete` and `size`, and keeps values in the order they were first added. There are no keys and no indexes: you ask a Set _whether_ it holds a value, not where.
+
+The classic use is removing repeats from an array. `new Set(array)` keeps the first copy of each value, and spreading the Set into a new array gives you a list again:
+
+```js
+const tags = ["red", "blue", "red", "green", "blue"];
+const unique = [...new Set(tags)]; // ["red", "blue", "green"]
+```
+
+Spreading works on a Map too. `[...counts]` turns a Map into an array of `[key, value]` pairs, ready for `map`, `filter` or `sort`. That is how a Map's data reaches a chart. The chart helper takes an array of `{ label, value }` objects, so one `map` with destructuring does the job:
+
+```js
+const data = [...counts].map(([label, value]) => ({ label, value }));
+bar(data, { title: "Votes" });
+```
+
+Two details in that line. `{ label, value }` is short for `{ label: label, value: value }`: when a variable has the same name as the key, you can write it once. And the round brackets around it tell JavaScript that the arrow function returns an object, not a block of code.
+
+Which one should you pick? An object for one thing with known properties. An array for an ordered list. A Map for a lookup table whose keys come from your data. A Set for a group of unique values.

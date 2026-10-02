@@ -1,0 +1,13 @@
+You turned a nested object of raw figures into five charts and a set of clear answers. Along the way you:
+
+- followed paths of keys and indexes into nested data, such as `rainfall.Northport.monthly[10]`;
+- listed an object's keys with `Object.keys`, and turned its entries into tidy records with `Object.entries` and destructuring;
+- converted every number of one series by passing a function to `map`;
+- reshaped arrays of numbers into the `{ label, value }` objects that `hoist/chart` draws;
+- wrote `sum` with `reduce` and `average` with `length`, and looped over records with `for...of`;
+- found the biggest value with `Math.max(...numbers)` and its position with `indexOf`;
+- lined up two series by index, drew their difference on a line chart, and counted with `filter` and `length`;
+- cut an array into groups with `slice`, and interleaved two series with nested loops to set them side by side;
+- labelled a chart with a title and axis labels so it explains itself.
+
+Most of your code did not compute anything clever. It moved numbers from one shape into another. That is what most data work looks like, and it is why `map`, `Object.entries` and destructuring are worth knowing well.

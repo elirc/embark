@@ -1,0 +1,9 @@
+Make the swatch's codes readable on every colour.
+
+Write a function `isLight(r, g, b)`. It works out the brightness with the formula from the previous step and returns `true` when the brightness is **more than** 150, and `false` otherwise. A brightness of exactly 150 is not light.
+
+Then, at the end of `update`, give `#swatch` the class `light` only while `isLight(r, g, b)` is true. One `classList.toggle` call with two arguments does it.
+
+Run your code. The starting colour is a mid blue with a brightness of about 137, so the codes stay white. Now drag the green slider all the way up: the swatch turns mint and the codes turn dark. Drag it back down and they turn white again.
+
+Hoist calls `isLight` with colours of its own, including greys right on either side of 150.

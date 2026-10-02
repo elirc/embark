@@ -1,0 +1,16 @@
+An index can be a variable, not just a number you type. That is what makes arrays and loops a good pair. A `for` loop whose counter runs from `0` up to, but not including, `length` visits every item exactly once:
+
+```js
+const stripes = ["teal", "gold", "coral"];
+for (let i = 0; i < stripes.length; i++) {
+  console.log(i, stripes[i]);
+}
+```
+
+Use `i < stripes.length` as the test, never `i <= stripes.length`. The second version runs one time too many and reads `stripes[3]`, which is `undefined`. Using `length` in the test, instead of typing `3`, also means the loop still works when you add items later.
+
+The counter can do two jobs at once: pick the item and pick a place on the screen. On the `hoist/grid` canvas, `setCell(x, y, color)` colours one cell, and an array of colour names is a ready-made palette. The example on the right paints the stripes along the top row, one cell per item.
+
+It also shows a trick for repeating a short palette across a longer row. The remainder `x % stripes.length` cycles 0, 1, 2, 0, 1, 2 ... as `x` grows, so it always lands on a real index. Change the colours in the array, or add a fourth one, and run it again: the loops adapt because they read `length`.
+
+You can count backwards through an array too. `stripes[stripes.length - 1 - i]` reads the last item when `i` is 0, the one before it when `i` is 1, and so on down to the first.

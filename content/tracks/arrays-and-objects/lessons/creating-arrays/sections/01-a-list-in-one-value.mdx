@@ -1,0 +1,21 @@
+So far each variable has held one value: one number, one string, one boolean. Real programs often handle many values of the same kind, such as the names in a class, the scores in a game or the colours of a flag. A separate variable for each one (`score1`, `score2`, `score3` ...) gets clumsy fast, and no loop can walk through them.
+
+An **[array](/reference/array)** holds a list of values, in order, inside one value. You met arrays briefly as rest parameters. Now you will make your own. Write the values between square brackets, separated by commas:
+
+```js
+const colours = ["red", "green", "blue"];
+const scores = [12, 30, 25];
+const empty = [];
+```
+
+Writing an array out like this is called an **[array literal](/reference/array-literal)**, just as `"hi"` is a string literal. Each value inside is an _item_. Items can be any type: strings, numbers, booleans, even other arrays. Most of the time every item in one array is the same kind of thing, which makes the array easier to work with.
+
+`console.log` prints an array with its square brackets. Strings inside it are shown with quotes, so you can tell the text `"7"` from the number `7`:
+
+```js
+console.log(colours); // ["red", "green", "blue"]
+```
+
+Every array has a `length` property: how many items it holds. `scores.length` is 3 and `empty.length` is 0. Like the length of a string, it is a count, so it starts at 1 for one item.
+
+An array is one value. You can store it in a variable, pass it to a function as an argument and return it from a function, just like a number. The variable holds the whole list at once. Run the example and change the items to see the lengths change.

@@ -1,0 +1,27 @@
+An array keeps values in order, and you find each one by its position. Many things are not lists, though. A house plant has a name, a light level and a number of days between waterings. Asking for "item 2" of a plant makes no sense. You want to ask for its _name_.
+
+An **[object](/reference/object)** groups values under names. You write one with curly brackets. Writing the object out in full like this is called an object literal:
+
+```js
+const plant = {
+  title: "Snake plant",
+  light: "low",
+  waterEvery: 14,
+  indoor: true,
+};
+```
+
+Each line inside is a **[property](/reference/property)**: a name, a colon and a value. The name is called the **[key](/reference/key)**. Commas separate the properties. A comma after the last one is allowed, and it makes adding a line later easier. A value can be anything: a string, a number, a boolean, an array, even another object.
+
+You read a property with **[dot notation](/reference/dot-notation)**: the object, a dot, then the key.
+
+```js
+console.log(plant.title); // Snake plant
+console.log(plant.waterEvery); // 14
+```
+
+You have used dots since your first lessons. `word.length` reads the `length` property of a string, and `console.log` reads the `log` property of the `console` object. Now you can build objects of your own.
+
+Asking for a key the object does not have is not an error. You get `undefined`, so a typo such as `plant.titel` quietly gives you nothing. When a value is `undefined` and you expected something, check the spelling of the key first.
+
+Printing a whole object shows every property in the order they were written, with strings in double quotes: `{ title: "Snake plant", light: "low", waterEvery: 14, indoor: true }`.

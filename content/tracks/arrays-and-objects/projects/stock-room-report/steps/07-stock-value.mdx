@@ -1,0 +1,9 @@
+How much is everything in the stock room worth?
+
+Write `stockValue(record)` under your `lowStock` line. It returns the record's `qty` times its `unitPrice`. Hoist calls it with a record of its own, so make sure it reads the properties of the record it is given.
+
+Then declare `stockTotal`: the value of every record in `stock`, added up with `reduce`. Call `stockValue` inside the callback, and start the sum at 0.
+
+Last, fill in the total value row. Set `totalValue` to a dollar sign followed by `stockTotal`, as text.
+
+When the check passes, the card shows the value of the whole stock room. Keep `stockValue`: the next three steps use it again.

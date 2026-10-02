@@ -295,6 +295,114 @@ describe("structure: loops, calls, recursion and keywords", () => {
   });
 });
 
+describe("structure: functionCall", () => {
+  const calls = `
+function greet(name) { return "Hi " + name; }
+function shout(text) { return greet(text).toUpperCase(); }
+console.log(greet("Ada"));
+console.log(greet?.("Grace"));
+const helper = { greet() {} };
+helper.greet();
+render();
+`;
+
+  it("matches plain calls only, not method calls", async () => {
+    const contains = (name: string) =>
+      structure(calls, { rule: "contains", construct: { is: "functionCall", name } });
+    expect((await contains("greet")).pass).toBe(true);
+    expect((await contains("render")).pass).toBe(true);
+    // `console.log(...)` and `x.toUpperCase()` are method calls.
+    expect((await contains("log")).pass).toBe(false);
+    expect((await contains("toUpperCase")).pass).toBe(false);
+    const methodOnly = await structure("const o = { f() {} };\no.f();", {
+      rule: "contains",
+      construct: { is: "functionCall", name: "f" },
+    });
+    expect(methodOnly.message).toBe("Use the right construct. Found: no call to `f()`.");
+  });
+
+  it("counts calls with minCount", async () => {
+    const atLeast = (minCount: number) =>
+      structure(calls, {
+        rule: "contains",
+        construct: { is: "functionCall", name: "greet", minCount },
+      });
+    expect((await atLeast(3)).pass).toBe(true);
+    expect((await atLeast(3)).message).toBe("Found at least 3 calls to `greet()`.");
+    const four = await atLeast(4);
+    expect(four.pass).toBe(false);
+    expect(four.message).toBe("Use the right construct. Found: 3 calls to `greet()`.");
+    const none = await structure("let x = 1;", {
+      rule: "contains",
+      construct: { is: "functionCall", name: "greet", minCount: 2 },
+    });
+    expect(none.message).toBe("Use the right construct. Found: no calls to `greet()`.");
+  });
+
+  it("honours lacks, within and file", async () => {
+    const lacks = await structure(calls, {
+      rule: "lacks",
+      construct: { is: "functionCall", name: "render" },
+    });
+    expect(lacks.pass).toBe(false);
+    expect(lacks.message).toBe("Use the right construct. Found: a call to `render()` on line 8.");
+    expect(
+      (
+        await structure(calls, {
+          rule: "lacks",
+          construct: { is: "functionCall", name: "greet", minCount: 4 },
+        })
+      ).pass,
+    ).toBe(true);
+    const tooMany = await structure(calls, {
+      rule: "lacks",
+      construct: { is: "functionCall", name: "greet", minCount: 2 },
+    });
+    expect(tooMany.message).toBe("Use the right construct. Found: 3 calls to `greet()`.");
+
+    const inShout = await structure(calls, {
+      rule: "contains",
+      within: "shout",
+      construct: { is: "functionCall", name: "greet" },
+    });
+    expect(inShout.pass).toBe(true);
+    const twiceInShout = await structure(calls, {
+      rule: "contains",
+      within: "shout",
+      construct: { is: "functionCall", name: "greet", minCount: 2 },
+    });
+    expect(twiceInShout.message).toBe(
+      "Use the right construct. Found: 1 call to `greet()` inside `shout`.",
+    );
+    expect(
+      (
+        await structure(calls, {
+          rule: "lacks",
+          within: "greet",
+          construct: { is: "functionCall", name: "greet" },
+        })
+      ).pass,
+    ).toBe(true);
+
+    const files = { "a.js": "start();", "b.js": "stop();" };
+    const inB = (name: string) =>
+      structure(files, { rule: "contains", file: "b.js", construct: { is: "functionCall", name } });
+    expect((await inB("stop")).pass).toBe(true);
+    expect((await inB("start")).pass).toBe(false);
+  });
+
+  it("validates minCount in the schema", () => {
+    const parse = (construct: unknown) =>
+      CheckSchema.safeParse({ type: "structure", rule: "contains", construct, message: "m." })
+        .success;
+    expect(parse({ is: "functionCall", name: "greet" })).toBe(true);
+    expect(parse({ is: "functionCall", name: "greet", minCount: 2 })).toBe(true);
+    expect(parse({ is: "functionCall", name: "greet", minCount: 0 })).toBe(false);
+    expect(parse({ is: "functionCall", name: "greet", minCount: 1.5 })).toBe(false);
+    expect(parse({ is: "functionCall", name: "" })).toBe(false);
+  });
+});
+
 describe("matchesKeyword", () => {
   const has = (src: string, name: string) => {
     const ast = parseSource(src)!;

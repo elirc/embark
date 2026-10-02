@@ -1,0 +1,28 @@
+You cannot compare numbers measured in different units. Before anything else, every city needs to be in millimetres.
+
+### Converting every number
+
+A conversion is a small function that takes one number and returns another. To convert a whole array, pass the function to `map`. Its name without brackets hands over the function itself, and `map` calls it once per number:
+
+```js
+[90, 150, 30].map(toHours);
+```
+
+`Math.round` rounds to the nearest whole number, so the results stay easy to read.
+
+### One record per place
+
+`Object.entries(object)` gives an array of `[key, value]` pairs. Mapping over the pairs lets you build a new, tidy record for every place. Destructuring in the callback's parameter unpacks each pair into two names:
+
+```js
+const byPlace = Object.entries(sunshine).map(([placeName, data]) => ({
+  name: placeName,
+  daily: data.units === "minutes" ? data.daily.map(toHours) : data.daily,
+}));
+```
+
+The conditional operator, `condition ? a : b`, picks the converted numbers only for places measured in minutes. The others keep their numbers as they are.
+
+An array of records like `byPlace` is easier to loop over than the nested object it came from: every item has the same two properties.
+
+Run the example and compare Riverside's numbers before and after.

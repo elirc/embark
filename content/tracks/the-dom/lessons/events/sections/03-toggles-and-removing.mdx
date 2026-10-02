@@ -1,0 +1,26 @@
+A toggle switches between two states on each click. `classList.toggle` does the work, and `classList.contains` tells you which state you are in, so the button's label can follow:
+
+```js
+const panel = document.querySelector("#help");
+const button = document.querySelector("#help-button");
+
+button.addEventListener("click", () => {
+  panel.classList.toggle("open");
+  const isOpen = panel.classList.contains("open");
+  button.textContent = isOpen ? "Hide help" : "Show help";
+});
+```
+
+Sometimes a listener should stop listening. `removeEventListener` takes the same type and the _same function_ you added. That only works with a named function: every arrow function you write is a new function, so the browser could not match it with the one you added.
+
+```js
+function claim() {
+  prize.textContent = "Claimed!";
+  button.removeEventListener("click", claim);
+}
+button.addEventListener("click", claim);
+```
+
+After the first click, `claim` is no longer listening, so further clicks do nothing. For a listener that should only ever run once, there is a shortcut: `button.addEventListener("click", claim, { once: true })`.
+
+Every widget in the rest of this track works this way, from a counter to a whole game. The pattern stays the same: select the element, listen for an event, update the state, and change the page to match.

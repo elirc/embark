@@ -1,0 +1,7 @@
+Fill in the queue row. Find the line `const queue = "?";` and replace the question mark with the playlist mapped to numbered lines and joined with line breaks.
+
+Each line is the number of the track in the queue, a full stop, a space and the title, such as `2. Slow Orbit`. Use the index that `map` passes to your callback for the number, and remember that it starts at 0.
+
+You can write it as one chain, `playlist.map(...).join(...)`, because `map` gives back an array and arrays have a `join` method.
+
+When the check passes, the card shows all six tracks, one per line. In the next steps you will change the playlist, and this row will show every change.

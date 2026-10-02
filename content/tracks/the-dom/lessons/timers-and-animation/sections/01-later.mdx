@@ -1,0 +1,19 @@
+So far your code has run straight away, line after line, or when someone clicked. A **[timer](/reference/timer)** runs a function later. `setTimeout` takes a function and a delay in milliseconds, thousandths of a second:
+
+```js
+setTimeout(() => {
+  console.log("Tea is ready");
+}, 3000); // about 3 seconds from now
+```
+
+`setTimeout` does not wait. It hands the function to the browser and returns at once, so the lines below it run first. How does the browser fit the later function in? Through the **[event loop](/reference/event-loop)**:
+
+1. Your script runs to its end. That is one job, and nothing can interrupt it.
+2. When a timer's delay has passed, its function joins the **[task queue](/reference/task-queue)**, a waiting line of jobs.
+3. Whenever nothing else is running, the event loop takes the next job from the queue and runs it. Clicks and other events wait in the same line.
+
+So the delay is a minimum, not an appointment: a timer cannot interrupt code that is still running. Even `setTimeout(fn, 0)` runs only after the current script has finished.
+
+`setTimeout` gives back a number, the timer's id. Pass it to `clearTimeout(id)` to cancel the timer before it fires.
+
+Press **Visualize** under the example and step through it. Watch the timers wait while the main script finishes, then run one at a time, shortest delay first. The cake timer never runs, because it was cleared.

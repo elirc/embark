@@ -1,0 +1,29 @@
+A page reacts to people through **events**: a click, a key press, typing in a box. You ask an element to run a function when an event happens with `addEventListener`.
+
+### A click on one element
+
+```js
+lamp.addEventListener("click", toggle);
+```
+
+Pass the function itself, `toggle`, without brackets. The browser calls it for you on every click. A function that is called for you like this is a **listener**, or event handler.
+
+### A key anywhere on the page
+
+Key presses go to whichever element has the keyboard focus, and then travel up to `document`. So to hear every key press on the page, listen on `document`:
+
+```js
+document.addEventListener("keydown", (event) => {
+  if (event.key === "l") {
+    toggle();
+  }
+});
+```
+
+The browser passes your listener an **event object** with details about what happened. For keys, `event.key` holds the key as text: `"l"`, `"Enter"`, `"ArrowLeft"`. The Space bar is a single space, `" "`.
+
+### Stopping the browser's own action
+
+Some keys already do something. Space scrolls the page, and it presses whichever button has the focus. `event.preventDefault()` tells the browser to skip its own action for this event, so only your code runs.
+
+Run the example. Click the lamp, then press L, and watch the console list the keys you press.

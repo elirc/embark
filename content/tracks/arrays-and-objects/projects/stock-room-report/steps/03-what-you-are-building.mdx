@@ -1,0 +1,15 @@
+Here is the finished report. Run the example to see it.
+
+On the left is the report card:
+
+- **Records**: how many lines the stock sheet has.
+- **Reorder**: the items with fewer than 5 left on the shelf.
+- **Total value**: what all the stock is worth, in dollars.
+- **Most valuable**: the single line of stock worth the most, and its value.
+- **Categories**: every category with its total value, most valuable first.
+
+Next to it is a bar chart of the same category totals, with a title and a label on the value axis.
+
+Look at the shape of the code rather than every detail. At the top is the stock sheet, which is locked. Under it, your code works out a few values, one per line or block. Then the rows of the card are built from those values and passed to `render`, and at the very bottom the chart is drawn.
+
+The page around the card and the chart lives in `index.html`. It is locked, and you do not need to read it: everything you write goes in `main.js`.

@@ -1,0 +1,42 @@
+A list item can hold several elements. Build each one, set it up, then append them all.
+
+### Several children
+
+`append` takes any number of elements and adds them in order:
+
+```js
+const li = document.createElement("li");
+const box = document.createElement("input");
+box.type = "checkbox";
+box.checked = dish.soldOut;
+const name = document.createElement("span");
+name.textContent = dish.name;
+li.append(box, name);
+```
+
+A checkbox is an `input` whose `type` is `checkbox`. Its `checked` property is `true` when it is ticked, so you can set it straight from a boolean in your data.
+
+A checkbox has no text of its own, so give it a name for screen readers with an `aria-label` attribute, such as `Done: Water the plants`.
+
+### Classes from data
+
+`classList.toggle(name, boolean)` adds the class when the boolean is `true` and removes it when it is `false`. Feed it a property of the data, and the style sheet does the rest:
+
+```js
+li.classList.toggle("sold-out", dish.soldOut);
+```
+
+### Words that depend on a number
+
+"1 dishes" reads badly. A small function picks the right words, with a special case for 1:
+
+```js
+function dishText(n) {
+  if (n === 1) {
+    return "1 dish available";
+  }
+  return `${n} dishes available`;
+}
+```
+
+To count, `filter` keeps the items that pass a test, and `length` says how many are left. Run the example to see all three ideas together.

@@ -1,0 +1,15 @@
+Reading the tree is half the story. The other half is changing it. Assign a new string to `textContent` and the element's text is replaced. The page on screen updates at once:
+
+```js
+const heading = document.body.children[0];
+heading.textContent = "Harbour café: open now";
+document.title = "Open now";
+```
+
+The second line changes the words on the page. The third changes the text in the browser tab.
+
+Notice what did _not_ change: `index.html`. Your script changes the DOM, the tree in memory, never the file. Run the code again and the browser builds a fresh tree from the file, then your script changes it again. The HTML file is the starting point, and the script says what to do to it.
+
+Order matters too. The browser builds the tree from top to bottom, and a script can only reach elements that exist when it runs. That is why the `<script>` tag goes at the end of the body, after everything it needs. Hoist waits until the whole page is built before it runs `main.js`, but keep the habit anyway, because not every page waits.
+
+Setting `textContent` replaces everything inside an element, child elements included. Set it on the `ul` and its three `li` elements are gone, replaced by one piece of text.

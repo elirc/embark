@@ -1,0 +1,9 @@
+Time to fill in the total time row.
+
+First write `totalSeconds(list)`, which adds up the `seconds` of every track in the list it is given, using `reduce`. Remember the starting value: Hoist also calls your function with an empty list, which has a total of 0.
+
+Put `totalSeconds(playlist)` in the total time row for now. The card shows a big number of seconds, which is correct but hard to read.
+
+Then write `formatTime(seconds)`. It returns text: the whole minutes, a colon, and the seconds left over as two digits. So `formatTime(185)` returns `"3:05"`, and `formatTime(60)` returns `"1:00"`. Minutes do not need a zero in front.
+
+Finally, pass the total through `formatTime` in the total time row. The train ride is long, but this playlist is not.

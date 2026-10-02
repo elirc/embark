@@ -1,0 +1,24 @@
+You now know several ways to look for something in an array. They differ in what you search with, an exact value or a test, and in what you get back. Pick the method by the question you are asking:
+
+| Question | Method | Gives back |
+| --- | --- | --- |
+| Is this exact value in the array? | `includes(value)` | `true` or `false` |
+| Where is this exact value? | `indexOf(value)` | an index, or `-1` |
+| Which is the first item that passes a test? | `find(test)` | the item, or `undefined` |
+| Where is the first item that passes a test? | `findIndex(test)` | an index, or `-1` |
+| Does any item pass a test? | `some(test)` | `true` or `false` |
+| Do all items pass a test? | `every(test)` | `true` or `false` |
+| Which items pass a test? | `filter(test)` | a new array |
+
+`includes` and `indexOf` take a value and compare with strict equality. Passing them a function does not run it: `list.indexOf((x) => x > 5)` looks for that very function in the array, never finds it, and gives `-1`. The test methods take a callback.
+
+Watch out for `-1`. It is a real number, so code that uses it without checking can do damage. `list[-1]` is `undefined`, and worse, `splice(-1, 1)` counts back from the end and removes the **last** item. So when you search before you remove, check the result first:
+
+```js
+const at = basket.indexOf("milk");
+if (at !== -1) {
+  basket.splice(at, 1);
+}
+```
+
+Searching and sorting work well together. Sort a copy so the best item comes first, then read it with `[0]`, or take the first few with `slice(0, 3)`. To find the cheapest price that is still at least 20, sort the prices from smallest first and use `find` for the first one that is big enough: because the list is in order, the first match is also the smallest.

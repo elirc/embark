@@ -1,0 +1,18 @@
+When someone presses a submit button, or presses Enter inside a text box, the form fires a `submit` event. The browser's own reaction to it, its default action, is to send the form's data away and load a new page. In a page that does its work in JavaScript, that reload would wipe out everything, so you cancel it with **[preventDefault](/reference/prevent-default)**:
+
+```js
+form.addEventListener("submit", (event) => {
+  event.preventDefault();
+  // read the controls here and use what they hold
+});
+```
+
+Listen for `submit` on the `<form>` element rather than for `click` on the button. The submit event covers every way of sending the form, the button and the Enter key, in one place.
+
+Read the controls _inside_ the handler. The handler runs at the moment the form is sent, so that is when the boxes hold what the person typed. A value read when the page first loads is whatever the box held then, usually nothing.
+
+After using the data, empty the box so the next entry starts fresh: `input.value = ""`. Calling `form.reset()` instead puts every control in the form back the way the HTML set it.
+
+In Hoist's preview, a form sent without `preventDefault()` does not leave the page. The console shows a warning instead, so you can spot the missing call.
+
+When a form has many fields, `new FormData(form)` collects all of them, and `data.get("plant")` reads the field whose `name` attribute is `plant`. For two or three controls, reading each `value` is just as clear. The example uses both ways.

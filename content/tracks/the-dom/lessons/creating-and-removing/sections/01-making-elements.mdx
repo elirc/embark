@@ -1,0 +1,33 @@
+So far you have changed elements that were already in the HTML. You can also make new ones. **[`document.createElement`](/reference/create-element)** takes a tag name and gives back a brand-new element:
+
+```js
+const item = document.createElement("li");
+item.textContent = "Noor";
+item.classList.add("guest");
+```
+
+At this point the element exists, but only in your variable. It is not part of the tree yet, so it does not show on the page. To show it, attach it to an element that is already on the page:
+
+| Call | Puts the new element |
+| --- | --- |
+| `list.append(item)` | inside `list`, after its last child |
+| `list.prepend(item)` | inside `list`, before its first child |
+| `heading.before(item)` | just before `heading`, as its sibling |
+| `heading.after(item)` | just after `heading`, as its sibling |
+
+**[`append`](/reference/append)** and `prepend` put things inside an element; `before` and `after` put them next to it. All four also accept plain strings, which become text: `list.append("Noor")` adds the word, not an `li`. You may also see `appendChild(item)` in older code. It does the same job as `append` for one element.
+
+The usual order is create, fill in, attach. Setting the text after attaching works too, because the element on the page _is_ the one in your variable.
+
+That last point has a twist. An element can only be in one place in the tree. Append an element that is already on the page and it _moves_; nothing is copied. So to build a list from an array, create a new element on every round of the loop:
+
+```js
+const guests = ["Ana", "Ben", "Chen"];
+for (const guest of guests) {
+  const item = document.createElement("li");
+  item.textContent = guest;
+  list.append(item);
+}
+```
+
+This pattern, one array item in and one element out, is how most pages turn data into something you can see.

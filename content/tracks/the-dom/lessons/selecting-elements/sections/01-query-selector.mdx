@@ -1,0 +1,24 @@
+Walking the tree with `children[2]` works, but it breaks as soon as someone adds an element above the one you want. A sturdier way is to describe the element and let the browser find it.
+
+You describe elements with a **[CSS selector](/reference/css-selector)**, the same short patterns that style sheets use:
+
+| Selector | Matches |
+| --- | --- |
+| `h1` | every `<h1>` element |
+| `#total` | the element with `id="total"` |
+| `.price` | every element with `price` in its `class` attribute |
+| `[data-stock="0"]` | every element whose `data-stock` attribute is `"0"` |
+| `ul li` | every `li` anywhere inside a `ul` |
+| `li.sold` | every `li` that also has the class `sold` |
+
+An id is meant to be unique on the page, so `#` finds one particular element. A class can be shared by many elements, and one element can have several classes, separated by spaces: `class="price sale"`. Read a selector with a space in it from right to left: `ul li` means "an `li`, somewhere inside a `ul`".
+
+**[`querySelector`](/reference/query-selector)** takes a selector as a string and gives back the _first_ element that matches, searching the page from top to bottom:
+
+```js
+const total = document.querySelector("#total");
+const firstPrice = document.querySelector(".price");
+total.textContent = "Total: 12";
+```
+
+The selector is a string, so it goes in quotes. And don't forget the `#` or the `.`: `querySelector("total")` looks for a `<total>` tag, finds none, and gives back `null`.

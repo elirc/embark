@@ -1,0 +1,13 @@
+You built a timed flashcard quiz from an empty file. Along the way you:
+
+- kept every changing value in one **state** object: the card's index, whether it is flipped, the score, the seconds left and whether the quiz is finished;
+- wrote one **render function** that makes the whole page match the state: text, classes, disabled buttons and hidden sections;
+- followed the same pattern in every handler: **update the state, then render**;
+- listened for **clicks** on single elements and for **key presses** on the whole document, read `event.key` and used `preventDefault()` to stop the browser's own action;
+- passed your own argument to a handler by wrapping the call in an arrow function;
+- **shuffled a copy** of an array with a swap loop, leaving the original as it was;
+- ran code every second with **`setInterval`**, kept its id, and stopped it with **`clearInterval`**;
+- gave two different endings one shared `finish()` function;
+- put the whole set-up in `startGame()`, so starting over is just calling it again.
+
+Because the page is always drawn from the state, adding a feature rarely meant touching more than two places: a new property in `state`, and a line in `render()`.

@@ -1,0 +1,15 @@
+Now people can add their own to-dos.
+
+Write a function `addItem(event)` and connect it to the form's `submit` event, above the `render();` line. In `addItem`:
+
+1. stop the page from reloading;
+2. read the text box, `input`, and trim the text;
+3. push a new to-do onto `state.items`, with that text and `done` set to `false`;
+4. empty the text box;
+5. call `render()`.
+
+Notice that `addItem` never touches the list itself. It changes the state, and `render` does the drawing.
+
+Then guard against blank to-dos. If the trimmed text is empty, put the message `Type a to-do first.` in `#error`, which the header calls `errorLine`, and return before anything is pushed. When a real to-do is added, clear the message by setting its text to an empty string.
+
+Run your code, type a to-do and press Enter. Then try a box with only spaces in it.

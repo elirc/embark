@@ -1,0 +1,7 @@
+The last part of the report is the chart. `bar` is already imported at the top of `main.js`.
+
+At the very bottom of the file, after the `render` call, declare `chartData`. It is `ranked` reshaped for the chart: one object per category, with the category name as its `label` and the total as its `value`. Then draw it with `bar(chartData)`.
+
+The chart appears next to the card, with the most valuable category on the left, because `ranked` is already sorted.
+
+A chart without a title makes the reader guess what it shows. Give the `bar` call a second argument with the title `Stock value by category` and the value-axis label `Dollars`, exactly as written in the task.

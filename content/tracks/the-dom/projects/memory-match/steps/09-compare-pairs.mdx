@@ -1,0 +1,26 @@
+Time for the rules of the game.
+
+### Two at a time
+
+At the top of `flipCard`, add two guards, each returning early:
+
+- if two cards are already face up, ignore the click;
+- if this card is already face up, ignore the click too. Otherwise, clicking one card twice would count as two cards.
+
+Run your code. After two cards, nothing else turns over. That is right for now: the second task turns them back.
+
+### Match or miss
+
+Add `matched: []` to the state, for the indexes of cards that have found their pair.
+
+Write `checkPair()`. It takes the two indexes out of `state.flipped`. When the two cards in `state.deck` have the same symbol, it pushes both indexes into `state.matched`. Either way, it empties `state.flipped` and calls `render()`.
+
+In `flipCard`, after pushing the index, check whether two cards are now face up. If they are, schedule the comparison: `setTimeout(checkPair, PAIR_DELAY);`.
+
+In `render()`, a card is face up when it is in `state.flipped` **or** in `state.matched`. A matched card also gets the class `matched`, which colours it green. Finally, extend the guard in `flipCard`: a click on a matched card is ignored as well.
+
+### Time in checks
+
+While Hoist checks your work, it uses a fake clock: a check can say "wait one second", and the second passes at once. So the pause does not slow your checks down.
+
+Play a few rounds. Wrong pairs turn back after a moment; pairs stay.

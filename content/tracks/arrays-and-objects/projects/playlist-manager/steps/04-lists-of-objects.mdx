@@ -1,0 +1,21 @@
+Your playlist is an **array** of **objects**. Each object is one track.
+
+```js
+const playlist = [
+  { title: "Paper Lanterns", artist: "The Tidelines", seconds: 214 },
+  { title: "Slow Orbit", artist: "Mira Vance", seconds: 187 },
+  // ...
+];
+```
+
+### Two steps to a value
+
+To read one value, you take two steps. First pick the item by its **index**, its position in the array, in square brackets. Indexes start at `0`, so the first track is `playlist[0]` and the second is `playlist[1]`.
+
+Then pick a **property** of that object with a dot and the property's name. So `playlist[0].title` is the title of the first track, and `playlist[1].seconds` is the length of the second.
+
+### How many items
+
+Every array has a `length` property that says how many items it holds. The last item is always at index `length - 1`, because counting starts at 0.
+
+Run the example. It uses a small shelf of books instead of tracks. Look at the last line: logging a whole object shows every property, which is not what you want on a card. Then try `shelf[3]` and see what an index past the end gives you.

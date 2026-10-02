@@ -1,0 +1,15 @@
+People make typos, leave boxes empty and type spaces by accident. **[Validation](/reference/validation)** means checking input against your rules before you use it, and telling the person what to fix when it breaks one.
+
+A common shape for a submit handler:
+
+1. Read the value and tidy it. `input.value.trim()` removes spaces at both ends.
+2. Check each rule in turn. When one fails, show a message and `return` straight away, so the rest of the handler does not run.
+3. When every rule passes, clear the message and use the value.
+
+Write messages that say what to do, such as "Use at least 3 characters.", rather than only what went wrong, such as "Invalid". Put the message in an element right next to the field, where the person is already looking.
+
+You can also stop a mistake before it is sent. Disable the submit button until the input is acceptable: `button.disabled = true` greys it out and ignores clicks, and `button.disabled = false` turns it back on. Check on every `input` event, so the button reacts while the person types.
+
+HTML has built-in rules too, such as the `required` attribute, and the browser shows its own messages for them. Writing the checks yourself lets you choose the wording and the moment the message appears, which is what you practise here.
+
+In the example, try an empty box, a word, a number that is too big, and then a number from 1 to 10.

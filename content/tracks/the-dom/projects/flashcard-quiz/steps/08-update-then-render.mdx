@@ -1,0 +1,34 @@
+Your quiz now has a pattern that the rest of the project repeats:
+
+1. Something happens: a click, a key, a timer.
+2. A handler **updates the state**.
+3. The handler calls **`render()`**, which makes the whole page match the new state.
+
+```js
+drinkButton.addEventListener("click", () => {
+  state.glasses += 1;
+  render();
+});
+```
+
+Handlers never change the page directly. That way there is only one function that knows how the page looks, and it can never disagree with the state.
+
+### Buttons follow state too
+
+A button's `disabled` property switches it off: it looks greyed out and ignores clicks. Like everything else, set it in `render()`, from the state:
+
+```js
+drinkButton.disabled = state.glasses === GOAL;
+```
+
+The comparison gives `true` or `false`, which is exactly what `disabled` needs. Because `render()` runs after every change, the button always matches the count.
+
+### Passing an argument to a handler
+
+`addEventListener` calls your function with the event object, not with arguments you choose. To call a function with your own argument, wrap it in an arrow function:
+
+```js
+knewButton.addEventListener("click", () => answer(true));
+```
+
+Run the example and click Drink a glass until the button switches itself off.

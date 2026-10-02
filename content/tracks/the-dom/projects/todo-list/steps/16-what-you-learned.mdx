@@ -1,0 +1,12 @@
+You built a to-do list that remembers. Along the way you:
+
+- kept all the data in one `state` object and drew the page from it with `render`, so listeners only ever change the state;
+- built each item from several elements with `createElement` and `append`, and returned it from `createItem`;
+- handled a form's `submit` event, stopped the reload with `preventDefault`, trimmed the input and refused blank entries with an early `return`;
+- switched classes from the data with `classList.toggle`, and wrote `countText` to pick the right words for a number;
+- used **event delegation**: one listener on the list handles every checkbox and delete button, found with `closest` and `matches`, even for items added later;
+- stored each item's place in `state.items` in a `data-index` attribute;
+- kept the filter in the state, and drew only `visibleItems()` without losing anything from `state.items`;
+- saved the list as JSON text in `localStorage`, and loaded it again in `start` when the page opens.
+
+Look at your listeners. Each one is a few lines that change the state and call `render`. Adding a feature means changing the state and teaching `render` to show it, and that pattern scales to much bigger apps.

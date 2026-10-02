@@ -1,0 +1,15 @@
+Here is the finished playlist manager. Run the example to see it.
+
+The card has a heading and eight rows:
+
+- **Tracks**: how many tracks are in the queue.
+- **Now playing** and **Up next**: the titles of the first two tracks.
+- **Total time**: the running time of the whole queue, as minutes and seconds.
+- **Longest**: the longest track and its time.
+- **Queue**: every track on its own numbered line, with its time.
+- **Spotlight**: the titles of one artist's tracks.
+- **Spotlight time**: how long that artist plays for.
+
+Look at the shape of the code rather than every detail. At the top is the starting playlist, which is locked. Under it are seven short functions, each with one job. Then come the changes to the queue: one track removed, one added and a few moved. At the bottom, the rows of the card are worked out from the playlist and passed to `render`.
+
+Nothing on the card is typed in by hand. If you change a track at the top, every row follows.

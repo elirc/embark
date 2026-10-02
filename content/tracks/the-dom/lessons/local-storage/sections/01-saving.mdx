@@ -1,0 +1,16 @@
+Everything your pages have done so far disappears when the page reloads. Variables start again, and the browser rebuilds the page from the HTML. To remember something between visits, save it in **[localStorage](/reference/local-storage)**, a small store the browser keeps for each website. What you put there survives a reload, and even closing the browser, until your code or the person deletes it. Keeping data beyond the life of one page like this is called **[persistence](/reference/persistence)**.
+
+localStorage holds pairs of a key and a value, both strings. Four methods do almost everything:
+
+| Call                                    | What it does                                                         |
+| --------------------------------------- | -------------------------------------------------------------------- |
+| `localStorage.setItem("theme", "dark")` | saves `"dark"` under the key `"theme"`, replacing any older value    |
+| `localStorage.getItem("theme")`         | gives back the saved string, or `null` when nothing is saved there   |
+| `localStorage.removeItem("theme")`      | deletes that one key                                                 |
+| `localStorage.clear()`                  | deletes every key the site saved                                     |
+
+Values always come back as strings. Save the number `3` and you get back the text `"3"`, so convert it with `Number()`, just like a form value. Keys are case-sensitive: `"Theme"` and `"theme"` are different keys. And check for `null` before you use what you read, because on a first visit nothing has been saved yet.
+
+Each website has its own storage, which other sites cannot read. It is still visible to anyone using the same browser, so never keep passwords or other secrets there.
+
+In Hoist's lessons, every run starts with empty storage, as if it were a first visit. Some exercises therefore begin with a line that saves a value, playing the part of an earlier visit. In projects, storage is kept between runs, as on a real site.

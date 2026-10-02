@@ -274,23 +274,27 @@ Every check has a `message` shown when it fails. Say what was expected and what 
 without giving the answer away. Prefer behaviour checks; use `structure` only when the task is
 about structure.
 
-| `type`        | Key fields                                                                                                                                                                 |
-| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `output`      | `mode` (`equals`, `contains`, `matches`), `expected`, `ignoreWhitespace`, `ignoreCase`                                                                                     |
-| `value`       | `name` (a path: `title.length`, `list[2].name`), `expected`, `from` (`any`, `export`, `global`), `tolerance`                                                               |
-| `call`        | `fn`, `args`, `expected` or `throws` (`name`, `messageIncludes`)                                                                                                           |
-| `helperCalls` | `helper` plus one of: `sequence` + `order`; `countOf` + `min`/`max`/`exactly`; `predicate` + `args`                                                                        |
-| `dom`         | `selector`, `exists`, `count`, `text` + `textMatch`, `attribute`, `class`, `style`, `events`                                                                               |
-| `structure`   | `rule` (`contains`, `lacks`), `construct` (`{ is: "loop", kind: "for" }`, `{ is: "declaration", name, kind }`, `methodCall`, `recursiveCall`, `keyword`), `file`, `within` |
-| `noHardcode`  | `name`, `mustDeriveFrom`                                                                                                                                                   |
-| `tests`       | `implementation` (Files), `broken` (Files[]), `brokenLabels` (one per broken entry)                                                                                        |
-| `custom`      | `name` (registered in `lib/checker/custom/index.ts`), `args`                                                                                                               |
+| `type`        | Key fields                                                                                                                                                                                 |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `output`      | `mode` (`equals`, `contains`, `matches`), `expected`, `ignoreWhitespace`, `ignoreCase`                                                                                                     |
+| `value`       | `name` (a path: `title.length`, `list[2].name`), `expected`, `from` (`any`, `export`, `global`), `tolerance`                                                                               |
+| `call`        | `fn`, `args`, `expected` or `throws` (`name`, `messageIncludes`)                                                                                                                           |
+| `helperCalls` | `helper` plus one of: `sequence` + `order`; `countOf` + `min`/`max`/`exactly`; `predicate` + `args`                                                                                        |
+| `dom`         | `selector`, `exists`, `count`, `text` + `textMatch`, `attribute`, `class`, `style`, `events`                                                                                               |
+| `structure`   | `rule` (`contains`, `lacks`), `construct` (`{ is: "loop", kind: "for" }`, `{ is: "declaration", name, kind }`, `methodCall`, `functionCall`, `recursiveCall`, `keyword`), `file`, `within` |
+| `noHardcode`  | `name`, `mustDeriveFrom`                                                                                                                                                                   |
+| `tests`       | `implementation` (Files), `broken` (Files[]), `brokenLabels` (one per broken entry)                                                                                                        |
+| `custom`      | `name` (registered in `lib/checker/custom/index.ts`), `args`                                                                                                                               |
 
 Details worth knowing:
 
 - Declaration kinds are `const`, `let`, `var`, `function` (also `const f = function () {}`),
   `arrow` (`const f = () => …`), `class` and `any`. Keywords cover operators and syntax such as
   `===`, `??`, `?.`, `...`, `=>`, `async`, `await`, `return`, `else`, `new`, `this`.
+- `{ is: "functionCall", name: "greet", minCount: 2 }` matches plain calls `greet(...)`, never
+  method calls such as `user.greet()` (use `methodCall` for those). `contains` needs at least
+  `minCount` calls (default 1); `lacks` passes with fewer than `minCount`. Combine with `within`
+  for "call `greet` inside `welcomeAll`" and with `file` to look at one file.
 - `helperCalls` predicates: `drawsClosedShape [minLines]`, `usesAtLeastNColors [n]`,
   `circlesAt [[[x, y], ...], radius?]`, `linesConnect [[[x, y], ...]]` (repeat the first point to
   require a closed outline), `travelsWithPenUp [x, y]`, and for `hoist/grid`
@@ -378,6 +382,34 @@ Before running anything it also checks, without a browser:
   slug to `glossary`, or ignore the warning when the word is used in its everyday sense ("type
   the value", "a number of"). Code-like titles (`let`, `length`, `Math`) count only when written
   as code.
+
+### Validating only your part: `--only`
+
+```sh
+npm run validate:content -- --only tracks/the-dom/lessons,glossary
+npm run validate:content -- --no-exec --only tracks/the-dom/lessons/events
+```
+
+`--only` takes comma-separated path prefixes relative to `content/` (a leading `content/` is
+accepted). The whole tree is still loaded, so references to other people's work resolve, but:
+
+- errors and warnings are shown only for files whose path starts with one of the prefixes (the
+  last lines say how many issues outside the scope were hidden);
+- the execution pass runs only for those items, so it is much faster;
+- a reference from your files to something that does not exist yet **outside** the prefixes (a
+  glossary term, lesson, project, track, or an internal link such as `/reference/closure`) is a
+  warning ending in "(outside --only scope)" instead of an error, because someone else may be
+  writing it. Inside the prefixes it stays an error, so add `glossary` to `--only` when you
+  are writing the terms too;
+- the summary table still covers the whole tree, and the exit code counts only errors in scope.
+
+Matching is a plain prefix: `tracks/the-dom` covers the track file, lessons, projects and
+challenges; `tracks/the-dom/lessons/events` covers one lesson. A prefix that matches no file is
+reported (usually a typo). Run the full `npm run validate:content` before you hand work in.
+
+`npm run glossary:check` is a read-only report of glossary problems across the whole tree:
+glossary slugs referenced from lesson `glossary` lists, hints and prose (`/reference/<slug>`
+links) that have no term file, and terms whose `lessons` point at lessons that do not exist.
 
 ## Patterns
 
@@ -472,6 +504,16 @@ but the editor re-applies the authored line numbers when the learner switches fi
 editor setting or reloads the page. A footer below the learner's code would then lock the wrong
 lines. Lock only lines above everything the learner writes (a title comment, imports, given
 data) and leave scaffold calls at the bottom editable, as the recipe-card project does.
+
+### Order puzzles
+
+- Make every line unique: two identical `}` lines cannot be distinguished, so the learner cannot
+  tell which one goes where. Add a short comment (`} // end if`, `} // end for`) or merge the
+  closing braces with the line before when that reads naturally.
+- Use distractor lines (lines no `accepted` arrangement uses) sparingly: one plausible mistake
+  teaches; several turn the puzzle into guessing.
+- With `checkIndent: true` the leading spaces of each line in `lines` are the expected
+  indentation, so write them exactly as the finished program is indented (two spaces per level).
 
 ## A project
 

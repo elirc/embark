@@ -1,0 +1,14 @@
+You built a complete card game in the browser. Along the way you:
+
+- doubled an array with **spread** and dealt it with your own **shuffle**;
+- kept the whole game in one **state** object: the deck, the indexes of the face-up and matched cards, the moves and the seconds;
+- wrote a **render function** that empties the grid and creates every card again with `document.createElement`, so the page is always a picture of the state;
+- stored each card's index on it with a **data attribute**, and read it back with `dataset`;
+- used **event delegation**: one listener on the grid, with `closest`, handles every card, even the ones `render()` creates later;
+- **guarded** a handler with early returns, so clicks are ignored when they should be;
+- scheduled the comparison with **`setTimeout`**, and kept the page responsive during the pause;
+- started an interval only once with a `null` check, and stopped it with `clearInterval`;
+- worked out "the game is won" from the state instead of storing it;
+- reset everything in `startGame()`, including the timer id outside the state.
+
+These are the building blocks of most interactive pages: a state, a render function, listeners that change the state, and timers.

@@ -1,0 +1,11 @@
+Now make the checkboxes count, and add a way to delete.
+
+First, give `createItem` a second parameter, `index`, and store it on the `<li>` with `li.dataset.index`. In `render`, pass each to-do's place in `state.items`: `state.items.indexOf(item)` gives it.
+
+Then write a function `handleListClick(event)` and add it as the **only** click listener on `list`, next to the form's listener. It finds the clicked item with `closest`, reads its index, and when the click was on a `.toggle` checkbox, flips that to-do's `done` and calls `render()`.
+
+Next, deleting. In `createItem`, add a button after the text, with `type` `button`, the class `delete` and the text `Delete`. In `handleListClick`, when the click was on a `.delete` button, remove that to-do from `state.items` with `splice` and call `render()`.
+
+You do not need a new listener for the delete buttons. The one on the list already hears every click inside it.
+
+Run your code. Tick and untick a to-do and watch the count. Delete one, then add another and delete that too: delegation works for items that did not exist when the listener was added.

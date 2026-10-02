@@ -176,6 +176,13 @@ export function matchesConstruct(node: AnyNode, construct: Construct): boolean {
       if (keyName(callee.property, callee.computed) !== construct.name) return false;
       return construct.object === undefined || dottedName(callee.object) === construct.object;
     }
+    case "functionCall":
+      // A plain call `name(...)` (also `name?.(...)`); `x.name(...)` is a methodCall.
+      return (
+        node.type === "CallExpression" &&
+        node.callee.type === "Identifier" &&
+        node.callee.name === construct.name
+      );
     case "keyword":
       return matchesKeyword(node, construct.name);
     case "recursiveCall":
@@ -235,6 +242,10 @@ export function describeConstruct(c: Construct): string {
       return c.object ? `a call to \`${c.object}.${c.name}()\`` : `a call to \`.${c.name}()\``;
     case "recursiveCall":
       return `a call to \`${c.name}\` inside \`${c.name}\` itself`;
+    case "functionCall":
+      return (c.minCount ?? 1) > 1
+        ? `at least ${c.minCount} calls to \`${c.name}()\``
+        : `a call to \`${c.name}()\``;
     case "keyword":
       return `\`${c.name}\``;
   }
@@ -244,6 +255,8 @@ export const checkStructure: Checker<StructureCheck> = async (check, ctx) => {
   const files = check.file ? [check.file] : searchableFiles(ctx.files);
   const construct = check.construct;
   const what = describeConstruct(construct);
+  /** Matches that make `contains` pass and `lacks` fail (`minCount` of a functionCall). */
+  const needed = construct.is === "functionCall" ? (construct.minCount ?? 1) : 1;
   if (files.length === 0 || (check.file && ctx.files[check.file] === undefined)) {
     return fail(
       check.message,
@@ -280,7 +293,7 @@ export const checkStructure: Checker<StructureCheck> = async (check, ctx) => {
       walkAll(root, (node) => {
         if (matchesConstruct(node, construct)) {
           hits.push({ file, line: node.loc?.start.line });
-          return check.rule === "contains";
+          return check.rule === "contains" && hits.length >= needed;
         }
         if (construct.is === "declaration" && otherKind === undefined) {
           otherKind = declaredAs(node, construct.name);
@@ -294,6 +307,16 @@ export const checkStructure: Checker<StructureCheck> = async (check, ctx) => {
     return fail(check.message, `there is no function called \`${check.within}\``);
   }
   const scope = check.within ? ` inside \`${check.within}\`` : "";
+  if (construct.is === "functionCall" && needed > 1) {
+    const n = hits.length;
+    const count = `${n === 0 ? "no" : n} call${n === 1 ? "" : "s"} to \`${construct.name}()\`${scope}`;
+    if (check.rule === "contains") {
+      return n >= needed ? pass(`Found ${what}${scope}.`) : fail(check.message, count);
+    }
+    return n < needed
+      ? pass(`Fewer than ${needed} calls to \`${construct.name}()\`${scope}.`)
+      : fail(check.message, count);
+  }
   if (check.rule === "contains") {
     if (hits.length > 0) return pass(`Found ${what}${scope}.`);
     const found =

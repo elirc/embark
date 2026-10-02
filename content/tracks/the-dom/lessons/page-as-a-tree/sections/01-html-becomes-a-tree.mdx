@@ -1,0 +1,39 @@
+So far your programs have printed to the console. In this track they change a web page.
+
+A web page starts as **[HTML](/reference/html)**: text that says what is on the page. HTML is made of tags in angle brackets. `<p>` opens a paragraph and `</p>` closes it. An opening tag, its closing tag and everything between them make one **[element](/reference/html-element)**. An opening tag can also carry **[attributes](/reference/attribute)**: extra details written as `name="value"`, such as `id="menu"`.
+
+Elements sit inside other elements. Look at this page:
+
+```html
+<body>
+  <h1>Harbour café</h1>
+  <p>Open every day from 8.</p>
+  <ul>
+    <li>Tea</li>
+    <li>Toast</li>
+    <li>Soup</li>
+  </ul>
+</body>
+```
+
+When the browser loads it, it reads the HTML from top to bottom and builds a tree of objects in memory, called the **[DOM](/reference/dom)** (Document Object Model):
+
+```
+document
+└── html
+    ├── head
+    │   └── title
+    └── body
+        ├── h1
+        ├── p
+        └── ul
+            ├── li
+            ├── li
+            └── li
+```
+
+Each piece of the tree is a **[node](/reference/dom-node)**. An element that holds another is its _parent_, and the element inside is its _child_. The `h1`, `p` and `ul` are children of `body`, and they are _siblings_ of each other.
+
+Your script reaches the tree through **[`document`](/reference/document)**, a variable the browser makes for every page. `document.title` is the text in the browser tab, and `document.body` is the `<body>` element. Each element is an object, so you read its details as properties. `tagName` is its tag name, in capitals.
+
+Every exercise in this track has two files. `index.html` describes the page. `main.js` is your script, loaded by the `<script src="main.js">` line at the end of the body. Run the example and look at both the page and the console.

@@ -1,0 +1,23 @@
+Give the game its two scores.
+
+### Moves
+
+Find `#moves`. Add `moves: 0` to the state, and make `render()` show it, like `Moves: 3`.
+
+A move is one try at a pair. In `flipCard`, you already check whether a second card has just turned over, to schedule `checkPair`. Add 1 to `state.moves` in the same place.
+
+### Time
+
+Find `#timer`. Add `seconds: 0` to the state, and make `render()` show it, like `Time: 12 s`.
+
+Declare `let timerId = null;` below the state. Write `tick()`, which adds 1 to `state.seconds` and calls `render()`. In `flipCard`, after the guards, start the interval if it has not started yet:
+
+```js
+if (timerId === null) {
+  timerId = setInterval(tick, 1000);
+}
+```
+
+Put this after the guards, so a click that is ignored does not start the clock.
+
+Run your code. The timer waits at 0 until you turn the first card, then counts up. It never stops yet; the next step takes care of that.

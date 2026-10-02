@@ -1,0 +1,43 @@
+You already know how to visit every item with a counting loop:
+
+```js
+for (let i = 0; i < names.length; i++) {
+  console.log(names[i]);
+}
+```
+
+It works, but most of that first line is bookkeeping: a counter, a test, an update, and then an index every time you use an item. Get any part wrong and you skip an item or read past the end.
+
+A **[for...of loop](/reference/for-of-loop)** does the bookkeeping for you. It hands you each item in turn:
+
+```js
+const names = ["Ada", "Lin", "Sam"];
+for (const name of names) {
+  console.log(`Hello, ${name}!`);
+}
+```
+
+Read it as "for each name of names". On the first iteration `name` holds `"Ada"`, on the second `"Lin"` and on the third `"Sam"`. Then the loop ends by itself. There is no counter to set up and no way to go one past the end.
+
+The loop variable is declared with `const` because each iteration gets a fresh variable holding one item. Choose a name that says what one item is: `name` for `names`, `price` for `prices`, `colour` for `colours`. With a singular and plural pair, the loop reads like a sentence.
+
+`for...of` also walks through the characters of a string, one at a time:
+
+```js
+for (const letter of "hoist") {
+  console.log(letter);
+}
+```
+
+Everything you know about loops still works inside the body. You can use `if`, `break` and `continue`, and you can keep an [accumulator](/reference/accumulator) outside the loop that grows on every iteration:
+
+```js
+const prices = [4, 10, 6];
+let total = 0;
+for (const price of prices) {
+  total += price;
+}
+console.log(total); // 20
+```
+
+Watch out for one look-alike. `for (const x in list)` is a different loop, `for...in`. On an array it gives you the positions, not the items, and gives them as strings: `"0"`, `"1"`, `"2"`. It is meant for objects, which come later in this track. For arrays and strings, use `of`.

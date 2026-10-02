@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Colour mixer</title>
+    <style>
+      body { font-family: system-ui, sans-serif; margin: 24px; color: #1f2933; background: #ffffff; }
+      h1 { font-size: 1.4rem; margin: 0 0 16px; }
+      #swatch { max-width: 360px; height: 120px; box-sizing: border-box; padding: 12px; border: 1px solid #cbd2d9; border-radius: 12px; background: #e4e7eb; color: #ffffff; display: flex; flex-direction: column; justify-content: flex-end; }
+      #swatch.light { color: #1f2933; }
+      #hex { font-size: 1.6rem; font-weight: 700; letter-spacing: 0.04em; }
+      #rgb { font-size: 0.95rem; }
+      .slider { display: grid; grid-template-columns: 4rem 1fr 2.5rem; align-items: center; gap: 8px; max-width: 360px; margin: 10px 0; }
+      .slider output { text-align: right; font-variant-numeric: tabular-nums; }
+      #save { font: inherit; padding: 6px 14px; margin-top: 6px; }
+      #palette { list-style: none; padding: 0; margin: 16px 0 0; max-width: 360px; display: flex; flex-wrap: wrap; gap: 8px; }
+      #palette li { width: 80px; height: 56px; box-sizing: border-box; padding: 4px 6px; border: 1px solid #cbd2d9; border-radius: 8px; color: #ffffff; font-size: 0.75rem; font-weight: 600; display: flex; align-items: flex-end; cursor: pointer; }
+      #palette li.light { color: #1f2933; }
+      #palette li:focus { outline: 3px solid #2563eb; outline-offset: 2px; }
+    </style>
+  </head>
+  <body>
+    <h1>Colour mixer</h1>
+    <div id="swatch">
+      <span id="hex">#??????</span>
+      <span id="rgb">rgb(?, ?, ?)</span>
+    </div>
+    <div class="slider">
+      <label for="red">Red</label>
+      <input id="red" type="range" min="0" max="255" value="64" />
+      <output id="red-value">?</output>
+    </div>
+    <div class="slider">
+      <label for="green">Green</label>
+      <input id="green" type="range" min="0" max="255" value="160" />
+      <output id="green-value">?</output>
+    </div>
+    <div class="slider">
+      <label for="blue">Blue</label>
+      <input id="blue" type="range" min="0" max="255" value="208" />
+      <output id="blue-value">?</output>
+    </div>
+    <button id="save" type="button">Save swatch</button>
+    <ul id="palette" aria-label="Saved swatches"></ul>
+    <script src="main.js"></script>
+  </body>
+</html>

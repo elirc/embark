@@ -1,0 +1,29 @@
+When you pass an object to a function, the parameter gets a reference to the same object, not a copy. So a function can change an object that belongs to the code that called it:
+
+```js
+function addStamp(card) {
+  card.stamps = card.stamps + 1;
+}
+const myCard = { owner: "Lu", stamps: 4 };
+addStamp(myCard);
+console.log(myCard.stamps); // 5
+```
+
+Sometimes that is what you want. Often it is a surprise: the caller may still need the old version, or another part of the program may hold the same object. Changing an object you were given is a [side effect](/reference/side-effect), so `addStamp` is not a pure function.
+
+The pure way is to leave the input alone and return a new object:
+
+```js
+function withStamp(card) {
+  const updated = structuredClone(card);
+  updated.stamps = updated.stamps + 1;
+  return updated;
+}
+const before = { owner: "Lu", stamps: 4 };
+const after = withStamp(before);
+console.log(before.stamps, after.stamps); // 4 5
+```
+
+Now `before` and `after` are two objects. You can compare them, show both, or go back to the old one.
+
+A good habit: a function either changes the object it is given and says so in its name (`addStamp`), or it returns a new object and leaves its input alone (`withStamp`). Watch out for the halfway version, `const updated = card;` followed by changes. That line copies the reference, not the object, so the input changes anyway. You will meet that bug in the next exercise.

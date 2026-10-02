@@ -1,0 +1,372 @@
+Everything track 5 teaches, on one page. The snippets run in the [playground](/playground) in **page** mode: put this practice page in `index.html` once, then paste any JavaScript snippet below into `main.js` on its own.
+
+```html
+<main id="app">
+  <h1 class="title">Shopping</h1>
+  <form id="add-form">
+    <label for="item">Item</label>
+    <input id="item" name="item" placeholder="Milk" />
+    <button type="submit">Add</button>
+    <p class="error"></p>
+  </form>
+  <ul id="list">
+    <li data-id="1">Bread <button class="remove">Remove</button></li>
+    <li data-id="2" class="done">Eggs <button class="remove">Remove</button></li>
+  </ul>
+  <p id="status">2 items</p>
+</main>
+```
+
+## The page as a tree
+
+The browser reads your HTML and builds the [DOM](/reference/dom), the Document Object Model: a tree of objects, one for each tag and each piece of text. Each object is a **node**, and a node made from a tag is an **element**. `document` is the root you start from.
+
+```js
+const list = document.querySelector("#list");
+console.log(list.tagName); // UL
+console.log(list.children.length); // 2: the two li elements
+console.log(list.parentElement.id); // app
+console.log(list.firstElementChild.dataset.id); // 1
+```
+
+| Property                                             | Gives                                                        |
+| ---------------------------------------------------- | ------------------------------------------------------------ |
+| `el.children`                                        | the child elements, without text                             |
+| `el.parentElement`                                   | the element around `el`                                      |
+| `el.firstElementChild`, `el.lastElementChild`        | the first or last child element                              |
+| `el.nextElementSibling`, `el.previousElementSibling` | the element just after or before `el`                        |
+| `el.childNodes`                                      | every child node, including text and the spaces between tags |
+
+See [document](/reference/document), [DOM node](/reference/dom-node) and [HTML element](/reference/html-element).
+
+## Selecting elements
+
+```js
+const title = document.querySelector(".title"); // the first match, or null
+const items = document.querySelectorAll("#list li"); // every match, as a NodeList
+const form = document.getElementById("add-form"); // by id: no # here
+
+console.log(title.textContent); // Shopping
+console.log(items.length); // 2
+items.forEach((li) => console.log(li.dataset.id)); // 1, then 2
+console.log(Array.from(items, (li) => li.dataset.id)); // ["1", "2"]: a real array
+
+const button = document.querySelector(".remove");
+console.log(button.closest("li").dataset.id); // 1: the nearest match going up
+console.log(button.matches(".remove")); // true: does this element match?
+console.log(form.querySelectorAll("input").length); // 1: search inside one element
+```
+
+| Selector          | Matches                                           |
+| ----------------- | ------------------------------------------------- |
+| `"li"`            | every `li` element                                |
+| `"#list"`         | the element with `id="list"`                      |
+| `".done"`         | elements with the class `done`                    |
+| `"li.done"`       | `li` elements with the class `done`               |
+| `"#list li"`      | `li` elements anywhere inside `#list`             |
+| `"#list > li"`    | `li` elements that are direct children of `#list` |
+| `"[data-id='2']"` | elements whose `data-id` attribute is `2`         |
+
+- `querySelector` returns `null` when nothing matches. Check for `null` before you use the result.
+- `closest` starts at the element itself and walks up through its parents.
+- A NodeList has `length`, `[i]` and `forEach`, and works with `for...of`, but it is **not an array**: it has no `map` or `filter`. Turn it into one with `Array.from(items)` or `[...items]`.
+
+See [querySelector](/reference/query-selector), [CSS selector](/reference/css-selector) and [NodeList](/reference/node-list).
+
+## Text, attributes, data and classes
+
+```js
+const status = document.querySelector("#status");
+status.textContent = "3 items"; // plain text: any tags are shown as characters
+
+const input = document.querySelector("#item");
+input.value = "Apples"; // what is in the box: always a string
+input.setAttribute("placeholder", "Pears");
+console.log(input.getAttribute("name")); // item
+input.removeAttribute("placeholder");
+
+const first = document.querySelector("#list li");
+console.log(first.dataset.id); // "1", read from data-id
+first.dataset.shelf = "bakery"; // adds data-shelf="bakery"
+
+first.classList.add("done");
+first.classList.remove("done");
+first.classList.toggle("done"); // adds it if missing, removes it if there
+console.log(first.classList.contains("done")); // true
+
+status.style.color = "crimson";
+status.style.backgroundColor = "#fff3f3"; // CSS background-color, in camelCase
+```
+
+- Use `textContent` to read and write text. `innerHTML` reads the string as HTML: see the security section below.
+- An [attribute](/reference/attribute) value is always a string: `dataset.id` is `"1"`, not `1`. Use `Number(...)` to get a number.
+- `data-shelf-code` in HTML is `dataset.shelfCode` in JavaScript ([camel case](/reference/camel-case)).
+- Prefer `classList` to many `style` lines: keep the look in CSS and switch classes on and off.
+
+See [textContent](/reference/text-content), [classList](/reference/class-list), [dataset](/reference/dataset) and [inline style](/reference/inline-style).
+
+## Creating, inserting and removing
+
+```js
+const list = document.querySelector("#list");
+
+const li = document.createElement("li"); // a new element, not on the page yet
+li.textContent = "Milk";
+li.dataset.id = "3";
+list.append(li); // now it is on the page, as the last child
+
+const heading = document.createElement("h2");
+heading.textContent = "To buy";
+list.before(heading); // just before the list, outside it
+
+list.prepend(li); // moves li to the top: an element is only ever in one place
+document.querySelector(".done").remove(); // takes Eggs off the page
+```
+
+| Method                              | Puts the node                                                      |
+| ----------------------------------- | ------------------------------------------------------------------ |
+| `parent.append(node)`               | inside `parent`, at the end                                        |
+| `parent.prepend(node)`              | inside `parent`, at the start                                      |
+| `el.before(node)`, `el.after(node)` | just before or after `el`, outside it                              |
+| `el.replaceWith(node)`              | in the place of `el`                                               |
+| `parent.replaceChildren(...nodes)`  | instead of all the children; with no arguments it empties `parent` |
+| `el.remove()`                       | nowhere: `el` leaves the page                                      |
+
+`append` also takes text and several things at once: `li.append("Milk ", removeButton)`.
+
+## Events
+
+```js
+const input = document.querySelector("#item");
+const status = document.querySelector("#status");
+
+function showLength(event) {
+  status.textContent = `${event.target.value.length} letters`;
+}
+
+input.addEventListener("input", showLength); // pass the function: no ()
+input.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") {
+    input.value = "";
+  }
+});
+// input.removeEventListener("input", showLength); // needs the very same function
+```
+
+A listener is a [callback](/reference/callback): the browser calls it with an **event object** every time the event happens.
+
+| Event              | Fires when                                                                      |
+| ------------------ | ------------------------------------------------------------------------------- |
+| `click`            | the element is clicked or tapped (or a button is pressed with the keyboard)     |
+| `input`            | the value of a field changes, on every key press                                |
+| `change`           | the user has finished changing a field: leaves it, ticks a box, picks an option |
+| `submit`           | a form is sent, by its button or the Enter key                                  |
+| `keydown`, `keyup` | a key goes down or comes up; `event.key` says which                             |
+| `focus`, `blur`    | a field gains or loses the cursor                                               |
+
+| On the event object       | Means                                                         |
+| ------------------------- | ------------------------------------------------------------- |
+| `event.type`              | the event's name, such as `"click"`                           |
+| `event.target`            | the element where the event started                           |
+| `event.currentTarget`     | the element whose listener is running now                     |
+| `event.preventDefault()`  | cancel what the browser would do (send a form, follow a link) |
+| `event.stopPropagation()` | stop the event travelling to any more elements                |
+
+## Bubbling and delegation
+
+```js
+const list = document.querySelector("#list");
+
+list.addEventListener("click", (event) => {
+  const button = event.target.closest(".remove");
+  if (button === null) {
+    return; // the click was not on a Remove button
+  }
+  console.log(event.currentTarget.id); // list: where the listener is
+  button.closest("li").remove();
+});
+```
+
+- **Bubbling:** a click on a button is heard by the button, then its `li`, then the `ul`, and so on up to `document`.
+- **Capturing** happens first, on the way down. `addEventListener("click", fn, { capture: true })` listens then.
+- **Delegation:** one listener on a parent, with `event.target.closest(...)` to find which child was used. It handles items added later, and you need one listener instead of one per item.
+- Use `stopPropagation` rarely: listeners further up, including delegated ones, will never hear the event.
+
+See [event bubbling](/reference/event-bubbling), [capture phase](/reference/capture-phase) and [event delegation](/reference/event-delegation).
+
+## Forms
+
+```js
+const form = document.querySelector("#add-form");
+const input = form.querySelector("#item");
+const error = form.querySelector(".error");
+const list = document.querySelector("#list");
+
+form.addEventListener("submit", (event) => {
+  event.preventDefault(); // stay on the page: no reload
+  const text = input.value.trim();
+  if (text === "") {
+    error.textContent = "Type an item first.";
+    input.focus();
+    return;
+  }
+  error.textContent = "";
+  const li = document.createElement("li");
+  li.textContent = text;
+  list.append(li);
+  form.reset(); // empties every field of the form
+});
+```
+
+- Listen for `submit` on the [form](/reference/form), not `click` on its button: `submit` also catches the Enter key.
+- `input.value` is always a string, `""` when empty. Use `Number(input.value)` for numbers.
+- Checkboxes have `box.checked` (`true` or `false`); a select box has `select.value`.
+- [Validation](/reference/validation): check every field, show each message next to its field, and send only when there are none. A real site checks again on its server.
+
+See [preventDefault](/reference/prevent-default).
+
+## Timers and animation frames
+
+```js
+const status = document.querySelector("#status");
+
+const saveTimer = setTimeout(() => {
+  status.textContent = "Saved"; // runs once, after about 1000 ms
+}, 1000);
+// clearTimeout(saveTimer); // cancels it if it has not run yet
+
+let seconds = 0;
+const ticker = setInterval(() => {
+  seconds++;
+  status.textContent = `${seconds} s`;
+  if (seconds === 5) {
+    clearInterval(ticker); // stops the repeating
+  }
+}, 1000);
+```
+
+```js
+const title = document.querySelector(".title");
+let start = null;
+
+function step(time) {
+  if (start === null) {
+    start = time;
+  }
+  const progress = Math.min((time - start) / 2000, 1); // 0 to 1 over 2 seconds
+  title.style.transform = `translateX(${progress * 200}px)`;
+  if (progress < 1) {
+    requestAnimationFrame(step); // ask for the next frame
+  }
+}
+requestAnimationFrame(step);
+```
+
+- A timer takes a function and a delay in milliseconds. The delay is the shortest wait, not an exact time.
+- `requestAnimationFrame(fn)` calls `fn` once, just before the screen is next drawn (often 60 times a second), and passes it the time in ms. Work out positions from the time passed, not from how many frames have run.
+- **Debounce:** restart a timer on every event so the work runs only after a pause.
+
+```js
+let pending = null;
+document.querySelector("#item").addEventListener("input", (event) => {
+  clearTimeout(pending);
+  pending = setTimeout(() => console.log("search for", event.target.value), 300);
+});
+```
+
+See [timer](/reference/timer), [interval](/reference/interval) and [animation frame](/reference/animation-frame).
+
+## Saving with localStorage
+
+```js
+const items = [{ text: "Bread", done: false }];
+localStorage.setItem("shopping", JSON.stringify(items)); // save as text
+
+const saved = localStorage.getItem("shopping"); // the text, or null if nothing is saved
+const loaded = saved === null ? [] : JSON.parse(saved);
+console.log(loaded[0].text); // Bread
+
+localStorage.removeItem("shopping");
+console.log(localStorage.getItem("shopping")); // null
+```
+
+- `localStorage` keeps strings for this site, even after the page is closed.
+- Save arrays and objects with `JSON.stringify` and read them back with `JSON.parse`. Saving an object directly stores the text `"[object Object]"`.
+- `getItem` gives [null](/reference/null) for a key that was never saved, so always have a default.
+- Never keep passwords or secrets there: any script on the page can read it.
+
+## Rendering from state
+
+Keep the data in one place, the [state](/reference/state). Event handlers only change the state; one `render` function rebuilds the page from it.
+
+```js
+const list = document.querySelector("#list");
+const status = document.querySelector("#status");
+
+let state = { items: [{ id: 1, text: "Bread", done: false }] };
+
+function render() {
+  list.replaceChildren(); // start from an empty list
+  for (const item of state.items) {
+    const li = document.createElement("li");
+    li.textContent = item.text;
+    li.dataset.id = item.id;
+    li.classList.toggle("done", item.done); // second argument: true adds, false removes
+    list.append(li);
+  }
+  status.textContent = `${state.items.length} items`;
+  localStorage.setItem("shopping", JSON.stringify(state));
+}
+
+list.addEventListener("click", (event) => {
+  const li = event.target.closest("li");
+  if (li === null) {
+    return;
+  }
+  const id = Number(li.dataset.id);
+  state = {
+    items: state.items.map((item) => (item.id === id ? { ...item, done: !item.done } : item)),
+  };
+  render();
+});
+
+render();
+```
+
+- Handlers: change the state, then call `render()`. `render` reads the state and never changes it.
+- Add listeners **once**, outside `render`, on an element that `render` does not replace.
+- Make a new state object instead of changing the old one ([mutation](/reference/mutation)): `map`, `filter` and [spread syntax](/reference/spread-syntax) return new arrays and objects.
+- Keep an `id` in `data-id` to find an item's data from its element; `Number(...)` turns it back into a number.
+
+## Security: innerHTML and user text
+
+```js
+const status = document.querySelector("#status");
+const typed = '<img src="x" onerror="alert(1)">'; // imagine a user typed this
+
+status.textContent = typed; // safe: shows those characters, nothing runs
+// status.innerHTML = typed; // unsafe: builds a real img and runs its onerror code
+```
+
+- Text from users, web addresses, storage or other sites is **untrusted**. Put it on the page with `textContent` or `createElement`, never with `innerHTML`.
+- If you must build an HTML string, escape every piece of untrusted text first: `&` to `&amp;`, `<` to `&lt;`, `>` to `&gt;`, `"` to `&quot;` and `'` to `&#39;`, with `&` first.
+- [innerHTML](/reference/inner-html) with fixed strings that you wrote yourself is fine.
+
+## Common mistakes
+
+| Mistake                                                    | What you see                                                        | Fix                                                                                                                               |
+| ---------------------------------------------------------- | ------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| The selector matched nothing                               | `TypeError: Cannot read properties of null (reading 'textContent')` | check the selector (`#` for an id, `.` for a class), compare with `null` before use, and make sure the script runs after the HTML |
+| `getElementById("#list")`                                  | `null`                                                              | no `#` with `getElementById`                                                                                                      |
+| `map` or `filter` on a NodeList                            | `TypeError: items.map is not a function`                            | `Array.from(items)` or `[...items]` first                                                                                         |
+| `addEventListener("click", save())`                        | `save` runs once straight away, and clicks do nothing               | pass `save` without brackets                                                                                                      |
+| A listener added inside `render` or a loop that runs again | one click runs the handler 2, 3, 4 times                            | add listeners once, outside; use delegation on a parent                                                                           |
+| No `event.preventDefault()` in a submit handler            | the page reloads and what was typed is lost                         | call it first thing in the handler                                                                                                |
+| Maths with `input.value`                                   | `"2" + 1` gives `"21"`                                              | `Number(input.value)`                                                                                                             |
+| `localStorage.setItem("items", items)`                     | `"[object Object]"` is saved                                        | `JSON.stringify(items)`                                                                                                           |
+| `JSON.parse` on a key that was never saved                 | `null`, then a `TypeError` later                                    | check for `null` and use a default                                                                                                |
+| Using `event.target` in a delegated handler                | it is the inner `span` or text, not the button                      | `event.target.closest(".remove")`                                                                                                 |
+| `el.style.background-color = "red"`                        | `SyntaxError: Invalid left-hand side in assignment`                 | `el.style.backgroundColor`                                                                                                        |
+| Text a user typed, put on the page with `innerHTML`        | tags in the text become real elements, and their code can run       | `textContent`, or escape the text first                                                                                           |
+
+These messages are Chrome's; other browsers word them differently. See [type error](/reference/type-error).

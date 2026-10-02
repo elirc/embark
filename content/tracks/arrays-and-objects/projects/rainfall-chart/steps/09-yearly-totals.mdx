@@ -1,0 +1,11 @@
+Now work out how much rain each city gets in a year.
+
+In the functions section, write `sum(numbers)`, which adds up an array with `reduce`, and `average(numbers)`, which uses `sum` and the array's length. Hoist calls both with arrays of its own, including an empty one for `sum`.
+
+In section 3, loop over `byCity` with `for...of` and print one line per city, worded like this:
+
+`Southvale: 495 mm in the year, 41.3 mm a month on average`
+
+The average has one decimal place.
+
+Then chart the yearly totals. Set `totals` to one `{ label, value }` object per city, with the city's name as the label and its yearly total as the value. Draw it with `bar(totals, { title: "Rain in a year (mm)" })`. The bars give your friend a first answer, but a yearly total can hide a lot.

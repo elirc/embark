@@ -26,5 +26,4 @@ export default defineTrack({
     "json",
   ],
   projects: ["playlist-manager", "stock-room-report", "rainfall-chart"],
-  draft: true,
 });

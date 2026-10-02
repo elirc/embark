@@ -1,0 +1,30 @@
+Objects live inside a running program. To save them, or to send them to another program, you need them as plain text. **[JSON](/reference/json)** (short for JavaScript Object Notation) is the text format almost every program understands. It looks a lot like the object and array literals you already write, with stricter rules:
+
+- keys always have double quotes: `{"title": "Kite"}`;
+- strings use double quotes only, never single quotes or backticks;
+- the only values are strings, numbers, `true`, `false`, `null`, arrays and objects;
+- there is no comma after the last item, and no comments.
+
+`JSON.stringify(value)` turns a value into JSON text. Turning a value into text that can be stored or sent is called **[serialization](/reference/serialization)**.
+
+```js
+const kite = { title: "Kite", colors: ["red", "gold"], flown: true };
+const text = JSON.stringify(kite);
+console.log(text); // {"title":"Kite","colors":["red","gold"],"flown":true}
+console.log(typeof text); // string
+```
+
+The result is one long line with no spaces, which is compact for saving. To make it readable, pass two more arguments: `JSON.stringify(kite, null, 2)`. The `2` is the indent: each level is pushed in by two spaces, and each property gets its own line. The `null` fills a slot for an option you will not need here. Pretty-printed JSON is much easier for people to read.
+
+Not everything survives the trip into text, because JSON only knows the value types listed above:
+
+| In the object | In the JSON text |
+| --- | --- |
+| a property whose value is `undefined` | left out |
+| a method or any other function | left out |
+| `undefined` or a function inside an array | `null` |
+| `NaN` or `Infinity` | `null` |
+| a Date (a moment in time, covered in track 8) | a string such as `"2025-01-06T09:00:00.000Z"` |
+| a Map or a Set | `{}`, empty |
+
+So before you save a Map, turn it into something JSON understands, such as an array of pairs with `[...map]`.

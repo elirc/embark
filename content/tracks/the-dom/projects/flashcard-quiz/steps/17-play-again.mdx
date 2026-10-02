@@ -1,0 +1,16 @@
+The last practice step: make Play again work.
+
+Find `#restart`. Write a function `startGame()` that sets up a whole game:
+
+1. shuffle a new deck: `deck = shuffle(cards);`
+2. set every property of `state` back to its starting value: `index`, `flipped`, `score`, `secondsLeft` and `finished`;
+3. start the countdown with `setInterval`, keeping the id in `timerId`;
+4. call `render()`.
+
+`deck` now gets a new array on every restart, so change its declaration to `let deck = [];` and let `startGame` fill it.
+
+At the bottom of your code, replace the lines that start the timer and call `render()` with a single call to `startGame()`. Then ask `#restart` to call `startGame` on every click.
+
+The old timer is already stopped when the finish screen appears, because `finish()` calls `clearInterval`. So each game runs exactly one timer.
+
+Run your code, play a round, and press Play again. You should see a new first card, a score of 0 and a fresh minute. When this check passes, your quiz is finished. Compare it with the one you played at the start.

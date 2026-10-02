@@ -1,0 +1,36 @@
+`for...of` is the right choice when you need each item but not where it sits. Some jobs do need the position, and then an index loop, or a counter of your own, is the better tool.
+
+**Changing the items.** The loop variable holds a copy of one item's value. Giving it a new value changes only the variable, never the array:
+
+```js
+const marks = [3, 7, 5];
+for (let mark of marks) {
+  mark = mark * 10; // changes the loop variable only
+}
+console.log(marks); // [3, 7, 5]
+```
+
+To change the array itself, you must assign to `marks[i]`, and for that you need `i`:
+
+```js
+for (let i = 0; i < marks.length; i++) {
+  marks[i] = marks[i] * 10;
+}
+console.log(marks); // [30, 70, 50]
+```
+
+**Using the position.** Numbering a list, comparing an item with the one before it, or choosing the column of a grid cell all need a number that goes up by one per item. You can keep that number yourself next to a `for...of` loop:
+
+```js
+const labels = [];
+let place = 1;
+for (const mark of marks) {
+  labels.push(`#${place}: ${mark}`);
+  place++;
+}
+console.log(labels);
+```
+
+This example also shows a very common pattern: **building a new array**. Start with an empty array before the loop, and `push` one result per item inside it. The original array is left as it was, and the new one holds the results in the same order.
+
+So which loop should you write? Start with `for...of`, because it is shorter and harder to get wrong. Switch to an index loop when you need to change items in place or when the index itself is part of the job. Click **Visualize** on the example to watch `mark` change while `marks` stays the same, and then watch the index loop change the array itself.

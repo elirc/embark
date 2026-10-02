@@ -1,0 +1,24 @@
+When the browser calls your listener, it passes one argument: an **[event object](/reference/event-object)** that describes what happened. Give your function a parameter to receive it. By habit it is called `event`:
+
+```js
+box.addEventListener("input", (event) => {
+  console.log(event.type); // "input"
+  console.log(event.target.value); // what is in the box now
+});
+```
+
+`event.target` is the element the event happened on. For a text box, its `value` property holds the text currently in it, as a string. That is all a live character counter needs: listen for `"input"`, read the length of the value, and write it into the page.
+
+For keyboard events, `event.key` names the key that was pressed: `"a"`, `"A"`, `"Enter"`, `"Escape"`, `"ArrowUp"`. Compare it with `===` to react to one key and ignore the rest:
+
+```js
+box.addEventListener("keydown", (event) => {
+  if (event.key === "Enter") {
+    console.log("Enter pressed");
+  }
+});
+```
+
+Why `"input"` and not `"change"` for live updates? On a text box, `"change"` fires only once the visitor has finished and the box loses focus, so a counter listening for it would lag behind the typing.
+
+One listener can also serve several elements, because inside it `event.target` tells you which one was used.

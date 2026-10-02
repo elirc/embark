@@ -1,0 +1,9 @@
+The first thing the owner wants is a list of what to reorder.
+
+The locked lines at the top of `main.js` hold the stock sheet, `stock`, and the limit, `lowStockLimit`. An item needs reordering when its `qty` is below that limit.
+
+Under the comment `// Your code goes here.`, declare `lowStock`: the records from `stock` whose `qty` is below `lowStockLimit`. Use the variable, not the number 5, so the owner can change the limit later.
+
+Then find `const reorderList = "?";` in the card section and set it to an array of the item names of the records in `lowStock`. The card joins the names with commas.
+
+When the check passes, the reorder row lists four items. One of them only has a single item left.

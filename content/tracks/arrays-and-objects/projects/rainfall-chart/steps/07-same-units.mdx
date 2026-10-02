@@ -1,0 +1,9 @@
+The Westmere gauge measures in inches. One inch is 25.4 millimetres.
+
+Write `toMm(inches)` in the functions section. It returns the number of millimetres, rounded to a whole number. Hoist calls it with its own numbers, such as half an inch.
+
+In section 2, print Westmere's January rain in millimetres, worded like this: `Westmere in January: 79 mm`. Use `toMm` on the first number of Westmere's monthly array rather than typing 79.
+
+Then build `byCity`: one record per city, made from `Object.entries(rainfall)`. Each record has a `name` and a `monthly` array, and the monthly numbers are always in millimetres. Only Westmere needs converting.
+
+From now on, the rest of your code uses `byCity`, never the inches. To see the converted numbers, draw Westmere's year with `bar(byCity[2].monthly, { labels: months })`. Passing an array of plain numbers works too, and the `labels` option names the bars.

@@ -1,0 +1,28 @@
+The palette is a list of colours that grows. Data like that belongs in an **array**, and the page shows whatever the array holds.
+
+### Data first, then draw
+
+Keep each saved thing as an object in an array. To show the array, write one function that draws the whole list from scratch:
+
+```js
+function renderFruits() {
+  list.innerHTML = "";
+  for (const fruit of fruits) {
+    const item = document.createElement("li");
+    item.textContent = `${fruit.count} x ${fruit.name}`;
+    list.append(item);
+  }
+}
+```
+
+`list.innerHTML = ""` removes everything inside the list. `document.createElement("li")` makes a new element that is not on the page yet, and `append` puts it at the end of the list. Fill the new element with `textContent`, never `innerHTML`, so text is always shown as text.
+
+Emptying the list first matters. Without it, every redraw adds the old items again, and the list doubles.
+
+When the data changes, change the array, then call the draw function. That way the page never drifts away from the data.
+
+### Is it there already?
+
+`includes` cannot find an object that merely looks the same, because two separate objects are never `===`. Ask `some` instead: it returns `true` when any item passes the test you give it.
+
+Run the example and press the button twice. The plum is only added once.

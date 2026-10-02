@@ -1,0 +1,24 @@
+Only strings fit in localStorage. Hand `setItem` an object and it is turned into the useless text `"[object Object]"`. The fix is JSON, from [the JSON lesson](/lessons/arrays-and-objects/json): turn the data into a JSON string on the way in, and back into real data on the way out.
+
+```js
+const settings = { theme: "dark", volume: 7 };
+localStorage.setItem("settings", JSON.stringify(settings));
+
+const restored = JSON.parse(localStorage.getItem("settings"));
+console.log(restored.volume + 1); // 8: a real number again
+```
+
+This round trip works for arrays and nested data too, as long as they hold plain values: strings, numbers, booleans, `null`, arrays and objects. Functions and dates do not survive it. A function is left out, and a date comes back as plain text.
+
+Most pages that remember things follow the same three steps:
+
+1. **Restore on load.** When the script starts, read the saved string. If it is `null`, use a starting value; otherwise `JSON.parse` it.
+2. **Save on change.** Every time the data changes, write all of it back with `JSON.stringify`.
+3. **Show it.** Update the page from the data.
+
+```js
+const saved = localStorage.getItem("notes");
+const notes = saved === null ? [] : JSON.parse(saved);
+```
+
+The example keeps a list of notes. Add a few and watch the line at the bottom: it shows the exact JSON text sitting in storage.

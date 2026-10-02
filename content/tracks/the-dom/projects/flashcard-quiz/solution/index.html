@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Flashcard quiz</title>
+    <style>
+      body { font-family: system-ui, sans-serif; margin: 0; padding: 24px; color: #1f2933; background: #f5f7fa; }
+      main { max-width: 420px; margin: 0 auto; }
+      h1 { font-size: 1.4rem; margin: 0 0 12px; }
+      .stats { display: flex; justify-content: space-between; margin-bottom: 12px; color: #3e4c59; font-variant-numeric: tabular-nums; }
+      .stats p { margin: 0; min-width: 4em; }
+      .card { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 10px; width: 100%; min-height: 180px; padding: 20px; box-sizing: border-box; border: 2px solid #9aa5b1; border-radius: 12px; background: #ffffff; color: inherit; font: inherit; font-size: 1.15rem; cursor: pointer; }
+      .card::before { content: "Question"; font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: #52606d; }
+      .card.flipped { border-color: #2680c2; background: #e3f8ff; }
+      .card.flipped::before { content: "Answer"; color: #0b69a3; }
+      .help { margin: 8px 0 16px; color: #52606d; font-size: 0.9rem; text-align: center; }
+      .answers { display: flex; gap: 12px; }
+      .answers button { flex: 1; padding: 10px; border: 0; border-radius: 8px; color: #ffffff; font: inherit; cursor: pointer; }
+      #knew { background: #027a48; }
+      #missed { background: #b42318; }
+      button:disabled { opacity: 0.4; cursor: not-allowed; }
+      #finish { padding: 24px; border-radius: 12px; background: #ffffff; text-align: center; }
+      #final-score { font-size: 1.2rem; }
+      #restart { padding: 10px 24px; border: 0; border-radius: 8px; background: #2680c2; color: #ffffff; font: inherit; cursor: pointer; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Science starters</h1>
+      <div class="stats">
+        <p id="progress"></p>
+        <p id="score"></p>
+        <p id="timer"></p>
+      </div>
+      <section id="quiz">
+        <button id="card" class="card" type="button"><span id="card-text"></span></button>
+        <p class="help">Click the card or press Space to flip it.</p>
+        <div class="answers">
+          <button id="knew" type="button">I knew it</button>
+          <button id="missed" type="button">Didn't know</button>
+        </div>
+      </section>
+      <section id="finish" hidden>
+        <h2>Finished!</h2>
+        <p id="final-score"></p>
+        <button id="restart" type="button">Play again</button>
+      </section>
+    </main>
+    <script src="main.js"></script>
+  </body>
+</html>

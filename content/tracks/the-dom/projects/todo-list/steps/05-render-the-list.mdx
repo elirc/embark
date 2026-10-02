@@ -1,0 +1,11 @@
+Time to draw the list.
+
+Look at `main.js`. Lines 1 to 13 are locked: they hold a storage key you will use at the end, and a `const` for each element of the page, such as `list` for the `<ul>` and `form` for the form. Below them is `state`, with two sample to-dos. Each to-do is an object with two properties: its `text`, and `done`, which is `true` once it is finished.
+
+Write a function `createItem(item)` that makes an `<li>`, puts a `<span>` inside it with the class `text`, sets the span's text to the to-do's text, and returns the `<li>`. The style sheet uses the `text` class to lay the item out.
+
+Then write `render()`. It empties `list` and appends one item, made by `createItem`, for each to-do in `state.items`.
+
+Finally, call `render()` at the very bottom of the file. In the following steps, new functions and listeners go above that line, so it stays last.
+
+Run your code. Both sample to-dos should appear. Try changing a sample's text in `state` and running again: the page follows the data.

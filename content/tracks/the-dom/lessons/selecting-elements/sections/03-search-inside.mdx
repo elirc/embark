@@ -1,0 +1,17 @@
+`querySelector` and `querySelectorAll` are methods of every element, not only of `document`. Called on an element, they search only inside it. That is handy when the same kind of element appears in several places, such as two lists on one page, and you only want the items of one of them:
+
+```js
+const fruit = document.querySelector("#fruit");
+const fruitItems = fruit.querySelectorAll("li"); // only the li elements in #fruit
+```
+
+When `querySelector` finds nothing, it gives back `null`. The trouble starts on the next line, when you use the result:
+
+```js
+const score = document.querySelector("#scroe"); // a typo, so null
+score.textContent = "10"; // TypeError
+```
+
+Chrome reports `TypeError: Cannot set properties of null (setting 'textContent')`. Reading instead of setting says `Cannot read properties of null`. Other browsers word it differently. Either way, when an error about the page mentions `null`, check the selector: a missing `#` or `.`, a typo, or an element that is not on the page at all.
+
+You may see older code that uses `document.getElementById("score")` (with no `#`) or `getElementsByClassName`. They still work, but `querySelector` and `querySelectorAll` do all of their jobs with one kind of pattern, so this track uses those.

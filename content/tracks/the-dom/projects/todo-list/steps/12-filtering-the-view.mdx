@@ -1,0 +1,30 @@
+A filter changes what the page **shows**, not what the app **knows**. So the filter belongs in the state, next to the data, and `render` uses both.
+
+### A function for what is visible
+
+```js
+function visibleScores() {
+  if (state.filter === "high") {
+    return state.scores.filter((score) => score >= 20);
+  }
+  return state.scores;
+}
+```
+
+`filter` returns a **new** array and leaves the original alone. `render` loops over the visible items instead of all of them, and nothing is ever lost from the state.
+
+### Keep the real index
+
+A filtered array has its own positions. In the example, `47` is at position 0 of the visible list but at index 1 of `state.scores`. Your list listener changes `state.items`, so each item's `data-index` must be its place in `state.items`. `state.items.indexOf(item)` still finds it, because the filtered array holds the very same objects.
+
+### Replacing the list
+
+To remove many items at once, build a filtered copy and put it back:
+
+```js
+state.scores = state.scores.filter((score) => score !== 8);
+```
+
+`state` is a `const`, so it always names the same object, but that object's properties can still change.
+
+Run the example and read the console.

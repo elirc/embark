@@ -1,0 +1,11 @@
+Start by dealing the cards face up, so you can see that the deck is right.
+
+Below the locked lines, find `#grid`. Create the state with one property, `deck`: an array with every symbol of `SYMBOLS` twice, 16 cards in all.
+
+Write `render()`. It empties `#grid`, then goes through `state.deck` and, for each symbol, creates a `button` with the class `card` and the symbol as its text, and appends it to the grid. Call `render()` once at the bottom of your code, and keep that call last as the file grows.
+
+Run your code. You should see a 4 by 4 grid in which the first row and the third row are the same.
+
+In the second task, copy your `shuffle(list)` function from the flashcard quiz into this file, above the state, and build the deck with `shuffle([...SYMBOLS, ...SYMBOLS])`. Use the same swap loop: while Hoist checks your work it fixes the random numbers, and with that loop the first card is always the carrot. Run your code again and the pairs are scattered.
+
+The symbols stay visible for now. In the next practice step, you will turn the cards over.

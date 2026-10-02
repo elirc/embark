@@ -1,0 +1,22 @@
+The owner wants one total per category. To get it, you **group** the records: start with an empty object and give it one property per category, each holding a running total.
+
+### reduce into an object
+
+The accumulator of `reduce` can be an object. Start it as `{}`, and on every record add to the property named after that record's group:
+
+```js
+const perShelf = pantry.reduce((totals, row) => {
+  totals[row.shelf] = (totals[row.shelf] || 0) + row.bags;
+  return totals;
+}, {});
+```
+
+Three details matter:
+
+- The property name is in a variable, so you need **bracket notation**, `totals[row.shelf]`. Writing `totals.shelf` would make one property called `shelf`.
+- The first time a group comes up, its property does not exist yet and reads as `undefined`. `undefined || 0` gives 0, so the total starts from 0.
+- The callback must return the object every time, or the next record gets `undefined` as its accumulator.
+
+A `Map` can hold the same totals, with `get` and `set` instead of brackets. An object is enough here, and it shows up on the card as it is.
+
+Run the example and read the object it prints.

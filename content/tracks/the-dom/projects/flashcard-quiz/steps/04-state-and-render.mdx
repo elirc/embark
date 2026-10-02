@@ -1,0 +1,31 @@
+A page that changes needs to remember things: which card is showing, whether it is turned over, the score. These remembered values are the program's **state**.
+
+### Keep state in one object
+
+You could keep each value in its own variable. Instead, put them all in one object:
+
+```js
+const state = {
+  index: 1,
+};
+```
+
+Now there is one place to look when you want to know what the page should show. The object is declared with `const`, but you can still change its properties: `state.index = 2;` works. `const` only stops you from putting a different object in the variable.
+
+### Draw the page from state
+
+Next, write a function that reads `state` and makes the page match it. By habit it is called `render`:
+
+```js
+function render() {
+  const plant = plants[state.index];
+  nameText.textContent = plant.name;
+  positionText.textContent = `${state.index + 1} / ${plants.length}`;
+}
+```
+
+`render()` does not decide anything about the game. It only copies values from `state` (and the data) onto the page. Calling it twice in a row changes nothing the second time.
+
+Find the elements once, at the top of your code, with `document.querySelector`, and keep them in constants. `render()` can then use them every time it runs.
+
+Run the example. Change `index: 1` to `index: 2` and run it again: only the state changed, and `render()` did the rest.

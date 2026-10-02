@@ -16,5 +16,5 @@ export default defineTerm({
     "Reading `list[list.length]`, one past the end. The last item is at `list.length - 1`.",
     "Starting a loop at 1, which skips the first item at index 0.",
   ],
-  lessons: ["functions/default-and-rest-parameters"],
+  lessons: ["functions/default-and-rest-parameters", "arrays-and-objects/creating-arrays"],
 });

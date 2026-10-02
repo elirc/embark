@@ -1,0 +1,38 @@
+A callback that answers yes or no about one item is often called a _test_. Several array methods take a test.
+
+**[filter](/reference/array-filter)** keeps the items that pass. It calls the test for every item and returns a new array of only the items for which the test returned `true`. The new array may be shorter than the old one, or even empty, and the original stays as it was.
+
+```js
+const scores = [72, 45, 50, 38, 91];
+const passing = scores.filter((s) => s >= 50);
+console.log(passing); // [72, 50, 91]
+```
+
+**[find](/reference/array-find)** returns the first item that passes, and stops looking there. When nothing passes, it returns `undefined`. Its partner `findIndex` returns the index of that first item instead, or `-1` when nothing passes, just like `indexOf`.
+
+```js
+console.log(scores.find((s) => s > 80)); // 91
+console.log(scores.findIndex((s) => s < 40)); // 3
+console.log(scores.find((s) => s > 100)); // undefined
+```
+
+Two more methods answer a single yes or no question about the whole array:
+
+- `some(test)` is `true` when at least one item passes.
+- `every(test)` is `true` when all of the items pass.
+
+```js
+console.log(scores.some((s) => s === 100)); // false
+console.log(scores.every((s) => s > 30)); // true
+```
+
+Because `map` and `filter` both return arrays, you can chain them, one after the other. Each method works on the array the one before it returned:
+
+```js
+const bonus = scores.filter((s) => s >= 50).map((s) => s + 5);
+console.log(bonus); // [77, 55, 96]
+```
+
+Read a chain from left to right: keep the passing scores, then add 5 to each of them.
+
+How do you choose? Ask what you want back. A changed copy of every item: `map`. Some of the items: `filter`. One item: `find`. Its position: `findIndex`. A yes or no answer: `some` or `every`.

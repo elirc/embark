@@ -1,0 +1,29 @@
+Designers often write colours as **hex codes** such as `#40A0D0`. A hex code holds the same three numbers as `rgb(64, 160, 208)`, written in base 16.
+
+### Base 16
+
+Base 16, or hexadecimal, has sixteen digits: `0` to `9`, then `A` to `F` for ten to fifteen. Two hex digits can count from `00` up to `FF`, which is 255. So each colour part fits in exactly two digits, and a hex code is a `#` followed by three pairs: red, green, blue.
+
+### toString(16)
+
+Every number has a `toString` method. Give it a base, and it writes the number in that base:
+
+```js
+const big = 255;
+big.toString(16); // "ff"
+```
+
+### Padding to two digits
+
+Small numbers give a single digit: `10` becomes `"a"`. A colour part must always have two, so pad it with `padStart`. It adds characters at the start until the text reaches a length:
+
+```js
+"a".padStart(2, "0"); // "0a"
+"ff".padStart(2, "0"); // "ff", already long enough
+```
+
+Hex codes work in small or capital letters. This project uses capitals, so finish with `toUpperCase()`.
+
+### Text has no base
+
+`toString(16)` only changes numbers. Called on the text `"160"`, it gives back `"160"` unchanged, which is a common surprise. Convert with `Number(...)` first. Run the example to see every line of this step in action.

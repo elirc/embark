@@ -1,0 +1,28 @@
+The accumulator does not have to be a sum. It can be anything you want to carry from one item to the next. Only the callback and the starting value change.
+
+**The largest item.** Keep the best value so far, and replace it when an item beats it. Start with the first item, so the answer is always a real item from the array:
+
+```js
+const scores = [42, 87, 65, 90, 13];
+const best = scores.reduce((top, s) => (s > top ? s : top), scores[0]);
+```
+
+**A count.** Start at 0 and add 1 only when an item matches. Return the count unchanged otherwise:
+
+```js
+const high = scores.reduce((count, s) => (s >= 60 ? count + 1 : count), 0);
+```
+
+**A string.** Start with some text and add a piece for every item:
+
+```js
+const line = scores.reduce((text, s) => text + s + " ", "Scores: ");
+```
+
+In each case, read the callback as "given what I have so far and this item, what do I have now?" The [conditional operator](/reference/conditional-operator) (`? :`) is handy here, because it lets one short arrow choose between two return values.
+
+Two rules keep `reduce` out of trouble.
+
+**Always return the accumulator.** With braces, the callback needs `return`. If one path forgets to return, the accumulator becomes `undefined` for the next item, and a sum turns into `NaN`.
+
+**Always give a starting value.** If you leave it out, `reduce` uses the first item as the start and begins with the second item. For a sum of numbers that happens to work, but it breaks in two ways. When the starting value should be a different type, such as a count of strings, the first item sneaks in as text. And on an empty array there is no first item, so the program stops with `TypeError: Reduce of empty array with no initial value`. A starting value of `0` or `""` makes the empty case just work.

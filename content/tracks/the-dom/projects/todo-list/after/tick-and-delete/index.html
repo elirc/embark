@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>To-do list</title>
+    <style>
+      body { font-family: system-ui, sans-serif; margin: 24px; max-width: 420px; color: #1f2933; background: #ffffff; }
+      h1 { font-size: 1.4rem; margin: 0 0 16px; }
+      form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+      form label { width: 100%; font-weight: 600; }
+      #new-item { flex: 1; font: inherit; padding: 6px 10px; }
+      button { font: inherit; padding: 4px 12px; }
+      #error { min-height: 1.3em; margin: 6px 0; color: #b42318; }
+      #filters { display: flex; gap: 6px; margin: 8px 0; }
+      #filters button.active { background: #1f2933; color: #ffffff; }
+      #list { list-style: none; padding: 0; margin: 8px 0; }
+      #list li { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid #e4e7eb; }
+      #list .text { flex: 1; }
+      #list li.done .text { text-decoration: line-through; color: #7b8794; }
+      footer { display: flex; justify-content: space-between; align-items: center; }
+    </style>
+  </head>
+  <body>
+    <h1>To-do list</h1>
+    <form id="add-form">
+      <label for="new-item">New to-do</label>
+      <input id="new-item" type="text" autocomplete="off" />
+      <button type="submit">Add</button>
+    </form>
+    <p id="error" role="alert"></p>
+    <div id="filters">
+      <button type="button" data-filter="all" class="active">All</button>
+      <button type="button" data-filter="active">Active</button>
+      <button type="button" data-filter="done">Done</button>
+    </div>
+    <ul id="list" aria-label="To-dos"></ul>
+    <footer>
+      <p id="count"></p>
+      <button id="clear-done" type="button">Clear completed</button>
+    </footer>
+    <script src="main.js"></script>
+  </body>
+</html>

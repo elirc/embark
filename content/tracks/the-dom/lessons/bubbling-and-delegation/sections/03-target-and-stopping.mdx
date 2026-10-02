@@ -1,0 +1,16 @@
+Every listener receives the event object. Two of its properties tell you where you are on the journey:
+
+- `event.target` is the element where the event started, the one actually clicked. It is the same at every stop.
+- `event.currentTarget` is the element whose listener is running right now. It changes as the event moves up.
+
+So when a listener on a list runs because someone clicked one item, `target` is the item and `currentTarget` is the list.
+
+Sometimes a parent should not hear an event at all. `event.stopPropagation()` ends the journey where it is: the listeners further up do not run. Use it sparingly, because code higher up the tree, such as a "click anywhere to close" listener, may be waiting for that event.
+
+Bubbling is in fact the second half of the journey. Before it comes the **[capture phase](/reference/capture-phase)**, in which the event travels down from `document` to the target. A listener runs during capturing only if you ask for it:
+
+```js
+list.addEventListener("click", handler, { capture: true });
+```
+
+You will rarely need capturing, but it explains the example's output: the list's capturing listener runs before the clicked item's own listener, even for the item that stops the event.

@@ -1,0 +1,25 @@
+Every element has properties that point at its neighbours in the tree, so you can walk from one element to the next.
+
+| Property | Gives |
+| --- | --- |
+| `children` | the elements inside it, in order |
+| `children[i]` | the child at index `i`, counting from 0 |
+| `children.length` | how many children it has |
+| `firstElementChild`, `lastElementChild` | its first and last child |
+| `parentElement` | the element it sits inside |
+| `previousElementSibling`, `nextElementSibling` | the element just before or after it, with the same parent |
+
+`children` is not an array, but for reading it works like one: it has a length, and you reach each child by index. Start from `document.body` and walk down:
+
+```js
+const list = document.body.children[2]; // h1 is 0, p is 1, ul is 2
+console.log(list.children.length); // 3
+console.log(list.firstElementChild.textContent); // Tea
+console.log(list.previousElementSibling.tagName); // P
+```
+
+**[`textContent`](/reference/text-content)** is all the text inside an element, including the text of its children.
+
+You may also meet `childNodes` and `firstChild`. They include _text nodes_: the text inside elements, and even the line breaks and spaces between tags, which the browser keeps as nodes too. That is why `list.childNodes.length` is 7, not 3. When you want elements, use `children` and the properties with `Element` in their names.
+
+If you walk off the edge of the tree, you get `undefined` (an index that is too big) or `null` (no sibling or parent there). Reading a property of either stops the program with a `TypeError`.

@@ -1,0 +1,25 @@
+`reduce` can do more than add up. The accumulator can be any value, including the best item found so far.
+
+### Keeping the best
+
+Call `reduce` without a starting value. Then the first item is the best so far, and the callback compares every other item with it:
+
+```js
+const thickest = shelf.reduce((best, book) => (book.pages > best.pages ? book : best));
+```
+
+The callback returns whichever of the two is bigger, so the best item travels along to the end. This returns the whole object, so you can read any of its properties afterwards.
+
+### Sorting changes the array
+
+Another way to find the biggest is to sort and take the first item. But `sort` changes the array it is called on. If you sort your playlist to find the longest track, you also reorder the queue.
+
+To sort without changing the original, sort a **copy**. The spread syntax `[...shelf]` makes a new array with the same items:
+
+```js
+const sorted = [...shelf].sort((a, b) => b.pages - a.pages);
+```
+
+The function you pass to `sort` compares two items. Returning `b.pages - a.pages` puts the biggest first.
+
+Run the example. Compare the first title of the copy and of the original, then look at the original again after the last `sort`.

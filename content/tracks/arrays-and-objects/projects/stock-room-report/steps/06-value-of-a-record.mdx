@@ -1,0 +1,23 @@
+The value of one line of stock is how many there are times the price of one. That is a job for a small function that takes a record as its parameter:
+
+```js
+function rowCost(row) {
+  return row.bags * row.pricePerBag;
+}
+```
+
+Now you can use it anywhere you have a record: `rowCost(pantry[0])`, or as the callback of `map`, as in `pantry.map(rowCost)`. Passing the function's name without brackets hands over the function itself, and `map` calls it for every record.
+
+### Adding up with reduce
+
+`reduce` boils a list down to one value. Its callback gets the **accumulator**, the result so far, and the next record. Its second argument is where the accumulator starts:
+
+```js
+const spent = pantry.reduce((sum, row) => sum + rowCost(row), 0);
+```
+
+### Dollar signs in template literals
+
+To show `$11`, put a dollar sign right before the `${...}` part: `` `Spent: $${spent}` ``. The first `$` is an ordinary character. Only `${` starts a placeholder.
+
+Run the example and compare the cost of each row with the total.

@@ -1,0 +1,13 @@
+You built a playlist manager from an array of objects and seven small functions. Along the way you:
+
+- read an item by its **index** and a **property** of that item with a dot, as in `playlist[0].title`;
+- used `length` to count items, and saw that the last index is `length - 1`;
+- turned every item into text with `map`, and glued the lines together with `join("\n")`;
+- added an item with `push`, found one with `findIndex` and removed it with `splice`, checking for `-1` first;
+- swapped two items, with a spare variable or with destructuring, and guarded both ends of the array;
+- added up a property with `reduce` and a starting value;
+- kept the best item so far with `reduce`, and learned that `sort` changes the array unless you sort a copy;
+- kept only some items with `filter`, and chained it with `map`;
+- added new rows to a card by adding properties to an object.
+
+Some of your functions change the array they are given (`removeTrack`, `moveUp`, `moveDown`). Others only read it and return something new (`totalSeconds`, `longestTrack`, `tracksBy`). Knowing which is which is one of the most useful habits in this track.

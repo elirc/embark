@@ -1,0 +1,29 @@
+Every element on the page is an object that JavaScript can reach. To work with one, you find it first.
+
+### Finding an element
+
+`document.querySelector` takes a CSS selector and returns the first element that matches it. An id selector starts with `#`:
+
+```js
+const volume = document.querySelector("#volume");
+```
+
+Find each element once, at the top of your file, and keep it in a `const`. The rest of your code then uses the variable.
+
+### Reading and showing a value
+
+A slider is an `<input type="range">`. Its `value` property tells you where the handle is. The value is always **text**, even when it looks like a number: the example logs `3 string`.
+
+To show something on the page, set an element's `textContent`. It replaces all the text inside the element.
+
+### Reacting to a change
+
+`addEventListener` tells an element to call a function when an **event** happens. A slider fires an `input` event every time its handle moves:
+
+```js
+volume.addEventListener("input", show);
+```
+
+Pass the function itself, `show`, without brackets. The browser calls it later, once for every movement. Call `show()` once yourself as well, so the label is right before anyone touches the slider.
+
+Run the example and drag the slider. Watch the label and the console.

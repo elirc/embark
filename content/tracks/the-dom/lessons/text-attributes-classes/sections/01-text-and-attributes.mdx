@@ -1,0 +1,20 @@
+You have used `textContent` to read and set an element's text. Its neighbour is **[`innerHTML`](/reference/inner-html)**, which reads and sets the HTML inside an element, tags and all. Setting it makes the browser read your string as HTML and build new elements from it:
+
+```js
+note.textContent = "<b>Closed</b> today"; // shows the tags as characters
+note.innerHTML = "<b>Closed</b> today"; // shows Closed in bold
+```
+
+That power is also the danger. Never put text that a visitor typed into `innerHTML`. A visitor can type HTML on purpose, including tags that run code as soon as the browser builds them, and your page would run that code for them. With `textContent`, their text stays plain characters, whatever it contains. So the rule is short: `textContent` for text, and `innerHTML` only for HTML you wrote yourself.
+
+**[Attributes](/reference/attribute)** can be read and changed too. `getAttribute(name)` gives back an attribute's value as a string, or `null` when the element does not have it. `setAttribute(name, value)` adds or changes one, and `removeAttribute(name)` takes it away:
+
+```js
+const link = document.querySelector("#map-link");
+console.log(link.getAttribute("href"));
+link.setAttribute("href", "harbour.html");
+```
+
+Many common attributes are also properties of the element, so `link.id` and `link.href` work as well. Attributes describe the element, not its contents, so changing one does not change the text inside it.
+
+Attributes whose names start with `data-` are yours to invent, for storing extra facts on an element. Read them through **[`dataset`](/reference/dataset)**: `data-price="4"` becomes `button.dataset.price`. A name with dashes turns into camel case, so `data-unit-price` is `dataset.unitPrice`. Like every attribute value, it is a string. Turn it into a number with `Number(...)` before you do sums with it.

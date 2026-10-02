@@ -1,0 +1,10 @@
+Here is the finished mixer. Run the example, then try it out:
+
+- **Drag a slider.** The number next to it changes, the big swatch is repainted, and both codes on the swatch update while you drag.
+- **Watch the label.** On a dark colour the codes are white. Drag the green slider up and they turn dark, so they stay easy to read.
+- **Press Save swatch.** A small swatch appears in the palette, showing its own hex code. Pressing it again for the same colour does nothing.
+- **Click a saved swatch.** The sliders jump back to that colour. You can also reach a swatch with the Tab key and press Enter.
+
+Now look at the code in the example. At the top, a few lines find the elements the code needs. Below them are small functions: `toHex` and `hexColour` build the hex code, `isLight` decides the text colour, `update` shows the sliders' colour, and `renderPalette` draws the saved swatches. At the bottom, listeners connect the sliders and the button to those functions.
+
+Your `main.js` starts almost empty. By the last step, you will have written all of it.

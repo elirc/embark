@@ -1,0 +1,25 @@
+Each item has a position in the array, called its **[index](/reference/index)**. Indexes count from 0, exactly like the characters of a string. Square brackets after the array read the item at an index:
+
+```js
+const days = ["Mon", "Tue", "Wed", "Thu", "Fri"];
+console.log(days[0]); // Mon
+console.log(days[2]); // Wed
+```
+
+Because counting starts at 0, the last item sits at `length - 1`, not at `length`. For `days`, the length is 5 and the last index is 4. This way of reaching the last item works for an array of any size:
+
+```js
+console.log(days[days.length - 1]); // Fri
+```
+
+What happens when you ask for an index that does not exist? JavaScript does not stop with an error. It gives you `undefined`, the value that means "nothing here". `days[5]`, `days[99]` and `days[-1]` are all `undefined`. That is handy and risky at the same time: the program keeps running, and the `undefined` shows up later, far from the real mistake. When an `undefined` surprises you, check your indexes first.
+
+Arrays share two search methods with strings. `includes(value)` answers `true` or `false`: is this value in the array? `indexOf(value)` gives the index of the first item equal to `value`, or `-1` when there is none. Both compare with strict equality, so `[1, 2, 3].includes("2")` is `false`.
+
+```js
+console.log(days.includes("Wed")); // true
+console.log(days.indexOf("Thu")); // 3
+console.log(days.indexOf("Sun")); // -1
+```
+
+To see every index next to its item, try `console.table(days)`. It prints a small table with an `(index)` column and a `Values` column, which is a quick way to check your counting.

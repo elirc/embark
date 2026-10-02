@@ -1,0 +1,19 @@
+The last practice step: end the game, and start a new one.
+
+### You win
+
+Find `#win`, `#message` and `#restart`. The game is won when `state.matched` holds as many indexes as `state.deck` has cards.
+
+- In `checkPair`, right after a pair is added, check for a win. If the game is won, stop the timer with `clearInterval(timerId)`.
+- In `render()`, show `#win` only when the game is won, using its `hidden` property.
+- Also in `render()`, put the result in `#message`, worded like this: `You found all 8 pairs in 12 moves and 30 seconds.` Use `SYMBOLS.length` for the number of pairs.
+
+### Play again
+
+Write `startGame()`. It deals a new deck with `shuffle([...SYMBOLS, ...SYMBOLS])`, sets `flipped` and `matched` to new empty arrays, sets `moves` and `seconds` back to 0 and calls `render()`.
+
+It must also set `timerId` back to `null`. The old interval is already stopped, but `timerId` still holds its id, so without the reset the first card of the new game would not start a new timer.
+
+Ask `#restart` to call `startGame` on every click.
+
+Play a whole game, then press Play again. When this check passes, your game is finished. Compare it with the one you played at the start.

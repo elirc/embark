@@ -1,0 +1,9 @@
+Time to bring the sliders to life.
+
+Open `index.html` and look at the page. Each slider has an id, `red`, `green` or `blue`, and next to it is an `<output>` element with the id `red-value`, `green-value` or `blue-value`. The outputs show a question mark for now. The whole of `index.html` is locked, and so are the first two lines of `main.js`.
+
+First, below the locked lines, find the three sliders and the three outputs with `document.querySelector`, and keep each in a `const`. Then write a function called `update` that copies each slider's `value` into its output's `textContent`. Call `update()` once at the bottom of the file. Run your code: the outputs should show 64, 160 and 208, the sliders' starting values.
+
+Then make the outputs follow the sliders. Add an `input` listener to each slider that calls `update`. Put the three listeners just above the `update();` line, so the bottom of your file is where everything gets connected.
+
+Drag each slider and watch its number change. In the next steps, `update` will grow until it shows everything about the colour.

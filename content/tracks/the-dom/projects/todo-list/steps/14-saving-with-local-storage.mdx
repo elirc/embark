@@ -1,0 +1,30 @@
+Every time the page loads, the state starts again from the code. To remember the list, store it somewhere that lasts: `localStorage`.
+
+### Storing and reading text
+
+`localStorage` keeps pieces of text under names called **keys**, and it keeps them after the page closes:
+
+```js
+localStorage.setItem("greeting", "hello");
+localStorage.getItem("greeting"); // "hello"
+localStorage.getItem("nothing-here"); // null
+```
+
+`getItem` gives `null` for a key that has never been saved. On a first visit, that is what you get.
+
+### Only text
+
+`localStorage` stores text only. Give it an object and it saves the useless text `[object Object]`, as the last lines of the example show. Turn data into text with **JSON**, a way of writing arrays and objects as text:
+
+```js
+localStorage.setItem(KEY, JSON.stringify(settings));
+const back = JSON.parse(localStorage.getItem(KEY));
+```
+
+`JSON.stringify` writes the data as text, and `JSON.parse` reads it back into new arrays and objects.
+
+### When to load and save
+
+Load once, when the page starts, before the first render. Save after every change. In this app, every change ends with `render()`, so saving at the start of `render` catches them all.
+
+In Hoist, each project has its own practice storage, kept on this device, so your list cannot mix with any other page's data. Run the example: the first line is `null`, because the key is new.

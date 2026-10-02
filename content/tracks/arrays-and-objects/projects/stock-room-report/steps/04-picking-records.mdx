@@ -1,0 +1,17 @@
+A **record** is an object that describes one thing, with the same properties as its neighbours. A list of records is an array of such objects, like the rows of a table.
+
+### Keeping some records
+
+`filter` calls a callback for every record and keeps the ones for which the callback returns `true`. It gives back a new array and leaves the original alone:
+
+```js
+const runningLow = pantry.filter((row) => row.bags < fewBags && row.shelf === "dry");
+```
+
+The test can compare a property with another variable, such as `fewBags`. That keeps the rule in one place: change `fewBags` and the list follows.
+
+### Picking one field
+
+Often you want only one property of each record you kept, such as its name. `map` turns every item into something else, so mapping each record to `row.food` gives an array of names.
+
+Run the example. It keeps the dry foods with fewer than 3 bags and prints their names. Then change `fewBags` to 7 and run it again.

@@ -1,0 +1,23 @@
+Arrays can grow and shrink while your program runs. Two methods change an array **in place**: the array itself changes, rather than a new one being made.
+
+### push
+
+`push` adds one or more items to the end of an array. The array is declared with `const`, and that is fine: `const` stops you from putting a different array in the variable, but it does not stop the array's contents from changing.
+
+```js
+shelf.push({ title: "Salt Roads", pages: 276 });
+```
+
+### findIndex and splice
+
+To remove an item you need its position. `findIndex` calls a callback for each item and returns the index of the first one for which the callback returns `true`:
+
+```js
+const where = shelf.findIndex((book) => book.title === "The Long Thaw");
+```
+
+If no item matches, `findIndex` returns `-1`.
+
+`splice(start, count)` removes `count` items starting at index `start`. So `shelf.splice(where, 1)` removes exactly one item. Be careful with `-1`: `splice` reads a negative start as counting from the end, so `splice(-1, 1)` removes the last item. Always check that `findIndex` found something before you splice.
+
+Run the example and follow the shelf as it grows and shrinks.

@@ -1,0 +1,12 @@
+Now make the card turn over.
+
+Find `#card`, the button around the card text. Write a function `flip()` that switches `state.flipped` from `false` to `true` or back, and then calls `render()`. Ask `#card` to call `flip` on every click.
+
+`flip()` does not touch the page itself. It changes the state and leaves the drawing to `render()`. So `render()` needs two new jobs:
+
+- show `card.back` when `state.flipped` is `true`, and `card.front` otherwise;
+- give `#card` the class `flipped` only while it is flipped. The page's styles use that class to colour the card blue and change its label from Question to Answer.
+
+In the second task, add a `keydown` listener on `document`. When `event.key` is a space, call `event.preventDefault()` and then `flip()`. Every other key should do nothing.
+
+Run your code and click the card a few times. Then click somewhere on the page and press Space.

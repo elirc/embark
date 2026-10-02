@@ -1,0 +1,19 @@
+To find the record worth the most, you need to compare a value that each record does not store: you work it out with a function.
+
+### reduce without a starting value
+
+Call `reduce` with only a callback. Then the first record is the best so far, and the callback compares each next record with it. Whatever it returns becomes the new best:
+
+```js
+const dearest = pantry.reduce((best, row) => {
+  return rowCost(row) > rowCost(best) ? row : best;
+});
+```
+
+The callback has a body in curly brackets here, so it needs the word `return`. The answer is the whole record, so you can read its name and work out its cost afterwards.
+
+### Leave the list in order
+
+You could also sort the records by value and take the first one. But `sort` changes the array it is called on, and the stock sheet would end up in a different order for every line after it. If you sort, sort a copy made with `[...stock]`.
+
+Run the example. The pantry is still in its original order after the search.

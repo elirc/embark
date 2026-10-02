@@ -16,5 +16,5 @@ export default defineTerm({
     "Counting from 1, so `word[1]` is expected to be the first character. It is the second.",
     "Reading an index past the end, which gives undefined rather than an error.",
   ],
-  lessons: ["first-steps/strings"],
+  lessons: ["first-steps/strings", "arrays-and-objects/creating-arrays"],
 });

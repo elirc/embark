@@ -33,17 +33,17 @@ runTask(sandbox, request, checks)
 
 ## The nine check types
 
-| type          | file                     | what it looks at                                                        |
-| ------------- | ------------------------ | ----------------------------------------------------------------------- |
-| `output`      | `checks/output.ts`       | console text (equals / contains / matches, whitespace, case)            |
-| `value`       | `checks/value.ts`        | a top-level binding or export, or a path into it (see `value` paths)    |
-| `call`        | `checks/call.ts`         | the return value or thrown error of a learner function                  |
-| `helperCalls` | `checks/helper-calls.ts` | recorded helper calls: sequence, count, or a named predicate            |
-| `dom`         | `checks/dom.ts`          | the page after optional events: exists, count, text, attr, class, style |
-| `structure`   | `checks/structure.ts`    | the AST: declarations, loops, method calls, recursion, keywords         |
-| `noHardcode`  | `checks/no-hardcode.ts`  | re-runs with changed source values; the result must change              |
-| `tests`       | `checks/tests.ts`        | learner tests (hoist/test) vs a correct and several broken versions     |
-| `custom`      | `checks/custom.ts`       | a named function in `custom/`                                           |
+| type          | file                     | what it looks at                                                         |
+| ------------- | ------------------------ | ------------------------------------------------------------------------ |
+| `output`      | `checks/output.ts`       | console text (equals / contains / matches, whitespace, case)             |
+| `value`       | `checks/value.ts`        | a top-level binding or export, or a path into it (see `value` paths)     |
+| `call`        | `checks/call.ts`         | the return value or thrown error of a learner function                   |
+| `helperCalls` | `checks/helper-calls.ts` | recorded helper calls: sequence, count, or a named predicate             |
+| `dom`         | `checks/dom.ts`          | the page after optional events: exists, count, text, attr, class, style  |
+| `structure`   | `checks/structure.ts`    | the AST: declarations, loops, method/function calls, recursion, keywords |
+| `noHardcode`  | `checks/no-hardcode.ts`  | re-runs with changed source values; the result must change               |
+| `tests`       | `checks/tests.ts`        | learner tests (hoist/test) vs a correct and several broken versions      |
+| `custom`      | `checks/custom.ts`       | a named function in `custom/`                                            |
 
 ## Writing good messages
 
@@ -119,6 +119,19 @@ Examples: `title.length`, `name[0]`, `items.length`, `user.address.city`, `list[
 stops early is explained ("`count` is 5, which has no `.length`"); a path that does not parse is
 an authoring error the validator reports. `noHardcode` uses the same lookup. Strings over the
 serializer's 10,000-character limit are cut, so `.length` is exact only below that.
+
+## `structure` constructs
+
+`construct` is discriminated by `is` (`ConstructSchema` in lib/content/schemas.ts); every one
+honours `rule` (`contains` / `lacks`), `file` and `within`:
+
+- `{ is: "declaration", name, kind? }`, `{ is: "loop", kind? }`, `{ is: "keyword", name }`;
+- `{ is: "methodCall", name, object? }`: `x.name(...)`, with `object` narrowing `x`;
+- `{ is: "functionCall", name, minCount? }`: a plain call `name(...)` (also `name?.(...)`),
+  never `x.name(...)`. `contains` needs at least `minCount` calls (default 1); `lacks` passes
+  with fewer than `minCount`. With `minCount` above 1 the "Found" clause gives the count
+  ("Found: 1 call to `greet()` inside `shout`.");
+- `{ is: "recursiveCall", name }`: function `name` calls itself inside its own body.
 
 ## Output hints
 

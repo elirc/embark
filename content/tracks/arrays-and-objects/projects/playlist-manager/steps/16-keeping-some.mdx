@@ -1,0 +1,21 @@
+Sometimes you only want some of the items. `filter` is an array method for that.
+
+### filter
+
+`filter` calls a callback for each item and keeps the items for which the callback returns `true`. It returns a **new** array, which can be shorter than the original, or even empty. The original array does not change.
+
+```js
+const fiction = shelf.filter((book) => book.genre === "fiction");
+```
+
+### Chaining
+
+Because `filter` returns an array, you can call `map` on the result straight away. This chain keeps the fiction books, then turns each one into its title:
+
+```js
+shelf.filter((book) => book.genre === "fiction").map((book) => book.title);
+```
+
+Read a chain from left to right: each method works on what the one before it gave back.
+
+Run the example. Then filter for a genre that no book has, and look at what you get: an empty array, not an error.
