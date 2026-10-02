@@ -1,0 +1,22 @@
+The last state is a flashing amber light: on for one tick, off for the next, on again. You already know the tool for "every other one": the remainder operator.
+
+`tick % 2` is `0` when `tick` is even and `1` when it is odd. Put it in an `if`, and a lamp lights only on even ticks:
+
+```js
+setCell(step, 0, "lavender");
+if (step % 2 === 0) {
+  setCell(step, 0, "mediumpurple");
+}
+```
+
+A lamp that is not lit on a tick stays grey, because the grey cells are painted first at every tick.
+
+### An if inside a case
+
+The lines under a `case` can be any statements you like: several `setCell` calls, an `if`, or two `if` statements one after the other. The case still ends with `break`.
+
+### Back to the start
+
+The next state does not have to be a new one. When the last state hands over to the first, the states form a **cycle**, and the signal keeps going round for as long as the clock runs.
+
+Run the example. The console shows the remainder at each step.

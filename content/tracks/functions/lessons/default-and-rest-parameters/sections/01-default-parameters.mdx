@@ -1,0 +1,30 @@
+In the last lessons, a missing argument left its parameter `undefined`. Often there is a sensible value to use instead. A **[default parameter](/reference/default-parameter)** gives a parameter that value: write `=` and the value after the parameter's name.
+
+```js
+function greet(name = "friend", greeting = "Hello") {
+  return `${greeting}, ${name}!`;
+}
+
+console.log(greet("Ada", "Hi")); // Hi, Ada!
+console.log(greet("Ada")); // Hello, Ada!
+console.log(greet()); // Hello, friend!
+```
+
+You can think of a default as a replacement for `undefined`: a missing argument is `undefined`, and the default takes its place before the body runs. So a default is used only when its argument is missing or is `undefined`. Any other value, even `0`, an empty string or `null`, counts as given, and the default is not used. That matters for numbers: a caller who asks for `0` copies gets `0`, not the default.
+
+Arguments still fill parameters by position, so you cannot skip one in the middle by leaving a gap. To keep the first default but set the second, pass `undefined` on purpose: `greet(undefined, "Welcome")` gives `Welcome, friend!`. So put the parameters that usually keep their default at the end of the list, and the ones every caller must give at the start.
+
+A default can be any expression, and it can use the parameters that come before it:
+
+```js
+function makeBox(width, height = width) {
+  return `${width} by ${height}`;
+}
+
+console.log(makeBox(4, 2)); // 4 by 2
+console.log(makeBox(5)); // 5 by 5
+```
+
+The default is worked out again on each call, and only when it is needed. Defaults work the same way in arrow functions: `(name = "friend") => ...`.
+
+Defaults make a function friendlier to call. The common case needs few arguments, and the rare case can still say exactly what it wants.

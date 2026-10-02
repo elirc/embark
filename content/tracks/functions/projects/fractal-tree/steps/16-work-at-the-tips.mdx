@@ -1,0 +1,37 @@
+So far, the base case only stops. It can also do work.
+
+### Drawing in the base case
+
+When a call reaches depth 0, the pen is at the very tip of a twig. That is the place for a leaf:
+
+```js
+if (depth === 0) {
+  circle(3);
+  return;
+}
+```
+
+### Returning a value from a recursive function
+
+A recursive function can also return an answer that is built from the answers of its own calls. Here is a function that counts the steps that `stairs(size, depth)` from the Counting levels step draws:
+
+```js
+function countSteps(depth) {
+  if (depth === 0) {
+    return 0;
+  }
+  return 1 + countSteps(depth - 1);
+}
+```
+
+`countSteps(3)` is `1 + countSteps(2)`, which is `1 + 1 + countSteps(1)`, and so on, down to the base case, which returns 0. Then the waiting calls add up their answers on the way back: 1, 2, 3.
+
+A branch makes **two** calls, so its count adds both:
+
+```js
+const left = count(depth - 1);
+const right = count(depth - 1);
+return 1 + left + right;
+```
+
+The base case must return a number too. A bare `return;` gives `undefined`, and `1 + undefined` is `NaN`. Run the example to see both counts.

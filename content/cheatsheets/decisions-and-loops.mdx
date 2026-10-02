@@ -1,0 +1,319 @@
+Everything track 2 teaches, on one page. Every code block runs as it is: paste it into the [playground](/playground) to try it.
+
+## Comparisons and strict equality
+
+A [comparison operator](/reference/comparison-operator) asks a yes-or-no question about two values. The answer is always `true` or `false`.
+
+| Operator | Asks | Example | Result |
+| --- | --- | --- | --- |
+| `===` | equal (same type and value)? | `5 === 5` | `true` |
+| `!==` | not equal? | `5 !== "5"` | `true` |
+| `>` | greater than? | `7 > 7` | `false` |
+| `>=` | greater than or equal? | `7 >= 7` | `true` |
+| `<` | less than? | `2 < 9` | `true` |
+| `<=` | less than or equal? | `9 <= 2` | `false` |
+
+```js
+console.log(5 === 5);     // true
+console.log(5 === "5");   // false: a number is never equal to a string
+console.log("cat" === "Cat"); // false: capitals matter
+console.log("apple" < "banana"); // true: strings compare letter by letter
+```
+
+- Always use `===` and `!==` ([strict equality](/reference/strict-equality)). The loose `==` converts types first and gives surprises such as `0 == ""` being `true`.
+- `=` stores a value; `===` compares. Writing `if (x = 5)` stores 5 instead of asking.
+- One comparison at a time: `1 < x < 10` does not do what maths does. Write `x > 1 && x < 10`.
+
+## Booleans
+
+A [boolean](/reference/boolean) is `true` or `false`. Comparisons produce them, and you can keep them in variables.
+
+```js
+const age = 15;
+const canVote = age >= 18;
+console.log(canVote);   // false
+console.log(!canVote);  // true: ! flips a boolean
+console.log(typeof canVote); // boolean
+```
+
+Name a boolean like a question: `isOpen`, `hasTicket`, `canVote`.
+
+## if, else if, else
+
+```js
+const temperature = 23;
+
+if (temperature >= 30) {
+  console.log("Hot");
+} else if (temperature >= 18) {
+  console.log("Warm");   // this one runs
+} else {
+  console.log("Cold");
+}
+```
+
+- An [if statement](/reference/if-statement) runs a [block](/reference/block) of code only when its [condition](/reference/condition) is true. Each possible path is a [branch](/reference/branch).
+- The condition goes in round brackets; the code to run goes in curly braces.
+- JavaScript checks the conditions from top to bottom and runs **only the first** block whose condition is true. Put the most specific test first.
+- `else if` and `else` are optional. `else` has no condition: it catches everything left.
+
+## Logical operators and short-circuiting
+
+A [logical operator](/reference/logical-operator) combines or flips conditions.
+
+| Operator | Name | `true` when |
+| --- | --- | --- |
+| `a && b` | and | both sides are true |
+| `a \|\| b` | or | at least one side is true |
+| `!a` | not | `a` is false |
+
+```js
+const hour = 14;
+const isWeekend = false;
+
+console.log(hour >= 9 && hour < 17);   // true: both are true
+console.log(isWeekend || hour >= 20);  // false: neither is true
+console.log(!isWeekend);               // true
+```
+
+**[Short-circuiting](/reference/short-circuit-evaluation).** JavaScript stops as soon as it knows the answer. With `&&`, a false left side means the right side never runs. With `||`, a true left side means the right side never runs.
+
+```js
+const name = "";
+console.log(name || "Guest");      // Guest: "" is falsy, so || moves on
+const word = "Hoist";
+console.log(word.length > 3 && word[3]); // s: the right side runs only if the left is true
+```
+
+`!` is worked out first, then `&&`, then `||`. Use brackets when you mix them: `(a && b) || c`.
+
+## Truthy and falsy
+
+A condition does not have to be a boolean. JavaScript treats every value as [truthy](/reference/truthy) or [falsy](/reference/falsy). There are exactly six falsy values:
+
+| Falsy value | Type |
+| --- | --- |
+| `false` | boolean |
+| `0` (and `-0`) | number |
+| `""` | empty string |
+| `null` | null |
+| `undefined` | undefined |
+| `NaN` | number |
+
+Everything else is truthy, including `"0"`, `"false"`, `" "` (a space) and every number except 0.
+
+```js
+console.log(Boolean(0));      // false
+console.log(Boolean("0"));    // true: a non-empty string
+console.log(Boolean(" "));    // true: a space is still a character
+
+const nickname = "";
+if (nickname) {
+  console.log("Hi, " + nickname);
+} else {
+  console.log("No nickname yet"); // this one runs
+}
+```
+
+## switch
+
+A [switch statement](/reference/switch-statement) compares one value against several `case` values with `===`.
+
+```js
+const light = "amber";
+
+switch (light) {
+  case "green":
+    console.log("Go");
+    break;
+  case "amber":
+  case "red":            // stacked cases share one block
+    console.log("Stop"); // runs for amber and red
+    break;
+  default:
+    console.log("Unknown light");
+}
+```
+
+- Running starts at the matching `case` and continues until a `break` (or `return`). A missing `break` lets the code [fall through](/reference/fall-through) into the next case.
+- `default` runs when no case matches. It is optional.
+
+## The conditional operator
+
+The [conditional operator](/reference/conditional-operator), `condition ? valueIfTrue : valueIfFalse`, chooses between two values inside an expression.
+
+```js
+const count = 3;
+const label = count === 1 ? "item" : "items";
+console.log(`${count} ${label}`); // 3 items
+
+const score = 72;
+console.log(score >= 50 ? "Pass" : "Try again"); // Pass
+```
+
+Use it to pick a value. Use `if` when each branch does several things.
+
+## while and do...while
+
+A [loop](/reference/loop) repeats a block. Each run of the block is one [iteration](/reference/iteration).
+
+```js
+let fuel = 3;
+while (fuel > 0) {        // checked before every pass
+  console.log("Fuel:", fuel);
+  fuel = fuel - 1;        // move towards the end
+}
+console.log("Empty");     // Fuel: 3, Fuel: 2, Fuel: 1, Empty
+```
+
+```js
+let tries = 0;
+do {
+  tries = tries + 1;      // the body runs at least once
+} while (tries < 3);
+console.log(tries);       // 3
+```
+
+A [while loop](/reference/while-loop) is the right choice when you do not know in advance how many passes you need:
+
+```js
+let roll = 0;
+let rolls = 0;
+while (roll !== 6) {
+  roll = Math.floor(Math.random() * 6) + 1; // a whole number from 1 to 6
+  rolls++;
+}
+console.log(`A six after ${rolls} rolls`);
+```
+
+## for loops
+
+A [for loop](/reference/for-loop) keeps the counter's start, condition and update on one line.
+
+```js
+for (let i = 1; i <= 5; i++) {
+  console.log(i);         // 1 2 3 4 5
+}
+```
+
+| Part | Example | When it runs |
+| --- | --- | --- |
+| start | `let i = 1` | once, before the first pass |
+| condition | `i <= 5` | before every pass; false ends the loop |
+| update | `i++` | after every pass |
+
+`i++` [increments](/reference/increment) (adds 1) and `i--` [decrements](/reference/decrement) (takes 1 away). Other patterns:
+
+```js
+for (let i = 10; i >= 0; i -= 5) console.log(i); // 10 5 0: counting down in fives
+
+const word = "loop";
+for (let i = 0; i < word.length; i++) {
+  console.log(i, word[i]); // 0 l, 1 o, 2 o, 3 p
+}
+
+let total = 0;             // an accumulator collects a result
+for (let n = 1; n <= 4; n++) {
+  total += n;
+}
+console.log(total);        // 10
+```
+
+See [accumulator](/reference/accumulator) and [index](/reference/index).
+
+## break and continue
+
+```js
+for (let n = 1; n <= 10; n++) {
+  if (n % 2 === 0) {
+    continue;              // skip the rest of this pass
+  }
+  if (n > 7) {
+    break;                 // leave the loop completely
+  }
+  console.log(n);          // 1 3 5 7
+}
+```
+
+- [`break`](/reference/break) ends the loop at once; the program carries on after the loop.
+- [`continue`](/reference/continue) skips to the next pass. In a `for` loop the update still runs.
+
+## Nested loops
+
+A [nested loop](/reference/nested-loop) is a loop inside a loop. The inner loop runs all the way through for **every** pass of the outer one, so the inner body runs (outer passes) x (inner passes) times.
+
+```js
+for (let row = 1; row <= 3; row++) {
+  let line = "";
+  for (let col = 1; col <= 4; col++) {
+    line += "#";
+  }
+  console.log(line);      // #### three times
+}
+```
+
+```js
+import { size, setCell } from "hoist/grid";
+
+size(6, 6);
+for (let y = 0; y < 6; y++) {
+  for (let x = 0; x < 6; x++) {
+    if ((x + y) % 2 === 0) {
+      setCell(x, y, "teal"); // a checkerboard
+    }
+  }
+}
+```
+
+## Tracing a loop by hand
+
+[Tracing](/reference/tracing) means running the code in your head, one step at a time, and writing down every variable after each pass in a [trace table](/reference/trace-table).
+
+```js
+let total = 0;
+for (let i = 1; i <= 4; i++) {
+  if (i % 2 === 1) {
+    total += i * 10;
+  }
+}
+console.log(total); // 40
+```
+
+| `i` | `i <= 4` | `i % 2 === 1` | `total` after the pass |
+| --- | --- | --- | --- |
+| 1 | true | true | 10 |
+| 2 | true | false | 10 |
+| 3 | true | true | 40 |
+| 4 | true | false | 40 |
+| 5 | false | (loop ends) | 40 |
+
+Check the first pass, the last pass, and the moment the condition turns false. Most loop bugs live there.
+
+## Common loop mistakes
+
+| Mistake | What happens | Fix |
+| --- | --- | --- |
+| `i <= word.length` | one pass too many; `word[word.length]` is `undefined` | use `i < word.length` |
+| starting at `1` instead of `0` | the first character is skipped | positions start at `0` |
+| the counter never changes | the loop never ends | change the counter inside the body |
+| the counter moves the wrong way (`i++` while counting down) | the loop never ends | make the update move towards the end |
+| a `;` straight after `while (...)` or `for (...)` | the loop body is empty and the block runs once, or never ends | remove the `;` |
+| a missing `break` in a `switch` | the next case runs too | end each case with `break` or `return` |
+
+An [off-by-one error](/reference/off-by-one-error) is a loop that runs once too often or once too few times.
+
+An [infinite loop](/reference/infinite-loop) never ends. Hoist stops any loop that runs for 3 seconds and shows this message:
+
+```text
+This loop has been running for 3 seconds. Check that its condition eventually becomes false.
+```
+
+```js
+let count = 5;
+while (count > 0) {
+  console.log(count);
+  count--; // without this line, count stays 5 and the loop never ends
+}
+```
+
+When you see the message, find the loop on the highlighted line and check that something inside it moves the counter towards making the condition false.

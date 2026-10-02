@@ -856,3 +856,160 @@ Done. Details and reasons in DECISIONS.md, "Content tooling pass (after track 1)
   examples (`traceExample(id)` from `lib/tracer/examples.ts`) with `visualize: true`.
 - `tests/e2e/lesson-mouse.spec.ts` (milestone 4) now opens and closes the visualizer dialog
   instead of checking the old playground link.
+
+## Milestone 9 — track 2 challenges and cheat sheet
+
+- 15 challenges in `content/tracks/decisions-and-loops/challenges/`, all `access: "pro"`:
+  easy (5) `sign-word`, `step-badge`, `in-range`, `count-label`, `day-kind`; medium (6)
+  `leap-year`, `digit-count`, `multiples-sum`, `reverse-text`, `vowel-count`, `tick-tock`; hard (4)
+  `prime-check`, `digital-root`, `squeeze-runs`, `times-grid`. 3 visible + 4–6 labelled hidden
+  tests each; solution and a different-approach alternative pass; every starter fails ≥1 test.
+- Only track 1–2 concepts: no arrays, `for...of` or helper functions. Code strings are template
+  literals with real line breaks (easier to read than `\n` strings). `in-range` ships the
+  tempting `low <= value <= high` as its failing starter; `prime-check` has a 2,147,483,647 hidden
+  test so trial division up to `n` hits the loop guard and the square-root bound is needed.
+- Cheat sheet `content/cheatsheets/decisions-and-loops.{ts,mdx}` (slug `decisions-and-loops`),
+  wired like first-steps: comparisons, booleans, if/else, logical operators and short-circuiting,
+  the six falsy values, switch, the conditional operator, while/do...while, for, break/continue,
+  nested loops (with a hoist/grid snippet), a trace table, and common loop mistakes with the loop
+  guard's exact message. Links only to glossary terms that exist.
+
+## Milestone 9 — track 3 challenges and cheat sheet
+
+- 15 challenges in `content/tracks/functions/challenges/`, all `access: "pro"`: easy
+  `welcome-default`, `sum-all`, `count-down-text`, `tidy-name`, `pure-spend`; medium
+  `multiplier-factory`, `power-by-recursion`, `digit-sum`, `counter-factory`, `widest-gap`,
+  `apply-times`; hard `fast-fibonacci`, `nesting-depth`, `branching-sentences`,
+  `letter-palindrome`. Each has 2-3 visible and 4-6 labelled hidden tests, a starter that fails
+  at least one test, a solution, an alternative and an explanation. Track 1-3 concepts only (no
+  arrays beyond a rest parameter's `.length` and indexes, no array methods, no objects).
+- Challenge tests can pass and return only data, never functions. Closure and callback
+  challenges therefore ship a small driver in the starter ("The tests call X. Leave it as it
+  is.") that makes the closure or passes the callback and returns a primitive; `functionName`
+  is the driver (`scale`, `countTimes`, `nestAndDouble`, `twoEndings`). Tests that repeat an
+  earlier call catch state kept outside the function (`pure-spend`, `counter-factory`).
+- Cheat sheet `content/cheatsheets/functions.{ts,mdx}` (slug `functions`), wired like
+  first-steps: three ways to write a function, parameters/arguments/return and early return,
+  default and rest parameters, scope and the scope chain, callbacks and higher-order functions
+  (`fn` vs `fn()`), closures, recursion and the call stack, pure functions and side effects,
+  common mistakes (missing `return`, arrow braces, "Maximum call stack size exceeded", TDZ).
+  Every code block runs as written; links only to glossary terms that exist.
+
+## Milestone 9 — track 3 lessons 6–9
+
+- Four lessons in `content/tracks/functions/lessons/`, all `access: "pro"`, 8 sections and a
+  5-question quiz each: `callbacks` (697 words; 3 code, 1 blanks, 1 predict, 1 fix),
+  `closures` (720; 2 code, 1 blanks, 1 order with `checkIndent`, 1 predict, 1 fix), `recursion`
+  (931; 2 code, 1 blanks, 1 predict, 1 fix) and `pure-functions` (694; 2 code, 1 blanks, 1
+  `choice` with `multi: true`, 1 predict, 1 fix). Visualizer examples: the closure counter
+  (`count` persisting under `makeCounter`) and `factorial(4)` (stack growing and unwinding),
+  plus four other explain examples with `visualize: true`.
+- Returned functions are checked with `call` on the top-level binding the program makes
+  (`addTen`, `hello`, `ticket`, `wallet`). `call` checks in one task share one run, so a sequence
+  of calls checks state kept in a closure (wallet: 15, "Not enough money", 0, then a second
+  wallet). Callbacks cannot be passed as `call` arguments, so callback tasks check output or a
+  value built by the learner's own call. Recursion tasks add `structure` `recursiveCall`; pen
+  tasks use `helperCalls` (`drawsClosedShape`, `countOf`, `sequence`).
+- 11 glossary terms created: `callback`, `higher-order-function`, `closure`, `state`,
+  `recursion`, `base-case`, `recursive-case`, `call-stack`, `stack-overflow`, `pure-function`,
+  `side-effect`.
+
+## Milestone 9 — track 2 lessons 6–10
+
+- 5 lessons in `content/tracks/decisions-and-loops/lessons/`, all `access: "pro"`, each with a
+  5-question quiz: `while-loops` (7 sections, 746 words; 2 code, 1 blanks, 1 predict, 1 fix),
+  `for-loops` (8, 721; 2 code, 1 blanks, 1 predict, 1 fix), `break-and-continue` (8, 651; 3
+  code, 1 predict, 1 `choice` with `multi: true`, 1 fix), `nested-loops` (8, 735; 3 code, 1
+  predict, 1 `order` with `checkIndent: true`, 1 fix) and `tracing-loops` (8, 645; 2 code, 1
+  blanks, 3 predict including one `answerMode: "choose"`, 1 fix).
+- `hoist/grid` in canvas mode in three lessons (for-loops, break-and-continue, nested-loops),
+  checked with `gridHasPattern` plus `countOf: "setCell"`; `getCell` drives a `break`.
+  Visualizer: `tracing-loops` steps through the trace-table example; six other loop examples
+  also set `visualize: true` (all under ~40 statements).
+- Two fix starters (`stuck-loop`, `skipped-update`) are infinite loops: they fail through the
+  loop guard (`LoopGuardError` after 3 s), which the validator accepts; their `wrongExample`s
+  finish quickly. Neither logs inside the endless part, so the console is not flooded.
+- 14 glossary terms created: `loop`, `while-loop`, `iteration`, `increment`, `decrement`,
+  `infinite-loop`, `for-loop`, `accumulator`, `off-by-one-error`, `break` (written to cover
+  `switch` too; the lessons-A agent added its lesson), `continue`, `nested-loop`, `tracing`,
+  `trace-table`.
+
+## Milestone 9 — track 2 lessons 1–5
+
+- 5 lessons in `content/tracks/decisions-and-loops/lessons/`, all `access: "pro"`, 8 sections and
+  a 5-question quiz each: `booleans-and-comparisons` (821 words; 2 code, 1 blanks, 1 predict with
+  `answerMode: "choose"`, 1 fix), `if-else` (716; 2 code, 1 blanks, 1 `order`, 1 predict, 1 fix),
+  `logical-operators` (808; 2 code, 1 blanks, 1 predict, 1 fix), `truthy-and-falsy` (693; 2
+  code, 1 blanks, 1 `choice`, 1 predict, 1 fix) and `switch-and-conditional` (803; 2 code, 1
+  blanks, 1 predict, 1 fix). Every console explain example sets `visualize: true`.
+- Visible payoffs: `if-else/fuel-gauge` picks the pen colour with an `else if` chain (canvas);
+  `switch-and-conditional/locker-card` sets a `hoist/card` field with the conditional operator
+  (canvas, checked with `cardShows`). Conditional logic is checked with `noHardcode` on the
+  inputs, with starting values chosen so the mutated input lands in another branch.
+- 13 glossary terms created: `comparison-operator`, `strict-equality`, `if-statement`,
+  `condition`, `block`, `branch`, `logical-operator`, `short-circuit-evaluation`, `truthy`,
+  `falsy`, `switch-statement`, `fall-through`, `conditional-operator`. Extended: `boolean`,
+  `operator-precedence`, `type-conversion`, `break` (lesson 5 meets `break` first, in `switch`).
+- `npm run validate:content`: zero errors and zero warnings for these lessons and terms; every
+  wrong example, fix starter, wrong answer and wrong order was run and its message read.
+
+## Milestone 9 — track 3 lessons 1–5
+
+- 5 lessons in `content/tracks/functions/lessons/`, all `access: "pro"`, 8 sections and a
+  5-question quiz each: `declaring-and-calling` (677 words; 3 code, 1 `order`, 1 predict, 1 fix),
+  `parameters-and-return` (800; 3 code, 1 predict with `answerMode: "choose"`, 1 fix), `scope`
+  (882; 3 code, 1 predict, 1 fix), `function-expressions-and-arrows` (742; 3 code, 1 `choice`,
+  1 predict, 1 fix) and `default-and-rest-parameters` (680; 3 code, 1 blanks, 1 predict, 1 fix).
+- Behaviour checks are mostly `call` checks on the learner's function (including boundary
+  arguments); `structure` only where the task is the form itself (declare with `function`, use
+  an arrow, use a rest parameter, a loop inside `printRow`). `noHardcode` proves `levelScore`
+  reads the global `bonus`. Pen payoffs: `drawTriangle`, `drawPolygon(sides, length)` and
+  `drawSquare(size = 50, shade = "black")`, checked with `countOf`, `drawsClosedShape` and
+  `helperCalls` sequences.
+- Visualizer: `scope` section 5 steps through a shadowing + call-stack example (`playRound` ->
+  `addPoints`); `declaring-and-calling` and `parameters-and-return` explain examples also set
+  `visualize: true`. `var` is mentioned once, in `function-expressions-and-arrows` (hoisting).
+- Arrays (rest parameters) are introduced only as "a list of values" with `.length`, `[i]` and
+  an index `for` loop; no array is printed.
+- 16 glossary terms created: `function-declaration`, `function-body`, `return-statement`,
+  `early-return`, `scope`, `global-scope`, `local-variable`, `block-scope`, `scope-chain`,
+  `shadowing`, `function-expression`, `arrow-function`, `hoisting`, `default-parameter`,
+  `rest-parameter`, `array` (minimal; track 4 should extend it). Extended: `function`,
+  `function-call`, `parameter`, `argument`, `return-value`, `call-stack`.
+- `npm run validate:content`: zero errors and zero warnings for these lessons and terms.
+
+## Milestone 9 — track 2 projects
+
+- 3 guided projects in `content/tracks/decisions-and-loops/projects/`, all canvas mode with
+  `hoist/grid`, 150 minutes, three extensions, three hints per task (hint 2 links a glossary
+  term), header-only `readOnly`:
+  - `pixel-quilt` (free): 19 steps, 8 tasks (one row with `for`, nested loops, stripes with
+    `%`, checkerboard, border with `||`/`else if`, two diagonals, a gold-cell counter). Checks:
+    8 `gridHasPattern`, 1 `structure` (for loop), 1 `value`, 1 `output`.
+  - `crossing-signal` (pro): 15 steps, 8 tasks (a `while` clock over 16 ticks, a `switch` state
+    machine go -> ready -> stop + walk sign -> flashing amber -> go, a `? :` walk label).
+    Checks: 7 `gridHasPattern`, 4 `structure` (while, switch, break, `?:`), 2 `output`.
+  - `dice-race` (pro, `seed: 8`): 15 steps, 7 tasks (one roll, `while` until the finish,
+    round counter, Blue with `&&`, `break` when Red crosses, `if`/`else` winner, gold crown).
+    Checks: 5 `gridHasPattern`, 1 `structure` (while), 6 `value`, 5 `output`.
+- `npm run validate:content`: zero errors and zero warnings for the three projects (every task
+  fails on its starting files and passes on `filesAfter`; last `filesAfter` = solution).
+
+## Milestone 9 — track 3 projects
+
+- 3 guided projects in `content/tracks/functions/projects/`, each 150 minutes, with the track 1
+  arc (2 intro, "what you are building" running the solution, alternating concept/practice,
+  2 recaps), `filesAfter` per practice step, three extensions and three hints per task:
+  - `bill-splitter` (free, canvas + `hoist/card`): 19 steps, 9 tasks, 30 checks: 14 `call`,
+    8 `cardShows`, 5 `noHardcode`, 2 `output`, 1 `structure` (loop).
+  - `password-strength` (pro, dom mode): 17 steps, 8 tasks, 44 checks: 35 `call`, 8 `dom` (each
+    after an `input` event on `#password`), 1 `structure` (loop within `hasDigit`).
+  - `fractal-tree` (pro, canvas + `hoist/pen`): 19 steps, 10 tasks, 27 checks: 10 pen
+    predicates (6 `linesConnect`, 2 `travelsWithPenUp`, 2 `usesAtLeastNColors`), 6 `countOf`,
+    4 `sequence`, 3 `structure` (1 declaration, 2 `recursiveCall`), 2 `call`, 1 `value`,
+    1 `output`. Tree fits x -121..121, y -180..59; bush x 113..187.
+- No arrays, objects or DOM code for learners: the card's `render({...})` and the page wiring
+  are scaffold. Hint links use existing glossary terms only; no glossary terms created.
+- `npm run validate:content`: zero errors and zero warnings for the three projects (every task
+  fails on its step's starting files and passes on `filesAfter`; last `filesAfter` equals
+  `solutionFiles`). `typecheck`, `eslint` and `prettier --check` clean.

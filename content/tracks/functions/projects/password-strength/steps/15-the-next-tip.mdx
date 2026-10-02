@@ -1,0 +1,16 @@
+Replace the placeholder in `nextTip(password)`. It checks the problems in this order and returns the tip for the first one it finds:
+
+| Problem | Tip |
+| --- | --- |
+| It contains the word password | `Leave out the word password.` |
+| It is shorter than 8 characters | `Use at least 8 characters.` |
+| It has no digit | `Add a digit.` |
+| It has no capital letter | `Add a capital letter.` |
+| It has no symbol | `Add a symbol, such as # or %.` |
+| None of these | `All four rules are met.` |
+
+Reuse your functions for every check. `nextTip` should not loop over any characters itself.
+
+Run your code. `Sunflower7` has no symbol, so the tip should ask for one. Type a password that breaks several rules at once and check that the tip names the first problem in the table.
+
+When this check passes, your meter is finished. Compare it with the one you saw at the start.

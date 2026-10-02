@@ -1,0 +1,12 @@
+You drew a tree with 127 branches and 128 leaves, and a bush beside it, with one function of about twenty lines. Along the way you:
+
+- put a drawing in a function, and made the function **leave the pen as it found it**, so it can be used from any point;
+- wrote a **recursive** function: `branch` calls itself to draw the smaller branches on top of each branch;
+- gave it a **base case**, first by length and then by depth, so the calls stop;
+- used a **depth** parameter as a counter that goes down by one on every level;
+- used the depth for more than stopping: for the width of each branch and, with `if` and `else`, for its colour;
+- turned typed-in numbers into an **angle** parameter, passed it down to every call, and drew two different plants with the same function;
+- made the base case do work, drawing a leaf at every tip;
+- made a recursive function **return a value**, adding up what its own calls return.
+
+Think back to the order in which the pen drew the tree. Each call finishes its whole left side before it starts its right side. That is the call stack at work: every call waits for the calls it made to return before it carries on.

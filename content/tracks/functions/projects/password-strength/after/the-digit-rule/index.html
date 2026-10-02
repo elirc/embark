@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Password strength</title>
+    <style>
+      body { font-family: system-ui, sans-serif; margin: 24px; color: #1f2933; background: #ffffff; }
+      label { display: block; font-weight: 600; margin-bottom: 6px; }
+      input { font: inherit; padding: 8px 10px; width: 100%; max-width: 320px; box-sizing: border-box; }
+      meter { display: block; width: 100%; max-width: 320px; height: 18px; margin-top: 12px; }
+      #verdict { font-size: 1.3rem; font-weight: 700; margin: 10px 0 0; }
+      #points { margin: 4px 0 0; color: #52606d; }
+      .level-Weak { color: #b42318; }
+      .level-Fair { color: #b54708; }
+      .level-Good { color: #027a48; }
+      .level-Strong { color: #05603a; }
+      #rules { list-style: none; padding: 0; margin: 16px 0; }
+      #rules li { margin: 4px 0; color: #52606d; }
+      #rules li::before { content: "\2717  "; color: #b42318; }
+      #rules li.met { color: #05603a; }
+      #rules li.met::before { content: "\2713  "; color: #05603a; }
+      #tip { font-style: italic; }
+    </style>
+  </head>
+  <body>
+    <label for="password">Choose a password</label>
+    <input id="password" type="text" value="Sunflower7" autocomplete="off" spellcheck="false" />
+    <meter id="meter" min="0" max="4" low="2" high="3" optimum="4" value="0"></meter>
+    <p id="verdict"></p>
+    <p id="points"></p>
+    <ul id="rules">
+      <li id="rule-length">At least 8 characters</li>
+      <li id="rule-digit">At least one digit</li>
+      <li id="rule-upper">At least one capital letter</li>
+      <li id="rule-symbol">At least one symbol, such as ! or ?</li>
+    </ul>
+    <p id="tip"></p>
+    <script src="main.js"></script>
+  </body>
+</html>

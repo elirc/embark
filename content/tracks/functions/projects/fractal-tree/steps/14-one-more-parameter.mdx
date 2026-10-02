@@ -1,0 +1,21 @@
+The 30 and 60 inside `branch` decide how wide the tree spreads. Typed-in numbers like these are fixed for every tree the function draws. Turn them into a parameter, and the caller can choose.
+
+### Numbers that belong together
+
+The three turns are not independent. The second turn is always twice the first, because it has to swing from one side all the way to the other. The last turn undoes the first. So one parameter, the angle, is enough:
+
+```js
+turn(-angle);
+// left side
+turn(angle * 2);
+// right side
+turn(-angle);
+```
+
+### Passing a parameter down
+
+A recursive call must pass every parameter along, even the ones that do not change. If `branch` called `branch(length * 0.7, depth - 1)` without the angle, the smaller branches would get `undefined` for it. Then `-angle` is `NaN`, and `turn` stops the program with an error, because it needs a number.
+
+### One function, many shapes
+
+With the size, the depth and the angle as parameters, one function can draw very different plants. Run the example: one fork function, without recursion, draws a narrow fork and a wide one.

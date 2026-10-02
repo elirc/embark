@@ -1,0 +1,43 @@
+An if statement does not insist on a boolean. You can put any value in its round brackets, and JavaScript turns it into `true` or `false` first. This [type conversion](/reference/type-conversion) follows one short rule.
+
+Exactly six values count as false. They are called the **[falsy](/reference/falsy)** values:
+
+- `false`
+- `0` (the number zero)
+- `""` (the empty string)
+- `null`
+- `undefined`
+- `NaN`
+
+Every other value is **[truthy](/reference/truthy)**: it counts as true. That includes every string with at least one character in it, every number except zero, and some values that look false at first sight:
+
+- `"0"` and `"false"` are strings with characters in them, so they are truthy.
+- `" "`, a string holding one space, is truthy, because a space is a character.
+- Negative numbers such as `-5` are truthy.
+
+You can see the conversion with `Boolean()`, a built-in function that gives back the boolean a value counts as:
+
+```js
+console.log(Boolean(0));
+console.log(Boolean("0"));
+console.log(Boolean(" "));
+console.log(Boolean(-5));
+console.log(Boolean(NaN));
+```
+
+This prints `false`, `true`, `true`, `true` and `false`.
+
+The rule makes some checks short. *Is there any text in this nickname?* becomes:
+
+```js
+const nickname = "";
+if (nickname) {
+  console.log(`Hi, ${nickname}!`);
+} else {
+  console.log("Hi there!");
+}
+```
+
+The empty string is falsy, so this prints `Hi there!`. Put a name between the quotes and the first branch runs instead.
+
+`!` follows the same rule. `!value` is `true` for the six falsy values and `false` for everything else, so `if (!nickname)` reads "if there is no nickname". Keep an eye on spaces: `"   "` is truthy even though it looks empty. Call `trim()` first when spaces should not count.

@@ -1,0 +1,20 @@
+Scopes sit inside each other like boxes: a block inside a function, a function inside the file. When your code uses a name, JavaScript looks for it in the innermost scope first. If it is not there, it looks in the scope around that one, then the next, out to the global scope. This path is the **[scope chain](/reference/scope-chain)**. If the name is in none of them, you get a ReferenceError. The search only goes outwards: a function can see the file's globals, but the rest of the file cannot see inside the function.
+
+What if an inner scope declares a name that an outer scope already has? Inside the inner scope, the inner one wins and the outer one is hidden. This is **[shadowing](/reference/shadowing)**. The outer variable is not changed; it is only out of sight until the inner scope ends.
+
+```js
+const label = "outer";
+let total = 0;
+
+function addPoints(points) {
+  const label = "inner"; // a new local label that shadows the global one
+  total = total + points; // no let or const: this changes the global total
+  console.log(label, total);
+}
+```
+
+Read the two lines in the body carefully. `const label` declares a new, local `label`. `total = total + points` declares nothing, so JavaScript follows the scope chain, finds the global `total` and changes it. Whether a line declares or only assigns decides which variable it touches.
+
+One more idea helps here: the **[call stack](/reference/call-stack)**, the list of function calls that are running right now. When `playRound` calls `addPoints`, both are on the stack. `addPoints` is on top, running, and `playRound` waits below it until `addPoints` returns. Each call on the stack has its own local variables.
+
+Press Visualize and step through the example. Watch the call stack grow and shrink, and watch the variables panel: each call's local variables are grouped under it, with the globals below.

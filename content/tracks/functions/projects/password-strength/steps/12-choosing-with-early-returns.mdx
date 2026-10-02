@@ -1,0 +1,34 @@
+The meter needs a word to go with the number. Picking one answer out of several is another job for early returns.
+
+### A chain of returns
+
+Check the cases in order. The first one that matches returns, and the function stops there, so later checks only see the cases that are left:
+
+```js
+function sizeName(cm) {
+  if (cm < 150) {
+    return "Small";
+  }
+  if (cm < 175) {
+    return "Medium";
+  }
+  return "Large";
+}
+```
+
+No `else` is needed. When `cm < 150` is true, the function has already returned, so the second `if` only runs for heights of 150 or more. The last line catches everything that is left.
+
+### Guard clauses
+
+An early return at the very top of a function is called a **guard clause**. It deals with a special case first, so the rest of the function does not have to:
+
+```js
+function sizeName(cm) {
+  if (cm <= 0) {
+    return "Unknown";
+  }
+  // ... the normal checks
+}
+```
+
+Run the example to try both.

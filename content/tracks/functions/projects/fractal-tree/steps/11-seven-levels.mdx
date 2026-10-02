@@ -1,0 +1,9 @@
+Switch the tree to a depth counter.
+
+Give `branch` a second parameter, `depth`. Replace the length check at the top with a base case that returns when `depth` is 0. Pass `depth - 1` in both of the calls `branch` makes to itself, so every level is one less deep than the one below it.
+
+Then draw the tree with 7 levels: change the call at the bottom to `branch(80, 7)`.
+
+Remove the old check on `length` completely. If both checks stay, the tree stops at whichever comes first, and you will not get all seven levels.
+
+Run your code. The tree should have one more level than before, with 127 branches.

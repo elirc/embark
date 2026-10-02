@@ -1,0 +1,28 @@
+Most tables at this noodle bar leave a 15 percent tip. It would be handy to call `shareFor(people)` and have 15 used automatically, while still being able to pass a different tip when you want one.
+
+### What happens to a missing argument
+
+When you call a function with fewer arguments than it has parameters, the missing parameters are `undefined`. Sums with `undefined` give `NaN`, which means "not a number":
+
+```js
+function addPostage(price, postage) {
+  return price + postage;
+}
+
+addPostage(10); // NaN, because postage is undefined
+```
+
+### Default parameters
+
+A **default parameter** gives a parameter a value to use when its argument is missing. Write `=` and the value after the parameter's name:
+
+```js
+function addPostage(price, postage = 3) {
+  return price + postage;
+}
+
+addPostage(10);    // 13: postage uses its default
+addPostage(10, 5); // 15: the argument wins
+```
+
+The default is used only when the argument is left out. Put parameters with defaults after the ones without, so the caller can leave them off the end. Run the example to compare the calls.

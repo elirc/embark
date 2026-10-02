@@ -1,0 +1,9 @@
+Give the signal a state and switch on its first lamp.
+
+Before the loop, declare a variable called `state` that starts as `"go"`. Use `let`, because the state will change later.
+
+Inside the loop, after the four grey cells, add a `switch` on `state`. Give it one case, `"go"`, that colours the green lamp `"limegreen"`. The green lamp is row 2, and the column is the current tick. End the case with `break`.
+
+The order inside the loop matters. The grey cells paint the whole column first, and the lamp is painted on top. If the switch came first, the grey would cover it.
+
+For now the state never changes, so the green lamp stays on for all 16 ticks. You will fix that in the next step.

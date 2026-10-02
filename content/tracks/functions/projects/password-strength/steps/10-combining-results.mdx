@@ -1,0 +1,35 @@
+Four separate `true` or `false` answers are useful, but a meter needs one number. You can combine boolean results by counting how many of them are `true`.
+
+### Counting with a variable
+
+Start a counter at 0 with `let`, then add 1 for every check that passes:
+
+```js
+function isLong(word) {
+  return word.length >= 6;
+}
+
+function hasDoubleLetter(word) {
+  for (let i = 1; i < word.length; i++) {
+    if (word[i] === word[i - 1]) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function wordScore(word) {
+  let points = 0;
+  if (isLong(word)) {
+    points++;
+  }
+  if (hasDoubleLetter(word)) {
+    points++;
+  }
+  return points;
+}
+```
+
+Each `if` is separate, not `else if`, because every rule must be checked. With `else if`, the counting would stop at the first rule that passes.
+
+The counter `points` is declared inside `wordScore`, so each call starts again from 0. Nothing outside the function can change it. Run the example to score a few words.

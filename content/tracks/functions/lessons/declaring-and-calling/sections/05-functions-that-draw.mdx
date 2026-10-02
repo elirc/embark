@@ -1,0 +1,21 @@
+A body can hold anything you have learned so far: variables, `if` statements, loops and calls to other functions. That makes functions a good fit for drawing. Write the steps for one shape once, then call the function wherever you want that shape.
+
+```js
+function drawSquare() {
+  for (let side = 0; side < 4; side++) {
+    move(40);
+    turn(90);
+  }
+}
+```
+
+Every call to `drawSquare()` draws one square, starting wherever the pen is at that moment and facing the way it faces. Between calls you move the pen somewhere else with `penUp`, `goto` and `penDown`. The pen ends each square where it started, facing the same way, so the next square comes out the same.
+
+A few habits keep your functions easy to use:
+
+- **Declare first, call later.** Put your functions near the top of the file and the calls below them, so a reader meets each function before seeing it used.
+- **One job per function.** `drawSquare` draws one square. It does not pick a colour or move the pen to a new place; the code that calls it does that.
+- **Name the job.** `drawSquare`, `printMenu` and `showScore` tell a reader what a call does without opening the body.
+- **Call with brackets.** `drawSquare` on its own only names the function, and nothing happens. Only `drawSquare()` runs it. JavaScript shows no error for the version without brackets, so this mistake is easy to miss.
+
+Run the example to see one function draw two squares in two places.

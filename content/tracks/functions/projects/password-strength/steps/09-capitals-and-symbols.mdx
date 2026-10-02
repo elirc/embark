@@ -1,0 +1,9 @@
+Now finish the four rules.
+
+First, write a new function `containsAny(password, characters)` below the locked part. It returns `true` when at least one character of `password` is also in `characters`, and `false` otherwise. Then replace the placeholder in `hasUpper(password)` with one line that calls `containsAny` with the locked string `CAPITALS`.
+
+Then do the same for `hasSymbol(password)`, with `SYMBOLS`.
+
+Hoist calls `containsAny` directly too, with words and character sets of its own, so make sure it uses both of its parameters and works for an empty string.
+
+The starting password, `Sunflower7`, has a capital, so the third rule should tick when you run your code. It has no symbol, so type one, such as `Sunflower7!`, to see the fourth rule tick.

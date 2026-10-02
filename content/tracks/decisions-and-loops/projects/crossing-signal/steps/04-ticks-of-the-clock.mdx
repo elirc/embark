@@ -1,0 +1,27 @@
+A real signal has a clock inside it that ticks every second. Your program will not wait for real seconds. Instead, a loop will run once for each tick, as fast as it can, and the grid will record what happened at every tick.
+
+A `while` loop repeats its block for as long as its condition is true:
+
+```js
+let second = 0;
+
+while (second < 6) {
+  setCell(second, 0, "skyblue");
+  console.log(`Second ${second}`);
+  second++;
+}
+```
+
+Follow it through:
+
+1. `second` starts at `0`. The condition `second < 6` is true, so the block runs.
+2. The last line, `second++`, adds one. Back at the top, the condition is checked again.
+3. When `second` reaches `6`, the condition is false, and the program carries on after the loop.
+
+The counter is used twice: as the column for `setCell`, and in the message. So each pass draws in the next column along.
+
+### Make sure it stops
+
+The line that changes the counter is what makes the loop end. Leave out `second++` and `second` stays `0` forever, so the condition is always true. That is an **infinite loop**. Hoist stops a program that runs too long and tells you so, but it is better to check that something inside the block moves the counter towards the end.
+
+Run the example. Notice that after the loop, `second` is `6`, the first value that made the condition false.

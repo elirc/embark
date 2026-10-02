@@ -17,5 +17,5 @@ export default defineTerm({
     'Converting text that is not a number, such as `Number("ten")`, which gives NaN.',
     "Forgetting that `toFixed` returns a string, not a number.",
   ],
-  lessons: ["first-steps/calling-functions"],
+  lessons: ["first-steps/calling-functions", "decisions-and-loops/truthy-and-falsy"],
 });

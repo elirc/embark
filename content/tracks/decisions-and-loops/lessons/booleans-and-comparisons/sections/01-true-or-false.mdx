@@ -1,0 +1,27 @@
+In track 1 you met the **[boolean](/reference/boolean)**: a value that is either `true` or `false`. Up to now you typed booleans yourself. In real programs most booleans are worked out instead, by asking a question about other values.
+
+A **[comparison operator](/reference/comparison-operator)** compares two values and gives back a boolean. Four of them ask about size:
+
+| Operator | Asks | Example | Result |
+| --- | --- | --- | --- |
+| `>` | is the left side greater? | `8 > 3` | `true` |
+| `<` | is the left side smaller? | `8 < 3` | `false` |
+| `>=` | is the left side greater or equal? | `5 >= 5` | `true` |
+| `<=` | is the left side smaller or equal? | `6 <= 5` | `false` |
+
+Read `>=` as "at least" and `<=` as "at most". The two characters always come in that order, with no space between them. `=>` means something else in JavaScript, and `> =` is a syntax error.
+
+A comparison is an expression, so you can print its result, or store it in a variable like any other value:
+
+```js
+const battery = 64;
+console.log(battery > 20);
+console.log(battery < 10);
+const canStream = battery >= 30;
+console.log(canStream);
+console.log(typeof canStream);
+```
+
+This prints `true`, `false`, `true` and `boolean`. The variable `canStream` holds the boolean `true`, not the text `battery >= 30`. JavaScript works out the comparison once, when that line runs, and stores the answer.
+
+Give boolean variables names that read like a yes-or-no question: `isLow`, `hasTicket`, `canStream`. In the next lesson your programs start making decisions with them, and a good name tells you at a glance what is being asked.

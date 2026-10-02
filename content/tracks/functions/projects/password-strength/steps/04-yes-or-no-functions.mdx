@@ -1,0 +1,25 @@
+Many useful functions answer a yes-or-no question. They return a **boolean**: `true` or `false`.
+
+```js
+function isTeen(age) {
+  return age >= 13 && age <= 19;
+}
+```
+
+A comparison such as `age >= 13` already gives `true` or `false`, so you can return it directly. You do not need an `if` that returns `true` in one branch and `false` in the other.
+
+A boolean function fits neatly into an `if`, and its name makes the condition read like a question:
+
+```js
+if (isTeen(16)) {
+  console.log("Teen ticket");
+}
+```
+
+### How your file is laid out
+
+Open `main.js`. Lines 1 to 34 are locked. They hold four constants you will use, `MIN_LENGTH`, `DIGITS`, `CAPITALS` and `SYMBOLS`, and a function called `show` that calls your functions with whatever is in the password box. You do not need to understand how `show` changes the page yet.
+
+Below the locked part, each of your functions starts with a **placeholder**: a body that returns a fixed answer, such as `return false;`. The page works with placeholders, it just gives wrong answers. Each task swaps a placeholder for a real rule. Keep each function's name and parameter as they are, because `show` and Hoist's checks call them by name.
+
+Run the example to see a boolean function at work.

@@ -1,0 +1,20 @@
+Each side of a comparison can be any expression. JavaScript works out the arithmetic first and then compares the results, because comparison operators come after `+`, `-`, `*` and `/` in [operator precedence](/reference/operator-precedence):
+
+```js
+const price = 12;
+const count = 3;
+const budget = 40;
+console.log(price * count <= budget);
+console.log(price * count + 5 > budget);
+```
+
+`price * count` is `36`, so the first line asks "is 36 at most 40?" and prints `true`. The second asks "is 41 greater than 40?" and also prints `true`. Add round brackets if they help you read it: `(price * count) <= budget` means exactly the same.
+
+`<` and `>` work on strings too. They compare the text one character at a time, using each character's place in a large table of characters. For words in small letters this is alphabetical order, so `"apple" < "banana"` is `true`. There are two surprises:
+
+- Every capital letter comes before every small letter, so `"Zebra" < "apple"` is `true`.
+- Digits inside strings are compared as characters, not as amounts. `"10" < "9"` is `true`, because the character `1` comes before the character `9`.
+
+So when you compare amounts, make sure both sides are numbers. `Number("10") < Number("9")` is `false`, as you would expect.
+
+One more trap: you cannot chain comparisons the way you would in maths. `1 < 5 < 3` does not ask whether 5 lies between 1 and 3. Two lessons from now you will see why, and what to write instead.

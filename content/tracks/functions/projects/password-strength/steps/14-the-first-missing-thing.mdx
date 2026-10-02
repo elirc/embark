@@ -1,0 +1,31 @@
+The last feature is a tip that names the first thing to improve. It combines the two ideas you just used: boolean functions and a chain of early returns.
+
+### Turning a question round with !
+
+The `!` operator, "not", turns `true` into `false` and `false` into `true`. So `!hasTicket(bag)` asks the opposite question: "is the ticket missing?"
+
+```js
+function hasTicket(bag) {
+  return bag.includes("ticket");
+}
+
+function hasKeys(bag) {
+  return bag.includes("keys");
+}
+
+function nextItem(bag) {
+  if (!hasTicket(bag)) {
+    return "Pack your ticket.";
+  }
+  if (!hasKeys(bag)) {
+    return "Pack your keys.";
+  }
+  return "Ready to go.";
+}
+```
+
+### Order decides
+
+The checks run from top to bottom, and the first missing item wins. Put the most important check first. A bag with neither ticket nor keys gets "Pack your ticket.", and only once the ticket is in does the keys tip appear.
+
+Run the example with a few different bags.

@@ -15,5 +15,5 @@ export default defineTerm({
     "Leaving out the brackets. `Math.random` names the function; `Math.random()` calls it.",
     "Expecting a call to change the variable you pass in. Use the value it returns instead.",
   ],
-  lessons: ["first-steps/calling-functions"],
+  lessons: ["first-steps/calling-functions", "functions/declaring-and-calling"],
 });

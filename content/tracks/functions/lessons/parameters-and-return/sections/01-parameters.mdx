@@ -1,0 +1,29 @@
+A function with empty brackets does the same thing every time. Most useful functions need some input: which name to greet, how long a line to draw. You give a function input through **[parameters](/reference/parameter)**.
+
+```js
+function greet(name) {
+  console.log(`Hello, ${name}!`);
+}
+
+greet("Ada");
+greet("Lin");
+```
+
+`name` is a parameter: a name written between the brackets of the declaration. Inside the body it works like a variable. Each call fills it with an [argument](/reference/argument), the value written between the brackets of the call. The first call runs the body with `name` holding `"Ada"`, and the second with `name` holding `"Lin"`. Same steps, different data.
+
+The two words are easy to mix up, so keep this rule: parameters are the names in the declaration, arguments are the values in the call.
+
+A function can have several parameters, separated by commas. Arguments fill them by position: the first argument goes into the first parameter, the second into the second, and so on.
+
+```js
+function describePet(name, kind) {
+  console.log(`${name} is a ${kind}.`);
+}
+
+describePet("Miso", "cat");
+describePet("cat", "Miso"); // wrong order: "cat is a Miso."
+```
+
+JavaScript cannot tell that the second call has its arguments the wrong way round. It does exactly what you wrote. Choose parameter names that say what each slot holds, and pass the arguments in the same order.
+
+If a call leaves out an argument, its parameter holds [`undefined`](/reference/undefined). There is no error, so the problem shows up later as a strange value, such as `Hello, undefined!`. Run the example to see all three cases.

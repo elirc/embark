@@ -1,0 +1,9 @@
+Now let the tree grow.
+
+Inside `branch`, replace each twig, the `move` out and the `move` back, with one call to `branch(length * 0.7)`. Each branch now draws two smaller branches, each of those draws two more, and so on.
+
+Before you run it, add the base case. At the very top of `branch`, return straight away when `length` is less than 10. Branches shorter than that are too small to see, and without the check the calls would never stop.
+
+Keep the turns exactly as they are: 30 degrees left before the first call, 60 right before the second, and 30 left after it. Because every call leaves the pen where it found it, each smaller branch starts at the right fork.
+
+Run your code. The Y should become a whole tree with six levels of branches.

@@ -1,0 +1,7 @@
+Cross your quilt with two gold diagonals.
+
+First, add a new `else if` right after the border test. When the column and the row are the same number, colour the cell `"gold"`. Because the border test comes first, the corners stay red, and the gold line runs between them.
+
+Then extend that same test so it also catches the other diagonal. Join a second comparison with `||`. The quilt is `side` cells wide, so the last column is `side - 1`.
+
+When both checks pass, your quilt has all four of its rules: border, diagonals, checkerboard and light blue.

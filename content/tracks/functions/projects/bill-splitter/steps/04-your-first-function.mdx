@@ -1,0 +1,26 @@
+A **function** is a named block of code that you can run whenever you want, as many times as you want. You have called plenty of functions already, such as `console.log` and `Math.round`. Now you will write your own.
+
+### Declaring a function
+
+A **function declaration** starts with the keyword `function`, then a name, round brackets and a pair of curly brackets:
+
+```js
+function fruitCount() {
+  return apples + pears;
+}
+```
+
+The code between the curly brackets is the **function body**. Declaring a function does not run it. It only gives the code a name.
+
+### Calling it
+
+To run the body, you **call** the function: its name followed by round brackets, `fruitCount()`. The keyword `return` ends the function and hands a value back to the place where it was called. So `fruitCount()` turns into the number it returns, and you can use it anywhere a number fits:
+
+```js
+console.log(fruitCount());     // 8
+console.log(fruitCount() * 2); // 16
+```
+
+The function can read `apples` and `pears` because they are declared outside it, at the top of the file. Every function in the file can see them.
+
+Run the example. Then change `apples` and run it again: every call gives the new answer, because the function adds the numbers each time it runs.

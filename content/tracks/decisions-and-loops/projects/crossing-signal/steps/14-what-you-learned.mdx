@@ -1,0 +1,10 @@
+You built the brain of a crossing signal. Along the way you:
+
+- used a **while loop** with a counter as a clock, and made sure the counter moved on inside the loop so the loop could end;
+- kept the signal's **state** in a variable, and a second counter for how long it had been in that state;
+- chose what to do with a **switch**, one `case` per state, each ending with **break** so nothing falls through;
+- put **if** statements inside cases, both to decide when time was up and, with `%`, to make a lamp blink on every other tick;
+- closed the states into a **cycle** by handing the last state back to the first;
+- picked a label with the **conditional operator**, `condition ? a : b`.
+
+The pattern you used, a loop, a state variable and a `switch` that shows the state and decides the next one, is called a **state machine**. You will meet it again in games, in forms that move through pages, and anywhere a program has to behave differently depending on what has already happened.

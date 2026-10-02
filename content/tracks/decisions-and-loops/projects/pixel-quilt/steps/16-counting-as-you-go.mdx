@@ -1,0 +1,28 @@
+A loop can do more than draw. It can also keep count of what it does.
+
+A **counter** is a variable that starts at `0` and goes up by one each time something happens:
+
+```js
+let below = 0;
+
+for (let y = 0; y < 5; y++) {
+  for (let x = 0; x < 5; x++) {
+    if (y > x) {
+      setCell(x, y, "teal");
+      below++;
+    }
+  }
+}
+
+console.log(`Cells below the diagonal: ${below}`);
+```
+
+Three things make a counter work:
+
+1. It is declared with `let`, because its value changes. A `const` cannot be changed.
+2. It is declared **before** the loops. A variable declared inside a loop is made fresh, at `0`, on every pass, so it could never count past one.
+3. It goes up in the same block that does the thing being counted. `below++` adds one to `below`, the same as `below = below + 1`.
+
+The total is printed **after** the loops, once, when the counting is finished.
+
+Run the example. It counts the cells under the diagonal while it colours them.

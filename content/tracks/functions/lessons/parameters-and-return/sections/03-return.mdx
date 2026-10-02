@@ -1,0 +1,32 @@
+Printing shows a result to a person. Often you want the result back in your program instead, so you can store it, compare it or pass it on. For that, a function uses a **[return statement](/reference/return-statement)**: the keyword `return` followed by a value.
+
+```js
+function double(n) {
+  return n * 2;
+}
+
+const result = double(21);
+console.log(result); // 42
+console.log(double(5) + double(1)); // 12
+```
+
+When the program reaches `return`, three things happen:
+
+1. JavaScript works out the value after the keyword.
+2. The function stops at once. Any lines after the `return` in the body never run.
+3. The call is replaced by that value, its [return value](/reference/return-value), just as `Math.max(3, 7)` is replaced by `7`. That is why `double(5) + double(1)` adds like any two numbers.
+
+A function that ends without reaching a `return` gives back `undefined`. So does a bare `return;` with no value after it.
+
+```js
+function shout(text) {
+  console.log(text.toUpperCase());
+}
+
+const answer = shout("hi"); // prints HI
+console.log(answer); // undefined
+```
+
+`shout` prints, but it hands nothing back. This is the most common mix-up with functions: printing is not returning. The code that calls a function cannot use what the function printed. If a function should produce a value for the rest of the program, it must `return` that value.
+
+A good habit: let functions that calculate something return it, and do the printing in the code that calls them. Run the example, then press Visualize to watch each call hand its value back.

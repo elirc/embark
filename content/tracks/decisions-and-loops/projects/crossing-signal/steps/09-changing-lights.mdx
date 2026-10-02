@@ -1,0 +1,9 @@
+Make the signal change.
+
+First, add the counter. Before the loop, declare `ticksInState` starting at `0`. At the start of each tick, inside the loop, add one to it. Then, in the `"go"` case, after lighting the green lamp, check whether `ticksInState` has reached `4`. If it has, set `state` to `"ready"` and reset the counter. Add a new `case "ready":` that lights the amber lamp, row 1, in `"orange"`.
+
+Run it. Green should last 4 ticks, and amber should take over for the rest.
+
+Next, make amber hand over too. In the `"ready"` case, after `2` ticks, move on to `"stop"`. Add a `case "stop":` that lights two cells: the red lamp in row 0 and the walk sign in row 3, in `"white"`. While the cars have red, people may cross.
+
+Every case ends with `break`.

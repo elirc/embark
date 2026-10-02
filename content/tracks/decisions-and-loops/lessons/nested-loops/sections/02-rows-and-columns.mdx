@@ -1,0 +1,22 @@
+Nested loops fit a grid perfectly: the outer loop walks down the rows, and for each row the inner loop walks across the columns. Together they visit every cell exactly once.
+
+```js
+import { size, setCell } from "hoist/grid";
+
+size(6, 4);
+for (let y = 0; y < 4; y++) {
+  for (let x = 0; x < 6; x++) {
+    setCell(x, y, "teal");
+  }
+}
+```
+
+`size(6, 4)` makes a grid 6 columns wide and 4 rows tall. The outer counter `y` is the row and the inner counter `x` is the column, matching `setCell(x, y, color)`. The inner loop's test uses the number of columns, and the outer loop's test uses the number of rows. Mixing them up is a common mistake: with a grid that is not square, `setCell` stops with an error saying the cell is outside the grid.
+
+Put an `if` inside the inner loop and each cell can decide its own colour, based on where it is:
+
+- `(x + y) % 2 === 0` is true on every other cell, like a chessboard.
+- `y === 0` is true only on the top row; `x === 0` only on the left column.
+- `x === y` is true on the diagonal from the top-left corner.
+
+You can combine these with the logical operators from [the earlier lesson](/lessons/decisions-and-loops/logical-operators). The example on the right colours a chessboard pattern and then gives the top row its own colour. Try changing the conditions and running it again.

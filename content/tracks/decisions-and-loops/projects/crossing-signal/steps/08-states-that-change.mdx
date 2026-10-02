@@ -1,0 +1,36 @@
+A signal stays in each state for a set number of ticks. To know when time is up, keep a second counter: how many ticks the signal has spent in its **current** state.
+
+The example is a kettle that is cold for 2 minutes, warms for 3, then boils:
+
+```js
+let kettle = "cold";
+let minutesInState = 0;
+
+while (minute < 8) {
+  minutesInState++;
+
+  switch (kettle) {
+    case "cold":
+      setCell(minute, 0, "lightblue");
+      if (minutesInState === 2) {
+        kettle = "warming";
+        minutesInState = 0;
+      }
+      break;
+    // ...
+  }
+
+  minute++;
+}
+```
+
+Each case now does two jobs:
+
+1. **Show** what this state looks like, for this tick.
+2. **Decide** whether this state is finished. If it is, set the next state and reset the counter to `0`.
+
+The new state takes effect on the next pass of the loop, when the `switch` runs again and finds a different value. That is why the first minute of `"warming"` is drawn in the column after the last `"cold"` one.
+
+A program built like this, with a variable for the current state and rules for moving between states, is called a **state machine**. Lifts, washing machines and games are full of them.
+
+Run the example and compare the console with the colours.

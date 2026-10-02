@@ -1,0 +1,28 @@
+Look at your twigs. Each one is a line that starts at a fork, goes out and comes back. That is exactly what `branch` does, only smaller. So instead of drawing a plain line for each twig, `branch` can call **itself**.
+
+### Recursion
+
+A function that calls itself is **recursive**. Every call is a fresh run of the function, with its own parameters. While a call is running, the call that started it waits, and carries on from the same line when it returns.
+
+### The base case
+
+A recursive function needs a rule for when to stop, or it calls itself forever. That rule is the **base case**: a check at the top that returns without calling itself again.
+
+```js
+function countdown(n) {
+  if (n === 0) {
+    console.log("Lift off!");
+    return;
+  }
+  console.log(n);
+  countdown(n - 1);
+}
+
+countdown(3);
+```
+
+`countdown(3)` prints 3 and calls `countdown(2)`, which prints 2 and calls `countdown(1)`, and so on. `countdown(0)` reaches the base case, prints the last line and returns. Then every waiting call returns in turn.
+
+Without the base case, the calls never stop. JavaScript keeps a list of the calls that are waiting, called the **call stack**, and when it gets too long the program stops with `RangeError: Maximum call stack size exceeded`.
+
+Each call must also move **towards** the base case: here `n - 1` gets closer to 0 every time. Run the example.

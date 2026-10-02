@@ -1,0 +1,13 @@
+You built a bill splitter from six small functions. Along the way you:
+
+- **declared** functions with the `function` keyword and **called** them by name;
+- gave functions **parameters**, and passed **arguments** that fill them in order;
+- used `return` to hand an answer back, and saw that a function without `return` gives `undefined`;
+- read a number declared outside a function, `taxPercent`, from inside it;
+- kept **one job per function**, so Hoist could test each one on its own;
+- returned **text** from a function, and kept numbers as numbers until it was time to show them;
+- **composed** functions by passing one call's result into another, and wrapped a whole chain in `shareFor`;
+- gave a parameter a **default value**, used when the caller leaves the argument out;
+- called a function inside a `for` loop to build a table.
+
+Look at `shareFor`. It is two lines long, yet it works out the whole bill. That is because every hard part already lives in a function with a clear name.

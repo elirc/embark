@@ -1,0 +1,11 @@
+You coloured 144 cells, and you never wrote the same `setCell` call twice. Along the way you:
+
+- used a **for loop** to repeat a line for every column, with `side` in the condition instead of a typed-in number;
+- put one loop **inside** another, so the outer loop picks a row and the inner loop walks along it;
+- used the **remainder** operator `%` to tell even from odd, for stripes and a checkerboard;
+- added `x + y` to make patterns that run across rows and columns;
+- chose between colours with **if**, **else if** and **else**, and saw that the first test that passes wins;
+- joined comparisons with **||** to find the edges and both diagonals, and used `side - 1` for the last index;
+- kept a **counter** with `let` and `++`, declared before the loop and printed after it.
+
+Look back at your finished code. The whole design is four tests in a row. To change the quilt, you change a rule, not 144 cells. That is the real power of loops and conditions working together.

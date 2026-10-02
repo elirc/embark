@@ -1,0 +1,25 @@
+You can pass a function call straight into another call, without a variable in between. This is called **composing** functions:
+
+```js
+const price = 18;
+console.log(formatPrice(addPostage(price)));
+```
+
+Read it from the inside out. First `addPostage(price)` runs and returns 21. That 21 becomes the argument of `formatPrice`, which returns `"21.00"`. Then `console.log` prints it.
+
+### A function made of functions
+
+When you find yourself writing the same chain more than once, give the chain a name of its own:
+
+```js
+function priceTag(price) {
+  return formatPrice(addPostage(price));
+}
+
+priceTag(18); // "21.00"
+priceTag(5);  // "8.00"
+```
+
+`priceTag` does not repeat any sums. It only calls the functions that already know how. If postage changes, you fix `addPostage` once, and `priceTag` follows.
+
+Inside a function, a `const` works just as it does outside. It can make a long chain easier to read, by naming the value halfway through. Run the example to see both.

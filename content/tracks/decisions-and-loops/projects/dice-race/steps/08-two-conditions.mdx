@@ -1,0 +1,21 @@
+With two runners, the race should stop when **either** of them reaches the finish. Put the other way round, it should keep going only while **both** of them are still short of it.
+
+"Both" is what `&&` means. The **and** operator is true only when the tests on both sides are true:
+
+| `redPos < finish` | `bluePos < finish` | `redPos < finish && bluePos < finish` |
+| --- | --- | --- |
+| true | true | true: keep racing |
+| false | true | false: Red has arrived, stop |
+| true | false | false: Blue has arrived, stop |
+
+So the loop condition becomes:
+
+```js
+while (redPos < finish && bluePos < finish) {
+```
+
+### && or ||?
+
+It is easy to reach for `||` here, because you are thinking "stop when Red **or** Blue arrives". But the condition of a `while` says when to **keep going**, not when to stop. With `||`, the loop would keep going while either runner was still short, so the race would only end when the slower runner arrived.
+
+The example scoops from two buckets, taking 3 from the water and 2 from the sand each time, and stops as soon as either bucket is empty. Run it, then change `&&` to `||` and run it again.

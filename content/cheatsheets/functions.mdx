@@ -1,0 +1,236 @@
+Everything track 3 teaches, on one page. Every code block runs as it is: paste it into the [playground](/playground) to try it.
+
+## Three ways to write a function
+
+A [function](/reference/function) is a named, reusable block of code. You write it once and run it as often as you like by **calling** it.
+
+```js
+// 1. Function declaration: the keyword function, then a name.
+function double(n) {
+  return n * 2;
+}
+
+// 2. Function expression: a function stored in a variable.
+const triple = function (n) {
+  return n * 3;
+};
+
+// 3. Arrow function: a shorter function expression.
+const half = (n) => n / 2;
+
+console.log(double(5), triple(5), half(5)); // 10 15 2.5
+```
+
+| Form | Looks like | Worth knowing |
+| --- | --- | --- |
+| Declaration | `function add(a, b) { ... }` | can be called on lines above it |
+| Expression | `const add = function (a, b) { ... };` | usable only after its line |
+| Arrow, one expression | `const add = (a, b) => a + b;` | returns the expression, no `return` needed |
+| Arrow, with a body | `const add = (a, b) => { return a + b; };` | curly brackets need `return` |
+| Arrow, one parameter | `const square = (n) => n * n;` | the brackets around `n` are optional |
+| Arrow, no parameters | `const roll = () => 4;` | empty brackets are required |
+
+See [function declaration](/reference/function-declaration), [function body](/reference/function-body), [function call](/reference/function-call) and [expression](/reference/expression).
+
+## Parameters, arguments and return
+
+```js
+function area(width, height) {   // width and height are parameters
+  return width * height;         // return hands a value back to the caller
+}
+
+const room = area(4, 3);         // 4 and 3 are arguments
+console.log(room);               // 12
+console.log(area(4));            // NaN: height is undefined
+console.log(area(4, 3, 99));     // 12: the extra argument is ignored
+```
+
+- **Parameters** are the names in the definition; **arguments** are the values in the call. They are matched by position.
+- A missing argument makes its parameter `undefined`.
+- `return` ends the function at once. A function with no `return` gives back `undefined`.
+- An **early return** handles a special case first, then the normal case:
+
+```js
+function describeAge(age) {
+  if (age < 0) {
+    return "not born yet";
+  }
+  return `${age} years old`;
+}
+console.log(describeAge(-1)); // not born yet
+console.log(describeAge(12)); // 12 years old
+```
+
+See [parameter](/reference/parameter), [argument](/reference/argument), [return statement](/reference/return-statement), [return value](/reference/return-value) and [early return](/reference/early-return).
+
+## Default and rest parameters
+
+```js
+// Default: used when the argument is missing or undefined.
+function greet(name, greeting = "Hello") {
+  return `${greeting}, ${name}!`;
+}
+console.log(greet("Ada"));         // Hello, Ada!
+console.log(greet("Ada", "Hi"));   // Hi, Ada!
+
+// Rest: ...numbers gathers every remaining argument into one list.
+function total(...numbers) {
+  let sum = 0;
+  for (let i = 0; i < numbers.length; i++) {
+    sum = sum + numbers[i];
+  }
+  return sum;
+}
+console.log(total(1, 2, 3)); // 6
+console.log(total());        // 0
+```
+
+- A default is used only for a missing argument or `undefined`. `null`, `0` and `""` are values, so they are used as given.
+- The rest parameter comes **last**, and there can be only one.
+
+## Scope and the scope chain
+
+**Scope** is the part of the program where a name can be used. Every function body, and every block in `{ }`, makes a new scope.
+
+```js
+const planet = "Mars";        // global: visible everywhere below
+
+function report() {
+  const moons = 2;            // local: visible only inside report
+  if (moons > 1) {
+    const word = "moons";     // block: visible only inside this if
+    console.log(planet, moons, word); // Mars 2 moons
+  }
+}
+report();
+```
+
+- To find a name, JavaScript looks in the current scope, then the scope around it, and so on outwards to the global scope. This path is the **scope chain**.
+- Inner code can read outer names. Outer code can never see inner names: `console.log(moons)` outside `report` throws `ReferenceError: moons is not defined`.
+- A local name hides an outer one with the same name (**shadowing**). Pick different names to avoid surprises.
+
+See [scope](/reference/scope), [scope chain](/reference/scope-chain), [global scope](/reference/global-scope), [block scope](/reference/block-scope), [local variable](/reference/local-variable) and [shadowing](/reference/shadowing).
+
+## Callbacks and higher-order functions
+
+Functions are values: you can store them, pass them to other functions and return them. A function you pass in is a **callback**; a function that takes or returns functions is a **higher-order function**.
+
+```js
+function twice(action, value) {   // higher-order: takes a function
+  return action(action(value));
+}
+
+const addTen = (n) => n + 10;     // the callback
+
+console.log(twice(addTen, 1));                 // 21
+console.log(twice((word) => word + "!", "Go")); // Go!!
+```
+
+| You write | You pass | Result |
+| --- | --- | --- |
+| `twice(addTen, 1)` | the function itself | `twice` calls it when it needs to |
+| `twice(addTen(), 1)` | the **result** of calling it now | `addTen()` runs too early, with no argument |
+
+See [callback](/reference/callback) and [higher-order function](/reference/higher-order-function).
+
+## Closures
+
+A **closure** is a function together with the variables it remembers from the place it was created. They stay alive as long as the function does.
+
+```js
+function makeCounter() {
+  let count = 0;              // private to this counter
+  return () => {
+    count = count + 1;
+    return count;
+  };
+}
+
+const clicks = makeCounter();
+const visits = makeCounter(); // a separate count
+console.log(clicks(), clicks(), clicks()); // 1 2 3
+console.log(visits());                     // 1
+```
+
+```js
+const makeMultiplier = (factor) => (n) => n * factor;
+const triple = makeMultiplier(3);
+console.log(triple(7)); // 21: triple remembers factor = 3
+```
+
+Use a closure to keep **state** (a value that changes over time) private, or to make many functions that differ by one setting. See [closure](/reference/closure) and [state](/reference/state).
+
+## Recursion
+
+A **recursive** function calls itself. Every recursive function needs:
+
+1. a **base case** that answers without another call, and
+2. a **recursive case** that calls itself on a smaller problem, one step closer to the base case.
+
+```js
+function countdown(n) {
+  if (n === 0) {              // base case
+    return "lift-off";
+  }
+  return `${n} ${countdown(n - 1)}`; // recursive case: a smaller n
+}
+console.log(countdown(3)); // 3 2 1 lift-off
+
+function factorial(n) {
+  if (n <= 1) {
+    return 1;
+  }
+  return n * factorial(n - 1);
+}
+console.log(factorial(5)); // 120
+```
+
+Each call waits on the **call stack** until the call it made returns. `factorial(5)` waits for `factorial(4)`, which waits for `factorial(3)`, down to `factorial(1)`; then the answers come back in reverse order: 1, 2, 6, 24, 120. Open the visualizer on a recursive example to watch the frames stack up and unwind.
+
+See [recursion](/reference/recursion), [base case](/reference/base-case), [recursive case](/reference/recursive-case), [call stack](/reference/call-stack) and [stack overflow](/reference/stack-overflow).
+
+## Pure functions and side effects
+
+| | Pure function | Function with side effects |
+| --- | --- | --- |
+| Result depends on | only its arguments | also outside variables, the clock, randomness |
+| Same arguments give | always the same result | possibly a different result |
+| Changes the outside world | never | changes variables, prints, draws |
+| Easy to test | yes: call it and check what it returns | harder: you must check what it changed |
+
+```js
+let score = 0;
+
+function addPointImpure() {   // side effect: changes score
+  score = score + 1;
+}
+
+function addPoint(current) {  // pure: same input, same output
+  return current + 1;
+}
+
+addPointImpure();
+console.log(score);           // 1
+console.log(addPoint(5));     // 6
+console.log(addPoint(5));     // 6 again
+score = addPoint(score);      // the change happens in one visible place
+console.log(score);           // 2
+```
+
+Programs need some side effects (printing, drawing). Keep them in a few clear places and make the rest of your functions pure. See [pure function](/reference/pure-function) and [side effect](/reference/side-effect).
+
+## Common mistakes
+
+| Mistake | What you see | Fix |
+| --- | --- | --- |
+| Forgetting `return` | the call gives `undefined` | add `return` before the value |
+| `return` on its own line, value on the next | `undefined`: JavaScript ends the statement after `return` | keep the value on the same line as `return` |
+| Curly brackets on an arrow without `return`: `(n) => { n * 2 }` | `undefined` | write `(n) => n * 2`, or add `return` |
+| Printing instead of returning | the value shows in the console, but the caller gets `undefined` | return the value; let the caller print it |
+| Writing `fn` when you meant to call it | the console shows the function itself, not its result | add brackets: `fn()` |
+| Writing `fn()` when passing a callback | the function runs too early; its result is passed instead | pass `fn` without brackets |
+| A recursive function with no base case, or one it never reaches | `RangeError: Maximum call stack size exceeded` | add a base case and make each call move towards it |
+| Using a local variable outside its function or block | `ReferenceError: x is not defined` | return the value, or declare the variable in an outer scope |
+| Calling a function stored in `const` above its line | `ReferenceError: Cannot access 'x' before initialization` | move the call below the definition, or use a declaration |
+
+Other browsers word these errors differently; Firefox, for example, says `too much recursion` for a stack overflow. Read the error name and the line number first. See [reference error](/reference/reference-error) and [type error](/reference/type-error).

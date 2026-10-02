@@ -1,0 +1,21 @@
+In the last lesson you wrote functions that return functions. Something surprising happens when the returned function uses a variable from the function that made it:
+
+```js
+function makeAdder(amount) {
+  return (n) => n + amount;
+}
+const addTwo = makeAdder(2);
+const addTen = makeAdder(10);
+console.log(addTwo(5)); // 7
+console.log(addTen(5)); // 15
+```
+
+By the time you call `addTwo(5)`, the call `makeAdder(2)` has already finished. Its parameter `amount` should be gone. Yet `addTwo` still knows that `amount` is `2`, and `addTen` knows it is `10`.
+
+This works because a function remembers the variables that were in scope where it was created, not where it is called. A function together with the variables it remembers is called a **[closure](/reference/closure)**. You already know the scope chain: an inner function can read the variables of the functions around it. A closure is the scope chain kept alive after the outer function has returned.
+
+Each call of `makeAdder` creates a fresh `amount`. So `addTwo` and `addTen` are two different closures, each holding its own value. Neither can see or change the other's.
+
+Closures let you build functions to order. Instead of writing `addTwo`, `addTen` and `addFifty` by hand, you write one function that makes them. The value you pass in once, such as a greeting or a unit, is baked into every function it makes. You call the outer function to set things up, then use the inner function as often as you like.
+
+Two habits make closures easy to read. Give the maker a name that starts with `make`, so readers know it returns a function. And keep the outer function short: set up the remembered values, then return the inner function.

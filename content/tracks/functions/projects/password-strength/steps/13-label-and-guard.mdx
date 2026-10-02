@@ -1,0 +1,16 @@
+Two improvements for the meter.
+
+First, the label. Replace the placeholder in `label(points)` so it returns a word for each score:
+
+| Score | Label |
+| --- | --- |
+| 0 or 1 | `Weak` |
+| 2 | `Fair` |
+| 3 | `Good` |
+| 4 | `Strong` |
+
+The words must be spelled exactly like this, with a capital first letter, because the page picks the label's colour from them.
+
+Second, a guard. A password such as `Password1!` meets all four rules, but it is one of the first things an attacker would try. Write a new function `hasBannedWord(password)` that returns `true` when the password contains the word `password` in any mix of capitals. Then add a guard clause at the top of `score`: when the password has the banned word, return 0 straight away.
+
+The rule list still ticks the four rules for `Password1!`, because those functions have not changed. Only the score drops.

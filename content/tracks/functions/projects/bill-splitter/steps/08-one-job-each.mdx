@@ -1,0 +1,24 @@
+Your file now has three functions, and each one does one job. That is a good habit, for three reasons:
+
+- **You can test each job on its own.** Hoist calls `addTax(50)` and `addTip(100, 20)` directly. If one is wrong, you know exactly where to look.
+- **You can reuse a job.** `addTip` works for any amount and any percent, not only for this bill.
+- **The names explain the code.** `addTip(withTax, 15)` reads almost like a sentence.
+
+### Passing one result into the next
+
+A returned value can be kept in a variable and passed to the next function as an argument. Your amounts already do this: `food` goes into `addTax`, and its result goes into `addTip`.
+
+```js
+const posted = addPostage(book);
+const each = splitCost(posted, 3);
+```
+
+### Long decimals
+
+Computers store decimal numbers in binary, so some answers come out with a tiny error at the end:
+
+```js
+console.log(0.1 + 0.2); // 0.30000000000000004
+```
+
+The number is still right to many decimal places. It only looks untidy. Run the example to see both ideas, and keep the long decimals in mind: the next row of your card will have them too.

@@ -1,0 +1,29 @@
+The signal needs to remember what it is doing. You will keep that in a variable called `state`, holding a short word such as `"go"` or `"stop"`. To act on it, you could write a long chain of `if` and `else if`. When every test compares the **same** value with different words, a `switch` says it more neatly:
+
+```js
+switch (weather) {
+  case "sun":
+    setCell(1, 1, "gold");
+    break;
+  case "rain":
+    setCell(1, 1, "steelblue");
+    setCell(1, 2, "steelblue");
+    break;
+  default:
+    setCell(1, 1, "lightgray");
+}
+```
+
+How it works:
+
+- JavaScript works out the value in the round brackets, here `weather`.
+- It compares it with each `case` label in turn, using `===`.
+- At the first match, it runs the lines under that label.
+- `break` jumps out of the `switch`, to the line after its closing curly bracket.
+- `default` runs when no case matches. It is optional.
+
+### Do not forget break
+
+Without `break`, JavaScript does not stop at the next `case` label. It **falls through** and runs the lines of the next case too, and the next, until it meets a `break` or the end of the `switch`. Sometimes that is useful, but for a signal it would light the wrong lamps. End every case with `break`.
+
+Run the example, then change `weather` to `"sun"` or `"snow"` and run it again.

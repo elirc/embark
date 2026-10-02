@@ -1,0 +1,28 @@
+You last used the pen in your first project. Here is a reminder of what it does, plus two details this project needs.
+
+The pen starts at `(0, 0)`, in the middle of the canvas, facing **up**. `x` grows to the right and `y` grows upward, and the canvas shows at least `-200` to `200` in both directions.
+
+- `move(distance)` draws a line forward. `turn(degrees)` turns to the right without drawing.
+- `penUp()` lifts the pen, so later moves do not draw. `penDown()` puts it back down.
+- `goto(x, y)` jumps straight to a point. The direction the pen faces does not change.
+
+### Negative numbers turn left and go backwards
+
+`turn(-30)` turns 30 degrees to the **left**. `move(-50)` moves 50 steps **backwards**, without turning round. So `move(50)` followed by `move(-50)` brings the pen back to where it started, still facing the same way:
+
+```js
+move(50);
+move(-50);
+```
+
+### Starting somewhere else
+
+To start a drawing low down on the canvas without a stray line from the middle, lift the pen, jump, then put it down:
+
+```js
+penUp();
+goto(0, -150);
+penDown();
+```
+
+Run the example. It starts low, draws a line up, turns left, goes forward and comes back.

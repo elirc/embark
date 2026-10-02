@@ -1,0 +1,44 @@
+An if statement on its own runs a block or skips it. Often you want one thing *or* another. Add `else` and a second block:
+
+```js
+const seatsLeft = 0;
+if (seatsLeft > 0) {
+  console.log("Booking confirmed.");
+} else {
+  console.log("Sorry, the bus is full.");
+}
+```
+
+Exactly one of the two blocks runs. Each possible path through an if statement is called a **[branch](/reference/branch)**.
+
+When there are more than two cases, chain them with `else if`:
+
+```js
+const grams = 640;
+if (grams <= 100) {
+  console.log("Letter rate");
+} else if (grams <= 500) {
+  console.log("Small parcel");
+} else if (grams <= 2000) {
+  console.log("Medium parcel");
+} else {
+  console.log("Too heavy for the counter");
+}
+```
+
+JavaScript tests the conditions from the top. The first one that is `true` wins: its block runs, and every branch below it is skipped, even if its condition would also be true. Here `grams <= 100` is false and `grams <= 500` is false, so `grams <= 2000` wins and the program prints `Medium parcel`. The final `else` has no condition. It catches everything the branches above did not, and you can leave it out.
+
+Because the first true condition wins, the order of the branches matters. If the `grams <= 2000` branch came first, a 50-gram letter would be charged as a medium parcel. Put the narrowest condition first and work outwards.
+
+Branches often choose a value instead of printing straight away. Declare the variable with `let` before the if statement, with the usual value, and reassign it in the branches that need something else:
+
+```js
+const age = 9;
+let price = 12;
+if (age < 16) {
+  price = 6;
+}
+console.log(`Ticket: ${price} coins`);
+```
+
+Two separate if statements are not the same as one chain. Each separate if statement is tested on its own, so both blocks can run, and the second can undo what the first did. In a chain with `else if`, at most one block runs.

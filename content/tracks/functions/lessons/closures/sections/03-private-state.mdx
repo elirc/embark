@@ -1,0 +1,25 @@
+A closure can do more than remember a value. It can _change_ the variable it remembers, and the change is still there on the next call. Watch `count` in this counter maker:
+
+```js
+function makeCounter() {
+  let count = 0;
+  return () => {
+    count = count + 1;
+    return count;
+  };
+}
+const counter = makeCounter();
+console.log(counter()); // 1
+console.log(counter()); // 2
+console.log(counter()); // 3
+```
+
+Press **Visualize** under the example and step through it. When `makeCounter` returns, its call is over, but `count` stays listed under `makeCounter` in the variables panel. Each time `counter()` runs, it reads that same `count`, adds one, and leaves the new value behind. The variable lives as long as some function still uses it.
+
+Notice where `let count = 0;` sits. It is in the outer function, which runs once. If it were inside the arrow function, every call would start again from zero.
+
+Values that a program keeps between steps are called **[state](/reference/state)**. Here `count` is **private state**: no code outside `makeCounter` can read or change it. You cannot write `count = 100` at the bottom of the file, because `count` is not in that scope. The only way to change it is to call the function that closes over it. That protects the value from mistakes elsewhere in a big program.
+
+Every call to the maker makes new state. Two counters made with two calls of `makeCounter()` each get their own `count`, so moving one forward does not move the other.
+
+Compare this with a variable declared at the top of the file. Any line in the program could change it, and every counter would share it. Closures give each function its own private box instead.

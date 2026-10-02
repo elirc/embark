@@ -1,0 +1,17 @@
+How does JavaScript keep track of all those calls? It uses the **[call stack](/reference/call-stack)**: a list of the function calls that have started but not finished yet. Each call gets a frame on the stack holding its own parameters and variables. A new call goes on top. When a call returns, its frame comes off, and the call below carries on from where it stopped.
+
+```js
+function factorial(n) {
+  if (n === 1) {
+    return 1;
+  }
+  return n * factorial(n - 1);
+}
+console.log(factorial(4));
+```
+
+The factorial of 4 is `4 × 3 × 2 × 1`, which is 24. Press **Visualize** and step through. The stack grows as `factorial(4)` waits for `factorial(3)`, which waits for `factorial(2)`, which waits for `factorial(1)`. Four frames, each with its own `n`. Then the base case returns `1`, and the stack unwinds: each waiting call multiplies the answer it got by its own `n` and returns it to the call below.
+
+Two phases, then: on the way down, calls pile up and nothing is multiplied yet. On the way back up, every frame finishes its own line of work. Code that comes after the recursive call runs on the way up, in reverse order.
+
+The stack has a limit of a few thousand frames. A function that never reaches its base case keeps adding frames until there is no room left. Chrome then stops the program with `RangeError: Maximum call stack size exceeded`. This is called a **[stack overflow](/reference/stack-overflow)**. Hoist adds a plain explanation under the error: a function kept calling itself without stopping, so check that it has a base case that is always reached. When you see it, find the function that calls itself, and check two things: that the base case exists, and that every call gets closer to it.

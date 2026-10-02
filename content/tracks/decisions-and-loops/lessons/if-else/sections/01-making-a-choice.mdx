@@ -1,0 +1,23 @@
+So far every program you wrote ran each line, top to bottom. Real programs often need to choose: show a warning only when the battery is low, or charge a lower price only for children. The tool for this is the **[if statement](/reference/if-statement)**:
+
+```js
+const temperature = 31;
+console.log("Checking the weather...");
+if (temperature > 28) {
+  console.log("Bring water.");
+  console.log("Find some shade.");
+}
+console.log("Have a good day.");
+```
+
+Read it like a sentence: *if the temperature is above 28, run these lines.* It has three parts:
+
+- the keyword `if`;
+- a **[condition](/reference/condition)** in round brackets: an expression that gives a boolean, such as `temperature > 28`;
+- a **[block](/reference/block)**: lines of code wrapped in curly brackets `{ }`.
+
+When the condition is `true`, JavaScript runs every line in the block, then carries on below it. When the condition is `false`, it skips the whole block and carries on below it. Either way, the lines after the closing `}` always run. With `31`, this program prints all four lines. Change `31` to `20` and run it again: the two lines inside the block no longer appear.
+
+The lines inside a block are indented by two spaces. JavaScript does not need the spaces, but people do: they show at a glance which lines belong to the if statement. Keep the closing `}` lined up with the `if` that opened it.
+
+There is no semicolon after the `)` of the condition. `if (temperature > 28);` ends the if statement right there, with nothing in it, so the block below it runs every time. JavaScript does not report an error, which makes this bug hard to spot.

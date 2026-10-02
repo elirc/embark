@@ -1,0 +1,23 @@
+Pure functions are the easiest code there is to test. You do not need to set anything up first or look anywhere else afterwards. You call the function with an input, and you compare what it returns with the answer you expect. A tiny helper is enough:
+
+```js
+function check(label, actual, expected) {
+  if (actual === expected) {
+    console.log(`pass: ${label}`);
+  } else {
+    console.log(`FAIL: ${label}, got ${actual}`);
+  }
+}
+check("two names", initials("Grace", "Hopper"), "G.H.");
+```
+
+Because `initials` is pure, this test means the same thing no matter where it runs, or how many times. Try that with `visit()` from earlier: the answer depends on how many times it has already been called, so a test that passed on its own could fail when another test runs first.
+
+When a function mixes work and side effects, split it. A common pattern looks like this:
+
+- a **pure core** that works things out and returns values, such as `initials(first, last)` or the length of a side;
+- **side effects at the edges**, a few lines that take those values and print them or draw with them.
+
+For example, instead of a function that works out a price and prints it, write `formatPrice(cents)` that returns the text, and one `console.log(formatPrice(250))` that shows it. The pure part can be tested with `check`. The printing part is a single line you can read at a glance.
+
+A useful warning sign: a function whose job is to work something out, but that logs its answer instead of returning it. The caller gets `undefined`, and the answer only ever reaches the console. Returning the value fixes both problems at once.

@@ -1,0 +1,24 @@
+Say you want to print the numbers from 1 to 5. You could write five `console.log` lines. For 1 to 500 you would not want to. A **[loop](/reference/loop)** runs the same block of code again and again, so you write the work once and let JavaScript repeat it.
+
+The simplest loop is the **[while loop](/reference/while-loop)**. It looks like an `if` statement:
+
+```js
+let count = 1;
+while (count <= 5) {
+  console.log(count);
+  count = count + 1;
+}
+console.log("Done");
+```
+
+Here is what happens, step by step:
+
+1. JavaScript checks the condition `count <= 5`. It is `true`, so the block between the curly brackets runs: it prints `1` and adds 1 to `count`.
+2. At the closing bracket, JavaScript jumps back up to the `while` line and checks the condition again. `count` is now 2, so the block runs again.
+3. This repeats until `count` is 6. Now the condition is `false`, so the block is skipped and the program carries on with the line after the loop, which prints `Done`.
+
+Each run of the block is called an **[iteration](/reference/iteration)**. This loop makes five iterations. The variable `count` is a counter: it records how far the loop has got. It must be declared with `let`, because it changes.
+
+Adding 1 is so common that JavaScript has a short form. `count++` means `count = count + 1`. Adding 1 is called an **[increment](/reference/increment)**. Taking 1 away is a **[decrement](/reference/decrement)**, written `count--`. You can also move a counter by bigger steps with the compound assignments you already know, such as `count += 2`.
+
+The example on the right counts down instead of up. Press Visualize to watch `count` change on every iteration.

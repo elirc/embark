@@ -1,0 +1,26 @@
+Hoist has a helper library called `hoist/grid` that draws a grid of square cells. Your starting file already imports two of its functions:
+
+```js
+import { size, setCell } from "hoist/grid";
+```
+
+- `size(columns, rows)` sets how many cells the grid has and empties them all.
+- `setCell(x, y, color)` colours one cell.
+
+Each cell has two numbers. `x` is the **column**, counted from the left. `y` is the **row**, counted from the top. Both start at `0`, so the top-left cell is `(0, 0)`. In a grid 6 cells wide, the columns are numbered 0 to 5.
+
+The colour is a string with the name of a colour, such as `"teal"` or `"navy"`.
+
+### A row in one loop
+
+To colour a whole row, call `setCell` once for every column. The row number stays the same and only `x` changes. That is a job for a `for` loop:
+
+```js
+for (let x = 0; x < 6; x++) {
+  setCell(x, 3, "teal");
+}
+```
+
+The loop starts with `x` at `0`, runs the block while `x < 6` is true, and adds one to `x` after each pass. So `setCell` runs six times, for `x` from 0 to 5.
+
+Run the example. It colours two corner cells by hand, then a whole row with the loop.

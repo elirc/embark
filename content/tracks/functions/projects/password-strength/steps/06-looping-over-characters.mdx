@@ -1,0 +1,31 @@
+The next rules ask whether a password contains a certain kind of character. To answer, you have to look at the characters one by one.
+
+### Visiting every character
+
+Each character of a string has an **index**, counting from 0, and `word[i]` reads the character at index `i`. A `for` loop can visit every index, from 0 up to, but not including, `word.length`:
+
+```js
+const word = "moon";
+for (let i = 0; i < word.length; i++) {
+  console.log(i, word[i]);
+}
+```
+
+### Stopping early
+
+To find out whether a word has a vowel, you can stop at the first one you meet. `return` ends the whole function straight away, even from inside a loop:
+
+```js
+function hasVowel(word) {
+  for (let i = 0; i < word.length; i++) {
+    if ("aeiou".includes(word[i])) {
+      return true;
+    }
+  }
+  return false;
+}
+```
+
+The `return false;` line sits **after** the loop. It only runs when the loop has checked every character and found no vowel. This is called an **early return**: the function answers as soon as it can.
+
+A common mistake is to put `return false;` in an `else` inside the loop. Then the function gives up after the first character that is not a vowel. Run the example to see the right version.

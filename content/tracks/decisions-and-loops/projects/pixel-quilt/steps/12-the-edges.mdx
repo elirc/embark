@@ -1,0 +1,28 @@
+A quilt usually has a border. To draw one, the loop needs to recognise an edge cell. A cell is on an edge when **any** of these is true:
+
+- it is in the first column, `x === 0`;
+- it is in the first row, `y === 0`;
+- it is in the last column;
+- it is in the last row.
+
+### The last index
+
+Counting starts at `0`, so in a grid `width` cells wide the last column is number `width - 1`, not `width`. A grid 7 wide has columns 0 to 6.
+
+### Joining tests with ||
+
+The **or** operator `||` joins two tests and is true when at least one of them is true. You can chain as many as you need:
+
+```js
+if (y === 0 || y === width - 1) {
+  // the top row or the bottom row
+}
+```
+
+### The first test that passes wins
+
+An `if` can have several `else if` blocks after it. JavaScript tries the tests from the top and runs **only** the first block whose test is true. Every test after that is skipped.
+
+That makes order important. In the example, the top and bottom rows are tested first, so they stay grey even in the middle column. The column test only gets a turn for cells that are not on those rows.
+
+Run the example, then try swapping the first two tests and see what changes.

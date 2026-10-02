@@ -1,0 +1,33 @@
+A body can have more than one `return`, usually inside `if` statements. The first one the program reaches ends the call, so only one of them ever runs. Handing back an answer as soon as you know it is called an **[early return](/reference/early-return)**.
+
+```js
+function describeTemperature(celsius) {
+  if (celsius < 10) {
+    return "cold";
+  }
+  if (celsius < 22) {
+    return "mild";
+  }
+  return "hot";
+}
+```
+
+For `5`, the first condition is true, so the call returns `"cold"` and the other lines never run. For `15`, the first check fails, the second passes, and the call returns `"mild"`. Only values from 22 up reach the last line. You need no `else` here, because a `return` already leaves the function.
+
+Check the edges. Is `10` cold or mild? Read the condition: `10 < 10` is false, so `10` is mild. Trying the values that sit exactly on a boundary is the quickest way to catch an [off-by-one error](/reference/off-by-one-error).
+
+Because a call is replaced by its return value, one function's result can go straight into another call, inside out, as you did with `Math` functions:
+
+```js
+function hoursToMinutes(hours) {
+  return hours * 60;
+}
+
+function minutesToSeconds(minutes) {
+  return minutes * 60;
+}
+
+console.log(minutesToSeconds(hoursToMinutes(2))); // 7200
+```
+
+Each function does one small job, and the calling code combines the results. Small functions that return values are also easy to test: call them with a few arguments and check what comes back.

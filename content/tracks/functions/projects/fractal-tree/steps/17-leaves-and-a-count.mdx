@@ -1,0 +1,13 @@
+Two finishing touches.
+
+First, leaves. In the base case of `branch`, before the `return`, set the colour to `yellowgreen` and draw a circle of radius 3. Every twig of the tree and the bush should get a leaf at its tip.
+
+Then make `branch` count its branches. The base case returns 0, because it draws no branch. The other calls keep what their two calls to `branch` return, in variables such as `left` and `right`, and at the very end return `1 + left + right`.
+
+Finally, keep the tree's count in a variable called `branches`: change the tree's call to `const branches = branch(80, 7, 25);`. Then print it on the last line of your file, so the console says:
+
+```text
+The tree has 127 branches.
+```
+
+When both checks pass, your fractal tree is finished. Compare it with the one you saw at the start.

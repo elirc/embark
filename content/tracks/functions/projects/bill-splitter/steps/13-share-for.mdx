@@ -1,0 +1,7 @@
+Your amounts take four lines: subtotal, tax, tip and split, then a row line to format the result. Now wrap the whole chain into one function.
+
+Write `shareFor(count, percent)`. It works out what each of `count` people pays when they leave a `percent` tip, and returns it already formatted as money. Build it from the functions you already have: `subtotal`, `addTax`, `addTip`, `splitBetween` and `formatMoney`. Do not repeat any of their sums.
+
+Then use it for the last row. Change the `bigTipRow` line so it shows what each person pays with a 20 percent tip.
+
+Hoist calls `shareFor` with other numbers of people and other tips, so check that both parameters are really used.

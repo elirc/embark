@@ -1,0 +1,11 @@
+Here is the finished drawing. Run the example and watch the pen work.
+
+- A **tree** grows from the bottom of the canvas. Its trunk splits into two branches, again and again, seven levels deep.
+- The thick, older branches are **brown** and the thin, young ones are **green**. Each branch is thinner than the one it grows from.
+- A light green **leaf** sits at the tip of every twig.
+- A smaller, wider **bush** stands to the right. It is drawn by the very same function, with different arguments.
+- The **console** says how many branches the tree has.
+
+Watch the order in which the pen draws. It does not draw one level at a time. It goes up the trunk, then up the left branch, then the left branch of that, all the way to a leaf, and only then does it come back and try the right side. That order comes straight from the way a recursive function runs.
+
+Now look at the code. The function `branch` is about twenty lines long, and it is the only function in the file. Everything else just moves the pen to a starting point and calls it.

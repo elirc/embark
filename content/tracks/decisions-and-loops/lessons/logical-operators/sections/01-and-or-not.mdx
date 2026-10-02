@@ -1,0 +1,29 @@
+Some decisions depend on more than one fact. You can board a train if you have a ticket *and* the doors are open. You get a discount if you are a student *or* over 65. A **[logical operator](/reference/logical-operator)** combines booleans like these into one answer. JavaScript has three:
+
+- `a && b` (and) is `true` only when both sides are true.
+- `a || b` (or) is `true` when at least one side is true.
+- `!a` (not) flips a boolean: it is `true` when `a` is false, and `false` when `a` is true.
+
+```js
+const hasTicket = true;
+const doorsOpen = false;
+console.log(hasTicket && doorsOpen);
+console.log(hasTicket || doorsOpen);
+console.log(!doorsOpen);
+```
+
+This prints `false`, `true` and `true`. `&&` needs both sides to be true, and `doorsOpen` is false. `||` is happy with one, and `hasTicket` is true. `!doorsOpen` flips `false` into `true`.
+
+`&&` is two ampersands and `||` is two vertical bars. On many keyboards the bar shares a key with the backslash. A single `&` or `|` is a different operator that works on the binary digits of numbers, so always type two.
+
+The sides of `&&` and `||` are usually comparisons:
+
+```js
+const height = 135;
+const tallEnough = height >= 120;
+const notTooTall = height <= 200;
+console.log(tallEnough && notTooTall);
+console.log(height >= 120 && height <= 200);
+```
+
+Both lines print `true`. The first stores each answer in a variable with a clear name, then combines them. The second does it all in one expression. This is how you test whether a number lies in a range: it must be at least the low end *and* at most the high end.

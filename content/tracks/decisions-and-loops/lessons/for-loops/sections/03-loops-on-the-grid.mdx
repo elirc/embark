@@ -1,0 +1,18 @@
+Loops can draw, too. The `hoist/grid` library shows a grid of square cells on the canvas. Import its functions like the pen's:
+
+| Function | What it does |
+| --- | --- |
+| `size(columns, rows)` | sets the grid size and empties every cell |
+| `setCell(x, y, color)` | colours the cell in column `x` and row `y` |
+
+Columns are counted from the left and rows from the top, both starting at 0, like string indexes. So on a 10 by 10 grid, `setCell(0, 0, "teal")` colours the top-left corner and `setCell(9, 0, "teal")` the top-right one.
+
+One `setCell` call colours one cell. Put it in a for loop and the counter picks the cell:
+
+```js
+for (let x = 0; x < 10; x++) {
+  setCell(x, 0, "teal");
+}
+```
+
+This colours the whole top row: the counter `x` goes 0, 1, 2 ... 9, one column per iteration. The example on the right also counts in steps of 3 along row 2, and uses the counter for both coordinates to draw a diagonal. Change the numbers and run it again to see what moves.

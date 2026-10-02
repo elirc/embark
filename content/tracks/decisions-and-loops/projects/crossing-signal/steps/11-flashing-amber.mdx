@@ -1,0 +1,7 @@
+Finish the cycle.
+
+First, in the `"stop"` case, move on to `"flashing"` after `4` ticks. Add a `case "flashing":` that lights the amber lamp in `"orange"`, but only on even ticks. On odd ticks the lamp stays grey.
+
+Then close the loop of states: in the `"flashing"` case, after `4` ticks, set the state back to `"go"`.
+
+When both checks pass, read the green row from left to right. The light comes back on for the last two ticks: the signal has gone all the way round.

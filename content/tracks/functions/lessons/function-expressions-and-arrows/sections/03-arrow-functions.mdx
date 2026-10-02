@@ -1,0 +1,30 @@
+An **[arrow function](/reference/arrow-function)** is a shorter way to write a function expression. You leave out the keyword `function` and put an arrow `=>` between the parameters and the body:
+
+```js
+const double = (n) => n * 2;
+const add = (a, b) => a + b;
+const greet = () => "Hello!";
+```
+
+When the body is a single [expression](/reference/expression), as here, you write it straight after the arrow, with no braces and no `return`. This is an *expression body*, and the function returns that expression's value automatically: `double(4)` returns `8`. With no parameters, keep the empty brackets, `() =>`. With exactly one parameter you may leave the brackets out, as in `n => n * 2`, but this course always writes them.
+
+When the work needs more than one expression, such as a variable or an `if`, use a *block body*: curly braces with statements inside, just like a declaration's body. A block body does **not** return anything by itself. You need `return`, as in any other function:
+
+```js
+const classify = (n) => {
+  if (n % 2 === 0) {
+    return "even";
+  }
+  return "odd";
+};
+```
+
+The trap is mixing the two forms. `(a, b) => { a + b }` has braces, so it is a block body. It works out `a + b`, throws the result away and returns `undefined`. Either drop the braces or add `return`.
+
+Which form should you use?
+
+- A **function declaration** for the main, named steps of a program, such as `drawTriangle` or `ticketPrice`. They read well at the top level, and hoisting lets you arrange them in any order.
+- An **arrow function with an expression body** for a short calculation that fits on one line, such as `(n) => n * 2`.
+- An **arrow function with a block body** when a small helper needs a few statements.
+
+All three are called the same way, take parameters and return values. Pick the one that makes the code easiest to read.

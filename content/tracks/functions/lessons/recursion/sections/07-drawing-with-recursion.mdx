@@ -1,0 +1,22 @@
+Recursion shines when a shape contains smaller copies of itself. A branch splits into two smaller branches, and each of those splits again. Describing that with loops is awkward. With recursion it takes a few lines:
+
+```js
+function branch(length) {
+  if (length < 12) {
+    return; // base case: too small to draw
+  }
+  move(length);
+  turn(-25);
+  branch(length * 0.7); // the left branch
+  turn(50);
+  branch(length * 0.7); // the right branch
+  turn(-25);
+  move(-length); // walk back down
+}
+```
+
+Each call draws one stick, draws a smaller branch to the left and another to the right, then walks back to where it started. That last step matters: every call must leave the pen where it found it, facing the same way, so the call that made it can carry on. The base case stops the splitting once the sticks get short.
+
+Run the example to watch the shape appear. Change `0.7` to `0.6` or the angles to `20` and `40`, and run it again. Small changes give very different trees. The Fractal tree project in this track builds a full tree this way, with colours and widths.
+
+A spiral is even simpler. Draw a side, turn, and draw the rest of the spiral with a shorter side. The base case is a side too short to draw. Each call makes one move, so you can predict the number of lines: start at 100 and shrink by 10 each time, and you get ten sides.

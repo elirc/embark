@@ -1,0 +1,26 @@
+Every call of `branch` knows its own `depth`. The trunk is called with 7, its two branches with 6, and the smallest twigs with 1. You can use that number for more than stopping.
+
+### Depth as a size
+
+Old branches are thick and young ones are thin. Depth already counts down as the branches get younger, so it makes a good line width:
+
+```js
+width(depth);
+move(length);
+```
+
+The trunk is 7 pixels wide and the smallest twigs are 1 pixel wide. Because the pen goes back down each branch with the pen lifted, a thin twig never paints over the thick branch it grows from.
+
+### Depth to choose a colour
+
+An `if` and `else` can pick a colour from the depth:
+
+```js
+if (depth > 2) {
+  color("slategray");
+} else {
+  color("orange");
+}
+```
+
+Set the width and the colour at the start of each call, before its `move`. Every call sets its own, so each branch is drawn in the style of its own level. Run the example: the recursive stairs from the last concept step, now thick and grey at the bottom and thin and orange at the top.

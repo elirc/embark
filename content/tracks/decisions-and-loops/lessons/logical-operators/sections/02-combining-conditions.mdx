@@ -1,0 +1,19 @@
+Logical operators are most useful inside if statements, where one condition can say exactly what you mean:
+
+```js
+const day = "Saturday";
+const raining = false;
+if ((day === "Saturday" || day === "Sunday") && !raining) {
+  console.log("The market is outside today.");
+} else {
+  console.log("The market is in the hall today.");
+}
+```
+
+When several operators appear together, JavaScript works out `!` first, then `&&`, then `||`, in the same way that `*` comes before `+` in [operator precedence](/reference/operator-precedence). Without the inner round brackets, the condition above would mean "Saturday, or Sunday without rain", so a rainy Saturday would still go outside. Brackets cost nothing and make your meaning clear, so use them whenever you mix `&&` and `||`.
+
+Two mistakes catch nearly everyone.
+
+**Comparing one value with several others.** `day === "Saturday" || "Sunday"` looks right, but the right side of `||` is just the string `"Sunday"`, not a comparison. JavaScript accepts a non-empty string as a yes, so this condition passes on every day of the week. The next lesson explains why. Write the full comparison on both sides: `day === "Saturday" || day === "Sunday"`.
+
+**Chaining comparisons.** In maths, `20 <= x <= 100` means that x lies between 20 and 100. JavaScript reads it from left to right instead. First `20 <= x` gives `true` or `false`, and then that boolean is compared with `100`. In a comparison with a number, `true` counts as `1` and `false` as `0`. Both are less than 100, so the whole thing is always `true`, whatever `x` is. Write a range with `&&` instead: `x >= 20 && x <= 100`.

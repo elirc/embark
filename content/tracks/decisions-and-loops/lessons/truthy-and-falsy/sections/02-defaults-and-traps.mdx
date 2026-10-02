@@ -1,0 +1,37 @@
+In the last lesson you saw that `&&` and `||` stop as soon as they know the answer, and give back the side they stopped at. With truthy and falsy values that gives two exact rules:
+
+- `a || b` gives `a` if `a` is truthy, and otherwise `b`.
+- `a && b` gives `a` if `a` is falsy, and otherwise `b`.
+
+```js
+console.log("Mira" || "Guest");
+console.log("" || "Guest");
+console.log(0 && "yes");
+console.log(7 && "yes");
+```
+
+This prints `Mira`, `Guest`, `0` and `yes`.
+
+The first two lines show a common pattern: a *default value*, used when nothing better was given. `const shown = typed || "Guest";` keeps whatever was typed, and falls back to `"Guest"` when nothing was. One line does the work of a whole if statement.
+
+There is a trap. `||` falls back on *every* falsy value, not only on missing ones. Suppose a game saves the volume a player chose and uses 7 when nothing was saved:
+
+```js
+const savedVolume = 0;
+const volume = savedVolume || 7;
+console.log(volume);
+```
+
+The player turned the sound off on purpose, but this prints `7`, because `0` is falsy. The same goes for `if (score)` when a score of zero is a real score, or for an empty string that someone chose on purpose. When zero or empty text is a real answer, compare with the exact value that means "missing" instead, usually `undefined`:
+
+```js
+let level = savedVolume;
+if (savedVolume === undefined) {
+  level = 7;
+}
+console.log(level);
+```
+
+This prints `0`, and still uses 7 when nothing was saved.
+
+So when should you lean on truthy and falsy? Use them when every falsy value really means "nothing here", as with a name, a comment or a search box. Compare with `===` when `0`, `""` or `false` can be a real answer.

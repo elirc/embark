@@ -16,5 +16,5 @@ export default defineTerm({
     "Calling a function and ignoring what it returns, such as `name.trim();` on its own line. Store or print the result.",
     "Confusing printing with returning. `console.log` prints, but it returns `undefined`.",
   ],
-  lessons: ["first-steps/calling-functions"],
+  lessons: ["first-steps/calling-functions", "functions/parameters-and-return"],
 });

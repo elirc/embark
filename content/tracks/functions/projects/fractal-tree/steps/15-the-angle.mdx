@@ -1,0 +1,7 @@
+Make the angle a parameter, then use it twice.
+
+First, give `branch` a third parameter, `angle`. Use it for the three turns: `angle` to the left, twice `angle` to the right, and `angle` to the left again. Pass `angle` along in both calls that `branch` makes to itself. Then draw the tree with an angle of 25: `branch(80, 7, 25)`. The tree should become a little narrower and taller-looking.
+
+Then plant a bush. Below the tree, lift the pen, move it to `(150, -180)`, put it down, and call `branch(30, 4, 40)`. The same function draws a short, wide bush to the right of the tree.
+
+If the bush comes out with the same narrow angle as the tree, there is still a 25 or a 30 typed somewhere inside `branch`.

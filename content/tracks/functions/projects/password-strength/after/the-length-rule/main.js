@@ -1,0 +1,68 @@
+// Password strength meter
+// Lines 1 to 34 connect your functions to the page. They are locked.
+const MIN_LENGTH = 8;
+const DIGITS = "0123456789";
+const CAPITALS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+const SYMBOLS = "!?@#$%&*+-=_.,:;";
+
+const input = document.querySelector("#password");
+
+// Ticks a rule on the page when met is true.
+function mark(selector, met) {
+  document.querySelector(selector).className = met ? "met" : "";
+}
+
+// Calls your functions with the password in the box and shows the answers.
+function show() {
+  const password = input.value;
+  mark("#rule-length", hasMinLength(password));
+  mark("#rule-digit", hasDigit(password));
+  mark("#rule-upper", hasUpper(password));
+  mark("#rule-symbol", hasSymbol(password));
+  const points = score(password);
+  document.querySelector("#meter").value = points;
+  document.querySelector("#points").textContent = `Score: ${points} out of 4`;
+  const word = label(points);
+  document.querySelector("#verdict").textContent = word;
+  document.querySelector("#verdict").className = `level-${word}`;
+  document.querySelector("#tip").textContent = nextTip(password);
+}
+
+// Every time the password changes, show the answers again.
+input.addEventListener("input", show);
+
+// ---- Your functions go below this line. ----
+
+// Each function below starts with a placeholder answer.
+// Replace the placeholders with real rules, one step at a time.
+
+function hasMinLength(password) {
+  return password.length >= MIN_LENGTH;
+}
+
+function hasDigit(password) {
+  return false;
+}
+
+function hasUpper(password) {
+  return false;
+}
+
+function hasSymbol(password) {
+  return false;
+}
+
+function score(password) {
+  return 0;
+}
+
+function label(points) {
+  return "";
+}
+
+function nextTip(password) {
+  return "";
+}
+
+// Show the answers once for the starting password.
+show();

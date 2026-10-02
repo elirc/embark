@@ -1,0 +1,19 @@
+The last pattern is a cross: two lines that run from corner to corner. Each one is a **diagonal**, and each has a simple rule.
+
+### Top-left to bottom-right
+
+The cells on this diagonal are `(0, 0)`, `(1, 1)`, `(2, 2)`, and so on. The column and the row are always the same number, so the test is:
+
+```js
+x === y
+```
+
+### Top-right to bottom-left
+
+In a grid 7 wide, this diagonal is `(6, 0)`, `(5, 1)`, `(4, 2)`, and so on. Each step goes one column left and one row down, so `x + y` stays the same: always `6`, the number of the last column. The test is:
+
+```js
+x + y === 6
+```
+
+Run the example. It draws one diagonal in red and the other in blue. The middle cell, `(3, 3)`, is on both, and it is red because the `x === y` test comes first.

@@ -1,0 +1,32 @@
+Sometimes a loop has done its job before its test turns `false`. Say you want the first number above 50 that divides exactly by 7. You can loop from 50 to 100, but once you have found 56, checking 57, 58 and the rest is wasted work, and printing them would be wrong.
+
+The **[break](/reference/break)** statement leaves a loop at once:
+
+```js
+for (let n = 50; n <= 100; n++) {
+  if (n % 7 === 0) {
+    console.log("First multiple of 7:", n);
+    break;
+  }
+}
+console.log("Search over");
+```
+
+When `n` is 56, the `if` condition is `true`: the program prints the number and reaches `break`. The loop ends on the spot. No more iterations run, the update `n++` does not run again, and the program carries on with the first line after the loop.
+
+`break` is almost always inside an `if`, because a loop that always breaks would stop in its first iteration. Read the pattern as "repeat, but stop early when this happens".
+
+`break` also gives you a neat way to write a loop whose end is decided in the middle of the block. A loop written `while (true)` would never end by itself, so its block must contain a `break`:
+
+```js
+let roll = 1;
+while (true) {
+  roll = roll * 2 + 1;
+  if (roll > 40) {
+    break;
+  }
+}
+console.log(roll); // 63
+```
+
+Use this sparingly. A loop with a clear condition at the top is easier to read, because the reader sees straight away when it stops.

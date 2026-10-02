@@ -1,0 +1,30 @@
+When one value decides between many fixed answers, an `else if` chain gets long and repeats itself: `planet === "Mercury"`, then `planet === "Mars"`, then `planet === "Saturn"`. A **[switch statement](/reference/switch-statement)** says the same thing more neatly:
+
+```js
+const planet = "Mars";
+switch (planet) {
+  case "Mercury":
+    console.log("Closest to the Sun");
+    break;
+  case "Mars":
+    console.log("The red planet");
+    break;
+  case "Saturn":
+    console.log("Famous for its rings");
+    break;
+  default:
+    console.log("Not on this chart yet");
+}
+```
+
+Here is how it works:
+
+- `switch (planet)` works out the value in the round brackets once.
+- Each `case` gives one value to compare it with, followed by a colon. The comparison is a [strict equality](/reference/strict-equality) check, like `===`, so the type must match too.
+- When a case matches, JavaScript runs the lines below it.
+- **[`break`](/reference/break)** leaves the switch straight away. Without it, the program would carry on into the next case, as the next section shows.
+- `default` runs when no case matches. Like a final `else`, it is optional, and it usually goes last.
+
+Here `planet` is `"Mars"`, so the program prints `The red planet` and leaves the switch at the `break` below it.
+
+A switch only checks for equality. It cannot ask "is the value below 20?", so ranges still need `if` and `else if`. Reach for a switch when you match one value against a list of exact values, such as a menu choice, a day of the week or a command someone typed.

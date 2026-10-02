@@ -1,0 +1,26 @@
+The capital-letter rule and the symbol rule work exactly like the digit rule. Only the set of characters changes: `CAPITALS` instead of `DIGITS`, or `SYMBOLS`.
+
+You could copy the loop twice more. But copied code has to be fixed in several places when it is wrong, and it hides that the three rules are really one idea.
+
+### Make the difference a parameter
+
+Write the loop once, in a general function, and pass the part that changes as an argument:
+
+```js
+function containsAny(text, characters) {
+  for (let i = 0; i < text.length; i++) {
+    if (characters.includes(text[i])) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function hasVowel(word) {
+  return containsAny(word, "aeiou");
+}
+```
+
+`hasVowel` is now one line long. It **delegates** the work: it calls another function and returns that function's answer.
+
+The name `hasVowel` still matters. It says what the question is, while `containsAny` says how to answer it. Run the example to see one helper answer several questions.

@@ -1,0 +1,9 @@
+The next two rows add tax and a tip to the food.
+
+First, write `addTax(amount)`. It takes any amount and returns that amount plus `taxPercent` percent of it. A percent of an amount is `amount * percent / 100`, so 10 percent of 50 is 5, and `addTax(50)` should return 55. Read the rate from `taxPercent`, the locked number at the top, instead of typing 10 inside the function. Then change the `withTax` line so it holds `addTax(food)`.
+
+Then write `addTip(amount, percent)`. It works like `addTax`, but the percent comes in as its second parameter, so the caller decides how big the tip is: `addTip(100, 20)` returns 120. Change the `withTip` line so it adds a 15 percent tip to `withTax`.
+
+Hoist checks each function by calling it with its own numbers, not only the ones on the card. A function that only works for this bill will not pass.
+
+You may notice that the tip row shows a long tail of digits. That is normal for decimal numbers in JavaScript, and you will tidy it up soon.

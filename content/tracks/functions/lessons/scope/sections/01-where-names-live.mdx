@@ -1,0 +1,24 @@
+Every variable lives somewhere. The part of a program where a name can be used is that name's **[scope](/reference/scope)**. Scope answers a simple question: at this line, which names exist?
+
+A variable declared at the top level of a file, outside every function and block, is in the **[global scope](/reference/global-scope)**. Any code in the file can read it, including code inside functions.
+
+A variable declared inside a function body is a **[local variable](/reference/local-variable)**. It exists only inside that function, and only while a call is running. Parameters are local too.
+
+```js
+const appName = "Tally";
+
+function showTitle(version) {
+  const title = `${appName} ${version}`;
+  console.log(title);
+}
+
+showTitle("v2");
+console.log(appName); // works: appName is global
+// console.log(title); // ReferenceError: title is not defined
+```
+
+Inside `showTitle`, the code can use its own `title` and `version`, and the global `appName`. Outside, only `appName` exists. Remove the `//` from the start of the last line and run the example again: the program stops with `ReferenceError: title is not defined`, because there is no `title` out there.
+
+Every call gets a fresh set of local variables. When `showTitle("v2")` ends, its `title` is thrown away, and the next call starts with a new one. That is a good thing. Two calls cannot get in each other's way, and a function's helper variables cannot clash with names elsewhere in your program. You can use a name such as `total` inside ten different functions, and each one is separate.
+
+So keep variables as local as you can. Declare a value inside the function that needs it, and pass values in through parameters. Reading a global constant that never changes, such as a fixed rate or a label, is fine.

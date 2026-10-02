@@ -1,0 +1,28 @@
+Sometimes you only need to choose between two **values**, not two blocks of code. An `if` and `else` can do it, but it takes five lines and a `let`:
+
+```js
+let light;
+if (hour < 18) {
+  light = "daylight";
+} else {
+  light = "lamps on";
+}
+```
+
+The **conditional operator** does the same in one expression:
+
+```js
+const light = hour < 18 ? "daylight" : "lamps on";
+```
+
+Read it as a question: "is `hour < 18`? If so, `"daylight"`, otherwise `"lamps on"`." It has three parts:
+
+1. a condition, followed by `?`;
+2. the value to use when the condition is true, followed by `:`;
+3. the value to use when it is false.
+
+Because it gives back a value, you can store the result in a `const` straight away. Some people call it the **ternary** operator, because it has three parts.
+
+Keep it for short, simple choices. When each side needs several statements, an `if` is easier to read.
+
+Run the example. It runs in the console only.

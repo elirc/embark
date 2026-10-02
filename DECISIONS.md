@@ -1510,3 +1510,63 @@ random snapshots), so retries, replays and the order devices sync in never chang
   implies).
 - The executor's `learnerCaller` treats non-`blob:` frames as runtime frames (the runtime is one
   bundle in the browser; in unit tests its files are separate).
+
+## Milestone 9 — track 2 lessons 1–5
+
+- `hoist/card` appears once before track 4 (`switch-and-conditional/locker-card`): the
+  `render({ title: ..., status: lockerStatus })` line is scaffold, and the prompt says the curly
+  brackets list the card's fields. The learner only writes the `const`. The variable is not
+  called `status` or `name`, which are also properties of `window`.
+- Lessons on decisions cannot use `call` checks (learners write no functions yet), so each
+  code exercise pairs a `value` or `output` check with `noHardcode` on the input variable. The
+  input's starting value is picked so that the checker's mutation (`n -> 2n + 1`,
+  `"x" -> "xQ"`, flipped booleans) moves it into a different branch; `structure` checks (`if`,
+  `else`, `switch`, `?:`, `===`, `!==`) are used only where the task names the construct.
+
+## Milestone 9 — track 2 projects
+
+- **Crossing signal mode: canvas + `hoist/grid` as a timetable, driven by a counter, no fake
+  clock.** Timers need callbacks (functions, track 3) and would show only the final frame
+  anyway, so a `while` loop over `tick` is the clock and the grid draws one column per tick
+  (rows: red, amber, green lamp, walk sign; unlit = `dimgray`). Every task then changes a
+  visible pattern that `gridHasPattern` can check exactly; dom mode and `hoist/pen` lamps would
+  have shown only the last state. `fakeClock` is not set because nothing reads time.
+- **Two tasks in one step on one grid**: a task whose picture changes again later in the same
+  step checks a prefix of the timetable (`gridHasPattern` only compares the columns given) or
+  uses `#` (any colour) for cells the next task recolours, so the step's `filesAfter` passes
+  both (pixel-quilt diagonals, crossing-signal go/ready and stop/flashing).
+- **Dice race**: `seed: 8` with the die taught as `Math.floor(Math.random() * 6) + 1`, rolled
+  Red then Blue. The seed was picked (mulberry32, `lib/runner/sandbox/random.ts`) so that Blue
+  leads until Red lands exactly on the finish, and without `break` Blue still moves in the last
+  round without crossing: the `break` task and a wrong `||` loop condition both change the
+  lanes visibly. Positions stay inside the 22-column grid for any rolls, so the unseeded
+  "what you are building" example never throws. Two runners, not three: without arrays or
+  functions each runner is copied code, and the recap points at functions (track 3).
+- Pattern rows are built in `project.ts` with small TypeScript helpers (`quilt(rule)`) or
+  written out as strings; learner code uses no arrays or functions.
+
+## Milestone 9 — track 3 projects
+
+- **Password strength: dom mode, with stubs.** A real input, meter and rule list make the
+  project feel like the thing it models, and the brief's `input`-event `dom` check proves the
+  page reacts. Learners have not met the DOM, so `index.html` is locked whole and `main.js`
+  lines 1–34 (constants `MIN_LENGTH`, `DIGITS`, `CAPITALS`, `SYMBOLS`, `mark`, `show`, the
+  listener) are a locked header. `show` calls the learner's functions, so the starting file
+  declares each one as a **placeholder** (`return false;`, `return 0;`, `return "";`): the page
+  runs from the first step, function hoisting lets the header call functions declared below it,
+  and every task fails on its starting files. The only footer is an unlocked `show();` call.
+  The input starts as `Sunflower7` (3 of 4 rules) so ticks, meter and tip change on Run as well
+  as while typing. The input is `type="text"` on purpose, said in the prose. Learners also add
+  their own `containsAny` and `hasBannedWord`.
+- **Bill splitter: amounts and rows apart.** The card's `render({...})` is scaffold (objects are
+  track 4). The middle has number variables (`food`, `withTax`, ...) and separate row variables
+  (`foodRow = food`); `formatMoney` is applied only to rows, so later sums never see text. The
+  default-parameter task is made visible with a console line (`Each of 4 pays $10.12`), since
+  a default that reproduces an existing row would change nothing on screen.
+- **Fractal tree: length base case first, then depth.** "Make branch call itself" cannot ship
+  without a base case (a stack overflow fails every check), so that task adds `length < 10`
+  together with the recursive calls; the next task swaps it for a `depth` counter (6 levels
+  become 7, an exact `countOf move 254`). Returns to the start use `penUp(); move(-length);
+  penDown();` so a thin twig never repaints the thick branch below it. The angle parameter is
+  proved by a second call with a different angle (a bush at (150, -180), angle 40), checked by
+  `turn(-40)`/`turn(80)` sequences.

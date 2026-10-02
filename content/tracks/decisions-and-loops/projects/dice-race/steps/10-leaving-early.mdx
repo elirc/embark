@@ -1,0 +1,21 @@
+A `while` condition is only checked at the **top** of each pass. Once a pass has started, the whole block runs, even if the condition became false halfway through.
+
+In your race, that means Blue still takes a turn in the round in which Red reaches the finish. Blue moves although the race is already over. If Blue had rolled high enough, both runners would be past the line, and you could not tell who got there first.
+
+`break` fixes that. It ends the loop straight away, in the middle of a pass. The rest of the block is skipped, the condition is not checked again, and the program carries on after the loop's closing curly bracket.
+
+```js
+while (floor < 10) {
+  floor++;
+  console.log(`The lift reaches floor ${floor}`);
+  if (floor === 4) {
+    console.log("Someone is waiting here. Doors open.");
+    break;
+  }
+  console.log("Nobody here. Going up.");
+}
+```
+
+`break` almost always sits inside an `if`, so the loop only ends early when something specific happens. A `break` with no `if` around it would end the loop on the very first pass.
+
+Run the example. The lift stops at floor 4, even though the condition allowed it to go to 10, and the line after the `if` is skipped on that pass.

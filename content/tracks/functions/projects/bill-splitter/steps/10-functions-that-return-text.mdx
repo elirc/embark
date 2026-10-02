@@ -1,0 +1,27 @@
+A function can return any kind of value: a number, a boolean or a string. A function that turns a number into readable text is a very common kind.
+
+### toFixed
+
+You met `toFixed` in the first track. It rounds a number to a number of decimal places and gives back a **string**, keeping zeros at the end:
+
+```js
+(7.5).toFixed(2);     // "7.50"
+(3.14159).toFixed(2); // "3.14"
+```
+
+### A formatting function
+
+Put that inside a function, add a unit, and you can format any amount with one call:
+
+```js
+function formatWeight(grams) {
+  return (grams / 1000).toFixed(1) + " kg";
+}
+
+formatWeight(1250); // "1.3 kg"
+formatWeight(800);  // "0.8 kg"
+```
+
+The function has one job: it only formats. It does not work out the weight, and it does not print anything. The caller decides what to do with the text.
+
+Keep the numbers and the text apart. Do your sums with numbers, and turn them into text only at the end, when you show them. Text does not add up like numbers do: `"$10" + 5` gives `"$105"`. Run the example to see it.

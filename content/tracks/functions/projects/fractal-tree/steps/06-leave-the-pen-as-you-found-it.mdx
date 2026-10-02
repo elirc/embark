@@ -1,0 +1,38 @@
+You can put any drawing inside a function, with a parameter for its size. Then one call draws the whole shape, at any size you like.
+
+```js
+function flag(size) {
+  move(size);
+  turn(90);
+  move(size / 2);
+  move(-size / 2);
+  turn(-90);
+  move(-size);
+}
+```
+
+### Undo every move
+
+Look at the second half of `flag`. It undoes the first half in reverse order: `move(-size / 2)` undoes `move(size / 2)`, `turn(-90)` undoes `turn(90)`, and `move(-size)` undoes `move(size)`. When the function returns, the pen is back where it started, facing the same way.
+
+That habit makes a drawing function easy to use. The caller can turn, call `flag`, turn again and call it again, and every flag grows from the same spot:
+
+```js
+flag(60);
+turn(120);
+flag(40);
+```
+
+If `flag` left the pen at the top of the pole, the second flag would start up there instead.
+
+### Going back without drawing
+
+Moving back over a line you just drew is harmless when nothing has changed. But if the colour or thickness changed in between, the way back would paint over the line. Lifting the pen for the way back avoids that:
+
+```js
+penUp();
+move(-size);
+penDown();
+```
+
+Run the example to see three flags drawn from one point.

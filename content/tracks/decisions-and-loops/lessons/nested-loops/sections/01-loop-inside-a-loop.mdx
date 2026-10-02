@@ -1,0 +1,27 @@
+A loop's block can hold any statements: an `if`, an accumulator, even another loop. A loop inside another loop is called a **[nested loop](/reference/nested-loop)**. The loop on the outside is the outer loop; the one inside it is the inner loop.
+
+```js
+for (let row = 1; row <= 3; row++) {
+  let line = "";
+  for (let col = 1; col <= 4; col++) {
+    line += "#";
+  }
+  console.log(line);
+}
+```
+
+This prints three lines of `####`. Here is the order things happen in:
+
+1. The outer loop starts with `row` at 1. It sets `line` to an empty string.
+2. The inner loop runs completely: `col` goes 1, 2, 3, 4, and each iteration adds one `#`. Then its test fails and it ends.
+3. Back in the outer block, `console.log(line)` prints the row. The outer update makes `row` 2, and the whole inner loop runs again from the start, with `col` back at 1.
+
+So the inner loop runs all of its iterations for every single iteration of the outer loop. Three outer iterations times four inner ones make 12 runs of `line += "#"` in total. Nested loops multiply.
+
+Three habits keep nested loops readable:
+
+- Give the two counters different names that say what they count, such as `row` and `col`, instead of `i` and `j`.
+- Put each line at the right level. A line inside the inner block runs 12 times here; a line in the outer block, like `console.log(line)`, runs 3 times; a line after both loops runs once.
+- Reset per-row accumulators inside the outer loop. `let line = "";` sits in the outer block, so every row starts empty.
+
+Indentation shows those levels. Each block is indented two more spaces than the line that opens it, so you can see at a glance which loop a line belongs to.

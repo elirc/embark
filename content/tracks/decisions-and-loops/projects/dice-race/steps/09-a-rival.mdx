@@ -1,0 +1,13 @@
+Time for Blue to join the race.
+
+Each runner needs its own roll, so first rename `roll` to `redRoll`, everywhere it appears. Two `const` declarations called `roll` in the same block would be an error.
+
+Then add Blue:
+
+1. Declare `bluePos` next to `redPos`, starting at `0`.
+2. Inside the loop, after Red's turn, give Blue a turn: roll into `blueRoll`, move `bluePos`, leave a `"royalblue"` footprint in row `1`, and print a line in the same format as Red's, with the name Blue.
+3. Change the loop's condition so it keeps going only while **both** runners are short of the finish.
+
+Remember that the order of rolls matters: Red rolls first in every round, then Blue.
+
+Run it and read the console. It is a close race. Look carefully at the last round: what does Blue do after Red has already arrived?

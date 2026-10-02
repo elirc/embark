@@ -1,0 +1,30 @@
+Most while loops you have written have the same three parts: a counter set up before the loop, a condition that tests it, and a line at the end of the block that moves it on. They are spread over three places, and forgetting the last one gives you an infinite loop.
+
+A **[for loop](/reference/for-loop)** puts all three parts on one line, separated by semicolons:
+
+```js
+for (let i = 1; i <= 5; i++) {
+  console.log(i);
+}
+```
+
+Read the brackets as three instructions:
+
+| Part | Code | When it runs |
+| --- | --- | --- |
+| start | `let i = 1` | once, before anything else |
+| test | `i <= 5` | before every iteration; `false` ends the loop |
+| update | `i++` | after every iteration, before the next test |
+
+So this loop sets `i` to 1, tests it, prints it, adds 1, tests again, and so on. It prints 1 to 5, exactly like the while loop you wrote in [the previous lesson](/lessons/decisions-and-loops/while-loops). The counter is usually called `i`, short for "index". A counter declared in the start part only exists inside the loop: reading `i` after the closing bracket is a `ReferenceError`.
+
+Changing the three parts changes how the loop counts:
+
+```js
+for (let i = 10; i > 0; i--) { ... }      // 10, 9, 8 ... 1
+for (let i = 0; i <= 20; i += 5) { ... }  // 0, 5, 10, 15, 20
+```
+
+To count down, start high, test with `>` and use `i--`. To count in steps, use `+=` or `-=` in the update.
+
+Which loop should you pick? Use `for` when you can say how the counting goes before the loop starts: from where, to where, by how much. Use `while` when the loop runs until something happens and you cannot know the number of iterations in advance.

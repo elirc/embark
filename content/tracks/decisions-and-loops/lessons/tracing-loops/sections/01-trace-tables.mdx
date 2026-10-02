@@ -1,0 +1,31 @@
+A loop changes its variables many times, and it is hard to hold all those values in your head. **[Tracing](/reference/tracing)** means running the program by hand, one line at a time, and writing down every value as it changes. It is how you predict what a loop prints, and how you find the line where a loop goes wrong.
+
+The tidy way to write those notes is a **[trace table](/reference/trace-table)**: one column per variable, a column for the loop's test, and one row per iteration. Take this loop:
+
+```js
+let total = 0;
+let n = 1;
+while (n < 10) {
+  total += n;
+  n += 3;
+}
+console.log(total, n);
+```
+
+| When | `n` | `total` | `n < 10` |
+| --- | --- | --- | --- |
+| before the loop | 1 | 0 | `true` |
+| after iteration 1 | 4 | 1 | `true` |
+| after iteration 2 | 7 | 5 | `true` |
+| after iteration 3 | 10 | 12 | `false`: the loop ends |
+
+Fill in each row by reading the block line by line with the values from the row above. In iteration 2, `total` was 1 and `n` was 4, so `total` becomes 5, then `n` becomes 7. When the test turns `false`, stop: the program prints `12 10`.
+
+Some habits make tracing reliable:
+
+- **Go line by line.** Change a value only when the line that changes it runs. If the `console.log` comes before the update, it prints the old value.
+- **Write the test in every row.** The loop ends on the first test that is `false`, so the counter's final value is the first one that fails, not the last one that passed. Here `n` ends at 10, not 7.
+- **Check the edges.** Most loop bugs are [off-by-one errors](/reference/off-by-one-error) at the first or the last iteration. Ask what the counter is in each.
+- **Let the program trace for you.** Add a `console.log` of every variable inside the loop, and the console prints your trace table. Remove it again when you have found the problem.
+
+Hoist can also trace for you. Press Visualize on the example: the step-through view runs the program one statement at a time, shows each variable's value, and marks what changed at each step. Fill in the table by hand first, then step through to check every row.

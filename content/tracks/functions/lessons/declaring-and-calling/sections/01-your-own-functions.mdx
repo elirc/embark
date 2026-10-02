@@ -1,0 +1,24 @@
+So far you have called functions that someone else wrote: `console.log`, `Math.max`, the pen's `move`. In this track you write your own.
+
+A [function](/reference/function) is a named group of steps. You write the steps once, give them a name, and then run them whenever you need them by calling that name. That saves typing, but the bigger win is clarity. A line such as `printDivider();` says what happens, and the details live in one place. To change how every divider looks, you change one function.
+
+You create a function with a **[function declaration](/reference/function-declaration)**:
+
+```js
+function printDivider() {
+  console.log("----------");
+}
+```
+
+It has four parts:
+
+- the keyword `function`;
+- the function's name, `printDivider`, written in camelCase like a variable name. A verb that says what the function does makes a good name;
+- round brackets `()`. They stay empty in this lesson; the next lesson puts values in them;
+- the **[function body](/reference/function-body)**: the statements between the curly braces `{ }`.
+
+Declaring a function does not run its body. It only stores the steps under a name. To run them, you call the function the way you call any other: its name followed by round brackets, as in `printDivider();`. Each [function call](/reference/function-call) runs the whole body once, from top to bottom.
+
+When the program reaches a call, it jumps into the body, runs every statement there, then comes back to the line after the call and carries on. A body can call other functions too, including ones you wrote. Each call finishes before the line after it starts.
+
+Run the example, then press Visualize and step through it. Watch the program jump into `printDivider` and back, twice.

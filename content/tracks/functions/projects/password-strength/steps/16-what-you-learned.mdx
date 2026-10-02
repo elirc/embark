@@ -1,0 +1,11 @@
+You built a password strength meter from nine small functions. Along the way you:
+
+- wrote functions that return a **boolean**, and returned a comparison directly instead of using `if` to choose between `true` and `false`;
+- visited every character of a string with a `for` loop and an index;
+- used an **early return** to stop a loop as soon as the answer was known, with `return false;` after the loop for the case where nothing matched;
+- turned three copies of a loop into one general function, `containsAny`, and passed the part that changes as an argument;
+- **combined** boolean results by counting them into a score;
+- chose a label with a chain of early returns, and added a **guard clause** for a special case;
+- used `!` to ask the opposite question, and ordered checks so the most important one wins.
+
+Every function you wrote is **pure**: it reads its parameter and returns an answer. It never touches the page. All the changes to the page happen in the locked `show` function. Because of that split, Hoist could test each of your functions on its own, with passwords you never typed.

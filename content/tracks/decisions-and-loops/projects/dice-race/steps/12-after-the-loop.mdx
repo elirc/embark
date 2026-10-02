@@ -1,0 +1,22 @@
+A loop with more than one way to end leaves a question behind: **why** did it stop? The variables answer it. After the loop, test them with `if` and `else`.
+
+```js
+while (fuel > 0 && distance < 50) {
+  fuel = fuel - 1;
+  distance = distance + 7;
+}
+
+if (distance >= 50) {
+  console.log(`Arrived with ${fuel} fuel left.`);
+} else {
+  console.log(`Out of fuel after ${distance} km.`);
+}
+```
+
+The loop stops when the fuel runs out **or** the trip is done. Only the second one counts as arriving, so that is the test. If it is false, the only other reason the loop could have stopped is an empty tank, so `else` covers it.
+
+The `if` goes **after** the loop's closing curly bracket. Inside the loop, it would run on every pass, before anyone knew how the trip would end.
+
+Your race works the same way. With the `break` in place, the loop ends with exactly one runner at the finish. Test one of them: if it is not Red, it must be Blue.
+
+Run the example, then change `fuel` to `5` and run it again.

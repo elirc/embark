@@ -15,5 +15,5 @@ export default defineTerm({
     "Passing arguments in the wrong order. Each position fills a different parameter.",
     "Mixing up the two words: parameters are the names in the definition, arguments are the values in the call.",
   ],
-  lessons: ["first-steps/calling-functions"],
+  lessons: ["first-steps/calling-functions", "functions/parameters-and-return"],
 });

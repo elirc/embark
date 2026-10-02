@@ -1,0 +1,7 @@
+The meter and the score line still show 0, because `score` returns its placeholder.
+
+Replace the placeholder in `score(password)`. It returns how many of the four rules the password meets, from 0 to 4. Call your four rule functions, `hasMinLength`, `hasDigit`, `hasUpper` and `hasSymbol`, and count the ones that return `true`.
+
+Do not repeat the rules inside `score`. If a rule changes later, only its own function should need an edit.
+
+Run your code. `Sunflower7` meets three rules, so the meter should be three-quarters full and the score line should say so. Then type a symbol at the end to reach 4.

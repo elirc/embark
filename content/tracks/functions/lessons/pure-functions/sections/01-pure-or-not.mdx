@@ -1,0 +1,28 @@
+Some functions behave like a calculator: put the same numbers in, get the same answer out, every time. Others depend on things outside themselves, or change them. This lesson gives those two kinds names, because the difference matters when your programs grow.
+
+A **[pure function](/reference/pure-function)** follows two rules:
+
+1. **Same input, same output.** Given the same arguments, it always returns the same value. It reads nothing but its parameters.
+2. **No side effects.** It changes nothing outside itself. Its only job is to return a value.
+
+A **[side effect](/reference/side-effect)** is anything a function does besides returning a value that the rest of the program, or the person watching, can notice:
+
+- printing with `console.log`;
+- drawing with the pen, such as `move` or `circle`;
+- changing a variable declared outside the function.
+
+```js
+function area(width, height) {
+  return width * height; // pure
+}
+
+let visits = 0;
+function visit() {
+  visits = visits + 1; // side effect: changes an outer variable
+  return `Visit number ${visits}`;
+}
+```
+
+`area(3, 4)` is `12` today, tomorrow, and on the thousandth call. `visit()` returns a different text each time, because it reads and changes `visits`. Call it in another order and the program changes. A function that uses `Math.random()` is not pure either: the same call gives different answers.
+
+Side effects are not bad. A program with no side effects could not print or draw anything, so nobody would see what it did. The aim is to know where they are. Keep the thinking in pure functions and put the printing and drawing in a few clear places.

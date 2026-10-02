@@ -1,0 +1,11 @@
+The locked lines at the top of your file build the race course. The constant `finish` holds the number of the finish column, 16. The grid is a little wider than that, so a runner who rolls past the finish still has room to land.
+
+Give Red a first turn:
+
+1. Declare `redPos`, Red's position, starting at `0`. Use `let`, because it will change.
+2. Roll a die and keep the result in a `const` called `roll`.
+3. Move Red forward by adding the roll to `redPos`.
+4. Leave a footprint: colour the cell in Red's lane, row `0`, at Red's new position, `"crimson"`.
+5. Print what happened, like `Red rolls 3 and moves to 3`.
+
+Your numbers will not be 3: they come from the seeded die. Whatever Red rolls, the footprint should land that many cells from the start.

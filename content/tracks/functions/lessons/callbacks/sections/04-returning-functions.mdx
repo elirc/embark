@@ -1,0 +1,31 @@
+A higher-order function can also _give back_ a function. Inside it, you build a new function and `return` it. The caller stores the result in a variable and calls it later, like any other function.
+
+```js
+function chain(first, second) {
+  return (value) => second(first(value));
+}
+const tidyShout = chain((t) => t.trim(), (t) => t.toUpperCase());
+console.log(tidyShout("  ready  "));
+```
+
+`chain` does not trim or shout anything itself. It returns a brand new arrow function. Only when you call `tidyShout("  ready  ")` does that arrow run: it passes the text to `first`, then passes the result to `second`, and prints `READY`.
+
+Callbacks also pair well with loops over the characters of a string. The loop walks the string, and the callback answers a question about each character:
+
+```js
+function countWhere(text, test) {
+  let count = 0;
+  for (let i = 0; i < text.length; i++) {
+    if (test(text[i])) {
+      count++;
+    }
+  }
+  return count;
+}
+console.log(countWhere("banana", (ch) => ch === "a"));
+console.log(countWhere("hoist", (ch) => "aeiou".includes(ch)));
+```
+
+The first call counts the letter a and prints `3`. The second counts vowels and prints `2`. A callback that answers yes or no, like `test` here, is often called a test or a check. `countWhere` simply trusts whatever `true` or `false` it gets back.
+
+Read a higher-order function in two parts. First ask what it does every time: loop over the text, keep a count, return it. Then ask what the callback adds: the rule for one character. When something goes wrong, that split tells you where to look.

@@ -1,0 +1,24 @@
+Leaving out `break` is allowed, and it changes what happens. Once a case matches, JavaScript runs every line below it, straight through the cases that follow, until it reaches a `break` or the end of the switch. It no longer looks at the case values on the way. This is called **[fall-through](/reference/fall-through)**.
+
+A forgotten `break` is a common bug: one match also runs the code of the cases below it. But fall-through has a good use too. Stack several cases with nothing between them, and they share one block:
+
+```js
+const day = "Sunday";
+switch (day) {
+  case "Saturday":
+  case "Sunday":
+    console.log("Weekend timetable");
+    break;
+  case "Friday":
+    console.log("Late buses tonight");
+    break;
+  default:
+    console.log("Weekday timetable");
+}
+```
+
+`"Sunday"` matches its case, which has no lines of its own, so the program falls through to the line it shares with `"Saturday"` and stops at the `break`. This prints `Weekend timetable`.
+
+A good habit: end every case that has lines in it with `break`, unless you really want it to fall through. If you do, add a short comment such as `// falls through`, so the next person who reads the code knows it is not a mistake.
+
+Because a case is compared with strict equality, the type matters. If a menu choice arrives as the string `"2"`, then `case 2:` never matches it. Either write the case values as strings, as in `case "2":`, or convert the value first with `switch (Number(choice))`.

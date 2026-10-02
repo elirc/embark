@@ -1,0 +1,31 @@
+`subtotal` always adds the same four numbers. Most functions are more useful when you can give them different inputs each time.
+
+### Parameters and arguments
+
+Names inside the round brackets of a declaration are **parameters**. They act like variables that only exist inside the function. The values you put in the brackets when you call it are **arguments**. Each call fills the parameters with its own arguments:
+
+```js
+function withPostage(price) {
+  return price + postage;
+}
+
+withPostage(10); // price is 10, so it returns 13
+withPostage(25); // price is 25, so it returns 28
+```
+
+A function can have several parameters, separated by commas. The arguments fill them in order: the first argument goes into the first parameter, the second into the second.
+
+### return, not console.log
+
+`return` hands a value back so the caller can keep working with it. `console.log` only prints. A function without a `return` gives back `undefined`:
+
+```js
+function shout(word) {
+  console.log(word.toUpperCase());
+}
+
+const result = shout("hello"); // prints HELLO
+console.log(result);           // undefined
+```
+
+Run the example and compare the lines. When you want to use a function's answer somewhere else, the function has to `return` it.

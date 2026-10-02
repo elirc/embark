@@ -1,0 +1,28 @@
+A function is a value, just like a number or a string. You can store it in a variable, and you can hand it to another function as an argument. When you write a function name without round brackets, you are talking about the function itself. Add the brackets and you run it.
+
+```js
+function sayHi(name) {
+  console.log(`Hi, ${name}!`);
+}
+const greet = sayHi; // no brackets: greet now holds the same function
+greet("Ana");
+```
+
+A function that you pass to another function, so that the other function can call it later, is a **[callback](/reference/callback)**. A function that takes a callback, or gives back a function, is a **[higher-order function](/reference/higher-order-function)**. The names sound grand, but the idea is small: one function decides _when_ to run, and the callback decides _what_ to do.
+
+Here is a higher-order function called `repeat`. It knows how to count. It does not know what to do on each count, so it asks its caller for a callback:
+
+```js
+function repeat(times, action) {
+  for (let i = 1; i <= times; i++) {
+    action(i);
+  }
+}
+repeat(3, (n) => console.log(`Round ${n}`));
+```
+
+Inside `repeat`, `action` is a parameter like any other. It just happens to hold a function, so `action(i)` calls it and passes the current count. The arrow function `(n) => console.log(...)` is the callback: it is written at the call site and runs three times, once per count.
+
+The same `repeat` works for any job. Pass a callback that prints, one that draws, or one that adds to a total. That is the point of a higher-order function: it holds the part that stays the same (the loop), and the callback fills in the part that changes.
+
+One mistake catches almost everyone. `repeat(3, cheer)` passes the function. `repeat(3, cheer())` calls `cheer` once, right away, and passes whatever it returns, which is usually `undefined`. Then `repeat` tries to call `undefined` and stops with `TypeError: action is not a function`.

@@ -15,5 +15,5 @@ export default defineTerm({
     "Writing `a + b / 2` for an average. Only `b` is divided; write `(a + b) / 2`.",
     "Leaving out brackets when unsure. Extra brackets cost nothing and make the meaning clear.",
   ],
-  lessons: ["first-steps/numbers"],
+  lessons: ["first-steps/numbers", "decisions-and-loops/logical-operators"],
 });

@@ -1,0 +1,9 @@
+The second rule: a strong password contains at least one digit.
+
+Replace the placeholder in `hasDigit(password)`. Loop over the characters of the password, and as soon as you meet a character that is in the locked string `DIGITS`, return `true`. If the loop ends without finding one, return `false`.
+
+`DIGITS.includes(character)` tells you whether one character is a digit, because `DIGITS` holds all ten of them.
+
+Hoist calls your function with digits at the start, in the middle and at the very end of a password, and with no digits at all. Make sure the loop reaches the last character, and that `return false;` only runs after the loop has finished.
+
+Try typing `room` and then `room101` into the box. The digit rule should tick only for the second.

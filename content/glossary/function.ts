@@ -16,5 +16,9 @@ export default defineTerm({
     "Writing the name without brackets, such as `console.log`. That only names the function; it does not run it.",
     "Expecting a function to run before the line that calls it. A call runs when the program reaches it.",
   ],
-  lessons: ["first-steps/printing", "first-steps/calling-functions"],
+  lessons: [
+    "first-steps/printing",
+    "first-steps/calling-functions",
+    "functions/declaring-and-calling",
+  ],
 });

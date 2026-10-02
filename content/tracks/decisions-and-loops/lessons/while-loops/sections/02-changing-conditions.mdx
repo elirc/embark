@@ -1,0 +1,24 @@
+A while loop does not need a counter that goes 1, 2, 3. The condition can depend on any value that changes inside the block. That makes `while` the right loop when you do not know in advance how many iterations you need.
+
+A vine is 2 cm tall and doubles its height every week. How many weeks until it is at least 50 cm?
+
+```js
+let height = 2;
+let weeks = 0;
+while (height < 50) {
+  height *= 2;
+  weeks++;
+}
+console.log(`After ${weeks} weeks the vine is ${height} cm tall.`);
+```
+
+The loop keeps doubling while the vine is still short. The height goes 4, 8, 16, 32, 64, so the program prints `After 5 weeks the vine is 64 cm tall.` You did not have to work out the number 5 yourself: the loop found it. Notice that `weeks` counts the iterations, and `height` is the value the condition watches.
+
+Two details matter:
+
+- The condition is only checked at the top, before each iteration. The loop does not stop halfway through the block the moment `height` passes 50. It finishes the block, then checks.
+- If the condition is `false` the very first time, the block never runs at all. Start the vine at 60 cm and the loop makes zero iterations.
+
+Something inside the block must move the loop towards its end. If nothing changes the value the condition depends on, the condition stays `true` forever. That is an **[infinite loop](/reference/infinite-loop)**. In an ordinary browser tab it freezes the page. Hoist protects you: a loop that runs for more than 3 seconds is stopped with `LoopGuardError: This loop has been running for 3 seconds. Check that its condition eventually becomes false.`
+
+When you see that error, look at the loop on the highlighted line and ask two questions. Does anything in the block change the value the condition checks? Does it change in the right direction?

@@ -15,5 +15,5 @@ export default defineTerm({
     'Writing `"true"` in quotes. That is a four-letter string, not a boolean.',
     "Writing `True` or `FALSE`. Only the lower-case spellings are booleans.",
   ],
-  lessons: ["first-steps/values-and-types"],
+  lessons: ["first-steps/values-and-types", "decisions-and-loops/booleans-and-comparisons"],
 });

@@ -1,0 +1,24 @@
+A function can call any function it can see, including itself. Solving a problem by having a function call itself on a smaller version of the same problem is called **[recursion](/reference/recursion)**.
+
+```js
+function countdown(n) {
+  if (n === 0) {
+    console.log("Lift off!");
+    return;
+  }
+  console.log(n);
+  countdown(n - 1);
+}
+countdown(3);
+```
+
+This prints `3`, `2`, `1` and `Lift off!`. There is no loop. Each call prints one number and then hands the rest of the job, a countdown from one less, to another call of `countdown`.
+
+Every recursive function has two parts:
+
+- The **[base case](/reference/base-case)** is the input small enough to answer straight away, without calling the function again. Here it is `n === 0`: print the last line and `return`.
+- The **[recursive case](/reference/recursive-case)** is everything else. It does a little work and calls the function again with an input that is closer to the base case. Here, `n - 1` is one step closer to zero.
+
+Both parts matter. Without a base case, the calls never stop. And if the recursive call does not move towards the base case, say `countdown(n + 1)`, the base case is never reached, which is just as bad.
+
+To write a recursive function, ask two questions. What is the smallest input, and what is its answer? If I already had the answer for a slightly smaller input, how would I finish the job? For the sum of the digits of `4096`, the smallest input is a single digit, which is its own sum. For anything bigger, take the last digit, `n % 10`, and add the digit sum of the rest, `Math.floor(n / 10)`.

@@ -1,0 +1,13 @@
+Turn the trunk into a function that draws a branch with a fork at the top.
+
+Declare a function `branch(length)`. It should:
+
+1. draw the stem: move forward `length` steps;
+2. turn 30 degrees left, draw a twig `length * 0.7` long, and come back down the twig to the fork;
+3. turn 60 degrees right, draw a second twig of the same length, and come back down it;
+4. turn 30 degrees left, so the pen faces up again;
+5. go back down the stem to where it started, with the pen up on the way.
+
+Then replace `move(80);` with a call to `branch(80)`. Keep the three lines that move the pen to `(0, -180)` before it.
+
+You should see a letter Y standing on the bottom of the canvas. The pen's arrow ends at the bottom of the trunk, facing up, ready to draw something else from the same place.

@@ -1,0 +1,27 @@
+Loops are good at building up a result a little at a time. Add up the numbers from 1 to 100:
+
+```js
+let sum = 0;
+for (let i = 1; i <= 100; i++) {
+  sum += i;
+}
+console.log(sum); // 5050
+```
+
+`sum` is an **[accumulator](/reference/accumulator)**: a variable that collects a result across the iterations. Three rules make it work:
+
+1. Declare it with `let` **before** the loop, so it survives from one iteration to the next.
+2. Give it a starting value that changes nothing: `0` for a sum, `""` (an empty string) for text.
+3. Add to it inside the loop, usually with `+=`.
+
+Text works the same way. `let bar = "";` and then `bar += "#";` in every iteration builds a string one character at a time.
+
+The most common loop mistake has its own name. An **[off-by-one error](/reference/off-by-one-error)** is a loop that runs one time too many or one time too few. Compare:
+
+```js
+for (let i = 1; i < 5; i++) { ... }   // 1, 2, 3, 4      (4 iterations)
+for (let i = 1; i <= 5; i++) { ... }  // 1, 2, 3, 4, 5   (5 iterations)
+for (let i = 0; i < 5; i++) { ... }   // 0, 1, 2, 3, 4   (5 iterations)
+```
+
+To catch these, check the edges. What is the counter in the first iteration? What is it in the last one? If the last value should be included, the test needs `<=`.

@@ -1,0 +1,16 @@
+Here is the finished signal. Run the example to see it.
+
+The picture is a **timetable**. Each column is one tick of the clock, starting at tick 0 on the left. Each row is one part of the signal:
+
+| Row | Part | Lit colour |
+| --- | --- | --- |
+| 0 | red lamp | red |
+| 1 | amber lamp | orange |
+| 2 | green lamp | green |
+| 3 | walk sign | white |
+
+Unlit parts are dim grey. Read the green row from the left: green for 4 ticks, then amber for 2, then red with the walk sign for 4, then 4 ticks of blinking amber, and then green again as the cycle starts over.
+
+The console tells the same story in words: for each tick, the state and whether people may walk.
+
+Look at the shape of the code rather than every detail. At the top are a few variables. Below them is one `while` loop, and inside it a `switch` with one `case` for each state. Each case lights its lamps and decides when to hand over to the next state. By the last step, you will have written all of it.

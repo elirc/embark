@@ -1,0 +1,13 @@
+Let Red run the whole track alone.
+
+First, wrap your four lines (the roll, the move, the footprint and the message) in a `while` loop. Keep `let redPos = 0;` above the loop, so Red's position is not reset on every pass. The loop should keep going while Red is still short of `finish`.
+
+Run it. Red's lane fills with footprints, and the last one is at or past the black finish cell.
+
+Then count the rounds. Declare `round` before the loop, starting at `0`, and add one to it at the start of every pass. Change the message so that it starts with the round number, like this:
+
+```
+Round 1: Red rolls 3 and moves to 3
+```
+
+After the loop, `round` holds how many rounds Red needed.

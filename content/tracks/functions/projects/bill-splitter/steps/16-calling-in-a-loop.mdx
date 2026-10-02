@@ -1,0 +1,21 @@
+A function is most useful when you call it many times with different arguments. A `for` loop is a good way to do that.
+
+### A loop that changes the argument
+
+The loop variable does not have to go up by 1. `items += 10` adds 10 each time round, so this loop runs for 10, 20, 30 and 40:
+
+```js
+function boxesNeeded(items, perBox = 6) {
+  return Math.ceil(items / perBox);
+}
+
+for (let items = 10; items <= 40; items += 10) {
+  console.log(`${items} items need ${boxesNeeded(items)} boxes`);
+}
+```
+
+Each time round, the loop calls `boxesNeeded` with a new `items` value and prints one line of a table. `Math.ceil` rounds up, because a box that is only partly full is still a box.
+
+### The loop variable can fill any parameter
+
+The loop variable does not have to be the first argument. In a loop over `size`, `boxesNeeded(30, size)` shows how the size of a box changes the answer for the same 30 items. Run the example: it prints both tables.

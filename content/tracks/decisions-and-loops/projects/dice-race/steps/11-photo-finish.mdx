@@ -1,0 +1,7 @@
+Make the race end the moment Red crosses the line.
+
+Right after Red's message, add an `if` that checks whether Red has reached the finish. If so, `break`. Reaching the finish means landing on it or past it.
+
+You do not need the same check after Blue's turn. Blue's turn is the last thing in the block, so the loop's own condition catches Blue at the top of the next pass.
+
+When the check passes, look at Blue's lane. The footprint from the final round has gone: Blue never got that turn, and the console ends with Red's winning move.

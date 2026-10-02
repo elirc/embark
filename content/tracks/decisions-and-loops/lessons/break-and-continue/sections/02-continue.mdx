@@ -1,0 +1,36 @@
+Where `break` ends the whole loop, **[continue](/reference/continue)** ends only the current iteration. The rest of the block is skipped and the loop moves straight on to the next iteration.
+
+```js
+for (let i = 1; i <= 10; i++) {
+  if (i % 3 === 0) {
+    continue;
+  }
+  console.log(i);
+}
+```
+
+This prints every number from 1 to 10 except 3, 6 and 9. For those three, `continue` jumps past the `console.log`. In a `for` loop the update still runs after a `continue`, so `i++` moves on to the next number as usual.
+
+A while loop has no update part. Its counter is changed by a line inside the block, and `continue` can skip that line too:
+
+```js
+let i = 0;
+while (i < 10) {
+  i++; // move the counter first...
+  if (i % 3 === 0) {
+    continue; // ...so skipping the rest is safe
+  }
+  console.log(i);
+}
+```
+
+If `i++` came after the `continue`, the loop would reach 3, skip the increment, test `3 < 10` again, skip again, and never end. So in a while loop, change the counter before any `continue`.
+
+Here is how the two compare:
+
+| Statement | What it skips | What happens next |
+| --- | --- | --- |
+| `break` | the rest of the block and every later iteration | the line after the loop |
+| `continue` | the rest of this iteration's block | the update (in a `for` loop), then the test |
+
+You can always write the same loop without `continue`, using `if` and `else`. Use `continue` when it makes the code shorter and clearer: "skip the ones you do not want, then deal with the rest".

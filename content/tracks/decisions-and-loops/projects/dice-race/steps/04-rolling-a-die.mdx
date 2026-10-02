@@ -1,0 +1,24 @@
+JavaScript can make random numbers with `Math.random()`. Each call gives back a new decimal number that is at least `0` and less than `1`, such as `0.4172...`.
+
+A die needs a whole number from 1 to 6. Three small changes get you there:
+
+| Step | Expression | Possible values |
+| --- | --- | --- |
+| A random decimal | `Math.random()` | from 0 up to, not including, 1 |
+| Stretch it | `Math.random() * 6` | from 0 up to, not including, 6 |
+| Drop the decimals | `Math.floor(Math.random() * 6)` | 0, 1, 2, 3, 4 or 5 |
+| Shift it up by one | `Math.floor(Math.random() * 6) + 1` | 1, 2, 3, 4, 5 or 6 |
+
+`Math.floor` rounds **down**, so `5.99` becomes `5`, never `6`. That is why the `+ 1` comes last: it turns 0 to 5 into 1 to 6, each one equally likely.
+
+```js
+const roll = Math.floor(Math.random() * 6) + 1;
+```
+
+### The same dice every time
+
+Random numbers are hard to check: if every run were different, a check could not know what to expect. So in this project, Hoist **seeds** the random numbers. They still look random, but every run of your project gives the same rolls in the same order. The first number your program asks for is always the same, then the second, and so on.
+
+That has one effect to keep in mind: the order of your rolls matters. If you roll for Blue before Red, Red gets different numbers.
+
+Run the example a few times. It is not seeded, so each run shows a different roll.

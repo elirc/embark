@@ -1,0 +1,21 @@
+One loop colours one row. To colour many rows, repeat the whole loop once per row. You do that by putting it inside another loop:
+
+```js
+for (let y = 1; y < 4; y++) {
+  for (let x = 1; x < 5; x++) {
+    setCell(x, y, "orange");
+  }
+}
+```
+
+This is called a **nested loop**. Read it from the outside in:
+
+1. The **outer loop** sets `y` to `1`.
+2. The **inner loop** then runs all the way through: `x` goes 1, 2, 3, 4, colouring four cells in row 1.
+3. The outer loop moves on to `y = 2`, and the inner loop starts again from `x = 1`.
+
+So the inner loop runs completely every time the outer loop goes round once. Three rows of four cells means `setCell` runs 3 × 4 = 12 times.
+
+Each loop needs its own counter name. The outer one here is `y` and the inner one is `x`, which matches the grid: rows down, columns across.
+
+Run the example. The console prints a line each time a row is done, from inside the outer loop but after the inner one.

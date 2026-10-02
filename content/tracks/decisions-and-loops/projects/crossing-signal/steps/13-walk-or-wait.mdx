@@ -1,0 +1,11 @@
+The last task gives the console a proper commentary.
+
+Inside the loop, before the `switch`, declare a `const` called `walkSign`. Use the conditional operator to make it `"WALK"` when the state is `"stop"` and `"WAIT"` for every other state.
+
+Then change your log line so that each tick prints its number, its state and the walk sign, like this:
+
+```
+Tick 6: stop, WALK
+```
+
+Think about where the two lines go. The `switch` may change `state` at the end of a tick, so the label and the log line must come **before** it. Otherwise the last tick of each state would print the name of the next one.

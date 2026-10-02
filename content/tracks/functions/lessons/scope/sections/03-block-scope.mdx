@@ -1,0 +1,42 @@
+Functions are not the only things that limit where a name exists. Any pair of curly braces makes a [block](/reference/block): the body of an `if`, an `else` or a loop. A `let` or `const` declared inside a block exists only inside that block. This is **[block scope](/reference/block-scope)**.
+
+```js
+function describeOrder(count) {
+  if (count > 10) {
+    const note = "bulk order";
+    console.log(note);
+  }
+  // note does not exist here
+  for (let i = 1; i <= 2; i++) {
+    console.log(`check ${i}`);
+  }
+  // i does not exist here either
+}
+```
+
+The loop variable `i` belongs to its loop. It is created when the loop starts and is gone once the loop ends. That is why two loops in the same function can both use `i` without clashing.
+
+Block scope explains a bug that catches many beginners. You set a variable inside an `if` and then try to use it after the `if`:
+
+```js
+if (count > 10) {
+  const label = "bulk";
+} else {
+  const label = "small";
+}
+console.log(label); // ReferenceError: label is not defined
+```
+
+Each `label` lives and dies inside its own block, so by the last line nothing called `label` is left. The fix is to declare the variable *before* the blocks, in the scope where you need it, with `let` and no value yet. Then assign it inside each branch:
+
+```js
+let label;
+if (count > 10) {
+  label = "bulk";
+} else {
+  label = "small";
+}
+console.log(label);
+```
+
+Inside a function there is often a shorter fix: `return` the value from inside the block, so that it never has to outlive the block.

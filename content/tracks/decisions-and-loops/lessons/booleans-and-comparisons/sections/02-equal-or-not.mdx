@@ -1,0 +1,27 @@
+To ask whether two values are the same, use `===`, three equals signs in a row. To ask whether they are different, use `!==`. Both give back a boolean.
+
+```js
+const pin = 4071;
+console.log(pin === 4071);
+console.log(pin !== 4071);
+console.log("Oslo" === "Oslo");
+console.log("Oslo" === "oslo");
+```
+
+This prints `true`, `false`, `true` and `false`. Two strings are equal only when every character matches, capitals included.
+
+Comparing with `===` is called **[strict equality](/reference/strict-equality)**: two values are equal only when they have the same type *and* the same value. The number `5` and the string `"5"` look the same when you print them, but `5 === "5"` is `false`. This matters whenever a value arrives as text, for example from a form. Convert it with `Number()` first, then compare:
+
+```js
+const typed = "5";
+console.log(typed === 5);
+console.log(Number(typed) === 5);
+```
+
+Watch out for three look-alikes:
+
+- `=` is assignment. It puts a value into a variable. It never asks a question.
+- `===` asks "same type and same value?". Use it every time you compare.
+- `==`, with two signs, is an older, loose comparison that converts types behind your back, so `5 == "5"` is `true`. That hides bugs, so Hoist never uses it, and neither should you. The same goes for `!=`: write `!==` instead.
+
+Mixing up `=` and `===` is one of the most common bugs there is. If a line that should only compare changes a variable, or stops with `TypeError: Assignment to constant variable.`, look for a single `=` where you meant three.

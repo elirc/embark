@@ -1,0 +1,46 @@
+Some functions accept any number of arguments. `Math.max` is one: `Math.max(3, 9)` and `Math.max(3, 9, 4, 12)` both work. You can write functions like that with a **[rest parameter](/reference/rest-parameter)**: three dots before the last parameter's name.
+
+```js
+function countArgs(...values) {
+  return values.length;
+}
+
+console.log(countArgs("a", "b", "c")); // 3
+console.log(countArgs()); // 0
+```
+
+The rest parameter collects all the remaining arguments into one value called an **[array](/reference/array)**: a list of values kept in order. You will learn arrays fully in the next track. For now you need three things, and you already know them from strings:
+
+- `values.length` is how many items the list holds.
+- `values[0]` is the first item, `values[1]` the second, and so on. Positions count from 0, like the characters of a string.
+- A `for` loop from `0` up to, but not including, `values.length` visits every item.
+
+```js
+function total(...prices) {
+  let sum = 0;
+  for (let i = 0; i < prices.length; i++) {
+    sum = sum + prices[i];
+  }
+  return sum;
+}
+
+console.log(total(4, 6, 10)); // 20
+```
+
+With no arguments at all, `prices` is an empty list. Its length is 0, the loop never runs, and `total()` returns 0, with no special case needed.
+
+Two rules apply. A function has at most one rest parameter, and it must be the last one, because it takes everything that is left. Ordinary parameters may come before it, and they are filled first:
+
+```js
+function announce(title, ...names) {
+  for (let i = 0; i < names.length; i++) {
+    console.log(`${title}: ${names[i]}`);
+  }
+}
+
+announce("Winner", "Ada", "Lin");
+```
+
+Here `"Winner"` fills `title`, and all the arguments after it go into `names`.
+
+A rest parameter suits a function whose inputs are all the same kind of thing, such as prices, scores or names, where the caller should not have to count them first. When each argument has its own meaning, like a width and a height, use ordinary parameters with clear names instead.

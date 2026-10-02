@@ -1,0 +1,29 @@
+Often an if statement exists only to pick one of two values:
+
+```js
+let label = "Sold out";
+if (stock > 0) {
+  label = "In stock";
+}
+```
+
+The **[conditional operator](/reference/conditional-operator)** does the same job in one expression. You write a condition, then `?`, then the value to use when the condition is truthy, then `:`, then the value to use otherwise:
+
+```js
+const stock = 0;
+const label = stock > 0 ? "In stock" : "Sold out";
+console.log(label);
+```
+
+This prints `Sold out`. It is the only JavaScript operator that works on three values, so people also call it the *ternary operator*, from an old word for "made of three".
+
+Because the conditional operator gives back a value, you can use it anywhere a value fits: on the right of `const`, so the variable never needs to change; as an argument to a function; or inside `${ }` in a template literal:
+
+```js
+const count = 1;
+console.log(`You have ${count} new ${count === 1 ? "message" : "messages"}.`);
+```
+
+Use it for short choices between two values. When each branch needs several lines, or there are more than two outcomes, an if statement or a switch is easier to read. Conditional operators can be chained, as in `a ? x : b ? y : z`, but one level is usually the limit before the code gets hard to follow.
+
+You now have three ways to make a decision. Use `if` and `else if` for ranges and mixed conditions, `switch` to match one value against a list of exact values, and the conditional operator to pick between two values.

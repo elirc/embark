@@ -1,0 +1,15 @@
+JavaScript works out `&&` and `||` from left to right, and it stops as soon as it knows the answer. If the left side of `&&` is false, the whole thing must be false, so the right side is never looked at. If the left side of `||` is true, the whole thing must be true, so again the right side is skipped. This is called **[short-circuit evaluation](/reference/short-circuit-evaluation)**.
+
+That makes `&&` a safe guard. Reading `.length` of `undefined` stops a program with a `TypeError`, so check that a value exists before you use it:
+
+```js
+const nickname = undefined;
+const longName = nickname !== undefined && nickname.length > 8;
+console.log(longName);
+```
+
+This prints `false`. The left side is false, so `nickname.length` never runs and nothing goes wrong. Swap the two sides and the program stops with an error before it ever reaches the check.
+
+Put the safe test first and the test that depends on it second. Reading the condition aloud helps: *the nickname exists, and it is longer than 8 characters.*
+
+Short-circuiting has one more effect, which you will use in the next lesson. `&&` and `||` do not always give back `true` or `false`: they give back the side they stopped at. With booleans on both sides that makes no difference. With strings and numbers it opens up some handy shortcuts.

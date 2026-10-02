@@ -1,0 +1,19 @@
+In JavaScript a function is a value, just like a number or a string. You can store it in a variable, and the variable's name then calls it. Writing `function` where a value is expected makes a **[function expression](/reference/function-expression)**:
+
+```js
+const double = function (n) {
+  return n * 2;
+};
+
+console.log(double(8)); // 16
+```
+
+It looks like a declaration, with two differences. There is no name after the keyword: the function is *anonymous*, and it gets its name from the `const`. And the whole thing is an assignment, so a semicolon follows the closing brace.
+
+Because a function is a value, you can do value things with it. `typeof double` is `"function"`. The line `const twice = double;` stores the same function under a second name, and `twice(21)` returns `42`. Notice that `double` has no brackets in that line: you are handing the function around, not calling it. Two lessons from now you will pass functions into other functions, and this is what makes that possible.
+
+There is one real difference in how the two kinds behave. Before it runs the first line of a file, JavaScript sets up every function declaration in it. So you can call a declared function on a line above the one where it is written. This is called **[hoisting](/reference/hoisting)**: the declaration is lifted to the top of its scope.
+
+A function stored in a `const` is different. The `const` gets its value only when the program reaches that line, so a call above it stops the program with `ReferenceError: Cannot access 'double' before initialization`.
+
+Older code also uses `var`, an old way to declare variables that is hoisted in a more surprising way: the name exists everywhere in its function but holds `undefined` until the assignment runs. Modern code uses `const` and `let`, and so does this course.

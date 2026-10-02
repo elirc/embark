@@ -1,0 +1,23 @@
+A `for` loop is best when you know how many passes you need: 12 columns, 10 rows. A race is different. You know when it should **stop**, when a runner reaches the finish, but not how many rolls that will take.
+
+That is the job of a `while` loop. It checks its condition before every pass and stops as soon as the condition is false:
+
+```js
+let total = 0;
+let throws = 0;
+
+while (total < 20) {
+  throws++;
+  const roll = Math.floor(Math.random() * 6) + 1;
+  total = total + roll;
+}
+```
+
+Two things to notice:
+
+- **The loop can end because something inside it changes.** Every roll adds at least 1 to `total`, so sooner or later `total < 20` must become false. A `while` loop whose block never moves towards the end would run forever.
+- **A counter tells you how many passes there were.** `throws` starts at `0` before the loop and goes up by one at the start of every pass. After the loop, it holds the number of throws it took.
+
+`const roll` is declared inside the loop's block. That is allowed: each pass makes a brand new `roll`, which disappears at the end of the pass.
+
+Run the example a few times. The number of throws changes from run to run.
