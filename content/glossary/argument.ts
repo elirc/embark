@@ -16,5 +16,5 @@ export default defineTerm({
     "Forgetting the comma between arguments, which makes the line an error.",
     "Putting arguments in the wrong order. Many functions give each position a different meaning.",
   ],
-  lessons: ["first-steps/printing"],
+  lessons: ["first-steps/printing", "first-steps/calling-functions"],
 });

@@ -17,5 +17,5 @@ export default defineTerm({
     "Mixing quote types, as in `\"Hello'`. Both ends must use the same kind of quote.",
     'Putting a number in quotes by accident. `"2" + "2"` gives `"22"`, not 4.',
   ],
-  lessons: ["first-steps/printing"],
+  lessons: ["first-steps/printing", "first-steps/strings"],
 });

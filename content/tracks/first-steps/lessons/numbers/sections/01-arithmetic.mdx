@@ -1,0 +1,24 @@
+JavaScript can do all the arithmetic a calculator can. You write a calculation with symbols called **[operators](/reference/operator)**: an operator takes the values on either side of it and produces a new value. These are the **[arithmetic operators](/reference/arithmetic-operator)**:
+
+| Operator | Meaning | Example | Result |
+| --- | --- | --- | --- |
+| `+` | add | `7 + 2` | `9` |
+| `-` | subtract | `7 - 2` | `5` |
+| `*` | multiply | `7 * 2` | `14` |
+| `/` | divide | `7 / 2` | `3.5` |
+| `**` | to the power of | `7 ** 2` | `49` |
+
+Use `*` for multiplication, not the letter x, and `/` for division. Spaces around the operators are optional, but they make the code easier to read.
+
+Any piece of code that produces a value is an **[expression](/reference/expression)**. `7 * 2` is an expression, and so are `7` on its own, `"Hi"` and a variable name. Wherever JavaScript expects a value, you can write an expression instead, and JavaScript works out its value first.
+
+That is why calculations work so well with variables. Give each input a name, and write the calculation with the names:
+
+```js
+const length = 6;
+const width = 4;
+const area = length * width;
+console.log("Area:", area);
+```
+
+This prints `Area: 24`. If the length changes, you change one line, and the area is still right. Typing `24` straight into the code would give the same output today, but it would be wrong as soon as an input changed.

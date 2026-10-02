@@ -1,0 +1,14 @@
+Most programs have many instructions. The engine runs them in order: it starts at the first line, finishes it, moves to the next one, and carries on to the bottom.
+
+```js
+console.log("Dig a small hole");
+console.log("Drop in a seed");
+console.log("Cover it with soil");
+console.log("Add water");
+```
+
+This prints four lines, in the same order as the code. Move the last line to the top and the water comes first. The engine does not notice that this order makes no sense. It cannot guess what you meant, so it does what you wrote.
+
+That is the most important idea in this course: **the computer does exactly what the code says**, not what you hoped it would say. When a program surprises you, the answer is in the code. Read it line by line, the way the engine does, and you will find it.
+
+Because the engine is so literal, small details matter. `console.log` must be spelled exactly like that, in small letters. `Console.log` with a capital C is a different name, and the engine does not know it. Spaces inside the quotes matter too: they are part of the text, so they appear in the output.

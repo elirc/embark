@@ -1,56 +1,212 @@
-## Printing
+Everything track 1 teaches, on one page. Every code block runs as it is: paste it into the [playground](/playground) to try it.
+
+## Programs and the console
+
+A [program](/reference/program) is a list of [statements](/reference/statement) that [JavaScript](/reference/javascript) runs from top to bottom, one at a time.
+
+```js
+// A comment: JavaScript skips everything after two slashes.
+console.log("First");    // prints a line in the console
+console.log("Second");   // one statement per line, ending with ;
+console.log("Score:", 10); // several arguments print with a space between
+```
 
 | Code | Prints |
 | --- | --- |
 | `console.log("Hi");` | `Hi` |
-| `console.log("Score:", 10);` | `Score: 10` (arguments are separated by a space) |
-| `console.log(4 + 5);` | `9` (sums are worked out first) |
-| `console.log("4 + 5");` | `4 + 5` (a string prints as written) |
+| `console.log(4 + 5);` | `9` (the sum is worked out first) |
+| `console.log("4 + 5");` | `4 + 5` (text in quotes prints as written) |
 
-See [console.log](/reference/console-log) and [string literal](/reference/string-literal).
+See [console](/reference/console), [console.log](/reference/console-log) and [comment](/reference/comment).
 
-## Statements and comments
+## Values and types
+
+Every value has a type. `typeof` tells you which.
+
+| Value | Type | `typeof` gives |
+| --- | --- | --- |
+| `42`, `3.5`, `-7` | number | `"number"` |
+| `"hello"`, `'hi'`, `` `hey` `` | string (text) | `"string"` |
+| `true`, `false` | boolean (yes or no) | `"boolean"` |
+| `undefined` | no value given yet | `"undefined"` |
+| `null` | deliberately empty | `"object"` (a long-standing quirk) |
 
 ```js
-// A comment: JavaScript skips everything after two slashes.
-console.log("First");   // statements run from top to bottom
-console.log("Second");  // one statement per line, ending with ;
+console.log(typeof 42);     // number
+console.log(typeof "42");   // string: quotes make it text
+console.log(Number("42"));  // 42, text turned into a number
+console.log(String(42));    // 42, a number turned into text
 ```
 
-See [statement](/reference/statement) and [comment](/reference/comment).
+See [value](/reference/value), [type](/reference/type), [typeof](/reference/typeof), [number](/reference/number), [string](/reference/string), [boolean](/reference/boolean), [undefined](/reference/undefined) and [null](/reference/null).
+
+## Variables: const and let
+
+```js
+const planet = "Mars";  // const: the name always holds this value
+let score = 0;          // let: you can give it a new value later
+score = score + 10;
+console.log(planet, score); // Mars 10
+```
+
+- Use `const` by default. Use `let` only when the value must change.
+- Declare a variable on a line **above** the line that uses it.
+- Names are case-sensitive and cannot contain spaces: `totalCost`, not `total cost`.
+
+## Arithmetic
+
+| Operator | Meaning | Example | Result |
+| --- | --- | --- | --- |
+| `+` | add | `7 + 2` | `9` |
+| `-` | subtract | `7 - 2` | `5` |
+| `*` | multiply | `7 * 2` | `14` |
+| `/` | divide | `7 / 2` | `3.5` |
+| `%` | remainder after dividing | `7 % 2` | `1` |
+| `**` | power | `7 ** 2` | `49` |
+
+**Order of operations:** round brackets first, then `**`, then `*`, `/` and `%`, then `+` and `-`. Operators of the same level work from left to right.
+
+```js
+console.log(2 + 3 * 4);   // 14: multiply first
+console.log((2 + 3) * 4); // 20: brackets first
+console.log(0.1 + 0.2);   // 0.30000000000000004: decimals are stored approximately
+```
+
+## Math helpers
+
+| Code | Result | What it does |
+| --- | --- | --- |
+| `Math.round(2.5)` | `3` | nearest whole number; halves round up |
+| `Math.floor(2.9)` | `2` | round down |
+| `Math.ceil(2.1)` | `3` | round up |
+| `Math.max(4, 9, 2)` | `9` | the largest |
+| `Math.min(4, 9, 2)` | `2` | the smallest |
+| `Math.abs(-6)` | `6` | distance from zero |
+| `(10 / 3).toFixed(2)` | `"3.33"` | round to 2 places, as **text** |
+
+```js
+const minutes = 135;
+console.log(Math.floor(minutes / 60)); // 2 whole hours
+console.log(minutes % 60);             // 15 minutes left over
+console.log(Math.round(1450 / 3));     // 483
+```
+
+## Strings
+
+A [string](/reference/string-literal) is text between quotes: `"double"`, `'single'` or `` `backticks` ``. Join strings with `+`; joining never adds spaces for you.
+
+```js
+const first = "Ada";
+console.log("Hello, " + first + "!"); // Hello, Ada!
+console.log(first.length);            // 3 characters
+```
+
+Positions (indexes) start at `0`:
+
+| Character | `H` | `o` | `i` | `s` | `t` |
+| --- | --- | --- | --- | --- | --- |
+| Position | 0 | 1 | 2 | 3 | 4 |
+
+## String methods
+
+A method is called with a dot after the string. It never changes the string; it gives back a new one.
+
+| Code | Result |
+| --- | --- |
+| `"  hi  ".trim()` | `"hi"` |
+| `"Hoist".toUpperCase()` | `"HOIST"` |
+| `"Hoist".toLowerCase()` | `"hoist"` |
+| `"pancake".slice(0, 3)` | `"pan"` (up to, not including, position 3) |
+| `"pancake".slice(3)` | `"cake"` (to the end) |
+| `"pancake".slice(-2)` | `"ke"` (counting back from the end) |
+| `"pancake".charAt(0)` | `"p"` |
+| `"a:b:c".indexOf(":")` | `1` (`-1` when not found) |
+| `"a:b:c".lastIndexOf(":")` | `3` |
+| `"tea time".includes("tea")` | `true` |
+| `"a;b;c".replace(";", ", ")` | `"a, b;c"` (first match only) |
+| `"a;b;c".replaceAll(";", ", ")` | `"a, b, c"` (every match) |
+| `"7".padStart(3, "0")` | `"007"` |
+| `"Tea".padEnd(6, ".")` | `"Tea..."` |
+| `"=".repeat(5)` | `"====="` |
+
+Methods can be **chained**, each working on the result of the one before:
+
+```js
+const raw = "   red LENTIL soup   ";
+const plain = raw.trim().toLowerCase();
+const neat = plain.slice(0, 1).toUpperCase() + plain.slice(1);
+console.log(neat); // Red lentil soup
+```
+
+## Template literals
+
+Write the string between backticks. `${...}` places the value of any expression inside the text.
+
+```js
+const bowls = 3;
+const minutes = 75;
+console.log(`Serves ${bowls} bowls`);                 // Serves 3 bowls
+console.log(`${Math.floor(minutes / 60)} h ${minutes % 60} min`); // 1 h 15 min
+console.log(`Each: ${(7 / bowls).toFixed(2)}`);       // Each: 2.33
+```
 
 ## Calling functions
 
 ```js
-functionName(argument1, argument2);
+console.log(Math.max(3, 8)); // call a function: name, then round brackets
+const biggest = Math.max(3, 8); // keep the value it returns
+console.log(biggest);           // 8
 ```
 
-- Round brackets run (call) the [function](/reference/function).
-- [Arguments](/reference/argument) go inside the brackets, separated by commas.
-- Names are case-sensitive: `console.log`, never `Console.Log`.
+- Round brackets **call** (run) a [function](/reference/function). Without them, nothing runs.
+- [Arguments](/reference/argument) go inside the brackets, separated by commas, in the order the function expects.
+- Some functions **return** a value you can keep in a variable; others only do something, such as printing.
 
-## Drawing with the pen
+Your own function takes **parameters** and hands back a result with `return`:
+
+```js
+function greet(name) {
+  return `Hello, ${name}!`;
+}
+console.log(greet("Ada")); // Hello, Ada!
+```
+
+## Helper libraries
 
 ```js
 import { move, turn, penUp, penDown, goto, circle, color, width } from "hoist/pen";
 
-move(40);          // draw forward 40 steps
-turn(90);          // turn right 90 degrees
-penUp();           // lift the pen: moving no longer draws
-goto(-100, 50);    // go straight to x = -100, y = 50
-penDown();         // lower the pen again
-circle(6);         // a circle of radius 6 around the pen
+move(40);           // draw forward 40 steps
+turn(90);           // turn right 90 degrees
+penUp();            // lift the pen: moving no longer draws
+goto(-100, 50);     // go straight to x = -100, y = 50
+penDown();          // lower the pen again
+circle(6);          // a circle of radius 6 around the pen
 color("steelblue"); // colour for what you draw next
-width(2);          // line thickness for what you draw next
+width(2);           // line thickness for what you draw next
 ```
 
 `(0, 0)` is the middle of the canvas. `x` grows to the right and `y` grows upward.
 
-## Common errors
+```js
+import { render } from "hoist/card";
 
-| Message says | Usually means |
-| --- | --- |
-| `... is not defined` | a typo in a name, or a missing `import` |
-| `Invalid or unexpected token` | a string is missing its closing quote |
-| `missing ) after argument list` | a missing `)` or a missing comma between arguments |
-| `... is not a function` | a misspelled function name, such as `console.lg` |
+render({ title: "Red lentil soup", serves: "3 bowls", time: "1 h 15 min" });
+```
+
+`title` becomes the card's heading; every other field becomes a labelled row.
+
+## Common error messages
+
+| The message says | It usually means | Try |
+| --- | --- | --- |
+| `x is not defined` | a typo in a name, a missing `import`, or a variable used before any line declares it | check the spelling and capitals |
+| `Cannot access 'x' before initialization` | the variable is used on a line above its `const` or `let` | move the declaration higher |
+| `Assignment to constant variable.` | a new value was given to a `const` | use `let`, or make a new variable |
+| `Identifier 'x' has already been declared` | the same name is declared twice | rename one, or drop the second `const` |
+| `x is not a function` | a misspelled function or method name, such as `console.lg` | check the name against the docs |
+| `x.toUpperCase is not a function` | the method was called on a number, not a string | turn it into text first with `String(x)` |
+| `Invalid or unexpected token` | a string is missing its closing quote | match every opening quote |
+| `missing ) after argument list` | a missing `)` or a missing comma between arguments | count the brackets |
+| `Unexpected end of input` | a bracket or quote was opened and never closed | find the unclosed `(`, `{` or quote |
+| the result is `NaN` | arithmetic on something that is not a number | check the types with `typeof` |

@@ -1,0 +1,190 @@
+"use client";
+
+import { useRef, useState } from "react";
+import { Button } from "@/components/ui/Button";
+import { CheckFeedback, type CheckStatus } from "@/components/workspace/CheckFeedback";
+import { ConsolePanel } from "@/components/workspace/ConsolePanel";
+import { errorLineOf } from "@/components/workspace/ErrorCard";
+import { HintPanel } from "@/components/workspace/HintPanel";
+import { Preview } from "@/components/workspace/Preview";
+import { runExercise } from "@/lib/checker/exercise";
+import { buildRequest } from "@/lib/checker/request";
+import type { TaskResult } from "@/lib/checker/types";
+import { DEFAULT_ENTRY, type ExerciseOf, type Files } from "@/lib/content/schemas";
+import { EditorSkeleton, LazyCodeEditor, type CodeEditorHandle } from "@/lib/editor/LazyCodeEditor";
+import { useReducedMotion } from "@/lib/settings/use-settings";
+import { usePreviewRunner } from "@/lib/workspace/use-runner";
+import { useSavedFiles } from "@/lib/workspace/use-saved-files";
+import { CompletedLine, type ExerciseComponentProps } from "./shared";
+import { useExerciseItem } from "./useExerciseItem";
+
+export function checkError(error: unknown): TaskResult {
+  const message = `The check could not run: ${error instanceof Error ? error.message : String(error)}. Try again.`;
+  const failure = { pass: false, message, checkIndex: 0 };
+  return { pass: false, results: [failure], firstFailure: failure };
+}
+
+/** Write-the-code and fix-the-bug exercises: an editor, Run, Check, hints and the output. */
+export function CodeExercise({
+  exercise,
+  itemId,
+  checkSandbox,
+  onCompleted,
+}: ExerciseComponentProps<ExerciseOf<"code" | "fix">>) {
+  const item = useExerciseItem(itemId);
+  const saved = useSavedFiles("exercise", itemId, exercise.starter);
+  const reduced = useReducedMotion();
+  const runner = usePreviewRunner(exercise.mode);
+  const handle = useRef<CodeEditorHandle | null>(null);
+  const entry = exercise.entry ?? DEFAULT_ENTRY[exercise.mode];
+  const paths = Object.keys(exercise.starter);
+  const [active, setActive] = useState(paths.includes(entry) ? entry : paths[0]!);
+  const [check, setCheck] = useState<{ status: CheckStatus; result: TaskResult | null }>({
+    status: "idle",
+    result: null,
+  });
+
+  const previewRequest = (files: Files) =>
+    buildRequest(
+      files,
+      {
+        mode: exercise.mode,
+        entry: exercise.entry,
+        fixtures: exercise.fixtures,
+        seed: exercise.seed,
+        fakeClock: exercise.fakeClock,
+        animate: !reduced,
+      },
+      "preview",
+    );
+
+  const run = () => void runner.run(previewRequest(saved.files));
+
+  const doCheck = async () => {
+    if (check.status === "checking") return;
+    const files = saved.files;
+    setCheck({ status: "checking", result: null });
+    void runner.run(previewRequest(files));
+    let result: TaskResult;
+    try {
+      result = await runExercise(checkSandbox(exercise.mode), exercise, { kind: "files", files });
+    } catch (error) {
+      result = checkError(error);
+    }
+    setCheck({ status: "done", result });
+    if (result.pass) {
+      await item.pass();
+      onCompleted();
+    } else item.fail();
+  };
+
+  const onChange = (path: string, text: string) => {
+    saved.setFile(path, text);
+    if (exercise.mode !== "console") {
+      void runner.schedule(previewRequest({ ...saved.files, [path]: text }));
+    }
+  };
+
+  const showSolution = async () => {
+    await item.reveal();
+    for (const [path, text] of Object.entries(exercise.solution))
+      handle.current?.setDoc(path, text);
+  };
+
+  const errorLine = errorLineOf(runner.state.errors, saved.files, entry);
+
+  return (
+    <div className="space-y-4" data-exercise-type={exercise.type}>
+      {paths.length > 1 ? (
+        <div className="flex flex-wrap gap-1" role="group" aria-label="Files">
+          {paths.map((p) => (
+            <Button
+              key={p}
+              size="sm"
+              variant={p === active ? "secondary" : "ghost"}
+              aria-pressed={p === active}
+              onClick={() => setActive(p)}
+            >
+              {p}
+            </Button>
+          ))}
+        </div>
+      ) : null}
+      {saved.ready ? (
+        <LazyCodeEditor
+          files={saved.files}
+          activeFile={active}
+          label={`Your code, ${active}`}
+          onChange={onChange}
+          onRun={run}
+          onCheck={() => void doCheck()}
+          errorLine={errorLine}
+          handleRef={handle}
+          testHook
+          height="14rem"
+        />
+      ) : (
+        <EditorSkeleton height="14rem" />
+      )}
+      <div className="flex flex-wrap items-center gap-2">
+        <Button
+          onClick={() => void doCheck()}
+          aria-keyshortcuts="Control+Shift+Enter"
+          disabled={!saved.ready}
+        >
+          Check
+        </Button>
+        <Button
+          variant="secondary"
+          onClick={run}
+          aria-keyshortcuts="Control+Enter"
+          disabled={!saved.ready}
+        >
+          Run
+        </Button>
+        <Button
+          variant="ghost"
+          onClick={() => {
+            for (const [path, text] of Object.entries(exercise.starter))
+              handle.current?.setDoc(path, text);
+          }}
+          disabled={!saved.ready}
+        >
+          Reset code
+        </Button>
+      </div>
+      <CheckFeedback status={check.status} result={check.result} passText="Correct. Well done." />
+      <CompletedLine completed={item.completed} xpNotice={item.xpNotice} revealed={item.revealed} />
+      {exercise.mode !== "console" ? (
+        <Preview
+          runner={runner}
+          mode={exercise.mode}
+          emptyText="Run your code to see the result."
+          className="max-w-sm"
+        />
+      ) : null}
+      <ConsolePanel
+        entries={runner.state.console}
+        errors={runner.state.errors}
+        files={saved.files}
+        status={runner.state.status}
+        truncated={runner.state.result?.truncated}
+      />
+      <HintPanel
+        hints={exercise.hints}
+        failedAttempts={item.failedAttempts}
+        solutionShown={item.revealed}
+        onShowSolution={() => void showSolution()}
+        resetKey={itemId}
+        assistantContext={() => ({
+          kind: "exercise",
+          itemId,
+          instruction: exercise.prompt,
+          files: saved.files,
+          lastFailure: check.result?.firstFailure?.message,
+          hintsShown: [],
+        })}
+      />
+    </div>
+  );
+}

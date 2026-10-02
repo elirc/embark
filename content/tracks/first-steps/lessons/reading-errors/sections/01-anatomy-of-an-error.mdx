@@ -1,0 +1,19 @@
+Every programmer sees error messages every day, so do not treat one as a failure. An **[error](/reference/error)** is JavaScript's way of saying "I cannot carry on, and here is why". Reading the message carefully is the fastest way to fix the problem, and this lesson shows you how.
+
+Here is a typical error message:
+
+```
+ReferenceError: scroe is not defined
+```
+
+It has three parts:
+
+- The **name** comes first: `ReferenceError`. It tells you what kind of problem it is.
+- The **message** follows the colon: `scroe is not defined`. It describes the problem, and it often names the exact thing that went wrong. Here, the name `scroe` is a typo for `score`.
+- The **[line number](/reference/line-number)** tells you where the engine noticed the problem. Hoist shows it with the error, highlights that line in the editor, and adds an explanation in plain words.
+
+Errors happen at two different moments. A **[syntax error](/reference/syntax-error)** is found while the engine reads your program, before anything runs, so nothing at all is printed. Every other error happens while the program is running. It stops the program at the line where it happens. Every line above that has already run, so its output is still in the console, and every line below it never runs.
+
+That gives you a free clue. Look at the last line of output before the error: the problem is somewhere after the code that printed it.
+
+Try it in the example: change `score` on the last line to `scroe`, run it, and read the three parts of the error. Notice which line still printed.

@@ -1,0 +1,25 @@
+Some values change while a program runs: a score, a counter, the number of lives left. For those, declare the variable with **[`let`](/reference/let)** instead of `const`. Then you can give it a new value later:
+
+```js
+let score = 0;
+console.log("Score:", score);
+score = 10;
+console.log("Score:", score);
+score = score + 5;
+console.log("Score:", score);
+```
+
+This prints `Score: 0`, `Score: 10` and `Score: 15`.
+
+Storing a value with `=` is called **[assignment](/reference/assignment)**. Giving an existing variable a new value is **[reassignment](/reference/reassignment)**. Notice that the reassignment lines do not repeat `let`: the variable already exists, and you are only changing what it holds.
+
+The last reassignment looks odd if you read `=` as "equals", like in maths. Read it as "becomes" instead: "score becomes score plus 5". JavaScript works out the right side first, using the current value of `score`, then stores the result back in `score`.
+
+A `const` variable can never be reassigned. Try it and the program stops with an error:
+
+```js
+const lives = 3;
+lives = 2; // TypeError: Assignment to constant variable.
+```
+
+So which one should you use? Start with `const`. Most values in a program never change, and `const` protects them from being changed by accident. Switch to `let` only when the value really has to change.

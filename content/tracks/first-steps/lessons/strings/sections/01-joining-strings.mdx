@@ -1,0 +1,21 @@
+You already know that `+` joins two strings. Joining strings end to end is called **[concatenation](/reference/concatenation)**:
+
+```js
+const first = "Mira";
+const last = "Okafor";
+console.log(first + " " + last);
+```
+
+The `" "` in the middle is a string that holds one space. Without it you would get `MiraOkafor`, because `+` never adds spaces for you.
+
+Concatenation gets messy when you mix a lot of text and values, as in `"Hi " + first + ", you have " + points + " points."`. It is easy to lose a space or a quote. A **[template literal](/reference/template-literal)** is a neater way to build text. It starts and ends with a backtick (`` ` ``) instead of a quote. On most keyboards the backtick key sits at the top left. Inside a template literal, `${ }` drops in the value of any expression:
+
+```js
+const points = 7;
+console.log(`Hi ${first}, you have ${points} points.`);
+console.log(`Next level at ${points + 3} points.`);
+```
+
+This prints `Hi Mira, you have 7 points.` and `Next level at 10 points.`
+
+Putting a value into a piece of text like this is called **[interpolation](/reference/interpolation)**. JavaScript works out whatever is between `${` and `}` first, turns the result into text, and puts it in place. Everything else in the template literal is kept exactly as written, spaces included, so what you see in the code is close to what you get in the output.

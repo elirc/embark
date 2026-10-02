@@ -1,0 +1,14 @@
+Three error names cover almost everything you will meet in this track.
+
+`SyntaxError` means the code breaks the rules of the language, so the engine could not read it. Look for a missing or extra bracket, quote or comma. The engine reports the place where it got confused, which is often just *after* the real mistake, so check the line before too. The wording varies between browsers: Hoist says things like `Unexpected token` or `Unterminated string constant`, and other browsers phrase the same problem differently.
+
+**[`ReferenceError`](/reference/reference-error)** means the code uses a name that JavaScript does not know at that point. The message names it, as in `username is not defined`. The usual causes are a typo, different capital letters (`userName` and `username` are two different names), using a variable above the line that declares it, or text that is missing its quotes.
+
+**[`TypeError`](/reference/type-error)** means a value was used in a way its type does not allow. `city.toUppercase is not a function` means the code tried to call something that is not a function, here because of a capital-letter typo in a method name. `Assignment to constant variable.` means a `const` was reassigned.
+
+Finding and fixing problems is called **[debugging](/reference/debugging)**. Work through the same steps every time:
+
+1. Read the whole message: the name, the description and the line.
+2. Go to that line, and look at the line before it as well.
+3. Change one thing, then run again. A different error message usually means progress.
+4. No error, but the output is wrong? Print the values involved, and their types with `typeof`, until you find the first one that is not what you expected.

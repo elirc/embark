@@ -1,0 +1,303 @@
+"use client";
+
+/**
+ * The code editor (CodeMirror 6). One EditorState per file, swapped when the active file
+ * changes, so every file keeps its own undo history (SPEC 5.6).
+ *
+ * Uncontrolled: `files` is read when a file is first shown. Replace text from outside with the
+ * handle's `setDoc` (reset, load solution, format); it is undoable and passes read-only regions.
+ *
+ * Keyboard: Tab indents. Escape then Tab leaves the editor (CodeMirror's tab focus mode), and a
+ * visible note says so (SPEC 5.18). Ctrl/Cmd+Enter runs, Ctrl/Cmd+Shift+Enter checks,
+ * Ctrl/Cmd+/ toggles a comment.
+ *
+ * Development builds expose `window.__hoistEditor` for end-to-end tests (see `testHook`).
+ */
+import { EditorState, type Extension, type StateEffect } from "@codemirror/state";
+import { EditorView } from "@codemirror/view";
+import {
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type MutableRefObject,
+} from "react";
+import type { Files } from "@/lib/content/schemas";
+import { useSettings } from "@/lib/settings/use-settings";
+import { highlightErrorLine } from "./error-line";
+import { bypassReadOnly, setReadOnlyLines, type ReadOnlyLines } from "./read-only";
+import {
+  ariaExtensions,
+  createCompartments,
+  editableExtensions,
+  stateExtensions,
+  tabExtensions,
+  type EditorCallbacks,
+  type EditorPrefs,
+} from "./setup";
+import { fontSizeTheme } from "./theme";
+
+export interface CodeEditorHandle {
+  /** Replace a file's text (undoable; bypasses read-only regions). */
+  setDoc(file: string, text: string): void;
+  /** Current text of a file this editor has opened, else undefined. */
+  getDoc(file: string): string | undefined;
+  focus(): void;
+  view(): EditorView | null;
+}
+
+export interface EditorTestHook {
+  setDoc(file: string, text: string): void;
+  getDoc(file: string): string | undefined;
+  activeFile(): string;
+}
+
+declare global {
+  interface Window {
+    __hoistEditor?: EditorTestHook;
+  }
+}
+
+export interface CodeEditorProps {
+  /** File texts, read when a file is first opened. */
+  files: Files;
+  activeFile: string;
+  /** Accessible name of the editing area, e.g. "Code editor, main.js". */
+  label: string;
+  onChange?(file: string, text: string): void;
+  onRun?(): void;
+  onCheck?(): void;
+  /** Read-only line ranges per file. */
+  readOnlyLines?: Record<string, ReadOnlyLines[]>;
+  /** Make the whole editor read-only. */
+  readOnly?: boolean;
+  /** Highlight a line with an error (cleared by the next edit). */
+  errorLine?: { file: string; line: number; message: string } | null;
+  handleRef?: MutableRefObject<CodeEditorHandle | null>;
+  /** Register `window.__hoistEditor` (development builds only). */
+  testHook?: boolean;
+  className?: string;
+  /** CSS height of the editing area; defaults to filling the parent. */
+  height?: string;
+}
+
+const noop = () => {};
+
+export default function CodeEditor({
+  files,
+  activeFile,
+  label,
+  onChange,
+  onRun,
+  onCheck,
+  readOnlyLines,
+  readOnly = false,
+  errorLine,
+  handleRef,
+  testHook = false,
+  className = "",
+  height = "100%",
+}: CodeEditorProps) {
+  const settings = useSettings();
+  const noteId = `${useId()}-escape-note`;
+  const host = useRef<HTMLDivElement>(null);
+  const viewRef = useRef<EditorView | null>(null);
+  const states = useRef(new Map<string, EditorState>());
+  const activeRef = useRef(activeFile);
+  const compartments = useMemo(() => createCompartments(), []);
+  const [vimExtension, setVimExtension] = useState<Extension | null>(null);
+
+  const prefs: EditorPrefs = {
+    fontSize: settings.editorFontSize,
+    tabWidth: settings.tabWidth,
+    vim: settings.keymap === "vim" && vimExtension !== null,
+  };
+  const prefsRef = useRef(prefs);
+  const latest = useRef({ files, readOnlyLines, readOnly, label, vimExtension, onChange });
+  const callbacks = useRef<EditorCallbacks>({ run: noop, check: noop, change: noop });
+  // Keep the latest props where CodeMirror's callbacks can read them (before any effect runs).
+  useLayoutEffect(() => {
+    prefsRef.current = prefs;
+    latest.current = { files, readOnlyLines, readOnly, label, vimExtension, onChange };
+    callbacks.current = {
+      run: onRun ?? noop,
+      check: onCheck ?? noop,
+      change: (path, text) => latest.current.onChange?.(path, text),
+    };
+  });
+
+  const createState = (path: string, doc: string) =>
+    EditorState.create({
+      doc,
+      extensions: stateExtensions({
+        path,
+        doc,
+        prefs: prefsRef.current,
+        vimExtension: latest.current.vimExtension ?? [],
+        readOnly: latest.current.readOnly,
+        readOnlyLines: latest.current.readOnlyLines?.[path] ?? [],
+        label: latest.current.label,
+        describedBy: noteId,
+        compartments,
+        callbacks,
+      }),
+    });
+
+  const stateFor = (path: string) => {
+    let state = states.current.get(path);
+    if (!state) {
+      state = createState(path, latest.current.files[path] ?? "");
+      states.current.set(path, state);
+    }
+    return state;
+  };
+
+  /** Effects that bring a (possibly stored) state up to date with the current props and settings. */
+  const syncEffects = (path: string): StateEffect<unknown>[] => [
+    compartments.vim.reconfigure(prefsRef.current.vim ? (latest.current.vimExtension ?? []) : []),
+    compartments.font.reconfigure(fontSizeTheme(prefsRef.current.fontSize)),
+    compartments.tab.reconfigure(tabExtensions(prefsRef.current.tabWidth)),
+    compartments.editable.reconfigure(editableExtensions(latest.current.readOnly)),
+    compartments.aria.reconfigure(ariaExtensions(latest.current.label, noteId)),
+    setReadOnlyLines.of(latest.current.readOnlyLines?.[path] ?? []),
+  ];
+
+  // Create the view once; React strict mode re-runs this, and the stored states survive.
+  useEffect(() => {
+    if (!host.current) return;
+    const stored = states.current;
+    const view = new EditorView({ state: stateFor(activeRef.current), parent: host.current });
+    viewRef.current = view;
+    view.dispatch({ effects: syncEffects(activeRef.current) });
+    return () => {
+      stored.set(activeRef.current, view.state);
+      view.destroy();
+      viewRef.current = null;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Swap states when the active file changes (each file keeps its own history).
+  useEffect(() => {
+    const view = viewRef.current;
+    if (!view || activeRef.current === activeFile) return;
+    states.current.set(activeRef.current, view.state);
+    activeRef.current = activeFile;
+    view.setState(stateFor(activeFile));
+    view.dispatch({ effects: syncEffects(activeFile) });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeFile]);
+
+  // Load the Vim keymap only when the setting asks for it.
+  useEffect(() => {
+    if (settings.keymap !== "vim" || vimExtension) return;
+    let cancelled = false;
+    void import("@replit/codemirror-vim").then((mod) => {
+      if (!cancelled) setVimExtension(mod.vim());
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [settings.keymap, vimExtension]);
+
+  // Settings, read-only flags and labels apply live.
+  const readOnlyKey = JSON.stringify(readOnlyLines ?? {});
+  useEffect(() => {
+    const view = viewRef.current;
+    if (!view) return;
+    view.dispatch({ effects: syncEffects(activeRef.current) });
+    for (const [path, state] of states.current) {
+      if (path === activeRef.current) continue;
+      states.current.set(path, state.update({ effects: syncEffects(path) }).state);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [prefs.fontSize, prefs.tabWidth, prefs.vim, readOnly, label, readOnlyKey]);
+
+  // Error line.
+  const errorKey = errorLine ? `${errorLine.file}:${errorLine.line}:${errorLine.message}` : "";
+  useEffect(() => {
+    const view = viewRef.current;
+    if (!view) return;
+    if (errorLine && errorLine.file === activeRef.current) {
+      highlightErrorLine(view, { line: errorLine.line, message: errorLine.message });
+    } else {
+      highlightErrorLine(view, null);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [errorKey, activeFile]);
+
+  const handle = useMemo<CodeEditorHandle>(
+    () => ({
+      setDoc(file, text) {
+        const view = viewRef.current;
+        if (view && file === activeRef.current) {
+          view.dispatch({
+            changes: { from: 0, to: view.state.doc.length, insert: text },
+            annotations: bypassReadOnly.of(true),
+          });
+          return;
+        }
+        const state = stateFor(file);
+        states.current.set(
+          file,
+          state.update({
+            changes: { from: 0, to: state.doc.length, insert: text },
+            annotations: bypassReadOnly.of(true),
+          }).state,
+        );
+        latest.current.onChange?.(file, text);
+      },
+      getDoc(file) {
+        const view = viewRef.current;
+        if (view && file === activeRef.current) return view.state.doc.toString();
+        return states.current.get(file)?.doc.toString() ?? latest.current.files[file];
+      },
+      focus() {
+        viewRef.current?.focus();
+      },
+      view: () => viewRef.current,
+    }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
+  );
+
+  useEffect(() => {
+    if (handleRef) handleRef.current = handle;
+    return () => {
+      if (handleRef && handleRef.current === handle) handleRef.current = null;
+    };
+  }, [handle, handleRef]);
+
+  useEffect(() => {
+    if (!testHook || process.env.NODE_ENV === "production") return;
+    const hook: EditorTestHook = {
+      setDoc: handle.setDoc,
+      getDoc: handle.getDoc,
+      activeFile: () => activeRef.current,
+    };
+    window.__hoistEditor = hook;
+    return () => {
+      if (window.__hoistEditor === hook) delete window.__hoistEditor;
+    };
+  }, [testHook, handle]);
+
+  return (
+    <div
+      className={`flex min-h-0 flex-col ${className}`}
+      data-testid="code-editor"
+      style={{ height: height === "100%" ? "100%" : undefined }}
+    >
+      <div
+        ref={host}
+        className="min-h-0 flex-1 overflow-hidden rounded-control border border-border"
+        style={{ height }}
+        data-file={activeFile}
+      />
+      <p id={noteId} className="mt-1 text-xs text-muted">
+        Press Escape then Tab to leave the editor.
+      </p>
+    </div>
+  );
+}

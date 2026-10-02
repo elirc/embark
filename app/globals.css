@@ -244,3 +244,43 @@
     }
   }
 }
+
+/*
+ * In-app reduced-motion setting (SPEC 5.18), mirrored onto <html data-reduced-motion="on"> by
+ * the lesson player and workspace (lib/settings/use-settings.ts). The media query above covers
+ * the OS preference.
+ */
+:root[data-reduced-motion="on"] *,
+:root[data-reduced-motion="on"] *::before,
+:root[data-reduced-motion="on"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* Quiet success pulse for a passed task or exercise (under 200 ms, SPEC 8). */
+@keyframes hoist-pass {
+  from {
+    transform: scale(0.85);
+    opacity: 0.4;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.hoist-pass {
+  animation: hoist-pass var(--hoist-duration-base) ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hoist-pass {
+    animation: none;
+  }
+}
+
+:root[data-reduced-motion="on"] .hoist-pass {
+  animation: none;
+}

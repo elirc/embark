@@ -1,0 +1,20 @@
+Variables follow the same top-to-bottom order as everything else. A variable only exists from the line that declares it, so you must declare it before you use it:
+
+```js
+console.log(city); // ReferenceError: Cannot access 'city' before initialization
+const city = "Accra";
+```
+
+Each name can be declared only once in the same place. Writing `let score = 0;` and later `let score = 10;` is an error. To change the value, drop the keyword on the second line: `score = 10;`.
+
+A `let` variable can be declared without a value, as `let answer;`. Until you assign one, it holds `undefined`. A `const` must get its value on the same line, because it can never get one later.
+
+Variables can hold any type of value, and you can use them anywhere you would type the value itself, including inside other calculations:
+
+```js
+const pricePerTicket = 12;
+const tickets = 3;
+console.log("Total:", pricePerTicket * tickets);
+```
+
+The `*` symbol multiplies, so this prints `Total: 36`. The next lesson covers arithmetic in detail. Change `tickets` to `4` and run it again: the total updates by itself. That is the real power of variables. You write a value once, give it a meaningful name, and every line that uses the name follows along.

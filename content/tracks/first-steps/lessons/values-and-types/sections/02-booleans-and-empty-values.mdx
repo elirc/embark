@@ -1,0 +1,20 @@
+A **[boolean](/reference/boolean)** is a value that can only be `true` or `false`. Booleans answer yes-or-no questions: is the door open, is the game over? You write them without quotes. In track 2 you will make programs decide what to do based on them.
+
+Two more values mean "nothing here":
+
+- **[`undefined`](/reference/undefined)** means a value has not been given yet. JavaScript uses it on its own when something is missing.
+- **[`null`](/reference/null)** means "empty on purpose". A programmer writes it to say "there is deliberately no value here".
+
+You can ask JavaScript for the type of any value with **[`typeof`](/reference/typeof)**. Write `typeof` and a space before the value, and you get back the name of its type, as a string:
+
+```js
+console.log(typeof 42);
+console.log(typeof "42");
+console.log(typeof true);
+console.log(typeof undefined);
+console.log(typeof null);
+```
+
+This prints `number`, `string`, `boolean` and `undefined`, and then a surprise: `object`. That last answer is a mistake made in the first version of JavaScript. Fixing it now would break old websites, so it stays. Remember it as an exception: the value `null` has its own type, even though `typeof` says otherwise.
+
+`typeof` is handy when a program does something strange. If a sum comes out wrong, print `typeof` of each value. A number hiding in quotes shows up straight away as `string`.

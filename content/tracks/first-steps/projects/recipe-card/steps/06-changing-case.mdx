@@ -1,0 +1,23 @@
+Two more methods change the capitals in a string:
+
+- `toLowerCase()` gives back a copy with every letter in lower case.
+- `toUpperCase()` gives back a copy with every letter in capitals.
+
+Characters that are not letters, such as spaces, digits and full stops, stay as they are.
+
+```js
+const shout = "  FRESH MINT TEA ";
+console.log(shout.toLowerCase()); // "  fresh mint tea "
+```
+
+### Chaining methods
+
+A method gives back a new string, and that string has methods too. So you can call one method straight after another. This is called **chaining**:
+
+```js
+const calm = shout.trim().toLowerCase();
+```
+
+JavaScript works from left to right: `shout.trim()` makes the trimmed copy, then `.toLowerCase()` is called on that copy. The result, `"fresh mint tea"`, goes into `calm`.
+
+Run the example. It prints the same text three ways, then shows the tidy version on a card.

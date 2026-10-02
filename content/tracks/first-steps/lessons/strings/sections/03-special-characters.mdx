@@ -1,0 +1,23 @@
+Some characters are awkward to put inside quotes. Try to print the text *She said "hi"* with `"She said "hi""` and JavaScript gets confused: the second double quote ends the string early.
+
+A backslash `\` inside a string starts an **[escape sequence](/reference/escape-sequence)**: the backslash and the character after it stand for one special character.
+
+| Escape sequence | Stands for |
+| --- | --- |
+| `\"` | a double quote |
+| `\'` | a single quote |
+| `\n` | a new line |
+| `\\` | one backslash |
+
+```js
+console.log("She said \"hi\" and left.");
+console.log("Line one\nLine two");
+```
+
+The first line prints the quotes. The second prints two lines, because `\n` starts a new one. The backslashes themselves are not printed.
+
+Often there is a simpler way. Wrap text that contains double quotes in single quotes, or use a template literal, which can hold both kinds of quote and can even run over several lines.
+
+So which kind of string should you use? Plain double quotes for fixed text. A template literal whenever you mix values into text. Concatenation is fine for joining two or three pieces, but once you need spaces and punctuation between values, a template literal is easier to read and harder to get wrong.
+
+One mistake catches nearly everyone: writing `${name}` inside ordinary quotes. Only backticks turn on interpolation. Inside `"` or `'` quotes, `${name}` is printed exactly as typed.

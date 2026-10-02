@@ -1,0 +1,30 @@
+The card shows numbers too. A bare `3` or `75` is hard to read, so the next rows need some words around their numbers.
+
+### Template literals
+
+A **template literal** is a string written between backticks instead of quotes. Inside it, `${...}` places the value of any expression into the text:
+
+```js
+const eggs = 2;
+const label = `${eggs} eggs`; // "2 eggs"
+```
+
+The result is always a string, even when the value inside is a number.
+
+### Whole parts and left-overs
+
+Dividing often gives a decimal: `390 / 60` is `6.5`. Two tools split it into whole parts:
+
+- `Math.floor(x)` rounds `x` **down** to a whole number. `Math.floor(390 / 60)` is `6`.
+- The **remainder** operator `%` gives what is left over after dividing. `390 % 60` is `30`, because 60 fits into 390 six times with 30 left.
+
+Together they turn 390 seconds into 6 minutes and 30 seconds:
+
+```js
+const seconds = 390;
+const wholeMinutes = Math.floor(seconds / 60);
+const leftOver = seconds % 60;
+const timer = `${wholeMinutes} min ${leftOver} s`; // "6 min 30 s"
+```
+
+Run the example to see it on a card.

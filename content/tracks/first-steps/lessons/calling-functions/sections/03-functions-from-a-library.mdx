@@ -1,0 +1,15 @@
+Built-in functions come with JavaScript. Other functions live in a **[library](/reference/library)**: a collection of ready-made functions written for other programs to use. Hoist provides a few, such as `hoist/pen` for drawing on the canvas. Before you can call a library's functions, you bring them into your file with an **[import](/reference/import)** at the top:
+
+```js
+import { move, turn, color } from "hoist/pen";
+```
+
+Read it as "from the library `hoist/pen`, bring in `move`, `turn` and `color`". After that line you call them like any other function. `move(80)` draws a line 80 steps forward, `turn(90)` turns the pen 90 degrees to the right, and `color("teal")` sets the colour of what is drawn next. Run the example to watch a square appear, one call at a time.
+
+The pen's functions follow the same rules as every other function:
+
+- Each call runs when the program reaches it, from top to bottom, so the order of the calls shapes the drawing.
+- Arguments go in the order the function expects.
+- An argument of the wrong type stops the program with an error that names the problem. `move("80")` complains that it got text instead of a number.
+
+Calling a function that you have not imported is an error too, and the message says that the name `is not defined`. The fix is to add the name to the import line. The [Constellation map](/projects/constellation-map) project uses these same functions to draw a whole star chart.

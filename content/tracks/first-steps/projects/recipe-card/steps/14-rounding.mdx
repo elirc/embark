@@ -1,0 +1,30 @@
+Division rarely comes out even. `10 / 3` is `3.3333333333333335`, and nobody wants that many digits on a card. JavaScript gives you two ways to round.
+
+### To a whole number: Math.round
+
+`Math.round(x)` rounds to the nearest whole number. Halves round up:
+
+```js
+Math.round(3.33); // 3
+Math.round(3.5);  // 4
+```
+
+### To a number of decimal places: toFixed
+
+Numbers have methods too. `toFixed(places)` rounds a number to that many decimal places and gives back the result **as a string**, keeping any zeros at the end:
+
+```js
+const share = 10 / 3;
+share.toFixed(2); // "3.33"
+(2.5).toFixed(2); // "2.50"
+```
+
+### Watch the order
+
+A method call happens before `/`. In `total / count.toFixed(2)`, JavaScript rounds `count` first and only then divides, so the answer is not rounded at all. Put the division in round brackets, so it is worked out before the method is called:
+
+```js
+(10 / 3).toFixed(2); // "3.33"
+```
+
+Run the example to see both kinds of rounding on a card.

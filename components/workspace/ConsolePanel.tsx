@@ -1,0 +1,97 @@
+"use client";
+
+import { explainOutputHints } from "@/lib/checker/explain-error";
+import type { Files } from "@/lib/content/schemas";
+import { renderInline } from "@/lib/mdx/inline";
+import { formatConsoleEntry } from "@/lib/runner/format";
+import type { ConsoleEntry, RuntimeError } from "@/lib/runner/types";
+import { ErrorCard } from "./ErrorCard";
+
+const LEVEL_CLASS: Record<ConsoleEntry["level"], string> = {
+  log: "text-foreground",
+  info: "text-foreground",
+  table: "text-foreground",
+  warn: "text-accent-text",
+  error: "text-error",
+};
+
+const LEVEL_LABEL: Partial<Record<ConsoleEntry["level"], string>> = {
+  warn: "Warning: ",
+  error: "Error: ",
+};
+
+/**
+ * Console output and run errors. The output list is a polite live region (SPEC 5.18), so new
+ * lines are announced without moving focus.
+ */
+export function ConsolePanel({
+  entries,
+  errors,
+  files,
+  status,
+  truncated,
+  label = "Console output",
+  emptyText = "Nothing printed yet. Run your code to see its output here.",
+}: {
+  entries: readonly ConsoleEntry[];
+  errors: readonly RuntimeError[];
+  files: Files;
+  status?: "idle" | "running" | "done";
+  truncated?: boolean;
+  label?: string;
+  emptyText?: string;
+}) {
+  const hints = status === "done" && errors.length === 0 ? explainOutputHints(entries) : [];
+  return (
+    <div className="flex min-h-0 flex-col gap-2" data-testid="console-panel">
+      <div
+        role="log"
+        aria-live="polite"
+        aria-label={label}
+        className="min-h-16 rounded-card border border-border bg-surface p-3 font-mono text-code"
+        data-testid="console-output"
+      >
+        {status === "running" && entries.length === 0 ? (
+          <p className="text-muted">Running…</p>
+        ) : entries.length === 0 ? (
+          <p className="font-sans text-sm text-muted">
+            {status === "done" ? "The program printed nothing." : emptyText}
+          </p>
+        ) : (
+          <ol className="space-y-0.5">
+            {entries.map((entry, i) => (
+              <li key={i} className={`whitespace-pre-wrap break-words ${LEVEL_CLASS[entry.level]}`}>
+                {LEVEL_LABEL[entry.level] ? (
+                  <span className="sr-only">{LEVEL_LABEL[entry.level]}</span>
+                ) : null}
+                {formatConsoleEntry(entry)}
+              </li>
+            ))}
+          </ol>
+        )}
+        {truncated ? (
+          <p className="mt-2 font-sans text-sm text-muted">
+            Output stopped after 1,000 lines so the page stays responsive.
+          </p>
+        ) : null}
+      </div>
+      {errors.length > 0 ? (
+        <div className="space-y-2" aria-live="polite">
+          {errors.slice(0, 3).map((error, i) => (
+            <ErrorCard key={i} error={error} files={files} />
+          ))}
+        </div>
+      ) : null}
+      {hints.length > 0 ? (
+        <ul className="space-y-1 text-sm text-muted" aria-label="Possible mistakes">
+          {hints.map((hint, i) => (
+            <li key={i}>
+              {renderInline(hint.hint)}
+              {hint.line ? ` (line ${hint.line})` : ""}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </div>
+  );
+}

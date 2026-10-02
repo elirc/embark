@@ -1,0 +1,32 @@
+Sometimes you do not know a position in advance. You know what character to look for, and you need to find where it is.
+
+### Finding with indexOf
+
+`indexOf(text)` gives back the position where `text` first appears in the string. If it does not appear at all, you get `-1`:
+
+```js
+const note = "SHOPPING: eggs/milk/bread";
+note.indexOf(":"); // 8
+note.indexOf("?"); // -1
+```
+
+Combine it with `slice` to cut from a place you found. The colon is at position `8`, and a space follows it, so the list starts two characters later:
+
+```js
+const start = note.indexOf(":") + 2;
+note.slice(start); // "eggs/milk/bread"
+```
+
+This keeps working even if the label at the front changes length, because the code finds the colon instead of counting characters by hand.
+
+### Swapping text
+
+- `replace(old, new)` gives back a copy with the **first** `old` swapped for `new`.
+- `replaceAll(old, new)` swaps **every** one.
+
+```js
+"eggs/milk/bread".replace("/", ", ");    // "eggs, milk/bread"
+"eggs/milk/bread".replaceAll("/", ", "); // "eggs, milk, bread"
+```
+
+Run the example to see each line.

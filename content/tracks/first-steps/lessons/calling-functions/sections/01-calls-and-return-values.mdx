@@ -1,0 +1,19 @@
+In the printing lesson you met [functions](/reference/function): named actions you run by writing round brackets after the name. Running a function is a **[function call](/reference/function-call)**, or just a *call*. The values inside the brackets are its [arguments](/reference/argument).
+
+JavaScript comes with many functions ready to use, called **[built-in functions](/reference/built-in-function)**. You have already used `console.log`, `Math.round` and string methods such as `toUpperCase`. Here are three more from [Math](/reference/math):
+
+```js
+console.log(Math.max(3, 11, 7)); // the largest argument: 11
+console.log(Math.min(3, 11, 7)); // the smallest argument: 3
+console.log(Math.abs(-4));       // the distance from zero: 4
+```
+
+Most functions do more than act: they hand a value back to the code that called them. That value is the **[return value](/reference/return-value)**. When a call finishes, JavaScript replaces the whole call with its return value, as if you had typed that value there yourself. So you can use a call anywhere a value fits: in a variable, in a calculation, or as an argument.
+
+```js
+const best = Math.max(14, 23, 19);
+console.log("Best:", best);
+console.log("Twice the best:", Math.max(14, 23, 19) * 2);
+```
+
+The first line calls `Math.max`, gets `23` back and stores it in `best`. Storing a return value in a variable is the most common thing you will do with it, because the name explains what the value means and you can use it again without repeating the call.

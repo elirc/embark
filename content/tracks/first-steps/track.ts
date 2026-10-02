@@ -12,8 +12,16 @@ export default defineTrack({
     "Import functions from a helper library and call them with arguments",
     "Draw a picture on the canvas by putting function calls in the right order",
   ],
-  lessons: ["printing"],
-  projects: ["constellation-map"],
+  lessons: [
+    "what-is-a-program",
+    "printing",
+    "values-and-types",
+    "variables",
+    "numbers",
+    "strings",
+    "calling-functions",
+    "reading-errors",
+  ],
+  projects: ["constellation-map", "recipe-card"],
   // Milestone 5 adds the other seven lessons, the recipe card project and 15 challenges.
-  draft: true,
 });

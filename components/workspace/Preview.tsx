@@ -1,0 +1,67 @@
+"use client";
+
+import { useEffect, useId } from "react";
+import type { RunMode } from "@/lib/content/schemas";
+import type { PreviewRunner } from "@/lib/workspace/use-runner";
+
+/**
+ * The visible result of dom and canvas runs. The sandbox frame mounts inside; for canvas runs
+ * the description built from the recorded helper calls is the frame's accessible description
+ * and a visible caption (SPEC 5.18).
+ */
+export function Preview({
+  runner,
+  mode,
+  className = "",
+  size = "square",
+  emptyText,
+}: {
+  runner: PreviewRunner;
+  mode: RunMode;
+  className?: string;
+  /** "square" keeps the 400 x 400 stage proportions; "fill" takes the parent's height. */
+  size?: "square" | "fill";
+  emptyText?: string;
+}) {
+  const { state, attachFrame } = runner;
+  const descriptionId = useId();
+  const description =
+    mode === "canvas"
+      ? (state.result?.canvasDescription ?? (state.status === "done" ? "Nothing drawn yet." : null))
+      : null;
+
+  // Point the frame (re-created on every run) at the description.
+  useEffect(() => {
+    const host = document.getElementById(`${descriptionId}-frame`);
+    const frame = host?.querySelector("iframe");
+    if (frame && description) frame.setAttribute("aria-describedby", descriptionId);
+  }, [description, descriptionId, state.runCount]);
+
+  return (
+    <figure className={`flex min-h-0 flex-col gap-2 ${className}`}>
+      <div
+        id={`${descriptionId}-frame`}
+        ref={attachFrame}
+        className={`relative w-full overflow-hidden rounded-card border border-border bg-[#fff] ${
+          size === "square" ? "aspect-square max-h-[70vh]" : "min-h-64 flex-1"
+        }`}
+        data-testid="preview-frame"
+      >
+        {state.status === "idle" && emptyText ? (
+          <p className="absolute inset-0 grid place-items-center p-4 text-center text-sm text-[#5b6675]">
+            {emptyText}
+          </p>
+        ) : null}
+      </div>
+      {mode === "canvas" ? (
+        <figcaption
+          id={descriptionId}
+          className="text-sm text-muted"
+          data-testid="canvas-description"
+        >
+          {description ?? "Run the code to draw."}
+        </figcaption>
+      ) : null}
+    </figure>
+  );
+}

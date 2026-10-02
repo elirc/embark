@@ -2,29 +2,175 @@
 // Regenerate with `npm run content:index` (dev, build and validate:content also run it).
 import type { RegistryEntry } from "./core";
 import * as m0 from "../../content/tracks/first-steps/track";
-import * as m1 from "../../content/tracks/first-steps/lessons/printing/lesson";
-import * as m2 from "../../content/tracks/first-steps/projects/constellation-map/project";
-import * as m3 from "../../content/tracks/first-steps/challenges/greet-name";
-import * as m4 from "../../content/glossary/argument";
-import * as m5 from "../../content/glossary/comment";
-import * as m6 from "../../content/glossary/console-log";
-import * as m7 from "../../content/glossary/console";
-import * as m8 from "../../content/glossary/function";
-import * as m9 from "../../content/glossary/statement";
-import * as m10 from "../../content/glossary/string-literal";
-import * as m11 from "../../content/cheatsheets/first-steps";
+import * as m1 from "../../content/tracks/first-steps/lessons/calling-functions/lesson";
+import * as m2 from "../../content/tracks/first-steps/lessons/numbers/lesson";
+import * as m3 from "../../content/tracks/first-steps/lessons/printing/lesson";
+import * as m4 from "../../content/tracks/first-steps/lessons/reading-errors/lesson";
+import * as m5 from "../../content/tracks/first-steps/lessons/strings/lesson";
+import * as m6 from "../../content/tracks/first-steps/lessons/values-and-types/lesson";
+import * as m7 from "../../content/tracks/first-steps/lessons/variables/lesson";
+import * as m8 from "../../content/tracks/first-steps/lessons/what-is-a-program/lesson";
+import * as m9 from "../../content/tracks/first-steps/projects/constellation-map/project";
+import * as m10 from "../../content/tracks/first-steps/projects/recipe-card/project";
+import * as m11 from "../../content/tracks/first-steps/challenges/capitalize-word";
+import * as m12 from "../../content/tracks/first-steps/challenges/celsius-to-fahrenheit";
+import * as m13 from "../../content/tracks/first-steps/challenges/center-title";
+import * as m14 from "../../content/tracks/first-steps/challenges/file-extension";
+import * as m15 from "../../content/tracks/first-steps/challenges/format-duration";
+import * as m16 from "../../content/tracks/first-steps/challenges/greet-name";
+import * as m17 from "../../content/tracks/first-steps/challenges/initials";
+import * as m18 from "../../content/tracks/first-steps/challenges/last-character";
+import * as m19 from "../../content/tracks/first-steps/challenges/make-slug";
+import * as m20 from "../../content/tracks/first-steps/challenges/mask-code";
+import * as m21 from "../../content/tracks/first-steps/challenges/rectangle-area";
+import * as m22 from "../../content/tracks/first-steps/challenges/round-to-tenth";
+import * as m23 from "../../content/tracks/first-steps/challenges/shout";
+import * as m24 from "../../content/tracks/first-steps/challenges/ticket-number";
+import * as m25 from "../../content/tracks/first-steps/challenges/tip-and-total";
+import * as m26 from "../../content/glossary/argument";
+import * as m27 from "../../content/glossary/arithmetic-operator";
+import * as m28 from "../../content/glossary/assignment";
+import * as m29 from "../../content/glossary/boolean";
+import * as m30 from "../../content/glossary/bug";
+import * as m31 from "../../content/glossary/built-in-function";
+import * as m32 from "../../content/glossary/camel-case";
+import * as m33 from "../../content/glossary/comment";
+import * as m34 from "../../content/glossary/compound-assignment";
+import * as m35 from "../../content/glossary/concatenation";
+import * as m36 from "../../content/glossary/console-log";
+import * as m37 from "../../content/glossary/console";
+import * as m38 from "../../content/glossary/const";
+import * as m39 from "../../content/glossary/debugging";
+import * as m40 from "../../content/glossary/declaration";
+import * as m41 from "../../content/glossary/error";
+import * as m42 from "../../content/glossary/escape-sequence";
+import * as m43 from "../../content/glossary/expression";
+import * as m44 from "../../content/glossary/function-call";
+import * as m45 from "../../content/glossary/function";
+import * as m46 from "../../content/glossary/import";
+import * as m47 from "../../content/glossary/index";
+import * as m48 from "../../content/glossary/interpolation";
+import * as m49 from "../../content/glossary/javascript-engine";
+import * as m50 from "../../content/glossary/javascript";
+import * as m51 from "../../content/glossary/keyword";
+import * as m52 from "../../content/glossary/length";
+import * as m53 from "../../content/glossary/let";
+import * as m54 from "../../content/glossary/library";
+import * as m55 from "../../content/glossary/line-number";
+import * as m56 from "../../content/glossary/math";
+import * as m57 from "../../content/glossary/method";
+import * as m58 from "../../content/glossary/nan";
+import * as m59 from "../../content/glossary/null";
+import * as m60 from "../../content/glossary/number";
+import * as m61 from "../../content/glossary/operator-precedence";
+import * as m62 from "../../content/glossary/operator";
+import * as m63 from "../../content/glossary/output";
+import * as m64 from "../../content/glossary/parameter";
+import * as m65 from "../../content/glossary/program";
+import * as m66 from "../../content/glossary/property";
+import * as m67 from "../../content/glossary/reassignment";
+import * as m68 from "../../content/glossary/reference-error";
+import * as m69 from "../../content/glossary/remainder";
+import * as m70 from "../../content/glossary/return-value";
+import * as m71 from "../../content/glossary/statement";
+import * as m72 from "../../content/glossary/string-literal";
+import * as m73 from "../../content/glossary/string";
+import * as m74 from "../../content/glossary/syntax-error";
+import * as m75 from "../../content/glossary/syntax";
+import * as m76 from "../../content/glossary/template-literal";
+import * as m77 from "../../content/glossary/type-conversion";
+import * as m78 from "../../content/glossary/type-error";
+import * as m79 from "../../content/glossary/type";
+import * as m80 from "../../content/glossary/typeof";
+import * as m81 from "../../content/glossary/undefined";
+import * as m82 from "../../content/glossary/value";
+import * as m83 from "../../content/glossary/variable";
+import * as m84 from "../../content/cheatsheets/first-steps";
 
 export const registry: readonly RegistryEntry[] = [
   { kind: "track", file: "tracks/first-steps/track.ts", module: m0 },
-  { kind: "lesson", file: "tracks/first-steps/lessons/printing/lesson.ts", module: m1 },
-  { kind: "project", file: "tracks/first-steps/projects/constellation-map/project.ts", module: m2 },
-  { kind: "challenge", file: "tracks/first-steps/challenges/greet-name.ts", module: m3 },
-  { kind: "term", file: "glossary/argument.ts", module: m4 },
-  { kind: "term", file: "glossary/comment.ts", module: m5 },
-  { kind: "term", file: "glossary/console-log.ts", module: m6 },
-  { kind: "term", file: "glossary/console.ts", module: m7 },
-  { kind: "term", file: "glossary/function.ts", module: m8 },
-  { kind: "term", file: "glossary/statement.ts", module: m9 },
-  { kind: "term", file: "glossary/string-literal.ts", module: m10 },
-  { kind: "cheatsheet", file: "cheatsheets/first-steps.ts", module: m11 },
+  { kind: "lesson", file: "tracks/first-steps/lessons/calling-functions/lesson.ts", module: m1 },
+  { kind: "lesson", file: "tracks/first-steps/lessons/numbers/lesson.ts", module: m2 },
+  { kind: "lesson", file: "tracks/first-steps/lessons/printing/lesson.ts", module: m3 },
+  { kind: "lesson", file: "tracks/first-steps/lessons/reading-errors/lesson.ts", module: m4 },
+  { kind: "lesson", file: "tracks/first-steps/lessons/strings/lesson.ts", module: m5 },
+  { kind: "lesson", file: "tracks/first-steps/lessons/values-and-types/lesson.ts", module: m6 },
+  { kind: "lesson", file: "tracks/first-steps/lessons/variables/lesson.ts", module: m7 },
+  { kind: "lesson", file: "tracks/first-steps/lessons/what-is-a-program/lesson.ts", module: m8 },
+  { kind: "project", file: "tracks/first-steps/projects/constellation-map/project.ts", module: m9 },
+  { kind: "project", file: "tracks/first-steps/projects/recipe-card/project.ts", module: m10 },
+  { kind: "challenge", file: "tracks/first-steps/challenges/capitalize-word.ts", module: m11 },
+  { kind: "challenge", file: "tracks/first-steps/challenges/celsius-to-fahrenheit.ts", module: m12 },
+  { kind: "challenge", file: "tracks/first-steps/challenges/center-title.ts", module: m13 },
+  { kind: "challenge", file: "tracks/first-steps/challenges/file-extension.ts", module: m14 },
+  { kind: "challenge", file: "tracks/first-steps/challenges/format-duration.ts", module: m15 },
+  { kind: "challenge", file: "tracks/first-steps/challenges/greet-name.ts", module: m16 },
+  { kind: "challenge", file: "tracks/first-steps/challenges/initials.ts", module: m17 },
+  { kind: "challenge", file: "tracks/first-steps/challenges/last-character.ts", module: m18 },
+  { kind: "challenge", file: "tracks/first-steps/challenges/make-slug.ts", module: m19 },
+  { kind: "challenge", file: "tracks/first-steps/challenges/mask-code.ts", module: m20 },
+  { kind: "challenge", file: "tracks/first-steps/challenges/rectangle-area.ts", module: m21 },
+  { kind: "challenge", file: "tracks/first-steps/challenges/round-to-tenth.ts", module: m22 },
+  { kind: "challenge", file: "tracks/first-steps/challenges/shout.ts", module: m23 },
+  { kind: "challenge", file: "tracks/first-steps/challenges/ticket-number.ts", module: m24 },
+  { kind: "challenge", file: "tracks/first-steps/challenges/tip-and-total.ts", module: m25 },
+  { kind: "term", file: "glossary/argument.ts", module: m26 },
+  { kind: "term", file: "glossary/arithmetic-operator.ts", module: m27 },
+  { kind: "term", file: "glossary/assignment.ts", module: m28 },
+  { kind: "term", file: "glossary/boolean.ts", module: m29 },
+  { kind: "term", file: "glossary/bug.ts", module: m30 },
+  { kind: "term", file: "glossary/built-in-function.ts", module: m31 },
+  { kind: "term", file: "glossary/camel-case.ts", module: m32 },
+  { kind: "term", file: "glossary/comment.ts", module: m33 },
+  { kind: "term", file: "glossary/compound-assignment.ts", module: m34 },
+  { kind: "term", file: "glossary/concatenation.ts", module: m35 },
+  { kind: "term", file: "glossary/console-log.ts", module: m36 },
+  { kind: "term", file: "glossary/console.ts", module: m37 },
+  { kind: "term", file: "glossary/const.ts", module: m38 },
+  { kind: "term", file: "glossary/debugging.ts", module: m39 },
+  { kind: "term", file: "glossary/declaration.ts", module: m40 },
+  { kind: "term", file: "glossary/error.ts", module: m41 },
+  { kind: "term", file: "glossary/escape-sequence.ts", module: m42 },
+  { kind: "term", file: "glossary/expression.ts", module: m43 },
+  { kind: "term", file: "glossary/function-call.ts", module: m44 },
+  { kind: "term", file: "glossary/function.ts", module: m45 },
+  { kind: "term", file: "glossary/import.ts", module: m46 },
+  { kind: "term", file: "glossary/index.ts", module: m47 },
+  { kind: "term", file: "glossary/interpolation.ts", module: m48 },
+  { kind: "term", file: "glossary/javascript-engine.ts", module: m49 },
+  { kind: "term", file: "glossary/javascript.ts", module: m50 },
+  { kind: "term", file: "glossary/keyword.ts", module: m51 },
+  { kind: "term", file: "glossary/length.ts", module: m52 },
+  { kind: "term", file: "glossary/let.ts", module: m53 },
+  { kind: "term", file: "glossary/library.ts", module: m54 },
+  { kind: "term", file: "glossary/line-number.ts", module: m55 },
+  { kind: "term", file: "glossary/math.ts", module: m56 },
+  { kind: "term", file: "glossary/method.ts", module: m57 },
+  { kind: "term", file: "glossary/nan.ts", module: m58 },
+  { kind: "term", file: "glossary/null.ts", module: m59 },
+  { kind: "term", file: "glossary/number.ts", module: m60 },
+  { kind: "term", file: "glossary/operator-precedence.ts", module: m61 },
+  { kind: "term", file: "glossary/operator.ts", module: m62 },
+  { kind: "term", file: "glossary/output.ts", module: m63 },
+  { kind: "term", file: "glossary/parameter.ts", module: m64 },
+  { kind: "term", file: "glossary/program.ts", module: m65 },
+  { kind: "term", file: "glossary/property.ts", module: m66 },
+  { kind: "term", file: "glossary/reassignment.ts", module: m67 },
+  { kind: "term", file: "glossary/reference-error.ts", module: m68 },
+  { kind: "term", file: "glossary/remainder.ts", module: m69 },
+  { kind: "term", file: "glossary/return-value.ts", module: m70 },
+  { kind: "term", file: "glossary/statement.ts", module: m71 },
+  { kind: "term", file: "glossary/string-literal.ts", module: m72 },
+  { kind: "term", file: "glossary/string.ts", module: m73 },
+  { kind: "term", file: "glossary/syntax-error.ts", module: m74 },
+  { kind: "term", file: "glossary/syntax.ts", module: m75 },
+  { kind: "term", file: "glossary/template-literal.ts", module: m76 },
+  { kind: "term", file: "glossary/type-conversion.ts", module: m77 },
+  { kind: "term", file: "glossary/type-error.ts", module: m78 },
+  { kind: "term", file: "glossary/type.ts", module: m79 },
+  { kind: "term", file: "glossary/typeof.ts", module: m80 },
+  { kind: "term", file: "glossary/undefined.ts", module: m81 },
+  { kind: "term", file: "glossary/value.ts", module: m82 },
+  { kind: "term", file: "glossary/variable.ts", module: m83 },
+  { kind: "cheatsheet", file: "cheatsheets/first-steps.ts", module: m84 },
 ];

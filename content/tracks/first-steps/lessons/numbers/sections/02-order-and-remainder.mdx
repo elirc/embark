@@ -1,0 +1,17 @@
+When an expression has several operators, JavaScript does not simply work from left to right. It follows **[operator precedence](/reference/operator-precedence)**: a fixed order that decides which operator goes first.
+
+- `**` goes first.
+- Then `*`, `/` and `%`.
+- Then `+` and `-`.
+- Operators at the same level go from left to right.
+
+So `2 + 3 * 4` is `14`, not `20`: the multiplication happens first. When you want a different order, use round brackets. Whatever is inside brackets is worked out first, so `(2 + 3) * 4` is `20`. Brackets also make your meaning clear to the next reader, so add them whenever you are unsure.
+
+You saw `%` in that list. It is the **[remainder](/reference/remainder)** operator. It divides the left number by the right one, using whole numbers only, and gives you what is left over:
+
+```js
+console.log(17 % 5); // 5 goes into 17 three times (15), with 2 left over
+console.log(12 % 4); // 4 goes into 12 exactly, so 0 is left over
+```
+
+Remainders are more useful than they look. `n % 2` is `0` when `n` is even and `1` when it is odd. `% 60` turns a count of seconds into the seconds left after the whole minutes. `% 10` gives the last digit of a whole number.

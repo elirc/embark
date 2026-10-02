@@ -1,0 +1,19 @@
+A function expects its arguments in a particular order, and each position has a meaning. Documentation describes them with names, as in `slice(start, end)`. Those names are the function's **[parameters](/reference/parameter)**: the slots that the arguments fill, in order. Swap the arguments and you ask a different question. `"Lantern".slice(0, 4)` is `"Lant"`, but `"Lantern".slice(4, 0)` is an empty string.
+
+Some functions turn a value into a value of another type. This is called **[type conversion](/reference/type-conversion)**:
+
+- `Number("42")` gives the number `42`.
+- `String(42)` gives the string `"42"`.
+- `price.toFixed(2)` gives `price` rounded to 2 decimal places, as a string: `4.567` becomes `"4.57"`.
+
+Conversion matters because text that a person types into a form always arrives as a string. `"40" + "2"` is `"402"`, but `Number("40") + Number("2")` is `42`.
+
+You can pass the return value of one call straight into another call. This is called *nesting*. JavaScript works from the inside out: the inner call runs first, and its return value becomes an argument of the outer call.
+
+```js
+console.log(Math.round(Math.max(2.4, 7.8)));
+```
+
+Here `Math.max` returns `7.8`, then `Math.round(7.8)` returns `8`, and then `console.log` prints it.
+
+Not every function gives back something useful. `console.log` does its job, printing, and then returns [`undefined`](/reference/undefined). And a function name without brackets is not a call at all: `Math.round` on its own names the function but never runs it.

@@ -1,0 +1,29 @@
+Every character in a string has a numbered **position**, also called an **index**. Counting starts at `0`, not `1`:
+
+| Character | `p` | `a` | `n` | `c` | `a` | `k` | `e` |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Position | 0 | 1 | 2 | 3 | 4 | 5 | 6 |
+
+The `length` of a string is how many characters it has. `"pancake".length` is `7`. Note that `length` has no round brackets: it is a value the string carries, not a method you call.
+
+### Cutting out a piece
+
+`slice(start, end)` gives back the characters from position `start` up to, **but not including**, position `end`:
+
+```js
+const word = "pancake";
+word.slice(0, 3); // "pan": positions 0, 1 and 2
+word.slice(3);    // "cake": leave out the end to go all the way
+```
+
+### A capital first letter
+
+Slicing is how you capitalise just the first letter of a string. Cut it into two pieces, change the first piece and join them again with `+`:
+
+```js
+const first = word.slice(0, 1).toUpperCase(); // "P"
+const rest = word.slice(1);                   // "ancake"
+const neat = first + rest;                    // "Pancake"
+```
+
+You can also do it in one line, without the extra variables. Run the example to see both.

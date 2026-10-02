@@ -1,0 +1,18 @@
+The same symbol can do different work depending on the types of the values around it. The clearest example is `+`:
+
+```js
+console.log(10 + 5);
+console.log("10" + "5");
+console.log("10" + 5);
+```
+
+The first line adds two numbers and prints `15`. The second line joins two strings end to end and prints `105`. The third line mixes a string and a number. JavaScript does not stop with an error. It turns the number into text and joins them, so it also prints `105`.
+
+That last behaviour causes many beginner bugs. A score typed as `"10"` instead of `10` looks right when you print it on its own, then gives a strange total later. When a sum looks like two numbers glued together, a string is almost always involved.
+
+The same goes for booleans. `true` without quotes is a boolean. `"true"` with quotes is a four-letter string, and JavaScript treats it as text.
+
+Two habits keep you safe:
+
+- Type numbers and booleans without quotes, unless you really mean text.
+- When a result looks odd, print the type of each value with `typeof` before you change anything.

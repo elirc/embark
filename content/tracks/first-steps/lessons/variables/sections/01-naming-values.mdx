@@ -1,0 +1,18 @@
+So far, every value has been typed straight into a `console.log` line and then forgotten. A **[variable](/reference/variable)** lets a program keep a value and use it again: it is a name attached to a value.
+
+```js
+const planet = "Mars";
+console.log(planet);
+console.log("Next stop:", planet);
+```
+
+The first line is a **[declaration](/reference/declaration)**: a statement that creates a variable. Read it as "create a variable called `planet` and put the string `"Mars"` in it". It has four parts:
+
+- **[`const`](/reference/const)**, the keyword that creates the variable. A *keyword* is a word with a special meaning in JavaScript.
+- `planet`, the name you choose.
+- `=`, which stores the value on its right in the variable on its left.
+- `"Mars"`, the value.
+
+After that line, writing `planet` anywhere means "the value stored in `planet`". Both `console.log` lines print `Mars`. Notice that the name has no quotes. `console.log("planet")` would print the word *planet*, because quotes make a string.
+
+Good names say what a value means: `price`, `playerName`, `moonCount`. A name can contain letters, digits, `_` and `$`, but it cannot start with a digit or contain spaces. Capitals count, so `Planet` and `planet` are two different names. When a name has several words, write the first word in small letters and start each following word with a capital letter: `moonCount`, `firstName`. This style is called **[camel case](/reference/camel-case)**, after the humps of the capital letters.

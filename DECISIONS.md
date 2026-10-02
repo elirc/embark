@@ -607,3 +607,281 @@ Written first, while milestone 2 was in progress, then reconciled with what it s
   CSP-blocked loads as `request` events that fail with `csp` before the network; the test
   requires exactly that for every attack request and that nothing else was requested from the
   app while the attacks ran.
+
+## Milestone 5b: track 1 project, challenges, cheat sheet
+
+- **Checking a `hoist/card` card.** A `helperCalls` sequence compares `render`'s argument
+  exactly (whole object), and a step's `filesAfter` must pass every task of that step. So each
+  recipe-card task checks its own field with `value` (one idea per check), and only the last
+  task of each practice step adds a `helperCalls` check of the whole card as it stands at the
+  end of that step. A predicate such as `cardShows [{ field: value }]` (partial match) would
+  let every task check the card; it was not added because `lib/` belongs to another
+  workstream.
+- **Two tasks on one variable in one step** cannot both check it with `value` (the first
+  task's expected value no longer holds at the step's end). The ingredient step therefore has
+  the first task produce an intermediate `list` variable, and the second build
+  `ingredients` from it.
+- **Whitespace is invisible on a card** (`textContent` with normal white-space), so trimming
+  would not change what the learner sees. The scaffold prints the title between quotes with
+  `console.log`, and the trim task has an `output` check on that line.
+- **The `render({...})` call is scaffold.** Objects are track 4, so the starting file already
+  contains the call with every field wired to a tidy variable that starts as a copy of its
+  rough note; learners only edit right-hand sides and add `const` lines. Only lines 1-12 (title
+  comment, import, rough notes) are read-only: `readOnly` ranges are line numbers, and a
+  locked footer would move as learners add lines above it.
+- **`noHardcode` on derived values** (title, tip, ingredients, serves, time, portion, cost):
+  "work it out from the notes" is the point of the project, so typing the tidy text in quotes
+  fails with its own message.
+- **Track 1 challenges** use `function` declarations with `return` (as `greet-name` does) and no
+  conditionals, loops, arrays or objects. "Hard" means several string/number steps chained.
+  Statements introduce any method a solution needs beyond the strings lesson (`lastIndexOf`,
+  `padStart`, `padEnd`, `repeat`). Inputs are chosen so floating-point rounding has one
+  obvious answer (no `x.xx5` amounts for `toFixed`).
+- **Cheat sheet** covers `function ... return` because the track's challenges require it, and
+  links only to glossary terms that exist.
+
+## Milestone 5a: track 1 lessons
+
+### Slugs and structure
+
+- Lesson slugs are short nouns for the topic: `what-is-a-program`, `printing`,
+  `values-and-types`, `variables`, `numbers`, `strings`, `calling-functions`, `reading-errors`.
+  `variables`, `numbers` and `strings` match the recipe-card project's prerequisites.
+- Every lesson has 8 sections. The minimum is 3 coding exercises, 1 predict and 1 fix, which
+  leaves room for 3 explain sections, each with a runnable example. That is the shape of
+  `printing`. `reading-errors` uses 2 explain sections and 6 exercises so that it can carry two
+  fix exercises.
+- Section files are `sections/NN-<topic>.mdx`. Exercises and the quiz stay inline in
+  `lesson.ts`, as in `printing`.
+- Concept tags reuse the vocabulary already used across track 1, so that filters group lessons,
+  projects and challenges together. Examples: `numbers`, `arithmetic`, `operator-precedence`,
+  `remainder`, `rounding`, `template-literals`, `string-methods`, `string-length`, `indexes`,
+  `slicing`, `function-calls`, `return-values`, `math-helpers`, `imports`, `types`.
+
+### Hints
+
+- Hint 2, the concept reminder, names the lesson section in words ("see the section on let and
+  reassignment"). It also links one glossary term as inline Markdown, for example
+  `[reassignment](/reference/reassignment)`. The lesson player should render hints as inline
+  Markdown. The validator does not scan hints for links, so authors must check by hand that
+  every hint link points to a `/reference/<term>` slug that exists.
+- Hint 3 is the near-solution with `_` blanks, as in `printing`.
+
+### Teaching order and helpers
+
+- Lessons only use what earlier lessons taught. Before lesson 7, `Math.round` and string
+  methods appear as "ready-made functions you call by writing the name and brackets, like
+  `console.log`", with a pointer to lesson 7.
+- `hoist/card` is not used, because it renders an object and objects are not taught until
+  track 4. The visual payoff in the track 1 lessons is `hoist/pen` in lesson 7. It has a canvas
+  explain example, a canvas fix exercise checked with `drawsClosedShape`, and a canvas code
+  exercise checked with a `helperCalls` sequence. Every other exercise runs in console mode.
+- `var` is not mentioned anywhere in track 1.
+
+### Error-message lesson (`reading-errors`)
+
+- Explain examples must run without errors, so the lesson shows errors in three other ways:
+  - error messages quoted in the prose;
+  - explain examples that run without errors, with comments asking the learner to add a typo
+    and run again;
+  - exercises: a predict whose answer includes the `Name: message` line, two fix exercises,
+    and two code exercises whose starters stop with an error.
+- The messages quoted in the prose are the ones the Hoist runner really produces in Chromium:
+  `ReferenceError: <name> is not defined`, `TypeError: <x> is not a function`,
+  `TypeError: Assignment to constant variable.`, and the syntax-error wordings of the runner's
+  own parser, `SyntaxError: Unexpected token` and `SyntaxError: Unterminated string constant`.
+  The lesson says that other browsers word syntax errors differently. For example, Chrome's own
+  console reports a missing comma as `missing ) after argument list`.
+
+### Blanks `accept`
+
+- The validator checks each `accept` spelling with every other blank filled with its answer.
+  So an alternative that only works when another blank also changes cannot be listed (for
+  example, swapping `trim` and `toUpperCase` in a chain). The player still accepts it, because
+  blanks are graded by running the checks on the filled-in code.
+
+### Checker wording issues noticed (not changed, because `lib/` was out of scope)
+
+- The "Found" hint for output says "(the words match but the punctuation differs)" even when
+  the only difference is line breaks. Example: three expected lines `Ready`, `Set`, `Go!` against
+  the single line `Ready Set Go!`. Wording such as "the words match but they are on one line"
+  would be clearer.
+- The `explainError` pattern "not-a-function" offers `log`, `warn`, `error` and `table` as
+  suggestions for any call. So `const word = "hi"; word();` gets "A typo: did you mean `warn`?",
+  which is wrong for a string called like a function. For `name.toUppercase()` it suggests
+  nothing, because string method names are not among the candidates. Lesson 8 would be better
+  served by these changes:
+  - offer common string methods as candidates for method calls;
+  - offer the console method names only when the object is `console`.
+
+## Milestone 4: Lesson player and workspace
+
+### Layout and primitives
+
+- **One pane tree for both layouts** (`components/workspace/PaneLayout.tsx`). The lesson (Read /
+  Try) and the workspace (Instructions / Code / Result) render the same pane elements at every
+  width; CSS (`max-[899px]` / `min-[900px]`) decides what shows, so the page is right before
+  hydration and the editor never remounts (it keeps its undo history) when the window crosses
+  900 px. JavaScript only swaps ARIA: regions with resizable separators when wide, a WAI-ARIA
+  tablist (roving tabindex, arrows, Home/End) with tab panels when narrow. Radix Tabs is used
+  where tabs are always tabs (the workspace's Preview / Console / Tests); it is not used for the
+  adaptive panes because its panels are always `tabpanel`s.
+- **Separators** are `role="separator"` with `aria-valuenow` (percent from the left), arrows (2 %,
+  Shift 10 %), Home/End and pointer drag; every pane keeps at least 18 % (workspace). Sizes live
+  in `localStorage["hoist-pane-sizes:workspace"]`, read through `useSyncExternalStore` (no
+  hydration mismatch); malformed values fall back to the defaults.
+- **Dialogs** are Radix (`components/ui/Dialog.tsx`, `ConfirmDialog`). Because they are
+  controlled without a Radix trigger, the component remembers the element focused when it opened
+  and returns focus there on close (the step drawer instead focuses the new step's heading).
+- Primitives added: `Dialog`/`ConfirmDialog` (centre or side sheet), `Tabs`, `Tooltip`, `Notice`
+  (quiet polite status that clears itself), `VisuallyHidden`, `Kbd`.
+
+### Editor (`lib/editor/`)
+
+- **Uncontrolled, one `EditorState` per file**, swapped with `view.setState` on file change, so
+  undo history is per file. `files` is read when a file is first opened; programmatic
+  replacements (reset, solution, format, the test hook) go through the handle's `setDoc`, are
+  undoable and carry the `bypassReadOnly` annotation.
+- Extensions: language by extension (JS / HTML / CSS), the token theme, line numbers, active
+  line, bracket matching, history, `indentOnInput`, Tab indents (`indentWithTab`), Mod-/ comment,
+  Mod-Enter run and Mod-Shift-Enter check at highest precedence. **Autocompletion and
+  auto-closing brackets are off**: both change what a beginner's keystrokes produce.
+- **Escape then Tab** uses CodeMirror's built-in tab-focus mode; a visible note under every
+  editor says so and is the content's `aria-describedby`.
+- **Syntax theme**: one CodeMirror theme from CSS variables (`--hoist-syntax-*` and the surface
+  tokens), so it follows both themes without reconfiguring. The tag-to-role map
+  (`syntax-tags.ts`) is shared with the static highlighter (`lib/mdx/highlight.tsx`, Lezer
+  parsers + `highlightCode`) used for prose code blocks and read-only code views.
+- **Read-only regions** are whole-line ranges held as document spans in a `StateField`, mapped
+  through edits; a `changeFilter` rejects any transaction touching a span (including deleting the
+  span's final newline and typing at its first column) and allows Enter at the end of its last
+  line, so learners can always write "below this line". Programmatic full-file replacements keep
+  the same line numbers. Lines are tinted and the last carries a "scaffold — read only" label.
+- **Error line**: a line decoration plus a gutter marker (`!`, titled with the message), cleared
+  by the next edit; the first error with a line in a learner file is highlighted after each run.
+- Vim (`@replit/codemirror-vim`) is imported only when the setting asks for it. Font size, tab
+  width, Vim, read-only flag and labels live in compartments and apply live.
+- **Test hook**: development builds expose `window.__hoistEditor = { setDoc, getDoc, activeFile }`
+  for the editor that asked for it (`testHook`); production builds never install it.
+- CodeMirror is loaded with `next/dynamic` (`ssr: false`) behind a skeleton shaped like the
+  editor; prose renders on the server and is visible at once.
+- Format uses `prettier/standalone` loaded on demand (babel + estree for JS; html with babel and
+  postcss; postcss for CSS). It refuses (with a message) when the result would change locked
+  scaffold lines.
+
+### Settings (`lib/settings/`)
+
+- Zod schema with per-field `.catch` defaults, so one bad value never resets the rest:
+  `theme` system/light/dark, `editorFontSize` 12-20 (14), `tabWidth` 2|4 (2), `keymap`
+  default|vim, `reducedMotion` system/on/off, `dailyGoalMinutes` 10|20|40 (20). Stored as JSON in
+  `localStorage["hoist-settings"]`; `theme` mirrors the milestone 1 key `hoist-theme`, which the
+  no-flash head script still reads. `useSettings()` is a `useSyncExternalStore` hook (defaults on
+  the server).
+- Reduced motion = the setting, or `prefers-reduced-motion` under "system"
+  (`useReducedMotion`). Previews then run with `animate: false`; `<html data-reduced-motion="on">`
+  plus a rule in `app/globals.css` switches transitions off even when the OS does not ask.
+
+### Guest progress (`lib/progress/`)
+
+- IndexedDB through idb-keyval, database `hoist-guest`, store `progress`, keys
+  `meta:user-id`, `completion:<type>:<id>`, `code:<scope>:<scopeId>`, `activity:<day>`,
+  `reveal:<type>:<id>`, `storage:<storageKey>`. Falls back to memory when IndexedDB is missing.
+- Item ids: task `<project>/<task>`, exercise `<track>/<lesson>/<exercise>`, explain section
+  `<track>/<lesson>#<index>` (type `section`, 0 XP), quiz answer `<track>/<lesson>/<question>`,
+  lesson `<track>/<lesson>`, project `<slug>`.
+- `markComplete` is idempotent: a repeat awards nothing; a higher XP replaces a lower one and only
+  the difference is added to the day (the merge rule "highest XP per item"). A recorded reveal
+  marks the completion `solutionRevealed`. `saveCode` gives a new `fileUpdatedAt` only to files
+  whose text changed. `exportSnapshot()` returns every row for the milestone 6 merge.
+- **Reveals before completion** (`reveal:` rows): the SPEC 7 table only has
+  `completions.solution_revealed`, but a learner may reveal long before passing. Milestone 6
+  should fold these into `solution_revealed` when merging.
+- XP (`lib/progress/xp.ts`): task 10, lesson exercise 10 (exercises are a lesson's tasks), lesson
+  50, project 200, challenge 20/40/80, quiz answer 5, review card 2; a revealed solution halves a
+  task's or exercise's XP (rounded down).
+- Quiz answers are recorded when answered (0 XP when wrong) so a lesson knows the quiz is done.
+- A **wrong prediction** completes the predict section with 0 XP and `solutionRevealed` (the
+  learner has now seen the real output); otherwise the section could never be passed honestly.
+- Active minutes: while a lesson or the workspace is visible, each minute with keyboard or
+  pointer input adds one minute to the local day (`useActivityMinutes`).
+
+### Share links (`lib/share/`)
+
+- Format `v1.<base64url(deflate-raw(utf8(JSON)))>`, JSON `{ mode, files, helpers? }` (empty
+  `helpers` omitted), used as the fragment of `/playground#v1.…` so nothing reaches a server.
+  Decoding validates with Zod, caps the fragment at 1,000,000 characters and throws
+  `ShareDecodeError` with a plain reason.
+- `encodeShare` / `decodeShare` are **async** (the brief sketched them synchronous):
+  CompressionStream is a stream API. Without it, a pure-JS fallback writes stored (uncompressed)
+  DEFLATE blocks and decodes any raw DEFLATE (`lib/share/inflate.ts`, puff-style), so every link
+  opens everywhere. Tests cross-check both directions against Node's zlib.
+
+### MDX (`lib/mdx/`)
+
+- `createMdxRenderer({ glossary, autoLink })` compiles content MDX with `next-mdx-remote/rsc`
+  `compileMDX` in server components; a compile error renders a short notice instead of breaking
+  the page. Components for authors: `<Term slug>`, `<Callout kind title>`, `<Kbd>`; code fences
+  are highlighted with the syntax tokens (no language = plain).
+- **Glossary terms**: a Markdown link to `/reference/<slug>` of a known term becomes a term link
+  with a Radix tooltip (definition on hover and focus) to `/reference/<slug>`; a remark plugin
+  also wraps the **first mention per page** of each term in the lesson's `glossary` list. Only
+  the definitions a page needs are compiled (the lesson's terms plus linked ones).
+- **Hints, task text, option text and check messages** are inline Markdown rendered on the client
+  (`renderInline`: code, bold, emphasis, links; nothing else becomes markup). Hints are not MDX:
+  near-solution snippets such as `import { ____ } from "hoist/pen";` are not valid MDX (braces are
+  expressions). A hint that spans lines, ends with `;` or is a single call renders as code; a
+  hint with a Markdown link is always prose.
+
+### Lesson player
+
+- One section at a time, sections unlock in order; completed ones stay reachable from the
+  section list. Opening a lesson resumes at the first unfinished part. Explain sections complete
+  on Continue; exercise sections when passed (predict: when answered). The progress bar counts
+  sections plus the quiz.
+- Checks use `runExercise` on hidden sandboxes (one per mode, every check a fresh run, SPEC 5.7);
+  Check also runs the visible preview so the learner sees output and errors for the same code.
+  Canvas and dom exercises show the live preview (debounced) with its description.
+- Code (code, fix) and the filled-in blanks program autosave per exercise (scope `exercise`);
+  blank values are recovered from the saved program by matching the starter's template.
+- Ordering: a single "Your program" list plus a "Set aside" list for distractors; indentation is
+  set per line when `checkIndent` (Tab / Shift+Tab while a line is picked up, Alt+Left/Right, or
+  buttons). The initial order is a seeded shuffle that is never an accepted arrangement.
+- Choice exercises may be retried (each wrong pick shows its explanation); quiz questions are
+  answered once, one at a time.
+- Recap links: next lesson in track order; the matching project is the first project (tracks in
+  order, projects in track order) whose prerequisites include the lesson, linked at
+  `/projects/<slug>` (the overview page, milestone 5c).
+- **Prominent hints after three failed attempts**: the hint button gets an accent ring and a
+  polite "Stuck? Hints are free" line. Focus is not moved automatically (WCAG 3.2.2: no change of
+  context the learner did not ask for).
+
+### Workspace
+
+- Step unlocking: a step is reachable when every practice step before it passes; Next (and
+  Alt+Right) needs the current step's tasks to pass. Check runs the current (first unpassed) task
+  with `runTask` on a hidden sandbox with `animate: false`, and also re-runs the preview.
+- Passing the last task of a step moves focus to Next step and announces it. Finish (last step)
+  needs every task passed, awards 200 XP and opens the finish screen (the learner's result,
+  re-run large; XP for the project; concepts; three extensions; share link; back to the track).
+- Reveal solution records a reveal for every unpassed task of the step (each then earns 5 XP),
+  then opens Compare. Compare is the active file against the step's `filesAfter`, side by side
+  with `@codemirror/merge`, and offers "Use the solution code" (undoable).
+- Reset step restores the previous step's `filesAfter` (or `initialFiles`) after a confirmation,
+  as an undoable edit. Saved code carries the current `stepId`; reopening restores both.
+- Live preview: dom and canvas run 400 ms after the last change (`createDebouncedRunner`) and
+  once when the saved code loads; Run / Ctrl+Enter run at once; Replay replays the pen. Projects
+  persist the localStorage shim per `project:<slug>` through `RunHandlers.onStorage`.
+- Shortcuts are handled on `window` unless the editor already handled the key; Alt+Left/Right is
+  ignored in text inputs and, on macOS, inside the editor (Option+Arrow moves by word there).
+
+### Deviations from the brief
+
+- `app/dev/exercises` (outside the owned folders): a dev-only harness (404 in production unless
+  `HOIST_DEV_HARNESS=1`) that plays a fixture lesson with order and choice exercises, because no
+  real lesson uses them yet. Component tests cover them too.
+- `tests/e2e/routes.spec.ts` now visits `/lessons/first-steps/printing` and
+  `/projects/constellation-map/build`: the old sample slugs are 404s now that the pages are real.
+- `app/globals.css` gained the reduced-motion rule and the `hoist-pass` animation (180 ms).
+- `lib/settings/use-settings.ts` and `lib/progress/{store,activity}.ts` sit next to the owned files.
+- The `?` shortcut list is bound in the workspace only; the lesson player has no steps to move
+  between, and its editor shortcuts work as in the workspace.

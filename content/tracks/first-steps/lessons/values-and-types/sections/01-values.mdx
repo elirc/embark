@@ -1,0 +1,25 @@
+Every piece of data in a program is a **[value](/reference/value)**. `42` is a value. `"Ada"` is a value. So is the result of `4 + 5`, which is the value `9`.
+
+Every value has a **[type](/reference/type)**: the kind of value it is. The type decides what you can do with the value. You can multiply two numbers, but you cannot multiply two names. In this lesson you meet the five types that beginners use most.
+
+A **[number](/reference/number)** is an amount. Whole numbers and decimals are the same type in JavaScript, and they can be negative:
+
+```js
+console.log(42);
+console.log(3.75);
+console.log(-8);
+```
+
+Numbers are typed without quotes. Do not use commas inside them: write `1500`, not `1,500`, because a comma separates arguments.
+
+A **[string](/reference/string)** is text: any characters between quotes. It can be one letter, a whole sentence, or even empty:
+
+```js
+console.log("Lantern");
+console.log("7 moons and 2 suns");
+console.log("");
+```
+
+The last line prints an empty line, because `""` is a string with no characters in it.
+
+Quotes are what turn something into a string. `42` is a number, but `"42"` is a string that happens to contain the characters 4 and 2. They print the same way, which is why the difference is easy to miss. It still matters, as you will see later in this lesson.

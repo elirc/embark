@@ -1,0 +1,22 @@
+Programs often change a number by a fixed amount: add points, take away a life, double a price. You already know one way: `score = score + 10;`. JavaScript has a shorter way to write the same thing, called **[compound assignment](/reference/compound-assignment)**:
+
+```js
+let score = 100;
+score += 10; // same as score = score + 10
+score -= 5;  // same as score = score - 5
+score *= 2;  // same as score = score * 2
+score /= 3;  // same as score = score / 3
+console.log(score);
+```
+
+Like any reassignment, these only work on variables declared with `let`.
+
+Decimals hold a small surprise. Computers store most decimals in binary, which cannot hold them exactly, so `0.1 + 0.2` prints `0.30000000000000004`. That is not a bug in your code. When you need a tidy result, round it.
+
+JavaScript has ready-made functions for rounding, kept in a built-in group called **[Math](/reference/math)**. You use them by writing the name and putting the number in brackets, just like `console.log`. Lesson 7 explains exactly how this works:
+
+- `Math.round(2.6)` gives `3`: rounds to the nearest whole number.
+- `Math.floor(2.6)` gives `2`: rounds down.
+- `Math.ceil(2.1)` gives `3`: rounds up.
+
+Finally, watch for two special number values. Dividing by zero gives `Infinity`. Doing maths that has no numeric answer, such as `"apple" * 2`, gives **[`NaN`](/reference/nan)**, short for "not a number". When `NaN` appears in your output, a value that should be a number is usually something else, often text or `undefined`.

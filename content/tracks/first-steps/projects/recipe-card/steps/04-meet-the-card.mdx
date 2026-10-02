@@ -1,0 +1,26 @@
+Hoist has a helper library called `hoist/card` that draws a card on the preview. You import its `render` function the same way you imported the pen in your first project:
+
+```js
+import { render } from "hoist/card";
+```
+
+`render` takes one argument: a list of **fields** between curly brackets. Each field is a name, a colon and a value. The `title` field becomes the heading, and every other field becomes a row, with its name turned into a label. You will not need to write this part yourself; your starting file already has it at the bottom.
+
+Your starting file has three parts:
+
+1. **The rough notes** at the top, locked so they cannot change.
+2. **Your tidy versions** in the middle. Each one starts as a plain copy of a rough note, such as `const title = rawTitle;`. This is where you work.
+3. **The card** at the bottom: a `render` call that shows your tidy versions, and a `console.log` that prints the title between quotes.
+
+### Your first method
+
+A string has built-in functions that belong to it, called **methods**. You call a method by writing the string (or a variable that holds it), a dot, the method's name and round brackets:
+
+```js
+const name = "   Morning oats   ";
+const neat = name.trim();
+```
+
+`trim()` gives back a copy of the string with the spaces removed from both ends. Spaces in the middle stay. The original string does not change: `name` still has its spaces, and the tidy copy is in `neat`.
+
+Run the example. The card heading looks the same either way, because a web page hides extra spaces. The console shows the truth: the quotes reveal every space.

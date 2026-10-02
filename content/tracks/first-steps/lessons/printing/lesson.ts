@@ -14,6 +14,7 @@ export default defineLesson({
     "console-log",
     "function",
     "argument",
+    "string",
     "string-literal",
     "statement",
     "comment",

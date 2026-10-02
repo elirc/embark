@@ -1,0 +1,5 @@
+The ingredients row starts with the label `INGREDIENTS: `, which the card does not need: the row already has its own label. And the ingredients are joined by semicolons with no spaces.
+
+First, cut the label off. Use `indexOf` to find the colon in `rawIngredients`, and slice from two characters after it, so the colon and the space after it go too. Keep the position in its own variable, such as `listStart`, and the sliced text in a new variable called `list`. Then change the `ingredients` line to `const ingredients = list;` so the card shows it.
+
+Then change the semicolons. Each `;` should become a comma followed by a space, so the list reads like a normal sentence. Call the method on `list` and keep the result in `ingredients`.

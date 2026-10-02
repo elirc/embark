@@ -1,0 +1,20 @@
+A string is a row of characters. JavaScript can tell you about that row and make new strings from it.
+
+Every string has a **[length](/reference/length)**: the number of characters in it, spaces included. Read it by writing `.length` after the string, or after a variable that holds one. `length` is a **[property](/reference/property)**: a named value that belongs to another value, read with a dot.
+
+Each character has a position, called its **[index](/reference/index)**. Counting starts at 0, not 1. So in `const word = "Lantern";`, `word[0]` is `"L"`, `word[1]` is `"a"`, and the last character is at index `word.length - 1`.
+
+Strings also come with **[methods](/reference/method)**: functions that belong to a value, called with a dot, the name and round brackets. You have used one already, since `log` is a method of `console`. Useful string methods:
+
+| Method | Gives back | Example result |
+| --- | --- | --- |
+| `toUpperCase()` | the text in capitals | `"Hoist".toUpperCase()` is `"HOIST"` |
+| `toLowerCase()` | the text in small letters | `"Hoist".toLowerCase()` is `"hoist"` |
+| `trim()` | the text without spaces at either end | `"  hi  ".trim()` is `"hi"` |
+| `includes(part)` | `true` if `part` appears in it | `"Lantern".includes("tern")` is `true` |
+| `indexOf(part)` | the index where `part` starts, or `-1` | `"Lantern".indexOf("t")` is `3` |
+| `slice(start, end)` | the characters from `start` up to, not including, `end` | `"Lantern".slice(0, 4)` is `"Lant"` |
+
+None of these change the original string. A string can never be changed once it exists. A method gives you a *new* string, which you can print or store in a variable.
+
+Because each method gives back a new string, you can chain them, one after another: `"  hoist ".trim().toUpperCase()` gives `"HOIST"`. The chain runs from left to right.

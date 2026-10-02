@@ -1,0 +1,34 @@
+// Recipe card: Red lentil soup
+// Turn the rough notes below into a tidy card.
+import { render } from "hoist/card";
+
+// The rough notes, exactly as they were typed. These lines are locked.
+const rawTitle = "   red LENTIL soup   ";
+const rawBowls = 3;
+const rawMinutes = 75;
+const rawPotGrams = 1450;
+const rawCost = 7;
+const rawIngredients = "INGREDIENTS: red lentils;onion;carrots;garlic;cumin;vegetable stock";
+const rawTip = "ADD A SQUEEZE OF LEMON JUST BEFORE SERVING.";
+
+// Your tidy versions. Each one starts as a copy of a rough note.
+const title = rawTitle;
+const serves = rawBowls;
+const time = rawMinutes;
+const portion = rawPotGrams;
+const costPerBowl = rawCost;
+const ingredients = rawIngredients;
+const tip = rawTip;
+
+// Show the card, then print the title between quotes so you can see every space.
+// You do not need to change these lines.
+render({
+  title: title,
+  serves: serves,
+  time: time,
+  portion: portion,
+  costPerBowl: costPerBowl,
+  ingredients: ingredients,
+  tip: tip,
+});
+console.log(`Title: "${title}"`);
