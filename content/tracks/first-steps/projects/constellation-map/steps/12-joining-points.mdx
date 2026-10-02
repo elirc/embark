@@ -1,0 +1,16 @@
+With the pen down, `goto` draws a straight line from where the pen is to the point you give it. A chain of `goto` calls draws a chain of lines, each one starting where the last one ended.
+
+To draw a closed outline, visit every corner in order and then go back to the first one:
+
+```js
+penUp();
+goto(-60, -40);
+penDown();
+goto(60, -40);
+goto(0, 60);
+goto(-60, -40);
+```
+
+That draws a triangle. The last call returns to the starting corner, which closes the shape.
+
+Notice that the pen is not lifted between corners here. This time you *want* every move to draw.

@@ -333,8 +333,20 @@ export const DomCheckSchema = z.object({
   message,
 });
 
-/** Declaration kinds for structure checks. `any` accepts every kind. */
-export const DeclarationKindSchema = z.enum(["const", "let", "var", "function", "class", "any"]);
+/**
+ * Declaration kinds for structure checks. `any` accepts every kind.
+ * `function` matches `function name() {}` and `const name = function () {}`; `arrow` matches
+ * `const name = () => …`; `class` matches class declarations and `const Name = class {}`.
+ */
+export const DeclarationKindSchema = z.enum([
+  "const",
+  "let",
+  "var",
+  "function",
+  "arrow",
+  "class",
+  "any",
+]);
 export const LoopKindSchema = z.enum(["for", "for-of", "for-in", "while", "do-while", "any"]);
 
 /**
@@ -392,12 +404,27 @@ export const NoHardcodeCheckSchema = z.object({
  * and fail against every entry in `broken`. Each Files set is overlaid on the learner's files
  * (same path replaces), so the learner's test file runs against that implementation.
  */
-export const TestsCheckSchema = z.object({
-  type: z.literal("tests"),
-  implementation: FilesSchema,
-  broken: z.array(FilesSchema).min(1),
-  message,
-});
+export const TestsCheckSchema = z
+  .object({
+    type: z.literal("tests"),
+    implementation: FilesSchema,
+    broken: z.array(FilesSchema).min(1),
+    /**
+     * One short description per `broken` entry, completing "Your tests all passed against …"
+     * (e.g. "a cart that never applies discounts"). Shown when that version slips through.
+     */
+    brokenLabels: z.array(z.string().min(1)).optional(),
+    message,
+  })
+  .superRefine((check, ctx) => {
+    if (check.brokenLabels && check.brokenLabels.length !== check.broken.length) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["brokenLabels"],
+        message: "brokenLabels needs one label per entry in broken",
+      });
+    }
+  });
 
 /**
  * `custom`: a named checker in `lib/checker/custom/<name>.ts` (registered in its index).
@@ -910,6 +937,12 @@ export const TrackSchema = z.object({
   lessons: z.array(SlugSchema),
   /** Ordered project slugs. */
   projects: z.array(SlugSchema),
+  /**
+   * Work in progress: the track-level counts (lessons, projects, challenges, cheat sheet) are
+   * reported as warnings instead of errors. Every item in the track is still held to its own
+   * standards. `--strict-totals` rejects draft tracks. Remove the flag when the track is done.
+   */
+  draft: z.boolean().optional(),
 });
 export type Track = z.output<typeof TrackSchema>;
 export type TrackInput = z.input<typeof TrackSchema>;

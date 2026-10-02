@@ -1,0 +1,18 @@
+The pen is a set of drawing functions that Hoist provides in a helper library called `hoist/pen`. A **library** is a collection of ready-made functions that you can use in your own code.
+
+Before you can call a library's functions, you bring them into your file with an **import**:
+
+```js
+import { move, turn } from "hoist/pen";
+```
+
+Read it as: "from the library `hoist/pen`, bring in the functions `move` and `turn`". The names go between curly brackets, separated by commas, and the library name goes in quotes. Import lines sit at the top of the file.
+
+Now you can call them:
+
+- `move(60)` draws a straight line 60 steps forward, in the direction the pen is facing.
+- `turn(90)` turns the pen 90 degrees to the right, without drawing anything.
+
+The pen starts in the middle of the canvas, facing up. Run the example: it draws a line, turns, and draws another line.
+
+If you call `move` without importing it first, JavaScript does not know the name and stops with an error that says `move is not defined`.

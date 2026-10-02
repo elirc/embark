@@ -1,0 +1,18 @@
+Two more pen functions change how lines and circles look:
+
+- `color("teal")` sets the colour for everything drawn **after** it. The argument is a colour name in quotes, such as `"crimson"`, `"goldenrod"` or `"steelblue"`.
+- `width(4)` sets how thick lines are, in steps. The pen starts at `1`.
+
+Both work like switches: they change the pen's settings, and the settings stay until you change them again. So the order of your calls decides what gets which colour:
+
+```js
+color("crimson");
+width(4);
+move(80);
+turn(90);
+color("teal");
+width(1);
+move(80);
+```
+
+The first line is thick and red; the second is thin and teal. Run the example, then move the `color("teal")` line to the top and see what changes.

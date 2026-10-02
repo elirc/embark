@@ -5,7 +5,13 @@ challenge or glossary term never needs a change to application code. The schemas
 `lib/content/schemas.ts` are the source of truth for every field; this guide shows how to use them.
 
 Run `npm run validate:content` after every change. It checks schemas, references, internal links
-and the SPEC section 6 standards, and tells you the file and field of every problem.
+and the SPEC section 6 standards, then runs every solution, wrong answer and example in the real
+sandbox in headless Chromium, and tells you the file, field and failing check of every problem.
+`--no-exec` skips the run (no browser needed); see "What the validator runs" below.
+
+The first real curriculum lives in `content/tracks/first-steps/` (the `printing` lesson, the
+`constellation-map` project, the `greet-name` challenge) with its glossary terms and cheat sheet.
+Copy their patterns when you write new content.
 
 ## Layout
 
@@ -75,6 +81,11 @@ export default defineTrack({
   projects: ["star-trail"],
 });
 ```
+
+While a track is being written, add `draft: true`: the track-level counts (8 lessons, 2 projects,
+15 challenges, one cheat sheet) are then reported as warnings instead of errors. Every lesson and
+project in the track is still held to its own standards, and `--strict-totals` rejects draft
+tracks. Remove the flag when the track is complete.
 
 ## A lesson
 
@@ -161,6 +172,102 @@ optional `wrongExample`, `fixtures`, `seed`, `fakeClock` and `entry`.
 | `choice`  | `question` (`options` each with an `explanation`, `correct` ids, `multi`)     | exact match of selected ids               |
 | `blanks`  | `blanks` (`id`, `answer`, `accept`), `checks`; `starter` has `{{id}}` markers | the filled-in code passes the checks      |
 
+Every runnable exercise needs a `wrongExample` (predict: `wrongAnswer`; order: `wrongOrder`): a
+plausible mistake that must fail. A missing one is a standards error; the validator runs it and
+rejects the exercise if it passes. A fix exercise's buggy starter already counts as one.
+
+#### Fill the blanks
+
+`solution` must be exactly the starter with every `{{id}}` replaced by its `answer`. Each
+`accept` spelling is filled in and must pass the checks too.
+
+```ts
+{
+  id: "moons-of-mars",
+  type: "blanks",
+  prompt: "Fill in the blanks so the program prints `Moons of Mars: 2`.",
+  mode: "console",
+  starter: { "main.js": 'console.{{method}}("Moons of Mars:", {{moons}});\n' },
+  solution: { "main.js": 'console.log("Moons of Mars:", 2);\n' },
+  blanks: [
+    { id: "method", answer: "log" },
+    { id: "moons", answer: "2" },
+  ],
+  wrongExample: { "main.js": 'console.log("Moons of Mars:", "2");\n' },
+  checks: [
+    { type: "output", mode: "equals", expected: "Moons of Mars: 2",
+      message: "The console should show the label followed by the number of moons." },
+    { type: "custom", name: "logsTypes", args: [["string", "number"]],
+      message: "Pass the moons as a number, without quotes, after the label text." },
+  ],
+  hints: ["…", "…", "…"],
+}
+```
+
+#### Predict the output
+
+The learner's answer is compared with what `starter` really prints (each line trimmed, runs of
+spaces collapsed, blank lines ignored, capitals significant). An uncaught error adds a line
+`Name: message`. The validator checks that `answer` matches the real output and that
+`wrongAnswer` (and every other `options` entry in `"choose"` mode) does not.
+
+```ts
+{
+  id: "quotes-or-not",
+  type: "predict",
+  prompt: "Read the program and decide what it prints.",
+  mode: "console",
+  starter: { "main.js": 'console.log("10 + 5");\nconsole.log(10 + 5);\n' },
+  solution: { "main.js": 'console.log("10 + 5");\nconsole.log(10 + 5);\n' },
+  answer: "10 + 5\n15",
+  wrongAnswer: "15\n15",
+  // or: answerMode: "choose", options: ["10 + 5\n15", "15\n15", "10 + 5\n10 + 5"],
+  hints: ["…", "…", "…"],
+}
+```
+
+#### Code ordering
+
+`accepted` lists every arrangement that works, as indices into `lines`; lines no arrangement
+uses are distractors. With `checkIndent: true` the learner must also indent each line by its
+leading spaces. Optional `checks` run against the assembled program.
+
+```ts
+{
+  id: "order-the-check",
+  type: "order",
+  prompt: "Put the lines in an order that prints `big`.",
+  lines: ["const n = 5;", "if (n > 3) {", '  console.log("big");', "}", "console.log(m);"],
+  accepted: [[0, 1, 2, 3]],
+  checkIndent: true,
+  wrongOrder: [1, 0, 2, 3],
+  hints: ["…", "…", "…"],
+}
+```
+
+#### Multiple choice
+
+The selected ids must equal `correct` exactly. Every option's `explanation` is shown after
+answering, and the first wrong pick's explanation is the feedback, so make each one teach.
+
+```ts
+{
+  id: "which-prints",
+  type: "choice",
+  prompt: "Choose the line that prints in the console.",
+  question: {
+    id: "which-prints",
+    prompt: "Which line prints `Hi`?",
+    options: [
+      { id: "a", text: '`console.log("Hi");`', explanation: "Right: console.log writes a line." },
+      { id: "b", text: '`print("Hi");`', explanation: "JavaScript has no built-in print function." },
+    ],
+    correct: ["a"],
+  },
+  hints: ["…", "…", "…"],
+}
+```
+
 ### Checks
 
 Every check has a `message` shown when it fails. Say what was expected and what was found,
@@ -176,8 +283,79 @@ about structure.
 | `dom`         | `selector`, `exists`, `count`, `text` + `textMatch`, `attribute`, `class`, `style`, `events`                                                                               |
 | `structure`   | `rule` (`contains`, `lacks`), `construct` (`{ is: "loop", kind: "for" }`, `{ is: "declaration", name, kind }`, `methodCall`, `recursiveCall`, `keyword`), `file`, `within` |
 | `noHardcode`  | `name`, `mustDeriveFrom`                                                                                                                                                   |
-| `tests`       | `implementation` (Files), `broken` (Files[])                                                                                                                               |
+| `tests`       | `implementation` (Files), `broken` (Files[]), `brokenLabels` (one per broken entry)                                                                                        |
 | `custom`      | `name` (registered in `lib/checker/custom/index.ts`), `args`                                                                                                               |
+
+Details worth knowing:
+
+- Declaration kinds are `const`, `let`, `var`, `function` (also `const f = function () {}`),
+  `arrow` (`const f = () => …`), `class` and `any`. Keywords cover operators and syntax such as
+  `===`, `??`, `?.`, `...`, `=>`, `async`, `await`, `return`, `else`, `new`, `this`.
+- `helperCalls` predicates: `drawsClosedShape [minLines]`, `usesAtLeastNColors [n]`,
+  `circlesAt [[[x, y], ...], radius?]`, `linesConnect [[[x, y], ...]]` (repeat the first point to
+  require a closed outline), `travelsWithPenUp [x, y]`, and for `hoist/grid`
+  `gridHasPattern [["#.#", ".#."], { "#": "navy" }?]`. Sequence `args` are compared exactly (with
+  a tiny tolerance for decimals); leave `args` out to match any arguments.
+- Custom checks: `logsTypes [["number", "string"]]` (the console received values of each type,
+  as values, so `console.log("2")` is not a number).
+- `noHardcode` changes the plain values of `mustDeriveFrom` (`const price = 4;`) and re-runs;
+  `name` must change with them. Keep those sources as typed-in numbers or strings.
+- `tests` needs `brokenLabels` to say which bug slipped through: "Your tests all passed against
+  a cart that never applies discounts." Write each label to complete that sentence.
+
+## Writing checks that give good feedback
+
+A learner who fails a check sees one sentence you wrote, then a "Found:" clause the checker
+writes from their own run, for example:
+
+```
+The console should show the launch message exactly as written. Found: "ready for launch" (the letters match but some capitals differ).
+Every star in the table needs a circle of radius 6 at its position. Found: 2 circles at (0, 110) radius 6, (70, 40) radius 6.
+Work total out from price and count. Found: `total` stayed 12 even when `price` changed from 4 to 9 and `count` changed from 3 to 7.
+```
+
+So write the first sentence to say **what should be true**, in the learner's words, and let the
+checker say what is wrong:
+
+- **Describe the goal, not the check.** "The countdown should print 3, 2 and 1, then the lift-off
+  line, each on its own line." beats "Output does not match."
+- **Do not give the answer away** beyond what the prompt already says. "Call `width(2)` before the
+  first line" is fine when the task text says so; inventing new specifics in the message is not.
+- **One idea per check, ordered broad to specific.** The learner sees only the first failing
+  check. Put "draw five lines" before "the star should close", and "the stars should be gold"
+  and "the lines should be blue" in separate checks.
+- **Prefer behaviour over source text** (SPEC 5.7): `output`, `value`, `call`, `helperCalls` and
+  `dom` accept any correct solution. Use `structure` only when the task is about structure ("use
+  a for loop"), and `noHardcode` when a value must be computed.
+- **Use predicates for shapes.** "Draw a closed star" is `drawsClosedShape`, not a list of exact
+  calls, so a learner who starts the star elsewhere or adds a stray line still gets a precise
+  message. Use exact `sequence` checks when the task names the calls ("call `turn(144)`, then
+  `move(40)`"), with `order: "inOrder"` (the default) so unrelated calls in between are allowed.
+- **Make the wrong example realistic.** Use the mistake a beginner actually makes (lower-case
+  letters, a number in quotes, the lines in the wrong order), and read the message the
+  validator prints for it: if it would not help you, rewrite the check's message.
+- **Each project task must fail before the step's work is done.** The validator runs every task
+  against the step's starting files and rejects a task that already passes there.
+
+## What the validator runs
+
+`npm run validate:content` runs the execution pass in headless Chromium through the `/dev/check`
+page of the app, using the same sandbox learners use. It reuses the dev server that is already
+running for this folder (or `HOIST_VALIDATE_URL`), or starts one on port 3977 and stops it
+afterwards. It verifies, and names the file, item, task or test and failing check of anything
+that does not hold:
+
+- every exercise `solution` passes its checks and every `wrongExample` fails;
+- a fix exercise's buggy `starter` fails its checks;
+- blanks filled with each `answer` give `solution`, and every `accept` spelling passes;
+- a predict `answer` equals the real output, and `wrongAnswer` and other options do not;
+- every accepted order passes and `wrongOrder` does not;
+- each practice step's `filesAfter` passes that step's tasks, the starting files do not, and the
+  last step's files equal `solutionFiles`;
+- a challenge `solution` and `alternative.code` pass every visible and hidden test, and the
+  `starter` does not;
+- every runnable example (explain sections, concept steps, choice exercises, glossary terms) runs
+  without errors or timeouts.
 
 ## A project
 
@@ -333,6 +511,15 @@ export default defineCheatSheet({
   body: mdx("first-steps-sheet.mdx"),
 });
 ```
+
+## Helper libraries in canvas content
+
+Import helpers by name: `import { move, turn, penUp, penDown, goto, circle, color, width } from
+"hoist/pen";`. The pen starts in the middle of a 400 x 400 stage at `(0, 0)`, facing up, pen
+down, black and 2 px wide; `turn` turns clockwise; `x` grows to the right and `y` upward;
+`circle(r)` draws around the pen (only while it is down). The helper sources in `lib/helpers/`
+are the reference for every function and its error messages. Checks see each call as
+`{ helper, fn, args }` with the arguments the learner passed.
 
 ## Fixtures, randomness and time
 

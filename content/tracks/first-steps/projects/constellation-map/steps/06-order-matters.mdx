@@ -1,0 +1,18 @@
+Your code runs from top to bottom, one call at a time. That has two consequences for drawing.
+
+First, **the order of calls is the order of drawing**. `move(60)` then `turn(90)` is not the same as `turn(90)` then `move(60)`: the second version turns first, so the line goes in a different direction.
+
+Second, **a shape is a pattern of repeated calls**. A triangle is three lines with a turn after each one. Each turn is 120 degrees, because turning 120 degrees three times brings the pen all the way round to where it started:
+
+```js
+move(60);
+turn(120);
+move(60);
+turn(120);
+move(60);
+turn(120);
+```
+
+Run the example and count the lines. Then change one of the turns to `90` and see how the shape no longer closes.
+
+Your star works the same way, with five lines and five turns of 144 degrees. Five turns of 144 add up to 720 degrees: two full turns. That is why the lines cross over each other and still come back to the start.

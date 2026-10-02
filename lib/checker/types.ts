@@ -75,11 +75,31 @@ export interface CheckContext {
    * (serialized for transport). Promises returned by the function are awaited.
    */
   callFn(name: string, args: unknown[]): Promise<CallFnResult>;
-  /** Replay scripted events in the same sandbox and return the state afterwards (dom checks). */
-  runDomEvents(events: DomEvent[]): Promise<RunResult>;
+  /**
+   * Replay scripted events in the same sandbox and return the state afterwards (dom checks).
+   * Each call starts from a clean copy of the run (the checker re-runs the files when earlier
+   * events or a re-run changed the sandbox). `options.styles` asks for computed styles
+   * (selector -> kebab-case properties); see DECISIONS.md, "Computed styles for dom checks".
+   */
+  runDomEvents(events: DomEvent[], options?: DomEventsOptions): Promise<DomRunResult>;
   /** Run a different set of files in a fresh sandbox with the same mode, helpers and fixtures. */
   run(files: Files, overrides?: Partial<Omit<RunRequest, "id" | "files">>): Promise<RunResult>;
 }
+
+/** Computed style values per selector: selector -> property -> value (first match only). */
+export type ComputedStyles = Record<string, Record<string, string>>;
+
+export interface DomEventsOptions {
+  /** Computed styles to report: selector -> kebab-case property names. */
+  styles?: Record<string, string[]>;
+}
+
+/**
+ * The state after replaying DOM events: the base run's result with the replay's console output
+ * and errors appended, `dom.html` replaced by the snapshot, and `styles` when the runner
+ * reports computed styles (optional protocol field, milestone 2).
+ */
+export type DomRunResult = RunResult & { styles?: ComputedStyles };
 
 /** A checker for one check type. `checkIndex` is pre-filled by the caller into the result. */
 export type Checker<C extends Check = Check> = (

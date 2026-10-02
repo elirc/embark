@@ -1,0 +1,56 @@
+## Printing
+
+| Code | Prints |
+| --- | --- |
+| `console.log("Hi");` | `Hi` |
+| `console.log("Score:", 10);` | `Score: 10` (arguments are separated by a space) |
+| `console.log(4 + 5);` | `9` (sums are worked out first) |
+| `console.log("4 + 5");` | `4 + 5` (a string prints as written) |
+
+See [console.log](/reference/console-log) and [string literal](/reference/string-literal).
+
+## Statements and comments
+
+```js
+// A comment: JavaScript skips everything after two slashes.
+console.log("First");   // statements run from top to bottom
+console.log("Second");  // one statement per line, ending with ;
+```
+
+See [statement](/reference/statement) and [comment](/reference/comment).
+
+## Calling functions
+
+```js
+functionName(argument1, argument2);
+```
+
+- Round brackets run (call) the [function](/reference/function).
+- [Arguments](/reference/argument) go inside the brackets, separated by commas.
+- Names are case-sensitive: `console.log`, never `Console.Log`.
+
+## Drawing with the pen
+
+```js
+import { move, turn, penUp, penDown, goto, circle, color, width } from "hoist/pen";
+
+move(40);          // draw forward 40 steps
+turn(90);          // turn right 90 degrees
+penUp();           // lift the pen: moving no longer draws
+goto(-100, 50);    // go straight to x = -100, y = 50
+penDown();         // lower the pen again
+circle(6);         // a circle of radius 6 around the pen
+color("steelblue"); // colour for what you draw next
+width(2);          // line thickness for what you draw next
+```
+
+`(0, 0)` is the middle of the canvas. `x` grows to the right and `y` grows upward.
+
+## Common errors
+
+| Message says | Usually means |
+| --- | --- |
+| `... is not defined` | a typo in a name, or a missing `import` |
+| `Invalid or unexpected token` | a string is missing its closing quote |
+| `missing ) after argument list` | a missing `)` or a missing comma between arguments |
+| `... is not a function` | a misspelled function name, such as `console.lg` |

@@ -16,4 +16,6 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      # validate:content runs every solution in headless Chromium (milestone 3).
+      - run: npx playwright install --with-deps chromium
       - run: npm run ci

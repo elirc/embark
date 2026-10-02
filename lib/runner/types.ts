@@ -264,6 +264,15 @@ export const RunRequestSchema = z.object({
    * (SPEC 6). Omit for an empty, throwaway store.
    */
   storageKey: z.string().optional(),
+  /**
+   * Milestone 2 (additive): initial contents of the `localStorage` shim. The host loads them
+   * for `storageKey` and saves `RunResult.storage` (and later `storage` messages) back.
+   */
+  storage: z.record(z.string(), z.string()).optional(),
+  /** Milestone 2 (additive): animate helper drawings (hoist/pen). Default true; checks pass false. */
+  animate: z.boolean().optional(),
+  /** Milestone 2 (additive): animation speed multiplier (1 = normal, 2 = twice as fast). */
+  animationSpeed: z.number().positive().max(100).optional(),
 });
 export type RunRequest = z.output<typeof RunRequestSchema>;
 export type RunRequestInput = z.input<typeof RunRequestSchema>;
@@ -290,6 +299,8 @@ export const RunResultSchema = z.object({
   durationMs: z.number().min(0),
   /** Console or helper-call output was cut at the limits. */
   truncated: z.boolean().optional(),
+  /** Milestone 2 (additive): contents of the `localStorage` shim when the run finished. */
+  storage: z.record(z.string(), z.string()).optional(),
 });
 export type RunResult = z.output<typeof RunResultSchema>;
 
@@ -306,14 +317,73 @@ export const EvalOperationSchema = z.discriminatedUnion("op", [
   /** Read the current value of a top-level binding or export. */
   z.object({ op: z.literal("read"), name: z.string().min(1) }),
   /** Replay scripted DOM events (dom mode), then reply with a domSnapshot. */
-  z.object({ op: z.literal("domEvents"), events: z.array(DomEventSchema) }),
+  z.object({
+    op: z.literal("domEvents"),
+    events: z.array(DomEventSchema),
+    /**
+     * Milestone 2 (additive): computed styles to report afterwards, selector -> kebab-case
+     * property names. The reply's `styles` carries `getComputedStyle` values for the first match
+     * of each selector (selectors that match nothing are omitted).
+     */
+    styles: z.record(z.string(), z.array(z.string())).optional(),
+  }),
 ]);
 export type EvalOperation = z.output<typeof EvalOperationSchema>;
 
 // Host -> sandbox ----------------------------------------------------------------
 
 export const PingMessageSchema = z.object({ v, type: z.literal("ping"), nonce: z.string() });
-export const RunMessageSchema = z.object({ v, type: z.literal("run"), request: RunRequestSchema });
+/**
+ * Milestone 2 (additive): the host-prepared program (see `lib/runner/program.ts`). The host
+ * parses, guards and links the files; the sandbox only creates blob URLs and imports them.
+ */
+const LineEditSchema = z.tuple([z.number(), z.number(), z.number(), z.number()]);
+export const PreparedProgramSchema = z.object({
+  modules: z.array(
+    z.object({
+      id: z.string(),
+      file: z.string(),
+      code: z.string(),
+      links: z.array(
+        z.object({
+          start: z.number().int(),
+          end: z.number().int(),
+          edit: z.number().int(),
+          kind: z.enum(["module", "helper"]),
+          target: z.string(),
+        }),
+      ),
+      edits: z.array(LineEditSchema),
+    }),
+  ),
+  entries: z.array(z.string()),
+  errors: z.array(
+    z.object({
+      kind: z.enum(["syntax", "runtime"]),
+      name: z.string(),
+      message: z.string(),
+      file: z.string().optional(),
+      line: z.number().int().optional(),
+      column: z.number().int().optional(),
+    }),
+  ),
+  warnings: z.array(
+    z.object({
+      message: z.string(),
+      file: z.string().optional(),
+      line: z.number().int().optional(),
+    }),
+  ),
+});
+export const RunMessageSchema = z.object({
+  v,
+  type: z.literal("run"),
+  request: RunRequestSchema,
+  /** Milestone 2 (additive). Sent by `createSandbox`; a sandbox given none links nothing. */
+  program: PreparedProgramSchema.optional(),
+});
+/** Milestone 2 (additive): replay the canvas helpers' drawing animation from the start. */
+export const ReplayMessageSchema = z.object({ v, type: z.literal("replay"), runId: z.string() });
 export const EvalRequestMessageSchema = z.object({
   v,
   type: z.literal("evalRequest"),
@@ -327,6 +397,7 @@ export const HostMessageSchema = z.discriminatedUnion("type", [
   PingMessageSchema,
   RunMessageSchema,
   EvalRequestMessageSchema,
+  ReplayMessageSchema,
 ]);
 export type HostMessage = z.output<typeof HostMessageSchema>;
 
@@ -366,6 +437,8 @@ export const DomSnapshotMessageSchema = z.object({
   /** Console output and errors produced while replaying events. */
   console: z.array(ConsoleEntrySchema).default([]),
   errors: z.array(RuntimeErrorSchema).default([]),
+  /** Milestone 2 (additive): computed styles requested by `domEvents.styles`. */
+  styles: z.record(z.string(), z.record(z.string(), z.string())).optional(),
 });
 export const CallOutcomeSchema = z.discriminatedUnion("ok", [
   z.object({ ok: z.literal(true), value: SerializedValueSchema }),
@@ -392,6 +465,16 @@ export const EvalResultMessageSchema = z.object({
   found: z.boolean(),
   value: SerializedValueSchema.optional(),
 });
+/**
+ * Milestone 2 (additive): the `localStorage` shim changed after `done` (for example a click in
+ * the live preview saved a to-do). Carries the full contents so the host can persist them.
+ */
+export const StorageMessageSchema = z.object({
+  v,
+  type: z.literal("storage"),
+  runId: z.string(),
+  storage: z.record(z.string(), z.string()),
+});
 export const DoneMessageSchema = z.object({
   v,
   type: z.literal("done"),
@@ -409,6 +492,7 @@ export const SandboxToHostMessageSchema = z.discriminatedUnion("type", [
   CallResultMessageSchema,
   EvalResultMessageSchema,
   DoneMessageSchema,
+  StorageMessageSchema,
 ]);
 export type SandboxToHostMessage = z.output<typeof SandboxToHostMessageSchema>;
 

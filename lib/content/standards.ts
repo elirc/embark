@@ -98,6 +98,22 @@ function checkLesson(lesson: Lesson, report: (at: string | undefined, msg: strin
   if (lesson.quiz.length !== s.quiz) {
     report("quiz", `has ${lesson.quiz.length} quiz questions; lessons have exactly ${s.quiz}`);
   }
+  // SPEC 6: every exercise ships with at least one plausible wrong answer that fails. A fix
+  // exercise's buggy starter and a choice question's wrong options already are one.
+  lesson.sections.forEach((section, i) => {
+    if (section.kind !== "exercise") return;
+    const ex = section.exercise;
+    const missing =
+      ((ex.type === "code" || ex.type === "blanks") && !ex.wrongExample && "wrongExample") ||
+      (ex.type === "predict" && ex.wrongAnswer === undefined && "wrongAnswer") ||
+      (ex.type === "order" && !ex.wrongOrder && "wrongOrder");
+    if (missing) {
+      report(
+        `sections.${i}.exercise`,
+        `exercise "${ex.id}" needs a ${missing}: a plausible mistake that must fail`,
+      );
+    }
+  });
 }
 
 function checkProject(project: Project, report: (at: string | undefined, msg: string) => void) {
@@ -150,7 +166,17 @@ export function checkStandards(
   }
 
   for (const track of content.tracks) {
-    const report = reporter(sources.get(sourceKey("track", track.slug)) ?? track.slug);
+    const file = sources.get(sourceKey("track", track.slug)) ?? track.slug;
+    const strict = reporter(file);
+    // Draft tracks report their track-level counts as warnings (see TrackSchema.draft).
+    const report = (at: string | undefined, message: string) =>
+      strict(at, message, track.draft ? "warning" : "error");
+    if (track.draft && options.strictTotals) {
+      strict(
+        "draft",
+        "the track is still marked draft; --strict-totals needs every track complete",
+      );
+    }
     const expected = TRACK_COUNTS[track.order];
     if (!expected) {
       report("order", `track order ${track.order} is outside the curriculum (1 to 11)`);

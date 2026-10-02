@@ -1,0 +1,26 @@
+Text in a program is called a **string**. When you type a string straight into your code, between quotes, it is a **[string literal](/reference/string-literal)**. You can use double quotes `"like this"` or single quotes `'like this'`, as long as both ends match. This course uses double quotes.
+
+Numbers are different. You type them without quotes, and JavaScript treats them as amounts it can calculate with:
+
+```js
+console.log(7);
+console.log(4 + 5);
+console.log("4 + 5");
+```
+
+The first line prints `7`. The second line works out the sum first, then prints `9`. The third line prints `4 + 5` exactly as written, because the quotes make it a string. The only difference between the last two lines is the quotes, and they change the result.
+
+`console.log` can take more than one argument. Separate the arguments with commas, and the console prints them on one line with a space between each one:
+
+```js
+console.log("Moons of Jupiter:", 95);
+```
+
+This prints `Moons of Jupiter: 95`. A short label string followed by a number is an easy way to make output readable.
+
+Two mistakes are common at this stage:
+
+- Forgetting a quote. In `console.log("Hello);` the text has no closing quote, so JavaScript cannot tell where it ends, and the program does not run at all.
+- Quoting a number by accident. `console.log("2" + "2")` prints `22`, because `+` joins two strings together instead of adding them.
+
+When the console shows something you did not expect, check your quotes first.

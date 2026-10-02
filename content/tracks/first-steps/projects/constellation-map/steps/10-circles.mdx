@@ -1,0 +1,16 @@
+Stars on a chart are drawn as small dots. The pen draws them with `circle`.
+
+`circle(20)` draws a circle with a radius of 20 steps around the pen's current position. The **radius** is the distance from the centre of the circle to its edge, so a bigger number draws a bigger circle. The pen itself does not move.
+
+So to draw a circle somewhere, first take the pen there:
+
+```js
+penUp();
+goto(80, 0);
+penDown();
+circle(10);
+```
+
+Lifting the pen before `goto` matters here too. Without `penUp()`, the pen would draw a line on its way to the circle.
+
+Run the example: one circle in the middle and a smaller one to its right.

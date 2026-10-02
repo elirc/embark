@@ -6,13 +6,19 @@
  *   2. schemas: every module parses (lib/content/core.ts)
  *   3. references: slugs, prerequisites, glossary terms, internal links, custom checks resolve
  *   4. standards: per-lesson, per-project and per-track counts from SPEC section 6
- *   5. execution: solutions pass, wrong examples fail, examples run (TODO(M3), lib/content/execution.ts)
+ *   5. execution: solutions pass, wrong examples fail, examples run, in headless Chromium through
+ *      the /dev/check harness (lib/content/execution.ts, lib/content/playwright-host.ts)
  *
  * Flags
  *   --root <dir>       validate another content folder (e.g. test fixtures); skips the registry sync
  *   --strict-totals    also require the full curriculum totals (11 tracks, 91 lessons, ...)
  *   --skip-standards   skip step 4 (useful for small fixture trees)
  *   --check-registry   fail instead of rewriting a stale registry (implied when CI is set)
+ *   --no-exec          skip step 5 (no browser or dev server needed)
+ *
+ * Environment for step 5: HOIST_VALIDATE_URL (use this running app), HOIST_VALIDATE_CONCURRENCY
+ * (pages in parallel, default 4). Without a URL it reuses a dev server on :3000 or :3977, or
+ * starts `next dev -p 3977` and stops it afterwards.
  *
  * Exits 1 when any error is found.
  */
@@ -26,7 +32,12 @@ import {
   type RegistryEntry,
 } from "@/lib/content/core";
 import { discoverContent } from "@/lib/content/discover";
-import { runExecutionChecks } from "@/lib/content/execution";
+import {
+  hasExecutableContent,
+  runExecutionChecks,
+  type ExecutionHost,
+} from "@/lib/content/execution";
+import { createPlaywrightHost } from "@/lib/content/playwright-host";
 import { checkReferences } from "@/lib/content/references";
 import { REGISTRY_FILE, syncRegistry } from "@/lib/content/registry-sync";
 import { checkStandards } from "@/lib/content/standards";
@@ -37,6 +48,7 @@ interface Options {
   strictTotals: boolean;
   skipStandards: boolean;
   checkRegistry: boolean;
+  exec: boolean;
 }
 
 function parseArgs(argv: string[]): Options {
@@ -49,6 +61,7 @@ function parseArgs(argv: string[]): Options {
     strictTotals: argv.includes("--strict-totals"),
     skipStandards: argv.includes("--skip-standards"),
     checkRegistry: argv.includes("--check-registry") || Boolean(process.env.CI),
+    exec: !argv.includes("--no-exec"),
   };
 }
 
@@ -144,8 +157,22 @@ async function main(): Promise<number> {
     issues.push(...checkStandards(content, sources, { strictTotals: options.strictTotals }));
   }
 
-  // 5. Execution (TODO(M3): pass a Playwright-backed ExecutionHost instead of null)
-  issues.push(...(await runExecutionChecks(content, sources, null)));
+  // 5. Execution (items that failed their schema are already left out of `content`)
+  let host: ExecutionHost | null = null;
+  if (!options.exec) {
+    console.log("execution pass skipped (--no-exec)");
+  } else if (hasExecutableContent(content)) {
+    host = createPlaywrightHost({ log: (m) => console.log(m) });
+  }
+  try {
+    const started = Date.now();
+    const exec = await runExecutionChecks(content, sources, host);
+    issues.push(...exec);
+    if (host)
+      console.log(`execution pass finished in ${((Date.now() - started) / 1000).toFixed(1)}s`);
+  } finally {
+    await host?.close();
+  }
 
   printSummary(content);
 

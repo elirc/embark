@@ -1,0 +1,21 @@
+`move` and `turn` describe drawing from the pen's point of view: "go forward, turn right". Sometimes it is easier to say *where* the pen should go. For that, the canvas has **coordinates**.
+
+Every point on the canvas has two numbers, written `(x, y)`:
+
+- `x` says how far right of the middle the point is. Negative numbers are to the left.
+- `y` says how far up from the middle the point is. Negative numbers are below the middle.
+
+The middle of the canvas is `(0, 0)`, and the visible area reaches about 200 steps in every direction.
+
+`goto(x, y)` moves the pen straight to a point. It takes two arguments, and their order matters: `x` first, then `y`. `goto(-100, 50)` and `goto(50, -100)` are different places.
+
+When the pen moves, it draws. To move without drawing, lift it first with `penUp()`, and lower it again with `penDown()` when you want to draw:
+
+```js
+penUp();
+goto(-100, 0);
+penDown();
+goto(100, 0);
+```
+
+This lifts the pen, jumps to the left without drawing, then draws one line across to the right. Run the example to see two lines that cross in the middle of the canvas.

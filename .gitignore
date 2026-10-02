@@ -35,3 +35,6 @@ npm-debug.log*
 .DS_Store
 *.pem
 .vercel
+
+# sandbox runtime bundle (scripts/build-sandbox.ts)
+/public/sandbox/

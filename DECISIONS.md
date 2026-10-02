@@ -263,3 +263,347 @@ prose. `@mdx-js/react` supplies the component provider. Rendering is wired in mi
 - CI (`.github/workflows/ci.yml`): Node from `.nvmrc`, `npm ci`, `npm run ci` (lint, typecheck,
   unit tests, content validation). End-to-end tests are not in CI yet because they need a
   browser download; milestone 12 adds them.
+
+## Milestone 3: Checker and validator
+
+### Coordination with milestone 2
+
+Written first, while milestone 2 was in progress, then reconciled with what it shipped.
+
+- **`hoist/pen` as the sample content uses it** (M2's `lib/helpers/pen-model.ts` is the source of
+  truth): named imports `import { move, turn, penUp, penDown, goto, circle, color, width } from
+"hoist/pen"`. The pen starts at `(0, 0)` in the middle of a 400 x 400 stage, **facing up**, pen
+  down, black, 2 px. `move(d)` draws forward; `turn(deg)` turns clockwise (right), negative turns
+  left; `goto(x, y)` is absolute (`x` right, `y` **up**) and keeps the heading; `circle(r)` draws
+  around the pen's position without moving it, **only while the pen is down**; `color(name)` and
+  `width(px)` apply to what is drawn next. The first draft of this note assumed the pen faced
+  right; M2 chose up, and the content prose was changed to match (the checks never depended on
+  it).
+- **Recorded calls** are `{ helper, fn, args }` with `args` exactly as the learner passed them, in
+  call order. The checker relies on nothing else.
+- **`hoist/test` records** (M2 implements exactly this): one
+  `{ helper: "hoist/test", fn: "testResult", args: [name, pass, message] }` per test (message `""`
+  when it passed), then `{ fn: "summary", args: [passed, failed] }`.
+- **Animation off.** M2 added `RunRequest.animate`; every request the checker builds
+  (`buildRequest`) sets `animate: false`.
+- **Computed styles for `dom` checks** (proposed by M3, implemented by M2): an `evalRequest`
+  with `op: "domEvents"` carries `styles?: Record<string, string[]>` (selector -> kebab-case
+  properties) and the reply carries `styles?: Record<string, Record<string, string>>` with
+  `getComputedStyle` values of the first match. A `style` assertion always goes through
+  `ctx.runDomEvents(events, { styles })`. When a reply has no styles (the Node test sandbox), the
+  checker falls back to the inline `style` attribute, with named and hex colours normalised to
+  `rgb(...)`.
+- **Link errors** from the runner arrive as kind `syntax` named `ImportError` (bad specifier,
+  missing file, cycle) or `SyntaxError` (missing export); `explainError` matches their wording.
+
+### Checker design
+
+- **One file per check type** under `lib/checker/checks/`, registered in `checkers` (`run.ts`), a
+  `CheckerRegistry`, so a missing checker is a type error. `runTask` runs the files fresh, then
+  evaluates **every** check in order (the Tests tab lists them all) and sets `firstFailure`. A
+  checker that throws becomes a failed result ("the checker could not finish"), never an
+  exception. A task with no checks never passes.
+- **Messages.** Failure = authored `message` + ` Found: …` describing what the run produced, never
+  the expected value: quoted console output (with neutral hints such as "the letters match but
+  some capitals differ"), the variable's value with a type hint ("(text, not a number)"), the
+  call and what it returned or threw, the learner's own helper calls, the element and its text or
+  attribute. Runtime errors are appended in plain words ("the program stopped on line 2 with
+  ReferenceError: …"). The clause is cut at 220 characters.
+- **Sandbox state** (`context.ts`): a sandbox keeps only its last run. `callFn` re-runs the base
+  files if `ctx.run` replaced them; every `runDomEvents` starts from a clean run (it re-runs when
+  earlier events, calls or runs touched the sandbox), so `dom` checks with events are
+  independent of each other.
+- **Equality** (`equal.ts`) walks the `SerializedValue` graph: refs and cycles are followed, `NaN`
+  equals `NaN`, `0` equals `-0` unless `-0` is expected, keys with `undefined` values are ignored
+  (as `toEqual` does), Map/Set compare by content, a class instance equals a plain object unless
+  the expected value names a class, truncated containers compare what was captured. Helper-call
+  arguments use a 1e-9 tolerance; challenges too (floating-point noise).
+- **`output`** compares after `normalizeOutput`: CRLF to LF, trailing spaces and trailing blank
+  lines dropped always; `ignoreWhitespace` also collapses runs and drops blank lines;
+  `ignoreCase` folds case; `matches` adds the `i` flag for `ignoreCase`.
+- **`value`** accepts dotted paths (`settings.theme`, `list.0`, `list.length`).
+- **`call`**: a missing function is reported as "there is no function called `x`" and never
+  counts as the expected error of a `throws` check.
+- **`helperCalls` predicates** shipped: `drawsClosedShape [minLines]`, `usesAtLeastNColors [n]`,
+  `circlesAt [points, radius?]`, `linesConnect [points]`, `travelsWithPenUp [x, y]` (hoist/pen,
+  replayed through M2's pen model so checks and canvas agree) and `gridHasPattern [rows, legend?]`
+  (hoist/grid, `setCell(column, row, color)`, `clear()`, `size()` empties). A closed shape is any
+  path that returns to a point it passed with at least `minLines` lines in between, so a stray
+  line before the shape does not hide it.
+- **`structure`**: declarations by name and kind, with a new kind **`arrow`** (`const f = () =>`);
+  `function` also matches `const f = function () {}`; `class` matches `const C = class {}`.
+  Keywords are matched on the AST (operators, `?.`, `??`, `...`, `=>`, `async`, `await`, `else`,
+  `case`, ...), so text in strings and comments never matches. HTML inline scripts are searched
+  too. `within` searches the body of every function with that name (declarations, `const`
+  functions, methods, `obj.x = function`).
+- **`noHardcode`** changes each `mustDeriveFrom` initialiser in the AST (numbers `n -> 2n + 1`,
+  `0 -> 7`, strings get `"Q"` appended, booleans flip, arrays element-wise, simple template
+  literals), regenerates only the changed files with astring, re-runs fresh, and expects `name`
+  to differ. A source that is not a plain value fails with an explanation.
+- **`tests`**: a test run "catches" a broken implementation when any test fails, the summary
+  reports failures, or the run itself errors. **Additive schema field `brokenLabels`** (one per
+  `broken` entry) completes "Your tests all passed against …"; without it the message says
+  "broken version 2 of 3".
+- **Custom checks**: `logsTypes [types]` ships as the first one (the console received values of
+  each listed type, as values not text), used by the printing lesson.
+- **Exercises** (`exercise.ts`): `runExercise(sandbox, exercise, submission)` takes a plain `Files`
+  object or `{ kind: "files" | "blanks" | "predict" | "order" | "choice", ... }`. Predict compares
+  the answer with the real output of `starter` (console text plus a `Name: message` line per
+  uncaught error), whitespace collapsed per line and blank lines ignored, case-sensitive.
+  Order matches an accepted arrangement exactly; with `checkIndent` the submitted indents (spaces)
+  must equal each line's leading spaces; when the exercise has checks, the assembled program must
+  also pass them. Choice needs the exact id set and explains the first wrong pick with its
+  option explanation.
+- **Challenges** (`challenge.ts`) run the code once, then call `functionName` per case; each case
+  reports label (or the call), args, expected, actual or error, and one sentence.
+- **Error explanations** (`explain-error.ts`): 41 patterns over kind + name + message, covering
+  V8, SpiderMonkey and JavaScriptCore wordings, each with title, explanation, likely cause and fix
+  hint in second-person plain language, plus a fallback by error name. "Did you mean" suggestions
+  compare the unknown name with names declared in the learner's files and common globals (edit
+  distance up to 2, or the same letters in other capitals). `explainOutputHints` adds
+  **heuristic** hints (clearly worded "This might be a mistake") for `NaN`, `Infinity`,
+  `undefined` and `"[object Object]"` in console output; these are guesses, not errors.
+- `lib/runner/format.ts` (shared with the console panel): top-level strings print raw, nested
+  strings double-quoted; `Map(1) { "a" => 1 }`, `Set(2) { 1, 2 }`, `Book { title: "Dune" }`,
+  ISO dates, `[Function: f]`, `[Circular]`; `%s %d %i %f %o %O %c` substitutions; `console.table`
+  as a text table.
+
+### Validator execution pass
+
+- `ExecutionHost` gained `exercise(exercise, submission)`, `challenge(challenge, code)` and
+  `concurrency` (additive). `lib/content/host.ts` builds a host from any sandbox factory (a fresh
+  sandbox per operation, disposed afterwards); the harness page uses it with the real
+  `createSandbox`, and unit tests use it with a Node `vm` test sandbox.
+- `lib/content/playwright-host.ts` drives `/dev/check` in headless Chromium with 4 pages
+  (`HOIST_VALIDATE_CONCURRENCY`). It looks for the app in this order: `HOIST_VALIDATE_URL`; the
+  dev server Next.js records for this folder in `.next/dev/lock` (Next 16 refuses to start a second
+  `next dev` in the same folder, so spawning one while another runs fails); a server on :3000 or
+  :3977 that serves the harness; otherwise it spawns `npx next dev -p 3977` (HOIST_DEV_HARNESS=1)
+  and kills it on close. Arguments and results cross `page.evaluate` encoded with the runner's
+  serializer (`lib/content/transport.ts`) so `undefined`, `NaN`, `-0`, Map and Set survive.
+  Everything starts lazily: validating content with nothing runnable never launches a browser.
+  Each operation times out after 60 s (the timer is cleared so the CLI exits promptly).
+- If the host cannot start at all the pass reports **one** issue ("the execution pass could not
+  run: …. Use --no-exec to skip it."), not one per item. `--no-exec` skips the pass entirely.
+- Checks beyond SPEC 7 that the pass also enforces, because each one catches a real authoring
+  mistake: a fix exercise's buggy `starter` must fail its checks; a project task must **fail**
+  against its step's starting files (otherwise the task cannot tell whether the learner did
+  anything); a challenge `starter` must fail at least one test; blanks filled with each `answer`
+  must equal `solution`, and every `accept` spelling must pass; every non-answer `option` of a
+  predict exercise must not match the real output; a `wrongExample` that only fails because a
+  checker crashed is reported.
+- Execution runs even when other passes found errors (items that failed their schema are already
+  left out), so one run reports everything.
+- **`/dev/check`** is a server page that renders `notFound()` in production unless
+  `HOIST_DEV_HARNESS=1`, around a client component that installs `window.__hoistCheck`
+  (`probe`, `call`, the checker functions, `host`, and `parse.{exercise, checks, challenge}` for
+  tests).
+
+### Content and standards
+
+- **`Track.draft`** (additive, optional): track-level counts (lessons, projects, challenges, cheat
+  sheet) become warnings while a track is being written; every item in it is still held to its
+  own standards; `--strict-totals` rejects draft tracks. `first-steps` is `draft: true` until
+  milestone 5 adds the rest of the track.
+- The sample lesson is SPEC track 1 lesson 2 (`printing`); its prose is 3 explain sections plus 5
+  exercise prompts. The sample project's "what you are building" step is a **concept** step,
+  because only concept steps may carry an example (SPEC 5.6 asks for the finished version to be
+  runnable there). "What you learned" and "next steps" are two recap steps.
+- Glossary adds `function` beyond the suggested terms: the lesson uses the word on first contact
+  with `console.log`, and SPEC 6 asks for every term to be defined and listed.
+
+## Milestone 2: Runner and helpers
+
+### Architecture and security
+
+- **Where code runs.** dom and canvas modes run in a sandboxed `srcdoc` iframe with
+  `sandbox="allow-scripts allow-forms"` (never `allow-same-origin`, so the frame has an opaque
+  origin). Console mode runs in a
+  Web Worker that the **frame** creates from a blob of the runtime, never the host page: a worker
+  created by the host would share the app's origin and could read guest progress in IndexedDB
+  or make cookie-bearing same-origin requests. The host still owns the timeout and tears the
+  whole frame down (which ends the worker).
+- **Classic worker, not `{ type: "module" }`.** Chromium refuses to start a module worker from a
+  `blob:null/...` URL created in an opaque-origin frame (verified). A classic worker works and
+  still loads learner modules with dynamic `import()` of blob URLs it creates itself.
+- **CSP** (first element of the frame document, inherited by the worker; verified that eval,
+  fetch, XHR, WebSocket and script imports are blocked inside the worker too), as exported by
+  `SANDBOX_CSP` in `lib/runner/srcdoc.ts`:
+
+  ```
+  default-src 'none'; script-src 'unsafe-inline' blob:; style-src 'unsafe-inline';
+  img-src data: blob:; font-src data:; media-src data: blob:; connect-src 'none';
+  worker-src blob:; frame-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'
+  ```
+
+  No `'unsafe-eval'`, so learner `eval` and `new Function` fail too.
+
+- **`allow-forms`.** Without it Chromium drops a form submission before the `submit` event fires,
+  so learners' `addEventListener("submit", ...)` handlers would never run (a core DOM lesson).
+  `form-action 'none'` still blocks every real submission, and the runtime cancels submits that
+  were not prevented (with a console hint). The security e2e test submits a form to the app and
+  proves nothing is sent.
+- **Private channel.** After the frame loads, the host posts `{ hoist: "connect" }` with a
+  `MessagePort`; all protocol traffic uses that port (console mode hands it to the worker).
+  Learner code can call `parent.postMessage`, but the host ignores window messages. The host
+  validates every message with Zod; the sandbox validates host messages with a hand-written
+  checker (`lib/runner/sandbox/validate.ts`) so the bundle needs no Zod.
+- **Defence in depth.** Inside the sandbox `fetch` is the mock; XHR, WebSocket, EventSource,
+  WebTransport, RTCPeerConnection, Worker, SharedWorker, `navigator.sendBeacon`, `alert`,
+  `confirm`, `prompt`, `print`, `open` and (worker) `importScripts`, `postMessage`, `close` are
+  replaced by functions that throw a friendly error; `indexedDB`, `caches` and `cookieStore` read
+  as `undefined`. The CSP is the real boundary: a pristine `fetch` from a child about:blank frame
+  is still blocked (tested).
+- **Residual risk: self-navigation.** Learner code can still set `location.href`; that is a GET
+  whose response it cannot read. The host detects the second `load`, tears the frame down and
+  reports an error; links and unprevented submits are intercepted. Serving the sandbox from its
+  own origin would close this; noted for the milestone 12 security review.
+
+### Bundling
+
+- `scripts/build-sandbox.ts` bundles `lib/runner/sandbox/runtime.ts` and all helpers with esbuild
+  (added as an explicit devDependency at the version npm already had) into one IIFE,
+  `public/sandbox/runtime.js` (about 63 KiB, git-ignored, starts with `/* eslint-disable */` so
+  `npm run lint` skips it). It runs in `predev`, `prebuild`, `pretest`, `pretest:coverage` and
+  `pretest:e2e`, or by hand with `npm run build:sandbox`. The build fails if Zod, acorn, astring
+  or `lib/content` end up in it.
+- One bundle instead of one file per helper: the frame can load nothing, so the host would inline
+  every file anyway. Helpers are created inside the bundle; the module a learner imports as
+  `hoist/pen` is a generated wrapper (`export const move = h.move; ...`) linked as a blob URL.
+- The host fetches `/sandbox/runtime.js` once per page and inlines it into each frame's srcdoc
+  (`</script` escaped). The frame passes its own script text to the worker.
+- Sandbox code imports only types from `lib/runner/types.ts`; the numbers it needs are duplicated
+  in `lib/runner/constants.ts` (a unit test keeps them equal).
+
+### Transforms (host side)
+
+- **Parsing, loop guard, linking and binding capture happen on the host**, which already has
+  acorn; the sandbox only creates blob URLs and imports. The prepared program travels in the
+  `run` message (`RunMessage.program`, additive).
+- **Splice, not regenerate.** The loop guard and the linker use acorn for analysis and splice
+  short snippets into the original text (`lib/runner/edits.ts`) instead of printing the AST with
+  astring. No snippet contains a newline, so every line number is exactly the learner's, and
+  every splice is recorded so columns map back. astring is not used by the runner.
+- **Loop guard shape:** `{const __hoist$tN=__hoist$lg.s();LOOP}` with
+  `if(__hoist$lg.n()-__hoist$tN>3000)__hoist$lg.t(file,line);` at the top of the body. The start
+  time is per loop entry, so nested and recursive loops each get their own. The guard measures
+  real time even under the fake clock. It reports when it trips (so catching the error does not
+  hide it) and stays tripped for the rest of the run (reset before each eval request). Loops that
+  `await` are guarded the same way.
+- **Linking:** relative specifiers must name the file exactly (`./utils` gets "Did you mean
+  ./utils.js?"); `/x.js` is relative to the project root; only `.js`/`.mjs` files can be
+  imported. Named imports are checked against exports (following `export *`) before running.
+  Import cycles are an error (blob URLs cannot point at each other), reported as the circle of
+  files. Link errors use kind `syntax` with name `ImportError` (bad specifier, missing file,
+  cycle) or `SyntaxError` (missing export, as browsers name it).
+- **Dynamic `import()`** is rewritten to `__hoist$imp("<importer>")(spec)`, which resolves files
+  and helpers at run time. Literal targets are linked ahead of time; computed ones must name a
+  file that was linked.
+- **Globals:** `__hoist$bind(id, { name: () => name, ... })` is inserted at the very start of
+  line 1 of each entry module, so bindings stay reachable even if the body throws later (a
+  binding still in its temporal dead zone is skipped). dom mode captures the bindings of every
+  page script.
+- **dom mode scripts** (spec silent): every executable `<script>` (inline or `src`, classic or
+  module) runs as an ES module, in document order, after the page has parsed. Modules are strict
+  and deferred, a small difference from classic scripts that matches the modern-JS curriculum.
+  Top-level bindings of page scripts are mirrored onto `window` (when the name is free) so inline
+  handlers such as `onclick="start()"` keep working. `<link rel="stylesheet">` to a workspace file
+  becomes an inline `<style>`; external ones are skipped with a console warning.
+
+### Run semantics
+
+- **Done.** After the entries are imported (top-level `await` included) and after-main hooks
+  (hoist/test) have run, the run settles. Real clock: until no `setTimeout` is pending and no
+  mock request is in flight, checked twice in a row, at most 3 s. Intervals and animation frames
+  never hold a run open. The sandbox always reports before `timeoutMs`: it caps its own waiting
+  at `timeoutMs - 400 ms` and reports a `timeout` error itself if a top-level `await` is still
+  pending. The host's timer (`timeoutMs + 250 ms`) only fires when the sandbox's thread is
+  blocked (for example an endless promise loop), and it tears the frame down.
+- **Fake clock** (`fakeClock: true`): starts at Monday 6 January 2025 09:00:00 UTC
+  (`FAKE_CLOCK_EPOCH`). Replaces `setTimeout`, `setInterval`, `requestAnimationFrame` (16 ms
+  frames), their clear/cancel partners, `Date` (`Date.now()`, `new Date()`, `Date()`; dates with
+  arguments are real; subclassing works) and `performance.now` (ms since the run started).
+  While the program awaits something (the module body, a called function) time passes: timers
+  of every kind fire in order, with real macrotask yields between them so promise chains and
+  response bodies resolve. When settling, timers fire only while one-shot work is pending, so a
+  bare `setInterval` does not spin forever; a `wait` DOM event advances the clock and fires
+  everything due. At most 10,000 firings per settle. Mock fetch delays use the same clock.
+- **Seed:** `Math.random` becomes mulberry32 seeded with `seed`.
+- **Console:** 1,000 entries per run, then `truncated: true`, and further calls return at once
+  (a 1,000,000-line flood finishes in well under a second). Each entry carries `at` and, from the
+  call site's stack, `file`/`line`. `debug`, `dir`, `dirxml`, `trace`, `count`, `time*` and
+  `group*` map to `log`; a failed `assert` to `error`; `clear` and `groupEnd` do nothing. Helper
+  calls are capped at 10,000 (`MAX_HELPER_CALLS`).
+- **Errors in timers and event handlers** are reported with learner positions and do not stop
+  the run. A thrown non-Error becomes `Error: Uncaught <value>`. Stack overflow gets a hint about
+  base cases (V8 may place it on the function's first line rather than the recursive call).
+- **Eval:** `call` and `domEvents` capture console output, helper calls and errors in their reply
+  instead of streaming them; `read` and `call` look in exports first, then top-level bindings.
+  After `domEvents` the run settles as after a run (pending timers and requests finish).
+  `submit` is a synthetic `SubmitEvent` (no constraint validation); `focus`/`blur` fall back to
+  dispatched events in hidden frames; `keypress` is accepted from the protocol although content
+  cannot author it.
+- **One frame per run.** Each `run()` replaces the previous frame; a replaced run's promise
+  rejects with `RunCancelledError`. A hidden (checker) frame is 400 x 400 px, off-screen, `inert`
+  and `aria-hidden`.
+
+### Mock fetch and storage
+
+- Fixture matching follows milestone 1's decision; the decoded `pathname + search` also matches
+  (so `/cities?q=new york` matches a request for `new%20york`). Requests to other hosts reject
+  with a `TypeError`; aborted requests reject with an `AbortError`; `204`/`304` responses have no
+  body; every response carries `x-hoist-mock: 1`. Every request is recorded as the helper call
+  `hoist/api` `fetch` `[method, pathAndSearch]`, so checks can count retries.
+- `localStorage`/`sessionStorage` are in-memory Storage-like proxies (property access, `key()`,
+  `length`, a 5,000,000-character quota). `RunRequest.storage` seeds `localStorage`;
+  `RunResult.storage` returns it; changes after `done` are sent as `storage` messages
+  (`RunHandlers.onStorage`). Persisting per `storageKey` is milestone 6's job.
+
+### Helper API choices
+
+- **hoist/pen:** origin at the centre, `y` up, starts facing **up** (the brief's choice; the M3
+  coordination note above assumed east, so M3 content should say "up"), positive `turn` is
+  clockwise, `circle` is centred on the pen, `fill()` fills the path traced since the pen last
+  went down. Extra functions: `home`, `hide`, `show`, `speed`, `position`, `heading`, `replay`.
+  Animation runs at 0.36 px/ms at speed 6, compressed to at most 3 s; `RunRequest.animate: false`
+  and `animationSpeed` control it.
+- **Stage size:** stage pixels are CSS pixels, but a preview smaller than 400 x 400 is scaled so a
+  400 x 400 square always fits (the pen's -200..200 is always visible).
+- **hoist/grid:** `(x, y)` = column, row from the top-left; default 10 x 10; `size()` clears and
+  returns `{ columns, rows }`; `getCell` returns `null` for an empty cell.
+- **hoist/chart:** one chart at a time; data as numbers, `{ label, value }` objects or a label
+  map; the bar axis includes 0; nice ticks.
+- **hoist/card:** title from `title` or `name`; `image` only as a data URL; rows from the other
+  keys; DOM in dom mode, overlay in canvas mode, record-only in console mode.
+- **hoist/api:** typed wrappers over the mock fetch plus built-in endpoints (`/stations`,
+  `/tides`, `/cities`, `/items` CRUD) served after the lesson's fixtures and only when the
+  program imports `hoist/api`, so "no fixtures -> 404" still holds for plain `fetch`. 120 ms
+  latency; `simulate({ delayMs, fail, status, times })` for loading and error states; `ApiError`
+  with `status`.
+- **hoist/test:** records exactly `testResult [name, pass, message]` per test and
+  `summary [passed, failed]` (registration and `expect` are not recorded); names inside
+  `describe` are joined with `" > "`; tests run one at a time after the module body; 2 s timeout
+  per async test; results also print to the console.
+- Full reference: `lib/helpers/README.md`.
+
+### Additive protocol changes (`lib/runner/types.ts`, `lib/runner/index.ts`)
+
+- `RunRequest`: `storage?`, `animate?`, `animationSpeed?`. `RunResult`: `storage?`.
+- `RunMessage.program?` (`PreparedProgramSchema`); host message `replay`; sandbox message
+  `storage`.
+- `EvalOperation` `domEvents.styles?` (selector -> property names), and
+  `DomSnapshotMessage.styles?` / `EvalReply` `domEvents.styles?` with computed values, as M3
+  proposed (`TODO(M2-styles)` can now use it).
+- `RunHandlers.onStorage?`, `RunHandlers.onDomSnapshot?`, `Sandbox.replay?()`.
+- New exports from `lib/runner`: `createDebouncedRunner`, `RunCancelledError`, `SANDBOX_CSP`,
+  `SANDBOX_ATTRIBUTE`, `describeCanvas`.
+
+### Testing
+
+- E2E tests drive the real runner through `/dev/sandbox` (`window.__hoist`), which returns
+  `notFound()` in production unless `HOIST_DEV_HARNESS=1`.
+- The security test counts a request as having reached the server if Playwright's network layer
+  routed it (a catch-all `page.route` on the attack marker) or it completed. Chromium reports
+  CSP-blocked loads as `request` events that fail with `csp` before the network; the test
+  requires exactly that for every attack request and that nothing else was requested from the
+  app while the attacks ran.

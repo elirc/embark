@@ -1,0 +1,23 @@
+Each complete instruction in a program is a **[statement](/reference/statement)**. `console.log("Hi");` is one statement. JavaScript runs statements from top to bottom, one after another, and each one finishes before the next one starts. So the order you write them in is the order things happen:
+
+```js
+console.log("Put on socks");
+console.log("Put on shoes");
+```
+
+Swap those two lines and both statements still run, but the result makes no sense. The computer does not know what you meant. It follows the order you wrote, exactly.
+
+Put each statement on its own line and end it with a semicolon. JavaScript can often work out where a statement ends without one, but writing it keeps your code clear and avoids rare surprises.
+
+Sometimes you want to leave a note in your code for people, not for the computer. That note is a **[comment](/reference/comment)**. Everything after `//` on a line is a comment, and JavaScript skips it:
+
+```js
+// Morning routine, in order
+console.log("Wake up");
+// console.log("Check the news");
+console.log("Get up");
+```
+
+This prints only `Wake up` and `Get up`. The middle `console.log` sits inside a comment, so it never runs. Turning a line into a comment like this is a handy way to switch it off for a moment without deleting it.
+
+Use comments to explain *why* the code does something, not to repeat *what* it does. A comment like `// print the total` above a line that prints the total adds nothing. A comment like `// prices already include tax` tells the reader something the code cannot.
