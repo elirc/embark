@@ -1,0 +1,19 @@
+Most apps show data that lives on another computer, called a server: tide tables, weather, messages. Your program asks for it with an **[HTTP request](/reference/http-request)**, a message sent over the web that names an address and what you want. The server sends back a response.
+
+A server that hands out data to programs is called an API, and each address it answers is an **[API endpoint](/reference/endpoint)**, such as `https://api.hoist.test/stations`. The part after `?` is the query string, which passes extra details: `/tides?station=harbor` asks for one station's tides.
+
+Hoist has a practice API at `https://api.hoist.test`. Nothing leaves your browser: Hoist answers from practice data. A path that starts with `/` goes to the practice API, so `fetch("/stations")` and `fetch("https://api.hoist.test/stations")` are the same request.
+
+**[`fetch(url)`](/reference/fetch)** sends a GET request (a request that asks for data) and returns a promise. The promise fulfils with a **[Response object](/reference/response-object)** as soon as the server starts answering. Two of its properties tell you how it went:
+
+- `response.status` is the **[HTTP status code](/reference/http-status)**: `200` means OK, `404` means "not found", `500` and `503` mean the server had a problem.
+- `response.ok` is `true` for any status from 200 to 299, and `false` otherwise.
+
+The data itself is in the response body, usually as [JSON](/reference/json) text. `await response.json()` reads the body and parses it into objects and arrays. That is a second promise, because the body may still be arriving when the response starts. So reading data takes two awaits:
+
+```js
+const response = await fetch("/stations");
+const stations = await response.json();
+```
+
+In the examples, the line `import "hoist/api";` switches on the practice API's ready-made data (stations, tides and cities). In the exercises, the data is set up for you.

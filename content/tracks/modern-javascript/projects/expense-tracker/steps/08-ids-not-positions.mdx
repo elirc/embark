@@ -1,0 +1,29 @@
+To delete an expense, the code needs to know which one was clicked.
+
+### Why not the position
+
+The table's rows are not always in the same order as `state.expenses`. Soon they will be filtered by month and sorted by amount, so the third row might be the first expense in the list. A row's position says nothing reliable about which expense it shows.
+
+Every expense has an **id** that never changes and never repeats, so the row remembers that instead. `render.js` already puts it in a data attribute:
+
+```js
+row.dataset.id = expense.id; // <tr data-id="3">
+```
+
+### Text, not numbers
+
+Attributes always hold text. Reading `row.dataset.id` gives `"3"`, not `3`, and strict equality does not convert: `"3" === 3` is `false`. A filter that compares the two keeps every expense, and nothing is deleted. Convert first with `Number(row.dataset.id)`.
+
+### One listener for every button
+
+The Delete buttons are created again on every draw, so listening on each one is fragile. Listen once on the table instead. A click on a button **bubbles** up through its row to the table, and `event.target` is the element that was clicked. `event.target.matches(".delete")` asks whether it was a Delete button, and `event.target.closest("tr")` finds its row.
+
+### Removing without changing
+
+`filter` returns a new array with the items that pass a test, so it removes an expense without touching the old list:
+
+```js
+const kept = list.filter((item) => item.id !== id);
+```
+
+Run the example and remove a plant. The console shows the id's type and how the two comparisons come out.

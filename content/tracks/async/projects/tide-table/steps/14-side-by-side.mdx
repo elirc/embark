@@ -1,0 +1,33 @@
+Sometimes you need two answers before you can show anything, such as two stations to compare.
+
+### One after the other
+
+Two `await`s in a row wait for the first answer before even asking the second question:
+
+```js
+const north = await slowAnswer("North", 400);
+const south = await slowAnswer("South", 250);
+```
+
+That takes 400 + 250 = 650 milliseconds. But the second request does not need the first answer, so all that waiting is wasted.
+
+### Both at once
+
+Start both requests first, without `await`, so both are on their way at the same time. Then wait for both with `Promise.all`:
+
+```js
+const both = await Promise.all([slowAnswer("North", 400), slowAnswer("South", 250)]);
+console.log(both[0], both[1]);
+```
+
+`Promise.all` takes an array of promises and returns one promise. It resolves when every promise in the array has resolved, with an array of their results **in the same order as the promises**, whichever finished first. Now the wait is only as long as the slowest request: 400 milliseconds.
+
+### All or nothing
+
+If any of the promises rejects, the promise from `Promise.all` rejects straight away, with that error. One `try...catch` around the `await` covers every request. Your comparison needs both tables, so all or nothing is exactly right here.
+
+### Timing it
+
+`Date.now()` gives the current time in milliseconds. Read it before and after, and the difference is how long the work took.
+
+Run the example to see both ways, with their timings.

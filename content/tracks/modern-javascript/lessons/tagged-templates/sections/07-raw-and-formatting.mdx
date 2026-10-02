@@ -1,0 +1,11 @@
+JavaScript ships one tag of its own: `String.raw`. In an ordinary template literal, a backslash starts an escape sequence, so `\n` becomes a line break and `\t` a tab. `String.raw` keeps every backslash exactly as you typed it:
+
+```js
+console.log(String.raw`C:\new\table`); // C:\new\table
+```
+
+That is handy for Windows file paths and for the patterns from the [regular expressions](/lessons/modern-javascript/regular-expressions) lesson, which are full of backslashes. It works because the `strings` array a tag receives has a second version of each piece: `strings.raw`, the text before escape sequences were turned into characters.
+
+Tags also pair well with the formatters from the [dates, numbers and Intl](/lessons/modern-javascript/dates-numbers-intl) lesson. A tag can format every number it receives the same way, so one template says what a sentence means, and the tag decides how each number looks. The example below makes a `percent` tag: any number value is shown as a percentage, and any other value passes through unchanged. Testing `typeof value === "number"` inside the loop picks the numbers out.
+
+Make the formatter once, outside the tag, and reuse it on every call.

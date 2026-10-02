@@ -1,0 +1,26 @@
+Real data has gaps. A user may have no address yet, an order may have no customer, a setting may never have been saved. Reading a property of something that is missing stops the program:
+
+```js
+const user = { name: "Ines" };
+console.log(user.address.city);
+```
+
+`user.address` is `undefined`, and `undefined` has no properties, so this line throws `TypeError: Cannot read properties of undefined (reading 'city')`.
+
+**[Optional chaining](/reference/optional-chaining)** reads a property only when the value before it exists. Write `?.` instead of the dot:
+
+```js
+console.log(user.address?.city); // undefined, no error
+```
+
+If the value on the left of `?.` is `null` or `undefined`, the whole chain stops there and gives `undefined`. Otherwise it reads the property as usual. The rest of the chain is skipped too, so `user.address?.city.length` does not throw either.
+
+`?.` has two more forms:
+
+| You write | It means |
+| --- | --- |
+| `a?.b` | read `b`, unless `a` is null or undefined |
+| `a?.[key]` | read the property named by `key`, unless `a` is null or undefined |
+| `a.save?.()` | call `save`, unless there is no `save` |
+
+Use `?.` where something is allowed to be missing, not everywhere. If a value must always exist, a plain dot is better: when it is missing because of a bug, the error tells you at once. Sprinkled `?.` turns that bug into a quiet `undefined` that shows up much later.

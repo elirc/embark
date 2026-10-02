@@ -1,0 +1,60 @@
+// Expense tracker: main.js connects the page to your modules.
+// The page is in index.html. Lines 1 and 2 are locked.
+import { SAMPLE_EXPENSES } from "./sample.js";
+import { addExpense, createState, removeExpense } from "./state.js";
+import { renderExpenses } from "./render.js";
+
+const form = document.querySelector("#expense-form");
+const descriptionBox = document.querySelector("#description");
+const amountBox = document.querySelector("#amount");
+const dateBox = document.querySelector("#date");
+const categoryBox = document.querySelector("#category");
+const message = document.querySelector("#message");
+const monthSelect = document.querySelector("#month");
+const sortSelect = document.querySelector("#sort");
+const table = document.querySelector("#expenses");
+const totalsList = document.querySelector("#totals");
+const grandTotal = document.querySelector("#grand-total");
+
+// The one place the current state lives. Only update() replaces it.
+let state = createState(SAMPLE_EXPENSES);
+
+// The expenses the page shows. A later step filters and sorts them.
+function shownExpenses() {
+  return state.expenses;
+}
+
+function draw() {
+  renderExpenses(table, shownExpenses());
+}
+
+function update(next) {
+  state = next;
+  draw();
+}
+
+form.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const expense = {
+    description: descriptionBox.value.trim(),
+    cents: Math.round(Number(amountBox.value) * 100),
+    date: dateBox.value,
+    category: categoryBox.value,
+  };
+  if (expense.description === "" || !(expense.cents > 0) || expense.date === "") {
+    message.textContent = "Type a description, an amount above 0 and a date.";
+    return;
+  }
+  message.textContent = "";
+  update(addExpense(state, expense));
+});
+
+table.addEventListener("click", (event) => {
+  if (!event.target.matches(".delete")) {
+    return;
+  }
+  const row = event.target.closest("tr");
+  update(removeExpense(state, Number(row.dataset.id)));
+});
+
+draw();

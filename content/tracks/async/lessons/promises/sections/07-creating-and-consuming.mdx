@@ -1,0 +1,17 @@
+There are two sides to every promise. The code that **creates** it decides when to call `resolve` or `reject`. The code that **consumes** it only calls `.then` and `.catch`. Most of the time you will be on the consuming side: in a few lessons, the browser's own function for loading data will hand you promises, and you will never see its `resolve`.
+
+You create promises mainly to wrap older, callback-style code, so the rest of your program can use `.then`. The pattern is always the same: return a new promise, start the callback-style work inside it, and call `resolve` from the callback.
+
+```js
+function bakeLater(item, ms) {
+  return new Promise((resolve) => {
+    bake(item, ms, resolve); // bake calls resolve with the item when it is done
+  });
+}
+```
+
+`resolve` is an ordinary function, so you can pass it straight in as the callback.
+
+When you already have a value, two shortcuts make a settled promise without the full `new Promise` form: `Promise.resolve(value)` is fulfilled with `value`, and `Promise.reject(error)` is rejected with `error`. They are handy for trying things out and for functions that sometimes know the answer at once.
+
+Run the example. It wraps the `bake` function from the last lesson, then uses the promise it returns.

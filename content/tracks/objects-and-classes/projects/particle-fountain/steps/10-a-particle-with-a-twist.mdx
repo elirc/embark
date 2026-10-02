@@ -1,0 +1,28 @@
+A spark is a particle with a few differences. It needs a position, a speed, a life and a colour, it moves, and it dies. Copying the whole `Particle` class to change three things would mean every later fix has to be made twice. **Inheritance** lets one class build on another instead.
+
+```js
+class DimmerLamp extends Lamp {
+  constructor(room, watts, level) {
+    super(room, watts);
+    this.level = level;
+  }
+
+  describe() {
+    return `${super.describe()} at ${this.level}%`;
+  }
+}
+```
+
+### extends and super
+
+`class DimmerLamp extends Lamp` makes `DimmerLamp` a **subclass** of `Lamp`: every dimmer lamp has all of `Lamp`'s methods and getters. In the constructor, `super(room, watts)` runs `Lamp`'s constructor first, and it must come before you use `this`.
+
+### Overriding
+
+A method or getter with the same name in the subclass replaces the parent's one for those objects. That is called **overriding**. Inside it, `super.describe()` still runs the parent's version, so the subclass can add to it instead of rewriting it.
+
+### instanceof
+
+`lamp instanceof DimmerLamp` is `true` when the object was built by `DimmerLamp`, or by a class that extends it. A dimmer lamp is also an instance of `Lamp`, but a plain lamp is not a dimmer lamp.
+
+Run the example and read the four lines it prints.

@@ -1,0 +1,19 @@
+Most methods belong to each object: every temperature has its own `fahrenheit`. Some jobs belong to the class as a whole, though. Mark them with `static`:
+
+```js
+class Temperature {
+  static made = 0;
+
+  static fromF(f) {
+    return new Temperature(((f - 32) * 5) / 9);
+  }
+}
+```
+
+A **[static method](/reference/static-method)** is called on the class itself, `Temperature.fromF(212)`, never on an object made from it. A static field, such as `made`, is one value stored on the class and shared by everything. Inside the constructor, `Temperature.made += 1` counts every temperature ever created. The objects themselves have no `made` property, and calling `boiling.fromF(50)` on an object fails with `TypeError: boiling.fromF is not a function`.
+
+`fromF` is a **[factory method](/reference/factory-method)**: a static method that builds and returns a new object. A class has only one constructor, but it can have as many factories as it needs, each with a clear name: `Temperature.fromF(...)`, `Temperature.fromKelvin(...)`, and so on. The factory does its conversion, then calls `new` with what the constructor expects. Many built-in classes work this way, like `Array.from("abc")`.
+
+Inside a static method, you can write the class name, as above. That reads clearly and always means the class.
+
+Use `static` when the job does not need one particular object: building objects, counting them, or holding settings shared by all of them. Everything about one object belongs in ordinary methods and fields. The example draws a card for each temperature and prints how many were made.

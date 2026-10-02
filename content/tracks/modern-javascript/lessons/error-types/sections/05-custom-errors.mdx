@@ -1,0 +1,29 @@
+The built-in names describe what went wrong inside JavaScript. Your program has its own kinds of failure, such as a form field that is filled in wrongly. A **[custom error](/reference/custom-error)** is your own error class that extends `Error`:
+
+```js
+class ValidationError extends Error {
+  constructor(field, message) {
+    super(message);
+    this.name = "ValidationError";
+    this.field = field;
+  }
+}
+```
+
+`super(message)` lets `Error` set up the message and the stack. Set `name` yourself; otherwise the error still calls itself `Error`. Extra properties, such as `field`, carry details the catcher needs, for example which box to highlight. Callers test for it with `error instanceof ValidationError`, and because the class extends `Error`, `instanceof Error` stays `true`.
+
+A `catch` block catches **everything** thrown inside its `try`, including real bugs such as a TypeError from a typo. So catch narrowly. Handle the errors you expect, and throw the others again, which is called **rethrowing**:
+
+```js
+} catch (error) {
+  if (error instanceof ValidationError) {
+    showProblem(error.field, error.message);
+  } else {
+    throw error;
+  }
+}
+```
+
+The unexpected error then keeps unwinding to code that can deal with it, or stops the program with its real message, instead of hiding.
+
+Sometimes you catch a low-level error and want to throw a clearer one in its place. Keep the original as the **[error cause](/reference/error-cause)**: pass `{ cause: error }` as the second argument to the constructor. The new error says what failed in your program's words, and `error.cause` still says why.

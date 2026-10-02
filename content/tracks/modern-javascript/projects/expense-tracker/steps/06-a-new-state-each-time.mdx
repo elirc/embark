@@ -1,0 +1,28 @@
+The tracker's **state** is all the data it shows and remembers: the list of expenses, the chosen month and the sort order. In `main.js` it lives in one variable:
+
+```js
+let state = createState(SAMPLE_EXPENSES);
+// { expenses: [...], month: "all", sort: "date" }
+```
+
+### Changing in place, or making a new state
+
+There are two ways to add an expense. You can **mutate** the state, changing it in place with `state.expenses.push(expense)`. Or you can build a **new** state that has the expense and leave the old one exactly as it was. This project always does the second. Data that is never changed after it is made is called **immutable**.
+
+Spread makes this short. `{ ...state }` copies every property of an object, and a property written after it replaces the copied one. `[...list, item]` makes a new array with one more item:
+
+```js
+function addCopy(state, title) {
+  return { ...state, books: [...state.books, title] };
+}
+```
+
+### Why bother
+
+- **Pure functions are easy to test.** A function that only reads its arguments and returns a result can be called with any data, and the same input always gives the same output. The checks in this project call your state functions directly.
+- **Old states stay intact.** You can compare old and new, or keep a history for an undo button.
+- **One place changes things.** In `main.js`, only `update(next)` replaces `state`, then redraws. Every listener follows the same pattern: `update(someChange(state, ...))`.
+
+Spread copies only the top level: the new state shares the expense objects that did not change with the old one. That is safe because nothing ever changes them either.
+
+Run the example. After the copying version, the old object still has one book; after the in-place version, the original has changed and the "new" state is the same object.

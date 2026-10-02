@@ -1,0 +1,14 @@
+In the [import and export](/lessons/modern-javascript/import-and-export) lesson you split code into modules, one per concern. This lesson turns that rule into a plan you can reuse for any small app. Keeping each kind of job in its own place is called **[separation of concerns](/reference/separation-of-concerns)**. Most programs have the same four kinds of job:
+
+- **State** (`state.js`): the data the program keeps, such as a list of books, plus the only functions allowed to change it.
+- **Logic** (`logic.js`): pure calculations on that data, such as the pages read so far. They take values and return values. They never print and never change state.
+- **Render** (`render.js`): turns data into something people see. Here that is text; in a page it would be elements. Render code reads state but never changes it.
+- **Main** (`main.js`): the entry file, the one Hoist runs. It imports the others and wires them together: change the state, work something out, show the result.
+
+The imports form a picture. `main.js` imports from all three. `render.js` and `logic.js` import from nothing, or only from small shared helpers. `state.js` imports from nothing. No file imports `main.js`. Arrows that point one way, from the top down, never close a circle, and you can read any file without reading the ones above it.
+
+State gets one more rule. Other modules can import the state, and an import is a live view: when `state.js` changes `books`, every importer sees the change at once. But an importing file cannot assign a new value to an imported name. Imports are read-only in the file that imports them. So every change goes through a function that `state.js` exports, such as `addBook` or `markRead`. When the data ends up wrong, there is only one file to search.
+
+Name each file after its job, in lower case, and prefer named exports so a reader can search for a function's name and land on its file. Avoid a catch-all `utils.js`. It grows into the one file everything imports, which is the tangle you were trying to avoid.
+
+The example is a small reading log in four files. Click through them and follow one book from `addBook` in `main.js` to the line that `render.js` prints.

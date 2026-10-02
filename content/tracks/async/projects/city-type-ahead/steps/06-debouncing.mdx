@@ -1,0 +1,29 @@
+Someone typing `tokyo` changes the box five times in about a second. Nobody wants the results for `t`, `to` or `tok`: they only slow down the service and the page. Better to wait until the typing pauses, then search once.
+
+### Debouncing
+
+To **debounce** a function is to delay it until calls to it stop for a while. Each new call cancels the one that was waiting:
+
+```js
+function debounce(fn, ms) {
+  let timer = null;
+  return (value) => {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      fn(value);
+    }, ms);
+  };
+}
+```
+
+`debounce` returns a new function. Every time you call that function, it cancels the timer from the call before (`clearTimeout` does nothing if there is none), and starts a new one. Only when `ms` milliseconds pass without another call does the timer fire, and `fn` runs with the last value.
+
+### Why the timer survives between calls
+
+`timer` is declared inside `debounce`, not inside the returned function. The returned function is a **closure**: it keeps using that same variable for as long as it exists, so each call can see and cancel the timer the previous call started.
+
+### How long to wait
+
+Around 300 milliseconds feels instant to a person who has stopped typing, but is longer than the gap between key presses of most people. That is the value you will use.
+
+Run the example. Three quick calls lead to one search, and a call after a pause leads to another.

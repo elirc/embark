@@ -1,0 +1,25 @@
+How many copies of a book are on the shelf? You could store that number in a property and change it every time a book goes out or comes back. But then two numbers must always agree, `onLoan` and the copies that are in, and one day a line of code will update one and forget the other.
+
+A **getter** avoids that. It is a method that you read like a property:
+
+```js
+class Jar {
+  constructor(label, capacity) {
+    this.label = label;
+    this.capacity = capacity;
+    this.filled = 0;
+  }
+
+  get space() {
+    return this.capacity - this.filled;
+  }
+}
+```
+
+The word `get` in front of the name makes it a getter. You read it with `jar.space`, without brackets, and the code inside runs every time you do. So the answer is worked out from the current `filled` value, and it can never be out of date.
+
+### Getters are not stored
+
+A getter lives in the class, not in each object. `Object.keys(jar)` lists only `label`, `capacity` and `filled`. That is why Hoist's checks look at a book's stored properties and expect no extra number in there.
+
+Run the example. The second `jar.space` follows the change to `filled` with no extra code.

@@ -17,5 +17,5 @@ export default defineTerm({
     "Expecting the program to pause until the timer fires. The lines below `setTimeout` run first.",
     "Losing the id, for example by declaring it with `const` inside a handler, so nothing can cancel the timer later.",
   ],
-  lessons: ["the-dom/timers-and-animation"],
+  lessons: ["the-dom/timers-and-animation", "async/timers-and-callbacks"],
 });

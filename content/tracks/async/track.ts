@@ -23,5 +23,4 @@ export default defineTrack({
     "loading-retries-cancellation",
   ],
   projects: ["tide-table", "city-type-ahead"],
-  draft: true,
 });

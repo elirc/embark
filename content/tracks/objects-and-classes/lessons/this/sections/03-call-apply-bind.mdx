@@ -1,0 +1,31 @@
+Sometimes you want to choose `this` yourself. Every function has three methods for that, known together as **[call, apply and bind](/reference/call-apply-bind)**:
+
+```js
+function greet(greeting, mark) {
+  return `${greeting}, ${this.name}${mark}`;
+}
+const ada = { name: "Ada" };
+
+greet.call(ada, "Hello", "!"); // Hello, Ada!
+greet.apply(ada, ["Hello", "!"]); // the same, with the arguments in an array
+const greetAda = greet.bind(ada);
+greetAda("Hi", "?"); // Hi, Ada?
+```
+
+- `fn.call(obj, a, b)` calls `fn` straight away, with `this` set to `obj` and the arguments listed one by one.
+- `fn.apply(obj, [a, b])` does the same, but takes the arguments as one array.
+- `fn.bind(obj)` calls nothing. It gives back a new function whose `this` is fixed to `obj` for good. Calling it plainly, passing it as a callback, even using `call` on it with another object: `this` stays `obj`.
+
+`bind` is the other fix for a lost `this`. `forEach(tally.add.bind(tally))` hands over a function that already knows its object. Use whichever reads better; the arrow wrapper from the last section is more common in modern code.
+
+Here is the whole picture of how `this` is set:
+
+| The call                       | `this` inside the function     |
+| ------------------------------ | ------------------------------ |
+| `obj.method()`                 | `obj`                          |
+| `fn()` (a plain call)          | `undefined` in strict mode     |
+| `fn.call(obj)`, `fn.apply(obj)` | `obj`                          |
+| a function made by `fn.bind(obj)` | `obj`, however it is called |
+| an arrow function              | the `this` of the code around it |
+
+When `this` surprises you, find the line that _calls_ the function, not the line that defines it, and read the call with this table.

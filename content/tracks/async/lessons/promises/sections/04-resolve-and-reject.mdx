@@ -1,0 +1,33 @@
+Work can fail. A server can be down, or a ticket number can be wrong. The function you pass to `new Promise` receives a second function, `reject`, for that case:
+
+```js
+function checkStock(item) {
+  return new Promise((resolve, reject) => {
+    setTimeout(() => {
+      if (item === "kite") {
+        resolve("1 kite left");
+      } else {
+        reject(new Error(`No ${item} in stock`));
+      }
+    }, 300);
+  });
+}
+```
+
+`new Error("...")` makes an **[error](/reference/error)** object, the same kind JavaScript makes when your code breaks. Its `message` property holds the text. Always reject with an `Error`, not with a plain string, so the failure carries a name, a message and a line number.
+
+Notice that `checkStock` returns the promise. That is the usual shape: a function starts the work and returns a promise for its result.
+
+To handle a rejection, call **[`.catch`](/reference/promise-catch)** with a callback. It receives the error:
+
+```js
+checkStock("drum")
+  .then((note) => console.log(note))
+  .catch((error) => console.log(`Sorry: ${error.message}`));
+```
+
+When the promise fulfils, the `then` callback runs and the `catch` callback is skipped. When it rejects, the `then` callback is skipped and the `catch` callback runs. The next lesson looks closely at how these steps link together.
+
+Remember that a promise settles once. If your code calls `resolve` and then `reject`, or `resolve` twice, only the first call counts. The others are silently ignored.
+
+Run the example. The kite is in stock and the drum is not, so you see one line from each path.

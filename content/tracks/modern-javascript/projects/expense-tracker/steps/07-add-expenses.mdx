@@ -1,0 +1,18 @@
+Time to add expenses from the form.
+
+Open `state.js`. It has one function so far, `createState`, which builds the starting state. Below it, write two more, and export both:
+
+- `nextId(expenses)` returns one more than the largest `id` in the list, or 1 when the list is empty. Ids never repeat, even after deletions, because the largest id only grows.
+- `addExpense(state, expense)` returns a new state whose `expenses` is a new array: the old expenses, then the new one with its id added.
+
+Then open `main.js`. Lines 1 and 2 are locked. Below them you will find the imports, a `const` for each element of the page, `state`, and three small functions:
+
+- `shownExpenses()` returns the expenses the table shows;
+- `draw()` draws them;
+- `update(next)` replaces `state` with `next` and draws again.
+
+**First task.** Add `addExpense` to the import from `./state.js`. Then listen for `submit` on `form`. Stop the page from reloading, build an expense object from the four fields, and call `update(addExpense(state, expense))`. Turn the amount into whole cents with `Math.round(Number(amountBox.value) * 100)`: multiplying a decimal by 100 can leave a tiny fraction, such as `1998.9999999999998` for 19.99.
+
+**Second task.** Refuse bad input. If the trimmed description is empty, the amount is not a number above 0, or the date is empty, show `Type a description, an amount above 0 and a date.` in `#message` and stop. `Number("abc")` gives `NaN`, and any comparison with `NaN` is false, so `!(expense.cents > 0)` catches it along with 0 and negative amounts. Clear the message when an expense is added.
+
+Run it and add an expense. It appears as the last row.

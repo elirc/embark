@@ -1247,3 +1247,368 @@ Done. Details and reasons in DECISIONS.md, "Content tooling pass (after track 1)
   verified by a deliberate sabotage run). `typecheck`, `eslint`, `prettier --check` clean.
 - Tooling finding: `projectRequest` passes `fakeClock` to the workspace live preview and the
   overview preview too, so with `fakeClock: true` timers never fire there (see report).
+
+## Milestone 10 — track 7 challenges and cheat sheet
+
+- 15 challenges in `content/tracks/objects-and-classes/challenges/`, all `access: "pro"`, each
+  with 2–3 visible and 4–6 labelled hidden tests, a starter that fails, solution, alternative
+  and explanation.
+  - Easy (5): `click-counter`, `rectangle-measure`, `stack-class`, `bound-tally`, `chain-length`.
+  - Medium (6): `temperature-units`, `ticket-numbers`, `shape-descriptions`, `prototype-lookup`,
+    `mixin-abilities`, `bank-account`.
+  - Hard (4): `deep-freeze`, `update-in`, `call-logger`, `event-emitter`.
+- Class and instance challenges follow the driver pattern: the starter ends with a function
+  marked "The tests call X. Leave it as it is." that builds instances, calls methods and returns
+  plain data (`functionName` is the driver). Drivers return booleans and key lists for things
+  that are not data: `same` (returned the same reference), `shared` (untouched branches are
+  still `===`), `blocked` (frozen writes refused), `publicFields` (`Object.keys` of an
+  instance with private state). Static state survives between test cases (the code runs once),
+  so `ticket-numbers` has the driver call `Ticket.reset()` first. Errors a driver expects are
+  caught in the driver and recorded as `error.name` or `error.message`, never compared as
+  browser-specific text. `bound-tally` and `prototype-lookup` need no driver (plain data in and
+  out).
+- Cheat sheet `content/cheatsheets/objects-and-classes.{ts,mdx}`: the four `this` rules,
+  call/apply/bind, prototypes and `Object.create`, class syntax, extends/super/instanceof,
+  mixins/delegation/strategy, `Object.freeze` and copying, common mistakes. Every snippet runs
+  and prints what its comments say; 35 distinct glossary links, all to existing terms.
+- Validator (`--only tracks/objects-and-classes/challenges,cheatsheets/objects-and-classes`
+  and the full run): zero errors and zero warnings on these files. `typecheck`, `eslint`,
+  `prettier --check` clean.
+
+## Milestone 10 — track 7 lessons 5–8
+
+- 4 lessons in `content/tracks/objects-and-classes/lessons/`, all `access: "pro"`, 25 minutes,
+  8 sections, 5-question quiz each:
+  - `inheritance` (921 words): 3 explain, 2 code, 1 blanks, 1 fix, 1 predict. Payoff: a
+    `Shape`/`Square`/`Dot` hierarchy drawing itself with hoist/pen; the learner adds a
+    `Triangle` subclass. The fix quotes `ReferenceError: Must call super constructor in derived
+    class before accessing 'this' or returning from derived constructor`.
+  - `private-and-static` (648 words): 2 explain, 2 code, 1 blanks, 1 fix, 1 predict, 1
+    **order with `checkIndent`** (24 accepted orders generated in lesson.ts). Static factory
+    `Temperature.fromF` checked with `call` on the class plus a hoist/card `cardShows`; the fix
+    quotes `SyntaxError: Private field '#amount' must be declared in an enclosing class`.
+  - `composition` (647 words): 2 explain, 2 code, 1 blanks, 1 fix, 1 predict, 1 **choice
+    `multi: true`**. Delegation (thermostat/sensor, torch/battery), `Object.assign` mixins,
+    strategy objects passed to a `Stamp` constructor and drawn with hoist/pen.
+  - `immutability` (850 words): 3 explain (one `visualize: true`: mutation vs spread copy in
+    the memory view), 2 code (one with hoist/card), 1 blanks, 1 fix, 1 predict (shallow
+    freeze, then `TypeError: Cannot assign to read only property ...`). Links to
+    `the-dom/rendering-from-state`.
+- Glossary: 14 new terms (`inheritance`, `subclass`, `super-keyword`, `method-overriding`,
+  `instanceof`, `private-field`, `static-method`, `factory-method`, `composition`,
+  `delegation` titled "Object delegation" so track 5's "event delegation" prose does not match,
+  `mixin`, `strategy-object`, `immutability`, `object-freeze`); `mutation`, `reference`,
+  `shallow-copy`, `deep-copy` extended with `objects-and-classes/immutability`.
+- "Use #private" and "use a static method" are checked by behaviour, not `structure`: the
+  `keyword` construct has no `static` or private-name (`#x`) case (`matchesKeyword` falls
+  through to operators), so `private-jar` checks that `Object.keys(jar)` is empty and the
+  outside write has no effect, and `from-fahrenheit` calls `Temperature.fromF` on the class.
+  The `extends` keyword is used (`contains` in `student-ticket`, `lacks` in
+  `thermostat-has-sensor`).
+- Validator (`--only tracks/objects-and-classes/lessons,glossary` and the full run): zero errors
+  and zero warnings on these files. `typecheck`, `eslint`, `prettier --check` clean.
+
+## Milestone 10 — track 7 lessons 1–4
+
+- 4 lessons in `content/tracks/objects-and-classes/lessons/` (`this`, `prototypes`, `classes`,
+  `methods-getters-setters`), all `access: "pro"`, 8 sections each, 25–30 minutes, 5 quiz
+  questions each, prose 683–866 words.
+  - `this` (866 words): 3 explain (set by the call, visualize; callbacks and arrows; call/apply/
+    bind), code `shared-label` (`call shirt.label`/`hat.label`), predict-choose
+    `copied-method` (lost `this` TypeError line), fix `lost-score` (`forEach(board.score)`),
+    code `planet-summary` (`summary.call`), blanks `bound-tick` (`bind`).
+  - `prototypes` (683): 2 explain, code `plant-family` (`Object.create`; `value` of own
+    properties only), predict `shared-sound`, choice `own-or-in` (with example), fix
+    `changed-settings` (`in` -> `Object.hasOwn`), code `chain-length`, blanks `guide-ana`.
+  - `classes` (746): 2 explain (class syntax, visualize; fields and `new`), code `book-card`
+    (hoist/card `cardShows` on an instance + `structure` class), fix `ticket-new` (missing
+    `new`), order `order-bulb` (two accepted method orders, one distractor), predict `two-jars`,
+    code `shape-draws` (hoist/pen `Shape` class that draws itself), blanks `egg-timer`.
+  - `methods-getters-setters` (793): 3 explain, code `trip-speed` (getter), fix `volume-loop`
+    (setter recursion -> `_level`), predict `basket-getters`, code `badge-chain` (chained
+    methods, card + `call badge.addSkill` returning the instance), blanks `temperature-text`
+    (`get`, `toString`).
+- Coverage (A half): 1 `order`, 1 `choice`, 1 predict `answerMode: "choose"`; 2 explain
+  examples with `visualize: true` (`this`, `classes`).
+- Glossary: 13 terms created (`strict-mode`, `call-apply-bind`, `prototype`, `prototype-chain`,
+  `own-property`, `class` ("JavaScript class"), `constructor`, `instance`, `new-operator`,
+  `class-field`, `getter`, `setter`, `method-chaining`); extended `this` (definition, mistake,
+  lessons), `instanceof` and `range-error` (lessons).
+- Validator: zero errors and zero warnings on these lessons and terms (scoped and full run).
+  `typecheck`, `eslint`, `prettier --check` clean.
+
+## Milestone 10 — track 6 challenges and cheat sheet
+
+- 15 challenges in `content/tracks/async/challenges/`, all `access: "pro"`, console mode:
+  - easy (5): `promise-from-outcome`, `price-label`, `load-all-names`, `settled-summary`,
+    `run-order`;
+  - medium (6): `run-in-order`, `first-settled`, `retry-flaky`, `with-timeout`,
+    `safe-json-fetch`, `promisify`;
+  - hard (4): `event-loop-order` (nested microtask/chain/timer program as data; the model was
+    checked against real JavaScript on 11 programs), `map-limit` (worker-pool concurrency limit),
+    `cache-async` (cache the promise, forget failures), `cancel-stale-search` (AbortController).
+  - 2–3 visible and 4–6 labelled hidden tests each; every starter fails at least one test and
+    shows a classic mistake (missing `return`, `forEach` + async, `return task()` inside `try`,
+    `Promise.all` where `allSettled`/a loop/a limit is needed, caching values not promises).
+- Challenge runs have no fake clock and no fixtures (`challengeRequest` sets only the mode), but
+  returned promises are awaited (5 s cap). So no challenge uses timers or the mock `fetch`:
+  "time" is turns of the microtask queue (`job(spec)`/`wait(turns)` helpers in the starters,
+  deterministic by spec), `fakeFetch` is a stub in the starter, and drivers ("The tests call X.
+  Leave it as it is.") return plain data such as `{ results, log }` or `{ value, calls }`.
+- Cheat sheet `content/cheatsheets/async.{ts,mdx}` (slug `async`): stack/queues/event loop,
+  timers and error-first callbacks, promise states and methods, chaining and catch placement,
+  async/await with try/catch/finally, sequential vs parallel, combinators table, fetch with an
+  `ok` check, loading/retry/timeout/cancel/debounce patterns, common mistakes. Snippets were run
+  (Node for plain ones, the real sandbox for the three `hoist/api` fetch ones); links only to
+  existing glossary terms.
+
+## Milestone 10 — track 8 lessons 6–9
+
+- Four lessons in `content/tracks/modern-javascript/lessons/`, all `access: "pro"`, 8 sections
+  each, 600–1,000 words, 5 quiz questions with per-option explanations:
+  - `dates-numbers-intl` (25 min): 3 explain, code ×2, blanks, fix, predict.
+  - `error-types` (30 min): 2 explain (one `visualize: true`: a TypeError thrown two calls deep
+    unwinds to a `catch` in a loop), code ×2, blanks, order (`checkIndent`), fix, predict.
+  - `tagged-templates` (25 min): 3 explain, code ×2, blanks, fix, predict.
+  - `structuring-programs` (30 min): 2 explain, choice (`multi`), code ×2 (multi-file), blanks
+    (barrel in a `tasks/` folder), fix, predict. Multi-file exercises live in `code/<id>/` and
+    are loaded with `files()`.
+- Format choices: dates are built from fixed ISO strings with UTC getters and
+  `timeZone: "UTC"`; checks that must catch a missing `timeZone` use one time just after and
+  one just before midnight UTC, so any zone at least 30 minutes off UTC fails. Intl strings with
+  a no-break space are checked with `call` (exact ` `) or `output` + `ignoreWhitespace`.
+  Functions in non-entry modules cannot be reached by `call`/`value`, so multi-file exercises
+  check output, a `value` in `main.js`, and `structure` with `file` for where each function lives.
+  Custom-error exercises use a driver (`describe`, `explain`) that returns plain data.
+- Glossary: 14 new terms (`date-object`, `timestamp`, `utc`, `locale`, `intl`, `range-error`,
+  `custom-error`, `error-cause`, `tagged-template`, `tag-function`, `html-escaping`,
+  `separation-of-concerns`, `live-binding`, `barrel-file`); extended `error`, `type-error`,
+  `reference-error`, `syntax-error`, `throw-statement`, `try-catch`, `template-literal`.
+
+## Milestone 10 — track 6 lessons 5–8
+
+- 4 lessons in `content/tracks/async/lessons/`, all `access: "pro"`, 8 sections, 5-question
+  quiz each:
+  - `async-await` (25 min, ~850 words): 3 explain (one `visualize: true`: `brew()` leaves the
+    stack at `await` and resumes as a microtask), 1 predict, 2 code, 1 blanks, 1 fix (quotes
+    Chrome's `SyntaxError: Unexpected reserved word` for `await` in a non-async function).
+    try...catch with await; sequential vs started-together awaits checked with a fake-clock
+    `elapsed` value.
+  - `fetching-data` (30 min, ~720 words): 2 explain, 1 predict (a 404 still fulfils), 2 code,
+    1 blanks (dom mode: render fetched tides into a list), 1 fix (`response.ok` → throw,
+    `call` + `throws`), 1 **order with `checkIndent`** (getTides from hoist/api, try/catch).
+  - `promise-combinators` (30 min, ~690 words): 2 explain, 1 predict (arrival order vs
+    `Promise.all` order), 2 code (`Promise.all` + map with a parallel-timing `value` check;
+    `allSettled` counts), 1 blanks (`race` time limit), 1 fix (all → allSettled dashboard),
+    1 **choice `multi: true`**.
+  - `loading-retries-cancellation` (30 min, ~780 words): 3 explain (dom loading-state example),
+    2 code (loading state sequence; `fetchWithRetry` counted with `helperCalls` `countOf:
+    "fetch"` and a `times` fixture), 1 predict (backoff loop), 1 fix (dom stale response;
+    counter or AbortController both pass), 1 blanks (AbortController type-ahead).
+- Glossary: 18 new terms (`async-function`, `await`, `try-catch`, `http-request`, `endpoint`,
+  `fetch`, `response-object`, `http-status`, `promise-all`, `promise-all-settled`,
+  `promise-race`, `promise-any`, `loading-state`, `finally-block`, `retry`,
+  `exponential-backoff`, `race-condition`, `abort-controller`).
+- Validator: zero errors and zero warnings on these lessons and terms (scoped and full run).
+  `typecheck`, `eslint`, `prettier --check` clean.
+
+## Milestone 10 — track 6 lessons 1–4
+
+- 4 lessons in `content/tracks/async/lessons/` (`call-stack-and-event-loop`,
+  `timers-and-callbacks`, `promises`, `chaining-and-errors`), all `access: "pro"`, 8 sections
+  each, 25–30 minutes, 5 quiz questions each, prose 672–854 words.
+  - `call-stack-and-event-loop` (693 words): 2 explain (one thing at a time / task queue;
+    microtask queue), both `visualize: true`; predict-choose `kettle-order`, code
+    `tidy-up-last` (output + `structure` functionCall setTimeout), blanks `fill-the-queues`,
+    code `log-later-log-soon`, fix `forecast-too-early`, choice `busy-loop`.
+  - `timers-and-callbacks` (672): 2 explain (passing data to timer callbacks; callback-style
+    functions and nesting, visualize); predict `nested-timer-order`, code `remind-later`, fix
+    `roll-die` (`return` -> `callback(roll)`), code `get-score`, blanks `tea-steps`, order
+    `robot-steps` (two accepted orders; hoisting lets the calls come first).
+  - `promises` (815): 3 explain (a promise, visualize; resolve and reject; creating vs
+    consuming); predict `executor-order`, code `write-delay`, code `check-ticket` (`call` +
+    `call throws` on the rejected promise), fix `kettle-too-soon` (`.then(console.log(...))`),
+    blanks `wrap-get-score`.
+  - `chaining-and-errors` (854): 3 explain (chains and flattening, visualize; failures, throw,
+    `.catch` placement; `.finally` and unhandled rejections); predict `chain-values`, code
+    `city-of` (`call`), fix `catch-in-the-middle`, code `score-text` (`call` on recovery),
+    blanks `spinner-off`.
+- Coverage (A half): 1 `order`, 1 `choice`, 1 predict `answerMode: "choose"`; 5 explain
+  examples with `visualize: true` (all replay in the event-loop view).
+- Glossary: 12 terms created (`synchronous`, `asynchronous`, `microtask-queue`,
+  `nested-callbacks`, `promise`, `promise-state`, `promise-then`, `promise-catch`,
+  `promise-chain`, `promise-finally`, `unhandled-rejection`, `throw-statement`); `lessons`
+  extended on `call-stack`, `event-loop`, `task-queue`, `timer`, `callback`.
+- Validator: zero errors and zero warnings on these lessons and terms (scoped and full run).
+  `typecheck`, `eslint`, `prettier --check` clean.
+
+## Milestone 10 — track 7 projects
+
+- `objects-and-classes/library-desk` (free, canvas + `hoist/card`, 180 min): 17 steps (2 intro,
+  7 concept incl. "what you are building", 6 practice, 2 recap), 11 tasks, 47 checks
+  (18 helperCalls card predicates, 13 value, 9 call, 7 structure). Classes `Book` (getter
+  `available`, `toString`), `Member`, `Loan` (due day = start + `LOAN_DAYS`), `Library`
+  (`addBook`/`addMember`, `findBook`/`findMember`, `lend` with the copies and `MAX_LOANS` rules,
+  `returnBook`, getter `overdue`, static `FINE_PER_DAY`/`MAX_FINE`/`fineFor`, private `#today`
+  behind a getter/setter that refuses to go back). Days are plain numbers (no `Date`); the
+  diary replays days 100–120.
+- `objects-and-classes/particle-fountain` (pro, dom, `seed: 7`, `fakeClock: true`, 180 min):
+  15 steps (2 intro, 6 concept, 5 practice, 2 recap), 10 tasks, 46 checks (29 dom, 8 value,
+  7 structure, 2 call). `Particle` (update with gravity, getters `alive`/`kind`), `Fountain`
+  (spawn/update/cull, `toggle`), `Spark extends Particle` (super constructor, overridden
+  `kind` and `update` via `super.update()`), `render` of absolutely positioned
+  `div.particle`s, `instanceof` spark count, pause/resume.
+- Both: three extensions, three hints per task (hint 2 links glossary terms, track 7 ones included, and a
+  lesson or concept step), every task fails on its step's starting files and passes on `filesAfter`; last
+  `filesAfter` equals `solutionFiles`.
+- Validator: zero errors and zero warnings on `tracks/objects-and-classes/projects` (scoped and
+  full run); `typecheck`, `eslint`, `prettier --check` clean.
+
+## Milestone 10 — track 8 projects
+
+- 2 guided projects in `content/tracks/modern-javascript/projects/`, dom mode with
+  `entry: "index.html"` (page given whole and locked; each module keeps a locked title comment),
+  track-1 arc (2 intro, "what you are building" runs the solution, alternating concept/practice,
+  2 recaps), `filesAfter` per practice step as multi-file `after/<step>/` folders, three
+  extensions, three hints per task (hint 2 links a glossary term, a lesson or a concept step):
+  - `markdown-renderer` (free, 180 min): 17 steps (6 practice), 12 tasks, 53 checks: 31 `call`
+    (`escapeHtml`, `parseBlocks`, `renderBlock`, `inline`), 18 `dom` (7 after `input` events),
+    4 `structure` (`export` in `escape.js`/`blocks.js`/`inline.js` via `file`, `import` in
+    `main.js`). Modules `escape.js`, `blocks.js`, `inline.js`, `render.js`, `main.js`.
+  - `expense-tracker` (pro, 210 min): 17 steps (6 practice), 11 tasks, 64 checks: 35 `call`
+    (`formatMoney`, `formatDate`, `nextId`, `addExpense`, `removeExpense`, `visibleExpenses`,
+    `categoryTotals`, `totalCents`, `parseExpenses` with `throws: StorageError`, `saveExpenses`,
+    `loadExpenses`, `start`, `shownExpenses`), 25 `dom` (20 with `input`/`change`/`submit`/
+    `click` events), 4 `structure` (no `push`/`splice` in `state.js`, `preventDefault`,
+    `extends`). Modules `sample.js` (given), `format.js`, `state.js`, `storage.js`, `render.js`,
+    `main.js`.
+- `npm run validate:content` (full run): zero errors and zero warnings on both projects; a
+  sabotage run (push in `addExpense`, no
+  `Number()` on `data-id`, no `timeZone`, escaping after formatting, `&` not escaped) failed with
+  the intended messages. `typecheck`, `eslint`, `prettier --check` clean. No glossary terms
+  created.
+
+## Milestone 10 — track 6 projects
+
+- 2 guided projects in `content/tracks/async/projects/`, dom mode, `helpers: ["hoist/api"]`,
+  `fakeClock: true`, project-level `fixtures`, 180 minutes, track-1 arc (2 intro, "what you
+  are building" runs the solution, alternating concept/practice, 2 recaps), `filesAfter` per
+  practice step, three extensions, three hints per task. index.html given whole; main.js has a
+  locked header (title comments, `import { BASE_URL } from "hoist/api"`, element constants)
+  and a given `state` object. Concept examples live in `examples/<step>/`.
+  - `tide-table` (`access: "free"`): 17 steps, 11 tasks, 49 checks: 40 `dom` (28 with
+    `change`/`click`/`wait` events), 5 `call` (`getJSON`, `statusText` x3, `loadPair`, awaited),
+    2 `helperCalls` (fetch sequence `/stations` then `/tides?station=harbor` on page open),
+    1 `value` (`state.table.name`), 1 `structure` (`Promise.all`). Fixtures: `/stations`, three
+    stations' tides with different delays, `river-mouth` fails once (`fail`, `times: 1`) then
+    answers, `east-jetty` always 503.
+  - `city-type-ahead` (`access: "pro"`): 17 steps, 10 tasks, 47 checks: 40 `dom` (39 with
+    `input`/`keydown`/`click`/`wait` events, one with `prop` for the box value), 6 `call`
+    (`searchCities`, `statusText`), 1 `helperCalls` (no request on page open). Eight
+    `/cities?q=...` fixtures with delays from 100 to 700 ms; other queries fall through to the
+    hoist/api built-in city list.
+- Sabotage runs (no disabled button, sequential awaits instead of `Promise.all`, Retry reading
+  the list, no `clearTimeout`, no latest-wins guard, counting cancels on `abort()`, no
+  `searchBox.value` in `pick`) each failed with the intended message.
+- `npm run validate:content` (full run): zero errors and zero warnings on both projects (the
+  remaining errors are tracks 8–10 items owned by others). `typecheck`, `eslint`, `prettier
+  --check` clean. No glossary terms created.
+
+## Milestone 10 — track 8 challenges and cheat sheet
+
+- 15 challenges in `content/tracks/modern-javascript/challenges/`, all `access: "pro"`:
+  - easy (5): `safe-city` (`?.`/`??`), `format-money` (`Intl.NumberFormat`), `is-weekend`
+    (`getUTCDay`), `fibonacci-generator` (driver `firstFibonacci`), `upper-tag` (driver
+    `welcome`);
+  - medium (6): `settings-lines` (named groups, `\r\n`), `title-case` (`replace` with a
+    callback), `take-lazily` (driver `takeReport` counts pulls), `iterable-playlist` (driver
+    `listTwice` spreads twice), `money-primitive` (`Symbol.toPrimitive`, driver `useMoney`),
+    `parse-config` (`ConfigError` with `cause`, driver `tryConfig` returns name/message/
+    `instanceof`/cause name);
+  - hard (4): `unicode-word-counts` (`\p{L}`/`u` flag, `normalize("NFC")`), `zip-iterables`
+    (driver `zipReport` logs `finished`/`closed` per source; `return()` on early stop),
+    `sql-placeholders` (`{ text, values }`, arrays expand, nested queries renumber),
+    `import-order` (DFS topological order, `{ order, cycle }`).
+  - 2–3 visible and 4–6 labelled hidden tests each; every starter fails at least one test.
+  Tests compare plain data only: generators and classes go through a driver; Intl uses fixed
+  locales (expected strings carry the real ` `); dates are ISO strings read with UTC
+  methods. Menu items left out to keep exactly 15: `withDefaults`, hashtags, time validation,
+  `range`, `chunked`, `currency` tag, `daysBetween`, `assertPositive` (their ideas are covered
+  by the chosen ones).
+- Cheat sheet `content/cheatsheets/modern-javascript.{ts,mdx}` (slug `modern-javascript`):
+  import/export forms, `?.`/`??`/`??=` vs `||`, iterator protocol and generators, symbols and
+  well-known symbols, regex syntax/flags/methods tables, Date pitfalls and Intl formatters,
+  error types and custom errors with `cause`, tagged templates, a module layout pattern, and a
+  common-mistakes table. Every non-module code block was run; links only to existing glossary
+  terms (47 distinct terms, re-checked at the end).
+- `npm run validate:content` (full run): zero errors and zero warnings on these items.
+  `typecheck`, `eslint`, `prettier --check` and `glossary:check` clean.
+
+## Milestone 10 — track 8 lessons 1–5
+
+- Five lessons in `content/tracks/modern-javascript/lessons/`, all `access: "pro"`, 8 sections
+  each, 5 quiz questions with per-option explanations, three hints per exercise:
+  - `import-and-export` (25 min, 920 words): 3 explain (multi-file examples, one with a
+    `hoist/card`), code ×2 (multi-file; `badge-module` renders a card), blanks (default import
+    and `as`), predict (module scope and run order across two files), fix (break a circular
+    import by moving `CURRENCY` into `settings.js`).
+  - `optional-chaining-and-nullish` (25 min, 786 words): 3 explain, code ×2 (`cityOf`,
+    `toCard` card), blanks (`??=`, `?.()`), predict with `answerMode: "choose"` (`||` vs `??`),
+    fix (`shipTo`).
+  - `iterators-and-generators` (30 min, 728 words): 2 explain (one `visualize: true`: a
+    countdown generator pausing at each `yield`), code ×3 (hand-written `next()`, a `hoist/grid`
+    chessboard from a `cells()` generator, `take()` over an endless generator), order, predict
+    (lazy interleaving), fix (reusing a spent generator).
+  - `symbols-and-protocols` (25 min, 725 words): 2 explain, choice (toPrimitive hints), code ×3
+    (symbol-keyed id, `price()` with `Symbol.toPrimitive` on a card, iterable shelf with
+    `Symbol.toStringTag`), predict, fix (`Symbol("iterator")` vs `Symbol.iterator`).
+  - `regular-expressions` (30 min, 917 words): 3 explain, code ×2 (`isTicketCode`,
+    `parseLogLine` with named groups on a card), blanks (`g` + `$<name>` replacement), predict,
+    fix (unescaped `.`).
+- Coverage contributed: 1 `order`, 1 `choice`, 1 predict `choose`, 1 `visualize`.
+- Glossary: 23 new terms (`module` "JavaScript module", `export`, `named-export`,
+  `default-export`, `module-scope`, `circular-import`, `optional-chaining`,
+  `nullish-coalescing`, `nullish-assignment`, `iterable`, `iterator`, `protocol`, `generator`,
+  `yield`, `lazy-evaluation`, `symbol` "Symbol value", `well-known-symbol`,
+  `regular-expression`, `character-class`, `quantifier`, `regex-anchor`, `regex-flag`,
+  `capture-group`); extended `import`. Track summary and outcomes polished.
+- `npm run validate:content` (full run): zero errors and zero warnings on these lessons and
+  terms. `eslint`, `prettier --check` and `glossary:check` clean; `typecheck` clean for these
+  files.
+
+## Content tooling pass 3
+
+- **Previews on the real clock**: `forPreview` (lib/checker/request.ts), applied by
+  `usePreviewRunner` to every visible run; dom/canvas previews drop `fakeClock`, keep `seed`;
+  console runs keep the fake clock. flashcard-quiz counts down in its overview preview and in
+  the workspace (`tests/e2e/preview-clock.spec.ts`).
+- **Workspace storage**: `useStorageShim` keeps the preview's localStorage current between runs
+  and waits for the saved copy before the first run (no more stale re-Run, no `{}` overwrite).
+- **dom checks**: snapshots reflect `value`/`checked`/`selected`/`disabled`/`open`; new
+  `prop: { name, equals }` assertion read live through `domEvents.props`.
+- **New `storage` check** (`key`, `equals`/`contains`/`exists`, `json`, `events`) and `storage` /
+  `storageKey` on exercises and projects; domEvents replies carry the storage.
+- **`value` checks with `events`** (read after the replay with `evalRequest read`).
+- **Order exercises** `file` / `files` (dom-mode puzzles of script lines can carry checks).
+- **Link checker** ignores links in inline code and fenced code (MDX and `glossary:check`).
+- **hoist/chart**: `chartShows`, `chartSeries` predicates; `series` option (grouped bars,
+  several lines, legend).
+- **Dev loader** skips content files with load errors (console.error names them); production
+  and the validator still fail. TypeScript syntax errors remain Next build errors.
+- **Glossary** `commonWord: true` opts a term out of coverage warnings.
+- Docs: lib/checker/README.md (check table, chart predicates, "dom live properties, storage,
+  and checks after events"), content/README.md (checks, order `file`, storage, time, glossary),
+  lib/helpers/README.md (`series`).
+- Tests: unit `runner-live-state`, `checker-tooling3`, `validator-tooling3`,
+  `workspace-storage-shim`, `content-loader-resilience`, `checker-chart-predicates`,
+  `helpers-chart-series`, additions to `runner-executor` and `schemas`; e2e
+  `preview-clock.spec.ts`, new tests in `runner-dom.spec.ts` and `check-harness.spec.ts`.
+- Verification: `lint`, `typecheck` clean; `npm test` passes except
+  `validator-content.test.ts` (live tree, tracks 6–10 still being written: expected), with
+  timed-out suites re-run on fewer workers; `build:sandbox` ok;
+  `validate:content -- --only tracks/first-steps,tracks/the-dom`: content valid, 0 errors (15
+  pre-existing glossary warnings); Playwright `runner-dom`, `check-harness`, `workspace-mouse`,
+  `preview-clock` (21 tests) and `lesson-mouse`, `workspace-resume`, `workspace-keyboard`,
+  `playground-share`, `runner-console`, `runner-canvas` (29 tests) pass.
+- For content owners: `the-dom/projects/todo-list/steps/15-save-and-restore.mdx` still says
+  "reload the browser tab" (pressing Run again now shows the saved list).

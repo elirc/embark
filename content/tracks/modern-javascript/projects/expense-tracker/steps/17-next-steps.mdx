@@ -1,0 +1,7 @@
+Your tracker works. Here are some ideas for taking it further in the [playground](/playground), starting from your finished files:
+
+- **A month menu built from the data.** Collect the month of every expense, remove repeats with a `Set`, sort them, and show each as `April 2026` with an `Intl.DateTimeFormat` that has `month: "long"`, `year: "numeric"` and `timeZone: "UTC"`. A new expense in June would then add June to the menu by itself.
+- **Undo.** Keep a list of earlier states in `main.js`, push the old state in `update`, and add a button that steps back. Because no state is ever changed in place, every old one is still exactly as it was.
+- **Other currencies.** Let people choose a locale and a currency, such as euros in Germany, pass them to the formatters, and save the choice alongside the expenses.
+
+This was the last project of the modern JavaScript track. The next track is about finding and fixing bugs, testing your code, and keeping it clean, and small pure functions like the ones in `state.js` are exactly what tests are easiest to write for.

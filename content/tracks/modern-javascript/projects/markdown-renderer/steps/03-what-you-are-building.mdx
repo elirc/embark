@@ -1,0 +1,15 @@
+Here is the finished renderer. Run the example, then try it out:
+
+- **Read the preview.** The sample note has two headings, a paragraph with bold and italic words, a list, a link and a block of code.
+- **Edit the Markdown.** Add a line that starts with `## ` and watch a new heading appear. Put `**` around a word to make it bold, or `_` around it for italics.
+- **Type a tag**, such as `<b>hello</b>`. It shows as text instead of making anything bold, because the renderer escapes what you type.
+- **Try a link** such as `[home](https://example.com)`. Only addresses that start with `http://` or `https://` become links.
+
+Now look at the files. Open the tabs one by one:
+
+- `index.html` holds the page. Its first script tag loads `main.js` as a module. The second one is only for Hoist's checks: it lets the Tests tab call your exported functions by name. You never change this file.
+- `main.js` imports `renderMarkdown` and calls it on every `input` event.
+- `render.js` imports from the other three modules and turns each block into HTML.
+- `escape.js`, `blocks.js` and `inline.js` each export one function that does one job, with no knowledge of the page.
+
+Your project starts with these files mostly empty. You will fill them in one module at a time.

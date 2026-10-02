@@ -1,0 +1,31 @@
+In the last lesson you built objects that share methods by hand: make a prototype, call `Object.create`, then fill in each object's own properties. That pattern is so common that JavaScript has a tidy syntax for it, the **[class](/reference/class)**. A class is a blueprint: it describes what every object of one kind holds and can do.
+
+```js
+class Plant {
+  constructor(name, waterEvery) {
+    this.name = name;
+    this.waterEvery = waterEvery;
+  }
+  describe() {
+    return `${this.name}: water every ${this.waterEvery} days`;
+  }
+}
+
+const fern = new Plant("Fern", 3);
+console.log(fern.describe()); // Fern: water every 3 days
+```
+
+Class names start with a capital letter, by convention. Inside the braces are methods, written the short way, with no commas between them.
+
+The method called `constructor` is special. It is the **[constructor](/reference/constructor)**: the code that sets up each new object. You never call it by name. Instead you write the **[`new` operator](/reference/new-operator)** in front of the class name, and `new Plant("Fern", 3)` does four things:
+
+1. makes a new, empty object;
+2. sets that object's prototype to `Plant.prototype`;
+3. runs the constructor with `this` set to the new object, so `this.name = name` gives it an own `name`;
+4. gives the object back.
+
+Each object made this way is an **[instance](/reference/instance)** of the class. `fern` is an instance of `Plant`.
+
+Look at step 2 again. Every method you write in the class body, like `describe`, is stored once on `Plant.prototype`. Every instance finds it through the prototype chain, exactly like the robots sharing `greet` in the last lesson. A class is a neater way to write the same idea. The console shows the class name in front of an instance, `Plant { name: "Fern", waterEvery: 3 }`, and lists only its own properties, so no methods.
+
+Run the example and open the visualizer to step through `new`: the call enters the constructor, and you can watch the instance fill up.

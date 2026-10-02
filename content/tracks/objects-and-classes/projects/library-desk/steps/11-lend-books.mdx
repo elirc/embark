@@ -1,0 +1,11 @@
+Time to open the diary.
+
+First, write the `Loan` class. A loan holds the book, the member and the day it starts, and works out its `dueDay`: `LOAN_DAYS` days after the start.
+
+Then teach the library to look things up and to lend. `findBook(id)` and `findMember(id)` each return the object with that id. `lend(bookId, memberId)` finds both, creates a `Loan` that starts on the library's own `today`, pushes it onto `loans`, adds 1 to the book's `onLoan` and to the member's `borrowed`, and returns a reply such as `Lent Kite Weather to Bo Lund, due day 114`.
+
+The diary goes in the library section, below the line that adds the members. Start a `log` array, and push each reply onto it. On day 100, Bo Lund borrows `b2` and Ada Quist borrows `b1`. Fill the loans row with the number of loans, and the log row with the replies, one per line. Watch the shelf and members rows change too: the getter and the counters follow by themselves.
+
+In the second task, add the two rules. Kite Weather has only one copy, so a second loan of it must be refused. And no member may have more than `MAX_LOANS` books at once. Check the copies first, then the member. A refused loan returns its reason and changes nothing.
+
+Then replay the next part of the diary. Moving the calendar on is one line, `library.today = 103;`. On day 103, Ada Quist borrows `b3`, and Cy Moreno asks for `b2`. On day 108, Ada Quist borrows `b4`, then asks for `b3` once more. Two of those four requests should be refused.

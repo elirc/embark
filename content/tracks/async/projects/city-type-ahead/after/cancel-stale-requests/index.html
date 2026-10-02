@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>City finder</title>
+    <style>
+      body { font-family: system-ui, sans-serif; margin: 24px; max-width: 420px; color: #1f2933; background: #ffffff; }
+      h1 { font-size: 1.4rem; margin: 0 0 12px; }
+      label { display: block; margin-bottom: 4px; font-weight: 600; }
+      #search { box-sizing: border-box; width: 100%; padding: 6px 10px; font: inherit; }
+      #status { min-height: 1.3em; margin: 6px 0; color: #52606d; }
+      #results { margin: 0; padding: 0; list-style: none; border: 1px solid #cbd2d9; border-radius: 6px; }
+      #results:empty { display: none; }
+      #results li { padding: 6px 10px; cursor: pointer; }
+      #results li:hover { background: #f0f4f8; }
+      #results li.active { background: #1f2933; color: #ffffff; }
+      #results mark { background: #ffe066; color: inherit; font-weight: 600; }
+      #results li.active mark { background: #f7c948; color: #1f2933; }
+      #picked { font-weight: 600; }
+      .meter { color: #7b8794; font-size: 0.9rem; }
+    </style>
+  </head>
+  <body>
+    <h1>City finder</h1>
+    <label for="search">City</label>
+    <input id="search" type="text" autocomplete="off" />
+    <p id="status" role="status"></p>
+    <ul id="results" aria-label="Matching cities"></ul>
+    <p id="picked"></p>
+    <p class="meter">Requests sent: <span id="sent">0</span>. Cancelled: <span id="cancelled">0</span>.</p>
+    <script src="main.js"></script>
+  </body>
+</html>

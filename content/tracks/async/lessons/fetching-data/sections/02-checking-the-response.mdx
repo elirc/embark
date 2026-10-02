@@ -1,0 +1,19 @@
+Here is the surprise: a `404` or a `500` does not make `fetch` reject. The server did answer, so the promise fulfils with a response whose `ok` is `false`. `fetch` only rejects when no answer arrives at all, for example when the network is down. Then it rejects with a `TypeError` such as `Failed to fetch`.
+
+So check `ok` yourself, and turn a bad status into an error you throw:
+
+```js
+async function getJSON(path) {
+  const response = await fetch(path);
+  if (!response.ok) {
+    throw new Error(`Request failed with status ${response.status}`);
+  }
+  return response.json();
+}
+```
+
+`return response.json()` hands back a promise, and an async function that returns a promise passes that promise's result on. So `await getJSON("/stations")` gives you the parsed data, and a failure of either kind lands in the caller's `catch`.
+
+Wrapping `fetch` in a small function like this keeps every request in your program handled the same way. Hoist's helper library `hoist/api` has ready-made ones built the same way: `getJSON(path)` and `getTides(station)` fetch, check `ok` and parse the JSON. When the status is not OK they reject with an `ApiError` that has a `status` property. Use them when you like, but know what they do for you.
+
+Fetched data is ordinary objects and arrays once it is parsed. To show it on a page, render it as you learned in [rendering from state](/lessons/the-dom/rendering-from-state): create an element per item, set its text, and add it to a list.

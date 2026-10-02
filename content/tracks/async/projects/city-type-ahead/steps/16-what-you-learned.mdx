@@ -1,0 +1,12 @@
+You built a type-ahead search box that is careful with time. Along the way you:
+
+- built request addresses from what people type, made safe with `encodeURIComponent`, and searched on every `input` event;
+- counted requests on the page, so you could see the cost of your code, not just its result;
+- wrote `debounce`, a function that returns a function: a closure keeps one timer between calls, and `clearTimeout` cancels the waiting call each time a new one comes in;
+- saw a **race condition**, where a slow answer to an old search replaced a quick answer to a new one, and fixed it by numbering searches so only the latest one can change the page;
+- cancelled requests that nobody needed with `AbortController`, made a new controller for each request, and told a cancellation (`AbortError`) apart from a real failure;
+- kept a highlighted index in the state, moved it with the arrow keys within the list's bounds, and picked a city with Enter or with one delegated click listener;
+- split each name with `slice` and wrapped the matching start in a `<mark>`, using the query the results belong to;
+- chose the words for every case of the status line in one small function.
+
+Look at `search`. It numbers itself, cancels the search before it, handles the empty box, sends one request, keeps only the newest answer and treats a cancellation as normal. Each line is there because of a real problem you met in this project.

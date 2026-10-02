@@ -165,6 +165,42 @@ bar(rainfall, { title: "Rainfall (mm)", color: "#2f6fdf" });
 Describes as: `Bar chart "Rainfall (mm)" with 5 bars: Mon 3, Tue 12, Wed 0, Thu 7, Fri 4 (lowest
 0, highest 12).`
 
+### Several series
+
+`options.series` draws several series over the same labels: an array of 1 to 8
+`{ label, values, color? }` objects. A bar chart then draws grouped bars (one bar per series in
+each label's slot) and a line chart one line per series; both add a legend (swatch and series
+label) at the top right. With `series`, `data` only gives the labels:
+
+- an array of text or numbers is the labels themselves, `["Q1", "Q2"]` or `[2023, 2024]`;
+- any other data form above (`[{ label, value }]`, `{ Mon: 3, Tue: 5 }`) gives its labels, and
+  its values are ignored.
+
+`options.labels` still replaces the labels in order. Each series needs `values`, an array of
+finite numbers with exactly one value per label. `label` (text or number) defaults to
+`Series 1`, `Series 2`, ...; `color` defaults to the palette `#2f6fdf`, `#e8743b`, `#19a979`,
+`#945ecf`, `#d64550`, `#c9a227`, `#13a4b4`, `#6c757d` (by position); `options.color` is not used.
+The axis covers every series' values (bars still include 0). Errors name the series, for example
+`bar(data, options) needs series 2 (South) to have one value per label: there are 4 labels, but
+it has 3 values.` or `... Value 2 (Q2) of series 1 (North) is the text "5".` An empty `series`
+array, more than 8 series, or a `series` that is not an array throws. The recorded call is
+unchanged: `args` are the labels and the options object as passed, `series` included.
+
+```js
+import { bar } from "hoist/chart";
+
+bar(["Q1", "Q2", "Q3", "Q4"], {
+  title: "Sales",
+  series: [
+    { label: "North", values: [3, 5, 2, 1] },
+    { label: "South", values: [4, 4, 6, 2], color: "teal" },
+  ],
+});
+```
+
+Describes as: `Bar chart "Sales" with 2 series over 4 labels (Q1, Q2, Q3, Q4): North 3, 5, 2, 1;
+South 4, 4, 6, 2 (lowest 1, highest 6).` (first 8 labels and values of each series).
+
 ## hoist/card
 
 Renders a plain object as a styled card, for string and object lessons.
@@ -365,6 +401,8 @@ px`), `a regular pentagon` (hexagon, heptagon, octagon, decagon, dodecagon, or `
 more`. A pen that only moved with the pen up gives `The pen moved but drew nothing.`
 - Grid: `Grid of C × R cells with N coloured: 8 red and 4 blue.` or `..., all empty.`
 - Chart: `Bar chart "Title" with 5 bars: Mon 3, ... (lowest 0, highest 12).` (first 8 values).
+  With `series`: `Bar chart "Title" with 2 series over 4 labels (Q1, ...): North 3, ...; South
+4, ... (lowest 1, highest 6).`
 - Cards: `Shows a card "Pancakes" with 3 fields.`
 - Nothing drawn: `The canvas is empty.`
 

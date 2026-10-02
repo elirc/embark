@@ -1,0 +1,7 @@
+Your renderer works. Here are some ideas for taking it further in the [playground](/playground), starting from your finished files:
+
+- **Numbered lists.** Lines such as `1. Boil water` could become an `<ol>`. Add a pattern with the number in its own group, a new block type in `blocks.js`, and a branch in `renderBlock`.
+- **Block quotes.** Lines that start with `> ` could become a `<blockquote>`. `blocks.js` reads the raw text, so it still sees `>`; only `render.js` escapes.
+- **A word count.** Count the words in the Markdown box with a pattern such as `/\S+/g` and `match`, and show the count and a reading time under the preview. Put the counting in a module of its own.
+
+The next project in this track builds a bigger app from modules: an expense tracker that formats money and dates for people, never changes its state in place, and saves to storage with its own error type.

@@ -1,0 +1,13 @@
+Two more block types, and the sample note is fully structured.
+
+**First task: lists.** Add a pattern for list lines: a `-`, one or more spaces, then the item text in a capture group. In the loop, test for it before the paragraph branches. Neighbouring items go into one block, `{ type: "list", items: [...] }`, built with `current` as in the concept step. A blank line, as always, ends the block.
+
+In `render.js`, teach `renderBlock` about lists: map each item to an escaped `<li>`, join them with nothing in between, and wrap them in `<ul>`.
+
+**Second task: code blocks.** Add a fence pattern: a line that starts with three backtick characters. A fence line starts a block `{ type: "code", lines: [] }`, and every line after it goes into `lines` unchanged until the next fence line. Put the code-block check at the top of the loop, so heading, list, trimming and blank-line rules never touch code.
+
+In `renderBlock`, a code block becomes `<pre><code>` holding its lines joined with `"\n"`. Escape the code too: programs are full of `<` and `>`.
+
+Run it. The packing list shows as bullets, and the sample's code sits in a grey box with its line breaks kept.
+
+`renderBlock` now has a branch for each block type. Each branch is short because the hard work, deciding what the blocks are, happens in `blocks.js`.

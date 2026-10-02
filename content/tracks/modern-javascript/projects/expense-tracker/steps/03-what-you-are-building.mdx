@@ -1,0 +1,17 @@
+Here is the finished tracker. Run the example, then try it out:
+
+- **Read the table.** Six sample expenses from March and April 2026, with dollar amounts and short dates, and a total for each category below.
+- **Add an expense.** Fill in all four fields and press Add. Try an amount of `abc` or a blank description: the tracker refuses and says why.
+- **Delete one** with its Delete button, and watch the totals change.
+- **Choose a month.** The table and the totals show only that month.
+- **Sort by amount** to see the largest expenses first.
+
+In your own project, the list also survives a reload of the page, because it is saved after every change.
+
+Now look at the files:
+
+- `index.html` holds the page. Its first script tag loads `main.js`. The second one is only for Hoist's checks: it lets the Tests tab call your exported functions by name. You never change this file.
+- `sample.js` exports the sample expenses. Each amount is stored in **cents**: `4275` means $42.75.
+- `state.js`, `format.js` and `storage.js` export small functions that take data and return data, with no knowledge of the page.
+- `render.js` draws expenses and totals into elements it is given.
+- `main.js` imports from all of them. It keeps the current state in one variable and replaces it in one function, `update`.

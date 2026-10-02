@@ -23,5 +23,4 @@ export default defineTrack({
     "immutability",
   ],
   projects: ["library-desk", "particle-fountain"],
-  draft: true,
 });

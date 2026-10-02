@@ -202,6 +202,8 @@ export function createHostSandbox(mode: RunMode, deps: HostDeps): Sandbox & { re
             console: message.console,
             errors: message.errors,
             ...(message.styles ? { styles: message.styles } : {}),
+            ...(message.props ? { props: message.props } : {}),
+            ...(message.storage ? { storage: message.storage } : {}),
           });
         } else {
           pending.reject(new Error(`The sandbox answered "${pending.op}" with "${message.type}".`));

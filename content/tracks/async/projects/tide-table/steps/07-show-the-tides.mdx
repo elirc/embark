@@ -1,0 +1,13 @@
+Now show some tides.
+
+Write `tideRow(tide)`. It returns a `<tr>` with three `<td>` cells: the time, the word `High` or `Low`, and the height with one decimal followed by ` m`, such as `4.1 m`.
+
+Then write `render()`. It empties `rows`. If `state.table` is `null`, it empties the caption too. Otherwise it shows `Tides at Harbor Steps` (with the table's `name`) in `caption`, and appends one row per tide to `rows`.
+
+Write `loadTides(station)` as well. It awaits `getJSON` for the path `/tides?station=` followed by the station's id, stores the answer in `state.table`, and calls `render()`.
+
+Finally, replace the `loadStations();` line at the bottom with a call to a new `async` function, `start()`. It awaits `loadStations()` and then loads the tides of the station the list shows. From now on, new functions and listeners go above that last line.
+
+In the second task, make the Load button work: when it is clicked, call `loadTides` with the value of `stationSelect`.
+
+Run your code. The tides of Harbor Steps should appear. Choose North Point and press Load.

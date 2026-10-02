@@ -1,0 +1,12 @@
+Here is the finished fountain. Run the example and watch it for a few seconds.
+
+- **Blue drops** shoot up from the middle of the floor, two in every frame, each at a slightly different angle and speed. Gravity slows them, turns them round and pulls them down again. Each drop lives for 60 frames and then disappears.
+- **Golden sparks** appear every fifth frame. They feel only half the gravity, so they float higher, and they live for only 30 frames.
+- The **status line** counts the particles on the stage and the sparks among them. After about a second it settles: as many particles die in each frame as are born.
+- The **Pause** button freezes everything. Press it again and the fountain carries on from exactly where it stopped.
+
+Now open the files. `index.html` is given and locked: a heading, the status line, the button and a 400 by 400 pixel `#stage`. Its style sheet already makes every element with the class `particle` a small round dot, placed by `left` and `top` inside the stage.
+
+In `main.js`, the first lines are locked: the rules of the fountain (`GRAVITY`, the two lifetimes, how many drops and sparks are born and their colours) and the three page elements. Everything below the marked line is yours.
+
+On the stage, `x` grows to the right and `y` grows **downwards**, as on any web page. So a drop that moves up has a negative `vy`, and gravity makes `vy` bigger.

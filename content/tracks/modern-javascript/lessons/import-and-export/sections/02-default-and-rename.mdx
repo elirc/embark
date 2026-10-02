@@ -1,0 +1,29 @@
+A file can also have one **[default export](/reference/default-export)**: its main value, marked with `export default`. You import it without curly brackets, and you choose the name it gets in your file:
+
+```js
+// money.js
+export default function formatPrice(cents) {
+  return `$${(cents / 100).toFixed(2)}`;
+}
+export const CURRENCY = "USD";
+```
+
+```js
+// main.js
+import formatPrice, { CURRENCY } from "./money.js";
+```
+
+The default comes first, then a comma, then the named exports in curly brackets. Each file has at most one default export but can have any number of named ones.
+
+Which should you use? Named exports are easier to follow, because the name is the same in every file that uses it, and a typo is caught before the program runs. A default export suits a file that exists to provide one main thing. This track uses named exports most of the time.
+
+Sometimes two files export the same name. Two variables in one file cannot share a name, so rename one as you import it with `as`:
+
+```js
+import { label } from "./money.js";
+import { label as itemLabel } from "./item.js";
+```
+
+Inside this file the second one is now called `itemLabel`. Nothing changes in `item.js`. The same word works in the other direction too: `export { total as sum };` shares a variable called `total` under the name `sum`.
+
+The example below renders a card with values from two other files. Open each file to see what it exports.

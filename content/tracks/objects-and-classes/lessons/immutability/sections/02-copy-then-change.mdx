@@ -1,0 +1,14 @@
+The immutable way to change something is: **copy, then change the copy**. JavaScript gives you short ways to do both at once.
+
+| Instead of mutating with | Make a new value with |
+| --- | --- |
+| `task.done = true` | `{ ...task, done: true }` |
+| `list.push(item)` | `[...list, item]` |
+| `list.splice(i, 1)` | `list.filter((x) => x.id !== id)` |
+| `item.price = item.price * 2` in a loop | `list.map((x) => ({ ...x, price: x.price * 2 }))` |
+
+Spread copies the properties into a new object, and any property written after it replaces the copied value. `map` and `filter` always return new arrays and never touch the original. Inside `map`, return a spread copy for each item you change, and the item itself for the rest.
+
+Remember that spread makes a [shallow copy](/reference/shallow-copy). `{ ...user }` is a new object, but if `user.address` is an object, the copy and the original share that same address. Changing `copy.address.city` would change both. Either spread the inner level too, as in `{ ...user, address: { ...user.address, city: "Rome" } }`, or use `structuredClone(user)` for a full [deep copy](/reference/deep-copy) when you really need one.
+
+Run the example, then press **Visualize** and open the **Memory** tab. Step through it and watch the arrows. In the first part, two variables point at one box, so the change shows through both. In the second part, the spread creates a second box, and the original keeps its value. The arrays at the end behave the same way: `[...stops, "market"]` and `map` each draw a new box, and `stops` is never touched.

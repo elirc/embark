@@ -1,0 +1,23 @@
+You already know that changing an object in place is called [mutation](/reference/mutation), and that every [reference](/reference/reference) to that object sees the change. Shared objects that change under your feet cause some of the hardest bugs to find. One cure is **[immutability](/reference/immutability)**: once a value is made, it never changes. When you need something different, you make a new value and leave the old one alone.
+
+First, a common mix-up. `const` does not make an object immutable:
+
+```js
+const plan = { days: 3 };
+plan.days = 5; // allowed: the object changes
+plan = {}; // TypeError: the variable cannot point elsewhere
+```
+
+`const` locks the **variable**, so it always points at the same object. It says nothing about the object's contents.
+
+To lock the contents, use **[Object.freeze](/reference/object-freeze)**. `Object.freeze(obj)` stops every change to the object's own properties: no new values, no new properties, no deleting. Your code in Hoist runs in strict mode, so trying to change a frozen object stops the program with an error. Chrome says:
+
+```
+TypeError: Cannot assign to read only property 'theme' of object '#<Object>'
+```
+
+Outside strict mode, the same line is silently ignored, which is even more confusing.
+
+There is a catch: `Object.freeze` is **shallow**. It freezes the object you give it, but not the objects and arrays inside it. A frozen settings object can still have items pushed onto its `tags` array. To lock everything, you would have to freeze each inner object too.
+
+In practice, most code does not freeze anything. Instead, a team agrees to treat certain data as read-only and never mutates it, only builds new versions. This is read-only by convention. Constants for fixed settings are often named in capitals, such as `DEFAULTS`, as a reminder. Run the example to see `const`, freezing and its shallow catch side by side.

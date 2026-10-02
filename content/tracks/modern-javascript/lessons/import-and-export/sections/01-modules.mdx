@@ -1,0 +1,27 @@
+Programs grow. Once one file holds a few hundred lines, finding anything in it gets slow. The cure is to split the program into several files, each with one job.
+
+In JavaScript each file is a **[module](/reference/module)**: a file that keeps its own variables to itself and shares only what it chooses to. Sharing takes two keywords. **[`export`](/reference/export)** in one file offers a value to other files. **[`import`](/reference/import)** in another file asks for it.
+
+```js
+// temperature.js
+export function toCelsius(fahrenheit) {
+  return ((fahrenheit - 32) * 5) / 9;
+}
+export const BOILING = 212;
+```
+
+```js
+// main.js
+import { toCelsius, BOILING } from "./temperature.js";
+console.log(toCelsius(BOILING));
+```
+
+These are **[named exports](/reference/named-export)**: each value is shared under its own name, and the import lists the names it wants between curly brackets. You have written this kind of import since your first drawing: `import { move } from "hoist/pen"` asks one of Hoist's helper libraries for its `move` export.
+
+The text after `from` says where the file is. For your own files it starts with `./`, which means "in the same folder as this file", and it ends with the full file name, `.js` included. Hoist runs `main.js` and loads every file it imports, before any of your code runs. Mistakes in an import line are caught at that moment, so nothing runs at all:
+
+- Leave out `.js`: `ImportError: Cannot find "./temperature". Did you mean "./temperature.js"? Imports need the full file name.`
+- Ask for a name the file does not export: `SyntaxError: "./temperature.js" does not export anything called "toFahrenheit". It exports: toCelsius, BOILING.`
+- Ask for a package from the internet: `ImportError: Cannot import "lodash": it is a package. Hoist can only import your own files (like "./utils.js") and hoist/ helpers.`
+
+The example has two files. Click their names above the editor to switch between them.

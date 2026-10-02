@@ -1,0 +1,22 @@
+JavaScript runs one thing at a time. You met the **[call stack](/reference/call-stack)** in the functions track: when a function is called, it goes on top of the stack; when it returns, it comes off, and the code below carries on. Only the function on top is running. Everything else waits.
+
+Code that runs like this, one line after another, each finishing before the next starts, is **[synchronous code](/reference/synchronous)**.
+
+Some work cannot finish straight away. A timer has to wait. Data has to travel over the network. A click happens whenever the user decides. If JavaScript stood still until each of these finished, the page would freeze. So it uses **[asynchronous code](/reference/asynchronous)** instead: you start the work now and hand over a function to run when it is done. The program moves on at once.
+
+Where does that function wait? You saw the answer in the DOM track:
+
+1. Your script runs to its end. While it runs, nothing can interrupt it.
+2. When a timer is due, its function joins the **[task queue](/reference/task-queue)**.
+3. The **[event loop](/reference/event-loop)** watches the call stack. When the stack is empty, it takes the next job from the queue and runs it, on the same stack.
+
+That is why `setTimeout(fn, 0)` never runs `fn` straight away. A delay of 0 means "as soon as possible", and as soon as possible is after the current script has finished.
+
+```js
+console.log("Script starts");
+setTimeout(() => greet("timer"), 0);
+greet("script");
+console.log("Script ends"); // the timer is still waiting here
+```
+
+Press **Visualize** under the example. Watch the call stack: `greet` sits on top of the script while it runs. The timer's function waits in the task queue until the script has left the stack, and only then does it get the stack to itself.

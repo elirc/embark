@@ -6,6 +6,7 @@
 import { customChecks } from "@/lib/checker/custom";
 import { helperCallPredicates } from "@/lib/checker/predicates";
 import { sourceKey, type Content, type ContentIssue, type SourceMap } from "./core";
+import { stripMarkdownCode } from "./markdown-code";
 import type { Check, ContentKind, Exercise, Lesson, Project } from "./schemas";
 
 /** Every MDX string in the content, with where it came from. */
@@ -265,7 +266,8 @@ export function checkReferences(content: Content, sources: SourceMap): ContentIs
 
   const routeExists = internalRouteResolver(content);
   for (const { kind, id, at, text } of collectMdx(content)) {
-    for (const match of text.matchAll(LINK_PATTERN)) {
+    // Content tooling pass 3: links inside code spans and fenced code are examples, not links.
+    for (const match of stripMarkdownCode(text).matchAll(LINK_PATTERN)) {
       const href = match[1] ?? match[2];
       if (href && !routeExists(href))
         error(kind, id, at, `internal link "${href}" does not resolve`);

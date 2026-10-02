@@ -10,7 +10,7 @@
  * | order   | line indices (+ indentation)   | it equals an accepted arrangement                |
  * | choice  | selected option ids            | the set equals `question.correct` exactly        |
  */
-import { type Exercise, type ExerciseOf, type Files } from "@/lib/content/schemas";
+import { DEFAULT_ENTRY, type Exercise, type ExerciseOf, type Files } from "@/lib/content/schemas";
 import type { Sandbox } from "@/lib/runner";
 import { describeOutput, formatConsole, normalizeOutput, quote } from "@/lib/runner/format";
 import type { RunResult } from "@/lib/runner/types";
@@ -67,6 +67,8 @@ export function exerciseRequest(exercise: Runnable | ExerciseOf<"order">, files:
       fixtures: "fixtures" in exercise ? exercise.fixtures : undefined,
       seed: "seed" in exercise ? exercise.seed : undefined,
       fakeClock: "fakeClock" in exercise ? exercise.fakeClock : undefined,
+      storage: exercise.storage,
+      storageKey: exercise.storageKey,
     },
     `ex-${exercise.id}`,
   );
@@ -95,6 +97,27 @@ const leadingSpaces = (line: string) => line.length - line.trimStart().length;
 /** Assemble an order exercise's program from an arrangement (lines keep their indentation). */
 export function assembleOrder(exercise: ExerciseOf<"order">, order: readonly number[]): string {
   return `${order.map((i) => exercise.lines[i] ?? "").join("\n")}\n`;
+}
+
+/** A minimal page that loads `file` as a module (dom-mode order puzzles without a page). */
+export function orderPage(file: string): string {
+  return `<!DOCTYPE html>\n<html lang="en">\n  <head>\n    <meta charset="utf-8">\n    <title>Puzzle</title>\n  </head>\n  <body>\n    <script type="module" src="${file}"></script>\n  </body>\n</html>\n`;
+}
+
+/**
+ * The files an order exercise's checks run against (content tooling pass 3): the authored
+ * `files`, plus the arranged lines written to `file` (default: the entry). In dom mode, when the
+ * lines go to a script and no page is given, `orderPage(file)` is the entry page.
+ */
+export function orderFiles(exercise: ExerciseOf<"order">, order: readonly number[]): Files {
+  const entry = exercise.entry ?? DEFAULT_ENTRY[exercise.mode];
+  const target = exercise.file ?? entry;
+  const files: Files = { ...(exercise.files ?? {}) };
+  files[target] = assembleOrder(exercise, order);
+  if (exercise.mode === "dom" && target !== entry && files[entry] === undefined) {
+    files[entry] = orderPage(target);
+  }
+  return files;
 }
 
 function checkOrder(
@@ -237,8 +260,7 @@ export async function runExercise(
       }
       const verdict = checkOrder(exercise, submission.order, submission.indents);
       if (!verdict.pass || exercise.checks.length === 0) return single(verdict);
-      const entry = exercise.entry ?? (exercise.mode === "dom" ? "index.html" : "main.js");
-      const files = { [entry]: assembleOrder(exercise, submission.order) };
+      const files = orderFiles(exercise, submission.order);
       return runTask(needSandbox(exercise.mode), exerciseRequest(exercise, files), exercise.checks);
     }
 

@@ -1,0 +1,11 @@
+Last feature: compare two stations side by side.
+
+Write `loadPair(first, second)`. It calls `getJSON` for both stations, without `await`, and returns `Promise.all` of the two promises. So `loadPair("harbor", "north-point")` resolves with the two tables, Harbor Steps first.
+
+Write an `async` function `compare()` for the Compare button. It reads `Date.now()`, awaits `loadPair` with the values of `stationSelect` and `otherSelect`, stores the tables in `state.pair` and the milliseconds that passed in `state.pairMs`, and calls `render()`. Add a click listener to `compareButton` that calls `compare`.
+
+To draw the panels, write `pairPanel(table)`. It returns a `<section>` with the class `panel`, holding an `<h3>` with the station's name and a `<table>` with one `tideRow` per tide: your row function works here too. In `render`, empty `comparePanels` and append one panel per table in `state.pair`. While there are two tables, show `Loaded both stations in 400 ms.` (with the real time) in `compareTime`.
+
+In the second task, handle failure. Wrap the `await` in `compare` in `try...catch`. When it fails, set `state.pair` to an empty array and put the error's message in `state.pairError`; when it works, clear `state.pairError`. In `render`, show `state.pairError` in `compareError`, and show nothing in `compareTime` unless there are two tables.
+
+Run your code and compare Harbor Steps with North Point. Then compare with East Jetty.

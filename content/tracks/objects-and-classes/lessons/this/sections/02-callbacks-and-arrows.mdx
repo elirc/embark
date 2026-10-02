@@ -1,0 +1,32 @@
+The two rules explain the most common `this` bug. You pass a method somewhere as a **[callback](/reference/callback)**, and it forgets its object:
+
+```js
+const tally = {
+  total: 0,
+  add(n) {
+    this.total = this.total + n;
+  },
+};
+
+[4, 5].forEach(tally.add); // TypeError: Cannot read properties of undefined (reading 'total')
+```
+
+`tally.add` has no round brackets, so it does not call anything. It reads the function out of the object and hands only the function to `forEach`. The object stays behind. Later, `forEach` calls the function the plain way, as `add(4)`. A plain call means `this` is `undefined`, and the program stops. The same happens with `setTimeout(tally.add, 1000)` and with event listeners: whatever calls your function decides `this`.
+
+The simplest fix is to wrap the call in an **[arrow function](/reference/arrow-function)**, so the method is still called with a dot:
+
+```js
+[4, 5].forEach((n) => tally.add(n));
+```
+
+Arrow functions follow a different rule. They have no `this` of their own. Inside an arrow, `this` means whatever it means in the code around the arrow, and no way of calling the arrow can change that. That makes arrows the right choice for callbacks _inside_ a method:
+
+```js
+addAll(numbers) {
+  numbers.forEach((n) => this.add(n)); // this is the same as in addAll
+},
+```
+
+A callback written with the `function` keyword would get a `this` of its own, from the way `forEach` calls it, which is `undefined`.
+
+The same rule is why a method itself should not be an arrow. An arrow method in an object literal takes `this` from the code around the object, and at the top level of a module that is `undefined`.

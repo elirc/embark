@@ -1,0 +1,37 @@
+Lists and code blocks both span several lines, and both need the loop to remember where it is.
+
+### Grouping neighbours
+
+A list is like a paragraph: neighbouring `- ` lines belong together. When a list line arrives, ask what `current` is. If it is a list, push the item to it. If not, start a new list block.
+
+`current` is `null` whenever no block is open, and reading `current.type` would then throw a `TypeError`. So use **optional chaining**: `current?.type` gives `undefined` when `current` is `null` or `undefined`, and the comparison is simply false.
+
+```js
+if (current?.type === "list") {
+  current.items.push(text);
+} else {
+  current = { type: "list", items: [text] };
+  blocks.push(current);
+}
+```
+
+### A different mode inside a block
+
+A fenced code block starts with a line of three backticks and ends at the next such line. Inside it, nothing is Markdown: a `#` is just a `#`, spaces matter, and blank lines are part of the code. So while the loop is inside a code block, it must skip all the other rules.
+
+Do that at the very top of the loop body. If `current` is a code block, a fence line closes it and any other line is added to its `lines`. Then `continue` jumps straight to the next line, so none of the heading, list or paragraph tests run.
+
+```js
+if (current?.type === "code") {
+  if (FENCE.test(line)) {
+    current = null;
+  } else {
+    current.lines.push(line);
+  }
+  continue;
+}
+```
+
+`pattern.test(text)` returns `true` or `false`, which is all you need when no groups are involved.
+
+Run the example. It reads a shopping note where `~~~` lines open and close a private note, and the `* not an item` line inside the note stays exactly as written.

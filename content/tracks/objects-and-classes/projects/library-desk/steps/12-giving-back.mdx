@@ -1,0 +1,28 @@
+Books come back, and some come back late. Both jobs belong in the library's methods and getters.
+
+### Removing one object from a list
+
+To remove a particular object from an array, find its position with `findIndex`, then cut it out with `splice(index, 1)`. `findIndex` returns -1 when nothing matches, and `splice(-1, 1)` would remove the last item instead, so check for -1 first.
+
+```js
+take(name) {
+  const index = this.jars.findIndex((jar) => jar.name === name);
+  if (index === -1) {
+    return `No ${name} in the pantry`;
+  }
+  this.jars.splice(index, 1);
+  return `Took the ${name}`;
+}
+```
+
+### A getter that filters
+
+A getter can return a whole new array. `expired` keeps the jars whose date has passed, measured against the pantry's own `today`:
+
+```js
+get expired() {
+  return this.jars.filter((jar) => jar.bestBefore < this.today);
+}
+```
+
+Because a getter runs on every read, changing `today` changes the answer at once. Run the example and compare the two lists it prints.

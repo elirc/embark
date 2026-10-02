@@ -8,11 +8,19 @@
  * the first match (DECISIONS.md, milestones 2 and 3). When a reply carries no styles (a sandbox
  * without that support, such as the Node test sandbox) the checker falls back to the element's
  * inline `style` attribute, with named and hex colours normalised to `rgb(...)`.
+ *
+ * Content tooling pass 3: the snapshot reflects live form state (`value`, `checked`,
+ * `selected`, `disabled`, `open`) as attributes, and a `prop` assertion asks the sandbox for
+ * `element[name]` through the `props` field of the domEvents request (falling back to the
+ * reflected attributes when a reply carries no properties).
  */
 import type { DomCheck } from "@/lib/content/schemas";
 import { quote } from "@/lib/runner/format";
-import { fail, joinFound, pass, runProblem } from "../feedback";
+import type { SerializedValue } from "@/lib/runner/types";
+import { serializedEqual, toSerialized } from "../equal";
+import { describeValue, fail, joinFound, pass, runProblem } from "../feedback";
 import type { Checker, DomRunResult } from "../types";
+import { typeHint } from "./value";
 
 const collapse = (s: string) => s.replace(/\s+/g, " ").trim();
 
@@ -98,14 +106,37 @@ function describeElement(el: Element): string {
   return `<${el.tagName.toLowerCase()}${id}${cls}>`;
 }
 
+/**
+ * Content tooling pass 3: a property as the snapshot shows it, for sandboxes that do not report
+ * live properties (the snapshot reflects `value`, `checked`, `selected`, `disabled` and `open`).
+ */
+function propertyFromSnapshot(el: Element, name: string): SerializedValue | undefined {
+  switch (name) {
+    case "value":
+      return { type: "string", value: el.getAttribute("value") ?? "" };
+    case "checked":
+    case "selected":
+    case "disabled":
+    case "open":
+    case "hidden":
+      return { type: "boolean", value: el.hasAttribute(name) };
+    case "id":
+    case "className":
+      return { type: "string", value: el.getAttribute(name === "id" ? "id" : "class") ?? "" };
+    default:
+      return undefined;
+  }
+}
+
 export const checkDom: Checker<DomCheck> = async (check, ctx) => {
   const wantsStyle = check.style !== undefined;
+  const wantsProp = check.prop !== undefined;
   let state: DomRunResult = ctx.result;
-  if (check.events?.length || wantsStyle) {
-    state = await ctx.runDomEvents(
-      check.events ?? [],
-      wantsStyle ? { styles: { [check.selector]: [check.style!.property] } } : {},
-    );
+  if (check.events?.length || wantsStyle || wantsProp) {
+    state = await ctx.runDomEvents(check.events ?? [], {
+      ...(wantsStyle ? { styles: { [check.selector]: [check.style!.property] } } : {}),
+      ...(wantsProp ? { props: { [check.selector]: [check.prop!.name] } } : {}),
+    });
   }
   const problem = runProblem(state);
   const html = state.dom?.html;
@@ -212,6 +243,32 @@ export const checkDom: Checker<DomCheck> = async (check, ctx) => {
             : `${describeElement(el)} has ${property}: ${actual}`,
           problem,
         ),
+      );
+    }
+  }
+
+  if (check.prop) {
+    const { name, equals } = check.prop;
+    const expected = toSerialized(equals);
+    const reported = state.props?.[check.selector];
+    const actual =
+      reported && Object.prototype.hasOwnProperty.call(reported, name)
+        ? reported[name]!
+        : propertyFromSnapshot(el, name);
+    if (actual === undefined) {
+      return fail(
+        check.message,
+        joinFound(`the page could not report the \`${name}\` property of ${describeElement(el)}`),
+      );
+    }
+    if (!serializedEqual(actual, expected, { tolerance: 1e-9 })) {
+      return fail(
+        check.message,
+        joinFound(
+          `${describeElement(el)} has ${name} ${describeValue(actual)}${typeHint(actual, expected)}`,
+          problem,
+        ),
+        { expected, actual },
       );
     }
   }

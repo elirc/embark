@@ -17,5 +17,5 @@ export default defineTerm({
     'Missing a comma between arguments, as in `console.log("Total:" 5);`.',
     "Expecting the lines above the mistake to run. A syntax error stops everything before it starts.",
   ],
-  lessons: ["first-steps/reading-errors"],
+  lessons: ["first-steps/reading-errors", "modern-javascript/error-types"],
 });

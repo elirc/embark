@@ -1,0 +1,11 @@
+Add sparks to the fountain.
+
+First, give every particle a `kind`: a getter in `Particle` that returns `"drop"`. Then write `Spark`, a class that extends `Particle`. Its constructor takes only a position and a speed, because every spark has the same life and colour: it passes all six values on to `Particle` with `super`. Its own `kind` getter returns `"spark"`.
+
+In the fountain's `spawn()`, after the drops, add one spark whenever `frame` is a multiple of `SPARK_EVERY`. The remainder operator tells you: `this.frame % SPARK_EVERY` is 0 in frames 5, 10, 15 and so on. A spark starts with a random `vx` between -2 and 2 and a `vy` of -3.
+
+In `render`, give each dot two classes: `particle` and its kind. The style sheet already makes `.spark` dots smaller and glowing. Notice that `render` does not ask which class built a particle: each object answers `kind` for itself.
+
+The sparks fall like drops so far. In the second task, give `Spark` its own `update()`. It calls `super.update()` to move like any particle, then takes half of `GRAVITY` back off `vy`. Sparks now drift higher than the drops.
+
+Last, count them. In `render`, use `instanceof Spark` to pick out the sparks, and add their number to the status line.

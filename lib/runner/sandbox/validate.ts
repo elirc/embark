@@ -43,6 +43,14 @@ function validProgram(p: unknown): boolean {
   );
 }
 
+/** Optional selector -> names map (`domEvents.styles`, `domEvents.props`). */
+function validSelectorLists(x: unknown): boolean {
+  return (
+    x === undefined ||
+    (isObj(x) && Object.values(x).every((names) => Array.isArray(names) && names.every(isStr)))
+  );
+}
+
 function validOperation(op: unknown): boolean {
   if (!isObj(op)) return false;
   switch (op.op) {
@@ -54,9 +62,8 @@ function validOperation(op: unknown): boolean {
       return (
         Array.isArray(op.events) &&
         op.events.every((e) => isObj(e) && isStr(e.type)) &&
-        (op.styles === undefined ||
-          (isObj(op.styles) &&
-            Object.values(op.styles).every((props) => Array.isArray(props) && props.every(isStr))))
+        validSelectorLists(op.styles) &&
+        validSelectorLists(op.props)
       );
     default:
       return false;

@@ -1,0 +1,25 @@
+Picture a hundred robots in a game. Each has its own name and position, but they all share the same `greet` method. Copying that method into a hundred objects wastes memory, and fixing a bug in it would mean fixing a hundred copies. JavaScript solves this with prototypes.
+
+Every object has a hidden link to one other object, called its **[prototype](/reference/prototype)**. When you read a property that the object does not have, JavaScript does not give up. It follows the link and looks on the prototype instead. If the prototype does not have it either, JavaScript follows _its_ link, and so on. This line of links is the **[prototype chain](/reference/prototype-chain)**. It ends at `null`, and only then do you get `undefined`.
+
+`Object.create(proto)` makes a new, empty object whose prototype is `proto`:
+
+```js
+const animal = {
+  legs: 4,
+  describe() {
+    return `${this.name} has ${this.legs} legs`;
+  },
+};
+
+const cat = Object.create(animal);
+cat.name = "Cat";
+console.log(cat.describe()); // Cat has 4 legs
+console.log(cat); // { name: "Cat" }
+```
+
+`cat` holds only `name`. Reading `cat.describe` finds nothing on `cat`, so the lookup moves to `animal` and finds the method there. The call is still `cat.describe()`, so `this` is `cat`, as the previous lesson taught. That is how one shared method can work for many objects.
+
+Reading follows the chain, but **writing never does**. Assigning `hen.legs = 2` puts a new `legs` property on `hen` itself. From then on the lookup stops at `hen` and never reaches the `legs` on `animal`, which is unchanged. Changing a property on the prototype, though, shows through in every object that does not have its own.
+
+Printing an object shows only the properties on the object itself. The prototype's properties are there to use, but `console.log` does not list them.

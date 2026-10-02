@@ -1,0 +1,12 @@
+You built an animation in which every moving thing is an object. Along the way you:
+
+- wrote a `Particle` **class** whose constructor stores a position, a speed, a life and a colour;
+- gave it an `update()` **method** that moves the particle one frame and applies gravity, and an `alive` **getter** worked out from its life;
+- drew the objects with a **render function** that never changes them, using absolutely positioned elements placed by `left` and `top`;
+- animated them with `requestAnimationFrame`, one update and one render per frame;
+- wrote a `Fountain` that owns its particles: it spawns them with random speeds, updates them and removes the dead with `filter`, an example of **composition**;
+- wrote `Spark` with **`extends`**, called the parent constructor with **`super(...)`**, **overrode** `kind` and `update()`, and reused the parent's `update()` with `super.update()`;
+- picked out the sparks with **`instanceof`**;
+- kept the running state inside the fountain, flipped it with `toggle()`, and paused the work without stopping the loop.
+
+You also saw why tests need a frozen clock and fixed random numbers: the same page checked twice gives the same answer, even though it moves on its own.

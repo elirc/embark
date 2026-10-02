@@ -58,7 +58,7 @@ function validLesson(): LessonInput {
   };
 }
 
-/** One valid example of each of the nine check types. */
+/** One valid example of each of the ten check types. */
 const EXAMPLE_CHECKS: CheckInput[] = [
   { type: "output", mode: "equals", expected: "Hi", ignoreWhitespace: true, message: "m" },
   { type: "value", name: "total", expected: 42, message: "m" },
@@ -80,6 +80,7 @@ const EXAMPLE_CHECKS: CheckInput[] = [
     message: "m",
   },
   { type: "custom", name: "closedShape", args: [], message: "m" },
+  { type: "storage", key: "todos", contains: "milk", message: "m" },
 ];
 
 describe("LessonSchema", () => {
@@ -114,7 +115,7 @@ describe("LessonSchema", () => {
 });
 
 describe("CheckSchema", () => {
-  it("covers exactly the nine check types", () => {
+  it("covers exactly the ten check types", () => {
     expect([...CHECK_TYPES].sort()).toEqual(EXAMPLE_CHECKS.map((c) => c.type).sort());
   });
 

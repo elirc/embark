@@ -1,0 +1,22 @@
+A property stored on the object itself is an **[own property](/reference/own-property)**. One found through the chain is _inherited_. Two questions tell them apart:
+
+| Question                 | Own property | Inherited | Missing |
+| ------------------------ | ------------ | --------- | ------- |
+| `Object.hasOwn(obj, key)` | `true`       | `false`   | `false` |
+| `key in obj`             | `true`       | `true`    | `false` |
+
+You will also see `obj.hasOwnProperty(key)` in older code. It answers the same question as `Object.hasOwn`. `Object.keys(obj)` lists own properties only.
+
+To find an object's prototype, use `Object.getPrototypeOf(obj)`. Browser consoles and older code also show it as `obj.__proto__`, with two underscores on each side. That is an old way to reach the same link. Prefer `Object.getPrototypeOf` in your own code.
+
+Now you can see where your old friends come from. When you write `[3, 7]`, JavaScript makes an array whose prototype is a built-in object called `Array.prototype`. That object holds `map`, `filter`, `push`, `includes` and every other array method, once. Every array finds them through the chain:
+
+```js
+const scores = [3, 7];
+console.log(Object.hasOwn(scores, "map")); // false
+console.log("map" in scores); // true
+console.log(Object.getPrototypeOf(scores) === Array.prototype); // true
+console.log(scores.map === [1, 2].map); // true: one shared function
+```
+
+The chain goes on. The prototype of `Array.prototype` is `Object.prototype`, which holds methods every object has, such as `hasOwnProperty`. The prototype of `Object.prototype` is `null`, the end of the chain. Strings, numbers and functions work the same way, with `String.prototype`, `Number.prototype` and `Function.prototype`. That last one is where `call`, `apply` and `bind` live.

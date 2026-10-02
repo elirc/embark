@@ -16,5 +16,5 @@ export default defineTerm({
     "Thinking a function stops for good when it calls another. It waits on the stack and carries on after the call returns.",
     "Letting recursion run without a base case, which fills the stack: a [stack overflow](/reference/stack-overflow).",
   ],
-  lessons: ["functions/scope", "functions/recursion"],
+  lessons: ["functions/scope", "functions/recursion", "async/call-stack-and-event-loop"],
 });

@@ -1,0 +1,22 @@
+[Inheritance](/lessons/objects-and-classes/inheritance) describes an **is a** link: a VIP ticket is a ticket. Many links between things are a different kind. A torch is not a battery, but it **has** a battery. A game character has an inventory. A thermostat has a sensor.
+
+For a **has a** link, give the object its parts as properties, and let it use them. This is called **[composition](/reference/composition)**: building an object out of smaller objects instead of out of parent classes.
+
+```js
+class Torch {
+  constructor(battery) {
+    this.battery = battery;
+  }
+  shine() {
+    return this.battery.use(10) ? "Bright light" : "Flat battery";
+  }
+}
+```
+
+`Torch` does not know how a battery stores its charge. When it needs power, it asks its battery: `this.battery.use(10)`. Handing a job to a part like this is called **[object delegation](/reference/delegation)**. The torch delegates, and the battery does the work.
+
+Why not make everything a subclass? Picture robots. You write `Robot`, then `FlyingRobot extends Robot` and `SwimmingRobot extends Robot`. Now you need a robot that flies and swims. A class can extend only one parent, so you copy code into a `FlyingSwimmingRobot`, then a `FlyingSwimmingTalkingRobot`. Each new feature doubles the classes. Deep trees also make changes risky: a tweak to the top class reaches every class below it, wanted or not.
+
+With composition, a robot simply has the parts it needs: a wing part, a fin part, a voice part. Mixing features means passing in different parts, and a part can be swapped for another one that has the same methods. A torch can take a new battery, or a test battery that never runs out.
+
+Run the example and watch the battery drain as the torch delegates to it.

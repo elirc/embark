@@ -1,0 +1,15 @@
+Some work must happen whether a chain succeeds or fails, such as hiding a loading message. **[`.finally`](/reference/promise-finally)** is for that. Its callback runs once the chain before it has settled, either way. It receives nothing, and the value or error passes through it unchanged.
+
+```js
+console.log("Loading...");
+loadScore("zed")
+  .then((score) => console.log(`Score: ${score}`))
+  .catch((error) => console.log(`Sorry: ${error.message}`))
+  .finally(() => console.log("Loading message hidden"));
+```
+
+What if a chain fails and there is no `.catch` at all? The rejection reaches the end of the chain with nothing to handle it. That is an **[unhandled rejection](/reference/unhandled-rejection)**. Hoist stops and explains it as "A promise failed and nothing caught it", followed by the error, such as `Error: No player called zed`. A browser's own console shows the same error after the words `Uncaught (in promise)`.
+
+An unhandled rejection usually means a failure your program ignores: a spinner that never stops, or a list that silently stays empty. The rule that prevents it is short. Every chain either ends with `.catch`, or is returned from its function so that the caller can add one. A function such as `cityOf` in this lesson returns its chain and leaves the decision to the caller; the code at the top of your program, which has nobody to return to, adds the `.catch`.
+
+Run the example. The player does not exist, so the `catch` prints the reason, and the `finally` callback runs afterwards.

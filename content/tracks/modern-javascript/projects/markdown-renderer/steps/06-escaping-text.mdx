@@ -1,0 +1,34 @@
+`innerHTML` turns text into elements. That is what you want for the HTML your renderer builds, and exactly what you do not want for text someone typed.
+
+### Why it matters
+
+If typed text goes into `innerHTML` unchanged, a person can type tags, and the browser will create them. A bold tag only spoils the layout. But a tag can also load an image from anywhere or run code when something happens, and if a page shows text that came from someone else, that code runs for every reader. This kind of attack is called **cross-site scripting**.
+
+The fix is to **escape** the text: replace each character that HTML treats as special with an **entity**, a short code that shows the character instead of acting on it.
+
+| Character | Entity   |
+| --------- | -------- |
+| `&`       | `&amp;`  |
+| `<`       | `&lt;`   |
+| `>`       | `&gt;`   |
+| `"`       | `&quot;` |
+| `'`       | `&#39;`  |
+
+The rule for the renderer: **escape first**. Escape the typed text before you add any tags of your own, so the only real tags in the output are the ones your code wrote.
+
+### Order matters
+
+Every entity starts with `&`. If you replace `<` with `&lt;` and only then replace `&` with `&amp;`, the `&` you just added is escaped again, and the reader sees `&lt;` instead of `<`. Either replace `&` first, or do everything in one pass.
+
+### One pass with a function
+
+`replace` can take a function instead of replacement text. It is called with each match, and what it returns goes in the match's place. A **character class** such as `[&<>"']` matches any one of the characters inside the square brackets, and the `g` flag means every match, not only the first:
+
+```js
+const ENTITIES = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+const safe = typed.replace(/[&<>"']/g, (char) => ENTITIES[char]);
+```
+
+Each character is looked at once, so nothing can be escaped twice.
+
+Run the example. The first line is escaped correctly, the second shows what the wrong order does, and the third shows `replace` without the `g` flag.

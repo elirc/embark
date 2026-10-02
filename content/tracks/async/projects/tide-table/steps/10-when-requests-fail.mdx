@@ -1,0 +1,41 @@
+Requests can go wrong in two very different ways.
+
+### The server answers with an error
+
+Sometimes the server gets your request but cannot give you what you asked for. It still answers, with a status that says what went wrong: `404` means "not found", and `503` means "not available right now". For these answers `response.ok` is `false`.
+
+This surprises many people: **fetch does not reject for an error status.** It resolves with the response, and checking is up to you:
+
+```js
+const response = await fetch(`${BASE_URL}/tides?station=moon`);
+if (!response.ok) {
+  throw new Error(`The service answered with status ${response.status}.`);
+}
+```
+
+Throwing inside an `async` function rejects its promise, so the code that awaits it can catch the error with `try...catch`.
+
+That is why your page got stuck on East Jetty. Its answer was an error object without any `tides`, so `render` failed, and the code that switches the loading state off never ran.
+
+### No answer at all
+
+Sometimes no answer arrives: the network is down, or the server cannot be reached. Then there is no response to look at. The promise from `fetch` itself rejects, with a `TypeError` whose message depends on the browser, such as `Failed to fetch`.
+
+To give people a clear message instead, wrap just the `fetch` in its own `try`:
+
+```js
+let response;
+try {
+  response = await fetch(url);
+} catch (error) {
+  throw new Error("Could not reach the service.");
+}
+```
+
+`response` is declared with `let` before the `try`, so the code after the `try...catch` can still use it.
+
+### Always tidy up
+
+Whatever happens, a loading state must end. Put `state.loading = false` after the whole `try...catch`, so it runs whether the request worked or not.
+
+Run the example to see a bad status, the same request turned into an error you can catch, and a request that gets no answer.

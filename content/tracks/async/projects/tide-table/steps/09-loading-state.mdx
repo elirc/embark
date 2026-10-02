@@ -1,0 +1,15 @@
+Give your page a loading state.
+
+Start with the words. Write `statusText(current)`. It takes a state object and returns the text for the status line:
+
+- `Loading tides...` while `current.loading` is `true`;
+- an empty string when `current.table` is `null`;
+- otherwise the number of tides and the table's date, such as `4 tides on 2025-01-06`.
+
+Use the parameter `current`, not `state`, so the function works for any state you give it. Then make `render()` put `statusText(state)` into `statusLine`.
+
+In the second task, switch the loading state on and off. In `loadTides`, set `state.loading` to `true` and call `render()` before you wait for the tides, and set it back to `false` before the final `render()`. In `render`, set `loadButton.disabled` to `state.loading`.
+
+Run your code, choose another station and press Load. The status line says `Loading tides...` for a moment and the button fades. Try to press it twice quickly: the second press does nothing.
+
+One weakness is left. Choose East Jetty and press Load. The page gets stuck, and the button stays disabled. The next step finds out why.

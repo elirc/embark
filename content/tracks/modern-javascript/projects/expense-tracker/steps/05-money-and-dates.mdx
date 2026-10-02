@@ -1,0 +1,11 @@
+Start with the module everything else displays through.
+
+Open `format.js`. Line 1 is locked. Below it are two placeholder functions: `formatMoney` returns the cents as plain text and `formatDate` returns the date unchanged. `render.js` already imports and uses both, so as soon as you improve them, the whole table changes.
+
+**First task.** Make `formatMoney(cents)` return US dollars, such as `$42.75` for `4275`. Create an `Intl.NumberFormat` for `"en-US"` with `style: "currency"` and `currency: "USD"` above the function, and use its `format` method inside. Remember that the amount arrives in cents.
+
+**Second task.** Make `formatDate(isoDate)` turn `"2026-03-14"` into `Mar 14, 2026`. Create an `Intl.DateTimeFormat` for `"en-US"` with `year: "numeric"`, `month: "short"`, `day: "numeric"` and `timeZone: "UTC"`, and format `new Date(isoDate)` with it.
+
+Run your code: the table now reads like a statement from a bank.
+
+Notice that you did not touch `render.js` or `main.js`. They import `formatMoney` and `formatDate` by name, so a better version of a function reaches every place that uses it. That is one of the main reasons to give each job its own module.

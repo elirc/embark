@@ -1,0 +1,30 @@
+You have used [template literals](/reference/template-literal) since the first track. Put a function name straight in front of the opening backtick, with no brackets, and something new happens: JavaScript does not build the string itself. It calls the function and hands it the pieces. This is a **[tagged template](/reference/tagged-template)**, and the function is its **[tag function](/reference/tag-function)**.
+
+```js
+const item = "tea";
+const qty = 3;
+show`Order ${qty} x ${item}!`;
+```
+
+The tag receives the template in two parts:
+
+- First, an array of the literal text pieces, usually called `strings`. Here it is `["Order ", " x ", "!"]`.
+- Then every `${}` value as its own argument, in order: `3`, then `"tea"`. A rest parameter collects them into one array: `function show(strings, ...values)`.
+
+There is always one more string than there are values: the text before the first value, the text between each pair of values, and the text after the last one. A piece can be the empty string `""` when two values touch or a value sits at the very start or end. So `strings[0]` comes first, and after that each `values[i]` is followed by `strings[i + 1]`.
+
+What the tag returns is up to you. Most tags return a string, built by walking through the pieces:
+
+```js
+function plain(strings, ...values) {
+  let out = strings[0];
+  for (let i = 0; i < values.length; i++) {
+    out += values[i] + strings[i + 1];
+  }
+  return out;
+}
+```
+
+`plain` rebuilds exactly what the untagged template would have given. Almost every useful tag is this loop with one change: it does something to each value on the way through. It might format a number, add capitals, or make text safe for a page. The literal pieces, the text you typed yourself, usually pass through untouched.
+
+Run the example to see what `show` receives, and compare `plain` with the ordinary template literal.

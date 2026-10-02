@@ -1,0 +1,14 @@
+Time to connect the page to the renderer.
+
+Open `render.js`. It exports a first, very simple `renderMarkdown(source)`: it wraps the whole text in one `<p>` element and returns it as HTML text. You will replace it bit by bit in later steps.
+
+Now open `main.js`. Lines 1 and 2 are locked. Below them, `source` is the Markdown box (a `<textarea>`) and `preview` is the empty box on the right.
+
+1. Write an `import` line that brings in `renderMarkdown` from `"./render.js"`. Put it on line 3, above the two `const` lines.
+2. Write a function `showPreview()` that sets `preview.innerHTML` to `renderMarkdown(source.value)`.
+3. Call `showPreview` every time the `input` event fires on `source`.
+4. Call `showPreview()` once at the bottom of the file, so the preview is filled before anyone types.
+
+Run your code and type in the box. The text appears on the right, all in one paragraph.
+
+Look closely at the sample's last lines: the words after `<b>` turn bold all the way to the end. The browser read the typed `<b>` as a real tag. That is a bug, and a dangerous one. The next step explains why, and how to fix it.

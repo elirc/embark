@@ -1,0 +1,30 @@
+// Tide table
+// The page is in index.html. Lines 1 to 19 are locked.
+import { BASE_URL } from "hoist/api";
+
+const stationSelect = document.querySelector("#station");
+const loadButton = document.querySelector("#load");
+const statusLine = document.querySelector("#status");
+const errorBox = document.querySelector("#error");
+const errorText = document.querySelector("#error-text");
+const retryButton = document.querySelector("#retry");
+const caption = document.querySelector("#caption");
+const rows = document.querySelector("#rows");
+const otherSelect = document.querySelector("#station-b");
+const compareButton = document.querySelector("#compare");
+const comparePanels = document.querySelector("#compare-panels");
+const compareError = document.querySelector("#compare-error");
+const compareTime = document.querySelector("#compare-time");
+
+// ---- Your code goes below this line. ----
+
+// Everything the page shows comes from this object.
+const state = {
+  table: null, // the tide table on show, or null
+  loading: false, // true while tides are on their way
+  error: "", // what went wrong, or "" when nothing did
+  station: "", // the station asked for last
+  pair: [], // the two tables being compared
+  pairError: "", // what went wrong with the comparison
+  pairMs: 0, // how long the comparison took, in milliseconds
+};

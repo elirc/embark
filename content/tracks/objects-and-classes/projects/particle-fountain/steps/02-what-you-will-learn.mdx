@@ -1,0 +1,10 @@
+This project practises the second half of the objects and classes track, on the page you know from the DOM track:
+
+1. **Objects that move themselves.** A `Particle` class holds a position and a speed, and its `update()` method moves the particle one frame and lets gravity pull on it.
+2. **Getters.** A particle knows whether it is still alive, worked out from its life each time you ask.
+3. **An object in charge of others.** A `Fountain` keeps an array of particles and is the only code that adds to it, moves it or removes from it.
+4. **Inheritance.** `Spark extends Particle`: a spark gets everything a particle has, calls the particle's constructor and `update()` with `super`, and changes only what makes it different.
+5. **Telling objects apart.** `instanceof` asks which class built an object, so you can count the sparks among the drops.
+6. **Animation frames.** A loop with `requestAnimationFrame` moves the objects and redraws them in every frame, and a pause button stops it without losing anything.
+
+It helps to have finished the lessons on [classes](/lessons/objects-and-classes/classes), [inheritance and super](/lessons/objects-and-classes/inheritance) and [timers and animation frames](/lessons/the-dom/timers-and-animation). Every idea is explained again when you need it.

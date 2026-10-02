@@ -1,0 +1,21 @@
+In the DOM track you built pages by setting `innerHTML` to a string. That is risky when part of the string comes from outside your program: a name someone typed, a product title from a server. The browser reads `<` and `&` in that text as markup. A dish called `Fish & chips <large>` breaks the layout, and a name such as `<img src=x onerror="...">` can even run code. Injecting markup through data like this is a classic security hole.
+
+The fix is **[HTML escaping](/reference/html-escaping)**: replace the five characters that mean something in HTML with entities, short codes that the browser shows as the plain character:
+
+| Character | Becomes  |
+| --------- | -------- |
+| `&`       | `&amp;`  |
+| `<`       | `&lt;`   |
+| `>`       | `&gt;`   |
+| `"`       | `&quot;` |
+| `'`       | `&#39;`  |
+
+Replace `&` first. Otherwise the `&` inside every `&lt;` you have just written would be escaped again into `&amp;lt;`.
+
+A tag function is the perfect place to escape, because it can tell the two kinds of text apart. The literal pieces are markup you wrote yourself, so they stay as they are. The values come from data, so every one of them is escaped:
+
+```js
+const row = html`<li>${dish}</li>`;
+```
+
+Nobody has to remember to escape each value by hand. Using the tag is enough, and a forgotten escape cannot slip through. Run the example: the tags you wrote stay as real tags, while the angle brackets inside the dish name turn into entities that a page would show as text.

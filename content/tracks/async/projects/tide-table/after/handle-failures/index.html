@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Tide table</title>
+    <style>
+      body { font-family: system-ui, sans-serif; margin: 24px; max-width: 520px; color: #12263a; background: #f4f9fc; }
+      h1 { font-size: 1.4rem; margin: 0 0 12px; }
+      h2 { font-size: 1.1rem; margin: 28px 0 8px; }
+      .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+      select, button { font: inherit; padding: 4px 10px; }
+      button[disabled] { opacity: 0.5; cursor: wait; }
+      #status { min-height: 1.3em; margin: 8px 0; color: #486581; }
+      #error { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 8px 0; padding: 8px 12px; border: 1px solid #e12d39; border-radius: 6px; background: #ffe3e3; color: #8a041a; }
+      #error[hidden] { display: none; }
+      table { width: 100%; border-collapse: collapse; background: #ffffff; }
+      caption { padding: 4px 0; font-weight: 600; text-align: left; }
+      th, td { padding: 4px 8px; border-bottom: 1px solid #d9e2ec; text-align: left; }
+      #compare-panels { display: flex; flex-wrap: wrap; gap: 12px; }
+      .panel { flex: 1 1 200px; }
+      .panel h3 { margin: 8px 0 4px; font-size: 1rem; }
+      #compare-error { min-height: 1.3em; color: #8a041a; }
+      #compare-time { color: #486581; }
+    </style>
+  </head>
+  <body>
+    <h1>Tide table</h1>
+    <div class="controls">
+      <label for="station">Station</label>
+      <select id="station"></select>
+      <button id="load" type="button">Load</button>
+    </div>
+    <p id="status" role="status"></p>
+    <div id="error" role="alert" hidden>
+      <span id="error-text"></span>
+      <button id="retry" type="button">Retry</button>
+    </div>
+    <table>
+      <caption id="caption"></caption>
+      <thead>
+        <tr><th>Time</th><th>Tide</th><th>Height</th></tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <h2>Compare two stations</h2>
+    <div class="controls">
+      <label for="station-b">Compare with</label>
+      <select id="station-b"></select>
+      <button id="compare" type="button">Compare</button>
+    </div>
+    <p id="compare-error" role="alert"></p>
+    <div id="compare-panels"></div>
+    <p id="compare-time"></p>
+    <script src="main.js"></script>
+  </body>
+</html>

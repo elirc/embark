@@ -5,7 +5,17 @@
  * - an array of numbers: `[3, 5, 2]` (labels 1, 2, 3 unless `options.labels` is given);
  * - an array of `{ label, value }` objects;
  * - an object of label -> number: `{ Mon: 3, Tue: 5 }`.
+ *
+ * With `options.series`, `data` only gives the labels and each series brings its own values
+ * (see chart-series.ts).
  */
+import {
+  hasSeries,
+  readSeries,
+  seriesLabels,
+  seriesValues,
+  type ChartSeries,
+} from "./chart-series";
 import { describeValue } from "./env";
 
 export interface ChartOptions {
@@ -16,6 +26,8 @@ export interface ChartOptions {
   yLabel?: string;
   min?: number;
   max?: number;
+  /** Several series over the same labels (read by `readSeries`, not kept in `options`). */
+  series?: { label?: string | number; values: number[]; color?: string }[];
 }
 
 export interface ChartData {
@@ -26,6 +38,8 @@ export interface ChartData {
 export interface ChartState extends ChartData {
   type: "bar" | "line";
   options: ChartOptions;
+  /** Set for multi-series charts; `values` then holds the first series' values. */
+  series?: ChartSeries[];
 }
 
 export const CHART_MAX_POINTS = 200;
@@ -95,8 +109,9 @@ export function niceScale(
 
 /** The value range a chart's axis covers (always includes 0 for bar charts). */
 export function chartScale(state: ChartState) {
-  const lo = state.options.min ?? Math.min(...state.values, ...(state.type === "bar" ? [0] : []));
-  const hi = state.options.max ?? Math.max(...state.values, ...(state.type === "bar" ? [0] : []));
+  const values = state.series?.length ? seriesValues(state.series) : state.values;
+  const lo = state.options.min ?? Math.min(...values, ...(state.type === "bar" ? [0] : []));
+  const hi = state.options.max ?? Math.max(...values, ...(state.type === "bar" ? [0] : []));
   return niceScale(lo, hi);
 }
 
@@ -123,6 +138,12 @@ export function applyChartCall(fn: string, args: readonly unknown[]): ChartState
   if (fn !== "bar" && fn !== "line") return null;
   const call = `${fn}(data, options)`;
   const options = readOptions(call, args[1]);
+  if (hasSeries(args[1])) {
+    let labels = seriesLabels(call, args[0], CHART_MAX_POINTS);
+    if (options.labels) labels = labels.map((l, i) => String(options.labels![i] ?? l));
+    const series = readSeries(call, (args[1] as { series: unknown }).series, labels);
+    return { type: fn, labels, values: series[0]!.values, options, series };
+  }
   return { type: fn, ...normalizeData(call, args[0], options), options };
 }
 

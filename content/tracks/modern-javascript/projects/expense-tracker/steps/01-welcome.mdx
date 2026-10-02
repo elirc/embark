@@ -1,0 +1,15 @@
+Welcome to the second project of the modern JavaScript track.
+
+You will build an expense tracker: a small app for writing down what you spend. You type a description, an amount, a date and a category, and the expense appears in a table. You can delete expenses, show one month at a time, sort by amount, and see a total for each category. Everything is saved, so your list is still there when you come back.
+
+This app is bigger than the Markdown renderer, so it is split into more modules, each with one job:
+
+- `format.js` turns numbers and dates into text people can read;
+- `state.js` holds **pure functions** that take the app's data and return new data;
+- `storage.js` saves the data and reads it back safely;
+- `render.js` draws the data into the page;
+- `main.js` connects the page to all of them.
+
+The page and some sample expenses are ready. `main.js` already draws the sample into the table, but the amounts show as plain numbers, the dates look like `2026-03-02`, and nothing else works yet.
+
+When you finish a task, press **Check**. Hoist runs your files on a fresh copy of the page, fills in the form and clicks for you, calls your exported functions, and tells you what it found if something is not right yet. Your code saves on this device as you type.

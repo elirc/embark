@@ -1,0 +1,26 @@
+Some properties do not come from arguments. Every counter starts at zero, for example. You can declare those as **[class fields](/reference/class-field)**, written straight into the class body as a name, `=` and a starting value:
+
+```js
+class Counter {
+  count = 0;
+  step = 1;
+  constructor(label) {
+    this.label = label;
+  }
+  add() {
+    this.count = this.count + this.step;
+  }
+}
+```
+
+Every instance gets its own copy of each field, set before the constructor's own lines run. So two counters never share a count. Inside methods, fields are read like any other property: `this.count`, never just `count`.
+
+To ask whether a value was made by a class, use **[`instanceof`](/reference/instanceof)**. `laps instanceof Counter` is `true`. An object literal with the very same properties gives `false`, because it was not made by `new Counter`.
+
+Three rules catch people out:
+
+- **`new` is required.** Calling a class like a plain function stops the program with `TypeError: Class constructor Counter cannot be invoked without 'new'`. The message names the class, so read it as "add `new` in front of this call".
+- **Declare before use.** You can call a function declaration above the line that declares it, but not a class. Using `new Counter()` above the class stops with a ReferenceError: `Cannot access 'Counter' before initialization`. Put classes at the top of the file.
+- **`this.` inside the constructor.** Writing `label = label;` only reassigns the parameter. The object gets no `label`, and nothing warns you.
+
+Under the hood, a class is a special kind of function, so `typeof Counter` is `"function"`. Its methods live on `Counter.prototype`, and its instances link to that object. Everything from the last two lessons still holds: `this` inside a method is the object before the dot, and a method passed as a callback still loses its object.

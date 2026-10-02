@@ -1,0 +1,7 @@
+Your tide table is done. Here are some ideas for taking it further in the [playground](/playground), starting from your finished code:
+
+- Retry automatically. When the network fails, wait one second and try once more before you show the error box. A small `async` function that awaits a timer promise and then calls `getJSON` again is enough. Leave the Retry button for failures that last.
+- Use `Promise.allSettled` for the comparison. It waits for every request and tells you which ones worked, so a station that answers can still show its panel when the other one fails.
+- Mark the next tide. Pick a time of day, compare each tide's time with it (times in the same `HH:MM` format compare correctly as text), and give the first tide after it a class that highlights its row.
+
+The next project in this track is about requests that arrive too often and too late: a type-ahead search box that waits for a pause in the typing and ignores answers that are out of date.

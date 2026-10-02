@@ -44,6 +44,10 @@ export type EvalReply =
       errors: RuntimeError[];
       /** Milestone 2 (additive): computed styles requested with `domEvents.styles`. */
       styles?: Record<string, Record<string, string>>;
+      /** Content tooling pass 3 (additive): live properties requested with `domEvents.props`. */
+      props?: Record<string, Record<string, SerializedValue>>;
+      /** Content tooling pass 3 (additive): `localStorage` contents after the events. */
+      storage?: Record<string, string>;
     };
 
 /**

@@ -1,0 +1,31 @@
+In the last lesson, slow functions delivered their results by calling a callback you passed in. A **[promise](/reference/promise)** turns that around: the slow function hands you an object straight away, and the object stands for the result that is not ready yet. Think of the ticket you get when you order food. You can hold it, pass it on, and say what you will do once the food is ready.
+
+A promise is always in one of three **[states](/reference/promise-state)**:
+
+- **pending**: the work is still going on;
+- **fulfilled**: the work succeeded, and the promise holds a value;
+- **rejected**: the work failed, and the promise holds an error.
+
+Fulfilled and rejected are both called **settled**. A promise settles only once, and then it never changes.
+
+You make a promise with `new Promise(...)`, passing it a function. That function runs at once, and it receives `resolve`, a function to call with the value when the work is done:
+
+```js
+const soup = new Promise((resolve) => {
+  setTimeout(() => resolve("tomato soup"), 500);
+});
+```
+
+To use the value, call **[`.then`](/reference/promise-then)** on the promise and pass a callback. The callback runs once the promise is fulfilled, with the value as its argument:
+
+```js
+soup.then((dish) => {
+  console.log(`Your ${dish} is ready`);
+});
+```
+
+Two details matter. The function you pass to `new Promise` runs straight away, during the script, not later. And a `.then` callback never runs straight away, even when the promise is already fulfilled: it waits in the microtask queue until the current script has finished.
+
+If you write `console.log(soup)`, you see the promise itself, not the soup. The value only exists inside the `.then` callback.
+
+Press **Visualize** under the example. Watch `soup` start out pending while the script carries on, and the `then` callback run only after the timer calls `resolve`.

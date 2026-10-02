@@ -1,0 +1,24 @@
+`test` only says yes or no. To get the matching text out, use `text.match(regex)`. Without the `g` flag it gives an array for the first match: item `0` is the whole match. When nothing matches, it gives `null`, so be ready for that, for example with `?.` and `??`.
+
+Brackets in a pattern make a **[capture group](/reference/capture-group)**: they remember the part of the match inside them. Groups are numbered from 1 in the order their opening brackets appear, so `match[1]` is the first group. Numbers are easy to mix up, so give groups names instead. Write `(?<name>...)` and read `match.groups.name`:
+
+```js
+const line = "2026-10-02 WARN Disk 91% full";
+const match = line.match(/^(?<date>\S+) (?<level>[A-Z]+) (?<message>.+)$/);
+console.log(match.groups.level);   // WARN
+console.log(match.groups.message); // Disk 91% full
+```
+
+Read the pattern piece by piece: from the start, some characters that are not spaces (the date), a space, capital letters (the level), a space, then everything else up to the end (the message). Group names turn the regex into a small description of the line's format.
+
+With the `g` flag, `match` changes its answer: it gives an array of every matching piece of text, and the groups are dropped. `"Rooms 12, 7 and 30".match(/\d+/g)` gives `["12", "7", "30"]`.
+
+To get every match together with its groups, use `text.matchAll(regex)`. It needs the `g` flag and gives an iterator, so it fits straight into `for...of`:
+
+```js
+for (const found of "a=1, b=22".matchAll(/(?<key>\w+)=(?<value>\d+)/g)) {
+  console.log(found.groups.key, found.groups.value);
+}
+```
+
+The matched text is always a string. Turn a group into a number with `Number(...)` when you need to calculate with it.

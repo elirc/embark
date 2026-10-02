@@ -1,0 +1,9 @@
+On day 112 Ada Quist brings The Salt Road back.
+
+Give the library a `returnBook(bookId, memberId)` method. It finds the loan of that book to that member, removes it from `loans`, and undoes the two counters that `lend` added to. Its reply names the member and the book. If that member does not have that book, it changes nothing and says so.
+
+To find the right loan, compare objects, not ids: a loan matches when `loan.book` is the book and `loan.member` is the member. They are the same objects the library holds, so `===` is true for them.
+
+Add the next part of the diary: on day 112, Ada Quist returns `b1`, and then Cy Moreno borrows `b3`. Both replies go into the log.
+
+Then the last line of the diary: set the library's day to `TODAY`. Three weeks have passed since day 100, and some loans are now late. Write a getter `overdue` that returns every loan whose due day is before the library's day, and fill the overdue row with one line per late loan, such as `Kite Weather (Bo Lund), due day 114`.

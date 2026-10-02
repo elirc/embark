@@ -17,5 +17,5 @@ export default defineTerm({
     "Reassigning a variable declared with `const` instead of `let`.",
     'Passing a value of the wrong type to a helper, such as `move("80")` instead of `move(80)`.',
   ],
-  lessons: ["first-steps/reading-errors"],
+  lessons: ["first-steps/reading-errors", "modern-javascript/error-types"],
 });

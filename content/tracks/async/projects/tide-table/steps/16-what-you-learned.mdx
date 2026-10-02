@@ -1,0 +1,14 @@
+You built a tide table that talks to a web service and copes when things go wrong. Along the way you:
+
+- sent requests with `fetch`, waited for the response and its body with `await`, and read the JSON with `response.json()`;
+- wrote `getJSON`, one helper that every request in the app goes through, so improving it improved every request at once;
+- waited for one `async` function before starting the next, so the tides load only after the station list is filled;
+- turned objects from the server into table rows and options, with small functions that build one piece each;
+- kept a **loading state** in `state`, showed it in the status line and disabled the button, so nobody starts the same request twice;
+- learned that `fetch` resolves even for an error status, checked `response.ok`, and threw an `Error` with a useful message;
+- caught a network failure, where `fetch` itself rejects, and replaced the browser's wording with words a person can act on;
+- made sure the loading state always ends, by switching it off after the whole `try...catch`;
+- remembered the failed request in the state and repeated it from a Retry button;
+- loaded two stations at the same time with `Promise.all`, and saw it take as long as the slower one instead of both added together.
+
+Look at `render`. However the requests end, it draws the page from the state, so every combination of loading, error and data looks right.

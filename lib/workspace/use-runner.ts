@@ -6,7 +6,9 @@
  * - `usePreviewRunner(mode)`: the visible sandbox of an editor (lesson example or exercise, the
  *   workspace's result pane). `run` runs at once (console mode, the Run button); `schedule` is
  *   the 400 ms debounced live preview for dom and canvas (SPEC 4). Console output streams into
- *   state; the canvas description and errors arrive with the result.
+ *   state; the canvas description and errors arrive with the result. Every request goes through
+ *   `forPreview` (lib/checker/request.ts): a visible dom or canvas page runs on the real clock even
+ *   when the content's checks use the fake one (content tooling pass 3).
  * - `useCheckSandboxes()`: hidden sandboxes for checks. Checks always use a fresh run in a
  *   sandbox that never shows anything (SPEC 5.7), separate from the preview.
  */
@@ -17,6 +19,7 @@ import {
   RunCancelledError,
   type Sandbox,
 } from "@/lib/runner";
+import { forPreview } from "@/lib/checker/request";
 import type { RunMode } from "@/lib/content/schemas";
 import type { ConsoleEntry, RunRequest, RunResult, RuntimeError } from "@/lib/runner/types";
 
@@ -107,7 +110,7 @@ export function usePreviewRunner(mode: RunMode, options: PreviewOptions = {}): P
       d.cancel();
       setState((s) => ({ ...s, status: "running", console: [], errors: [] }));
       try {
-        return finish(await box.run(request, handlers()));
+        return finish(await box.run(forPreview(request), handlers()));
       } catch (error) {
         if (error instanceof RunCancelledError) return null;
         setState((s) => ({
@@ -130,7 +133,7 @@ export function usePreviewRunner(mode: RunMode, options: PreviewOptions = {}): P
   const schedule = useCallback(
     async (request: RunRequest) => {
       const { debounced: d } = ensure();
-      const result = await d.schedule(request, {
+      const result = await d.schedule(forPreview(request), {
         ...handlers(),
         onConsole: undefined,
       });

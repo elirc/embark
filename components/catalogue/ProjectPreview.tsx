@@ -18,7 +18,8 @@ import { usePreviewRunner } from "@/lib/workspace/use-runner";
 export type PreviewProject = Pick<
   Project,
   "slug" | "title" | "mode" | "entry" | "helpers" | "fixtures" | "seed" | "fakeClock"
-> & { solutionFiles: Files };
+> &
+  Partial<Pick<Project, "storage">> & { solutionFiles: Files };
 
 export function ProjectPreview({ project }: { project: PreviewProject }) {
   const reduced = useReducedMotion();
@@ -77,7 +78,7 @@ export function ProjectPreview({ project }: { project: PreviewProject }) {
         <Preview
           runner={runner}
           mode={project.mode}
-          emptyText="Loading the preview…"
+          emptyText="Loading the previewâ€¦"
           className="mx-auto w-full max-w-md"
         />
       ) : null}

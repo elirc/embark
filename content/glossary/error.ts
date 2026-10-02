@@ -16,5 +16,5 @@ export default defineTerm({
     "Skipping the message and guessing. The name and description usually say exactly what is wrong.",
     "Looking only at the reported line. The real mistake is often on the line just before it.",
   ],
-  lessons: ["first-steps/reading-errors"],
+  lessons: ["first-steps/reading-errors", "modern-javascript/error-types"],
 });

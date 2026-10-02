@@ -1,0 +1,9 @@
+Make the Retry button work.
+
+In `loadTides`, store the station it was given in `state.station`, as the first line. Then add a click listener to `retryButton` that calls `loadTides(state.station)`.
+
+You do not need to show or hide the button yourself. It sits inside the error box, so `render` already shows it exactly when there is an error to retry.
+
+Run your code, choose River Mouth and press Load. The network fails the first time. Press Retry: the tides should appear and the error box should go away.
+
+Then try East Jetty. Retry sends the request again, but the gauge is still offline, so the same message comes back. That is the right answer: the page tells the truth each time.

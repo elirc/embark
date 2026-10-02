@@ -1,0 +1,13 @@
+Now give every row a working Delete button.
+
+In `state.js`, export `removeExpense(state, id)`. Like `addExpense`, it returns a new state: everything copied, with `expenses` replaced by a filtered copy that leaves out the expense with that id. No `splice`, which would cut the old array.
+
+In `main.js`, import `removeExpense`. Then add one click listener on `table`, the `<tbody>` that holds the rows:
+
+1. If the clicked element is not a `.delete` button, return straight away.
+2. Find the row with `closest("tr")` and read its `data-id`, converted to a number.
+3. Call `update(removeExpense(state, id))`.
+
+Run it and delete a few expenses. Delete one from the middle of the table too, to check that the right one goes.
+
+Look at how small each piece is. `removeExpense` knows nothing about buttons, and the listener knows nothing about how a state is copied. Each can change without the other noticing.

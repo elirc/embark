@@ -1,0 +1,26 @@
+Often you want to fill in a missing property and keep it. **[Nullish assignment](/reference/nullish-assignment)**, written `??=`, assigns only when the variable or property is null or undefined:
+
+```js
+const settings = { theme: "dark", volume: 0 };
+settings.volume ??= 70;     // stays 0
+settings.language ??= "en"; // was missing, now "en"
+```
+
+`settings.language ??= "en"` is a short way to write `settings.language = settings.language ?? "en"`. The two older cousins work the same way with their own rules: `||=` assigns when the left side is falsy, and `&&=` assigns when it is truthy. `??=` is the one you want for defaults.
+
+Optional calls are useful for functions that may or may not be there. A drawing tool might accept handlers for some moments and not others:
+
+```js
+const handlers = { onSave() { console.log("Saved"); } };
+handlers.onSave?.(); // calls it
+handlers.onLoad?.(); // there is no onLoad, so nothing happens
+```
+
+Without `?.`, the last line would throw `TypeError: handlers.onLoad is not a function`.
+
+A small checklist when data may be incomplete:
+
+1. Is a missing value normal here? Use `?.` to read past it. If not, use a plain dot and let a bug show itself.
+2. Is there a sensible default? Add `?? default`.
+3. Should the default be stored? Use `??=`.
+4. Could `0`, `""` or `false` be real values? Then use `??`, never `||`.

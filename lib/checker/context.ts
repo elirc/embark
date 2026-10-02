@@ -12,7 +12,13 @@
 import type { Program } from "acorn";
 import type { DomEvent, Files } from "@/lib/content/schemas";
 import type { Sandbox } from "@/lib/runner";
-import type { EvalOperation, RunRequest, RunResult, RuntimeError } from "@/lib/runner/types";
+import type {
+  EvalOperation,
+  RunRequest,
+  RunResult,
+  RuntimeError,
+  SerializedValue,
+} from "@/lib/runner/types";
 import { toSerialized } from "./equal";
 import { parseSource, primaryScript, scriptSource } from "./parse";
 import type {
@@ -93,11 +99,21 @@ export function createCheckContext(
       b.state = "dirty";
       const op: DomEventsOperation = { op: "domEvents", events };
       if (options.styles) op.styles = options.styles;
+      if (options.props) op.props = options.props;
       try {
         const reply = await sandbox.eval(b.result.id, op);
         if (reply.op !== "domEvents") throw new Error(`unexpected reply "${reply.op}"`);
         const styles: ComputedStyles | undefined = reply.styles;
         const errors = [...b.result.errors, ...reply.errors];
+        // Content tooling pass 3: bindings read after the events, on the same run.
+        let values: Record<string, SerializedValue> | undefined;
+        if (options.reads?.length) {
+          values = {};
+          for (const name of options.reads) {
+            const read = await sandbox.eval(b.result.id, { op: "read", name });
+            if (read.op === "read" && read.found && read.value) values[name] = read.value;
+          }
+        }
         return {
           ...b.result,
           ok: errors.length === 0,
@@ -105,6 +121,11 @@ export function createCheckContext(
           errors,
           dom: { html: reply.html },
           ...(styles ? { styles } : {}),
+          ...(reply.props ? { props: reply.props } : {}),
+          // The storage after the events; undefined when the runner does not report it, so a
+          // check never mistakes the storage before the events for the storage after them.
+          storage: reply.storage,
+          ...(values ? { values } : {}),
         };
       } catch (error) {
         const errors = [

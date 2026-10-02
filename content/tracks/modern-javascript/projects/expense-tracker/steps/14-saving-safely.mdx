@@ -1,0 +1,41 @@
+The last feature is memory: save the expenses after every change, and load them when the page starts. Saving is easy. Loading is where things can go wrong.
+
+### Saving and loading
+
+`localStorage` keeps text under a key, on this device, across page loads. `JSON.stringify` turns the list into text and `JSON.parse` turns it back:
+
+```js
+localStorage.setItem(KEY, JSON.stringify(expenses));
+const text = localStorage.getItem(KEY); // null if nothing was saved
+```
+
+### What can go wrong
+
+Saved text can be damaged: an older version of the app may have saved something else under the same key, or someone may have edited it by hand. `JSON.parse` throws a `SyntaxError` when the text is not valid JSON. Valid JSON can still be the wrong shape, such as a number instead of a list.
+
+`try` and `catch` let you handle an error instead of stopping the program. Code in `try` runs; if anything in it throws, the `catch` block runs with the error.
+
+### An error type of your own
+
+A `SyntaxError` from deep inside `JSON.parse` says nothing about expenses. A **custom error** class says exactly what went wrong, in the app's own words:
+
+```js
+class StorageError extends Error {
+  constructor(message, options) {
+    super(message, options);
+    this.name = "StorageError";
+  }
+}
+```
+
+`extends Error` makes it a real error, with a message and a stack trace. `super(message, options)` runs `Error`'s own constructor, and setting `this.name` makes it print as `StorageError: ...`. The `cause` option keeps the original error attached, so nothing is lost:
+
+```js
+throw new StorageError("The saved expenses are not valid JSON.", { cause: error });
+```
+
+### Catching only what you expect
+
+Code that catches an error should handle only the kinds it understands. `error instanceof StorageError` checks the kind; anything else, such as a typing mistake in your own code, is thrown again with `throw error`, so it still shows up instead of being silently hidden.
+
+Run the example. Three texts are parsed: one is fine, one is not JSON, and one is JSON of the wrong shape.

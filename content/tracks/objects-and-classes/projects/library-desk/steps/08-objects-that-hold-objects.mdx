@@ -1,0 +1,30 @@
+A library is more than a pile of books. It holds the books, the members and the loans, and it knows the rules for changing them. In code, that is one object whose properties are arrays of other objects. Building something out of smaller objects like this is called **composition**.
+
+```js
+class BikeRack {
+  constructor(street) {
+    this.street = street;
+    this.bikes = [];
+  }
+
+  park(bike) {
+    this.bikes.push(bike);
+  }
+
+  find(code) {
+    return this.bikes.find((bike) => bike.code === code);
+  }
+}
+```
+
+### Methods that change the lists
+
+Other code should not reach into `rack.bikes` and push things itself. It calls `rack.park(bike)`, and the rack decides what parking means. Later, when parking needs a rule, there is exactly one place to add it.
+
+The array method `find` returns the first item for which the callback returns `true`, or `undefined` when nothing matches.
+
+### The same object, not a copy
+
+An array holds references to objects. After `rack.park(blue)`, the array and the variable `blue` point at one and the same bike. Change its colour through `blue`, and `rack.find("K12")` shows the new colour.
+
+Run the example and look at the last line.

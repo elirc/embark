@@ -16,5 +16,9 @@ export default defineTerm({
     "Mutating an object a function was given, when the caller still needs the old version. Copy it first and return the copy.",
     "Thinking `const` prevents mutation. It only prevents reassigning the variable.",
   ],
-  lessons: ["arrays-and-objects/changing-arrays", "arrays-and-objects/nested-data"],
+  lessons: [
+    "arrays-and-objects/changing-arrays",
+    "arrays-and-objects/nested-data",
+    "objects-and-classes/immutability",
+  ],
 });

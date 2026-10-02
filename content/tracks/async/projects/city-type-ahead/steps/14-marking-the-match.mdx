@@ -1,0 +1,34 @@
+A quick way to show people why a result is on the list is to highlight the part that matches what they typed.
+
+### The mark element
+
+HTML has an element for exactly this. `<mark>` marks text that is relevant to what the reader is doing, and browsers draw it with a highlighter colour.
+
+### Splitting the name
+
+The city service returns names that **start** with the query, whatever its capitals. So the matching part is the first few letters of the name, as many as the query has:
+
+```js
+const start = name.slice(0, typed.length); // "Sta" from "Station"
+const rest = name.slice(typed.length); // "tion"
+```
+
+Take the letters from the name, not from the query. Someone who types `sta` should see `Sta` highlighted, with the name's own capital letter.
+
+### Text and elements together
+
+`append` takes elements and plain text, in order, and adds each one at the end:
+
+```js
+const mark = document.createElement("mark");
+mark.textContent = start;
+li.append(mark, rest);
+```
+
+The item then holds a `<mark>` followed by a piece of text, and its `textContent` still reads as the whole name.
+
+### Which query?
+
+Use the query the results belong to, `state.query`, rather than what is in the box now. The box may already hold newer text whose results have not arrived yet.
+
+Run the example to see three words with their start marked.

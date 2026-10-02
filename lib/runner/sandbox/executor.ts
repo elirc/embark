@@ -43,7 +43,7 @@ import type {
 import { joinPath, dirname, isRelative } from "../paths";
 import { createClock, type Clock, type RealTimers } from "./clock";
 import { installConsole } from "./console";
-import { dispatchDomEvent, MissingElementError, snapshotHtml } from "./dom-events";
+import { dispatchDomEvent, MissingElementError, readProperties, snapshotHtml } from "./dom-events";
 import { createMockFetch, type FetchFallback } from "./fetch";
 import { neutralize } from "./neutralize";
 import { installSeededRandom } from "./random";
@@ -858,6 +858,16 @@ export class Executor {
     }
     this.scope = null;
     const styles = doc && op.styles ? computedStyles(doc, op.styles) : undefined;
+    // Content tooling pass 3 (additive): live properties and the storage after the events.
+    let props: Record<string, Record<string, SerializedValue>> | undefined;
+    if (doc && op.props) {
+      props = {};
+      for (const [selector, values] of Object.entries(readProperties(doc, op.props))) {
+        props[selector] = Object.fromEntries(
+          Object.entries(values).map(([name, value]) => [name, safeSerialize(value)]),
+        );
+      }
+    }
     this.post({
       v: PROTOCOL_VERSION,
       type: "domSnapshot",
@@ -867,6 +877,8 @@ export class Executor {
       console: scope.console,
       errors: scope.errors,
       ...(styles ? { styles } : {}),
+      ...(props ? { props } : {}),
+      ...(this.local ? { storage: this.local.snapshot() } : {}),
     });
   }
 }

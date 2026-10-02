@@ -1,0 +1,38 @@
+Ignoring an old answer keeps the page right, but the old request still runs to the end, using the network for nothing. Better to cancel it.
+
+### AbortController
+
+An `AbortController` is an object that can cancel things. It has a `signal`, which you pass to `fetch`, and an `abort()` method:
+
+```js
+const controller = new AbortController();
+const answer = fetch(url, { signal: controller.signal });
+controller.abort();
+```
+
+Calling `abort()` cancels the request. If no answer has arrived yet, the promise from `fetch` rejects with an error whose `name` is `"AbortError"`. If the answer has already arrived, `abort()` does nothing.
+
+One controller cancels one request (or several that share its signal), and it cannot be used again after `abort()`. So make a new controller for every request.
+
+### A cancelled request is not a failure
+
+Your code asked for the cancellation, so it is not a problem to report. Catch it, and let every other error through:
+
+```js
+try {
+  const names = await answer;
+} catch (error) {
+  if (error.name !== "AbortError") {
+    throw error;
+  }
+  // cancelled on purpose: nothing to show
+}
+```
+
+Rethrowing with `throw error` keeps real failures visible, instead of hiding them along with the cancellations.
+
+### Keep the guard
+
+Keep your search numbers, too. Cancelling saves work, and the numbers make sure no old answer can ever reach the page, whatever the timing.
+
+Run the example. The first search is left alone and answers; the second is cancelled straight away.

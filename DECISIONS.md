@@ -1720,3 +1720,323 @@ throughout (the new script was built as a copy, tested, then moved into place in
   check on the parsed result plus a `structure` check for `localStorage.getItem`.
 - The glossary term `form` is titled "HTML form": the title "Form" matched the everyday word in
   8 earlier lessons and raised coverage warnings there.
+
+## Milestone 10 — track 7 lessons 1–4
+
+- **Getters are checked by behaviour.** `value` paths read the serialized instance (own
+  enumerable properties only), so a getter on the prototype is invisible to `value` and to
+  `cardShows`; there is no `get`/`set` structure keyword. "Use a getter" is checked with an
+  `output` check that reads the property without brackets before and after a change
+  (`trip-speed`: a value stored in the constructor gives `20, 20` and fails; a method prints
+  `[Function: speed]`). Setters are checked through `output` and `value` on the backing
+  property (`radio._level`).
+- **`call` on `obj.method` paths** (`shirt.label`, `badge.addSkill`) runs with `this` bound to
+  the object, and an instance returned by a chained method deep-equals a plain expected object
+  (the class name is only compared when the expected value has one).
+- The tracer draws no prototypes and no `this`, so `prototypes` has no visualize example and
+  the `this` example stores `this` in a local `who` so it shows in the variables panel.
+- Glossary slug `class` is titled "JavaScript class" so the CSS sense of "class" in track 5
+  raises no coverage warnings.
+
+## Milestone 10 — track 6 lessons 5–8
+
+- **Top-level await is legal in Hoist** (learner files are modules), so the "await only in
+  async functions" fix exercise puts `await` inside a plain function. Chromium reports
+  `SyntaxError: Unexpected reserved word`; the lesson quotes it and says other browsers word it
+  differently.
+- **Loading states are checked through the console, not the DOM.** After the run and after
+  each dom check's events the sandbox settles until no mock request is in flight (and the fake
+  clock fires every pending timer), so a dom snapshot never shows "Loading...". The loading
+  exercise renders to the console and checks the whole sequence with `output`; dom checks
+  only assert the final page (stale-response fix).
+- **Fixture `times` is shared by the run and its `call` checks** (one mock fetch per run).
+  Retry counting therefore happens in the main run (`helperCalls` `countOf: "fetch"`), and the
+  `call` check uses a different path (`/closed-line`) so it does not depend on what the main
+  run used up.
+- AbortController is honoured by the mock fetch, so lesson 8 has an AbortController exercise;
+  the stale-response fix accepts both the request counter and AbortController (both verified).
+- Explain examples and glossary examples cannot declare fixtures, so they use the hoist/api
+  built-in endpoints via `import "hoist/api";` (stated in the lesson prose) or `simulate()`.
+
+## Milestone 10 — track 6 lessons 1–4
+
+- **Timer exercises run in console mode with `fakeClock: true`.** The fake clock jumps through
+  one-shot timers while the run settles, so output order is the check and nothing waits in real
+  time. Intervals alone never hold a run open (real or fake clock), so no console exercise
+  depends on `setInterval` ticks; repeated steps use chained `setTimeout`s. Predict exercises
+  that only use 0 ms timers or promises run on the real clock.
+- **Promise functions are checked with `call`.** The sandbox awaits a returned promise, so a
+  fulfilled value is compared with `expected` and a rejection counts as a throw
+  (`throws: { name: "Error", messageIncludes }`). Each such exercise also has an `output` check
+  on the starter's own `.then`/`.catch` calls, which fails when a learner returns a plain value
+  or throws synchronously instead of returning a promise.
+- **Unhandled rejections are shown in prose and wrong examples only** (explain examples must run
+  clean). The lessons quote the error-panel title "A promise failed and nothing caught it"
+  (`explain-error.ts`) and the browser wording `Uncaught (in promise)`.
+- `throw new Error(...)` is introduced in `chaining-and-errors` (glossary `throw-statement`);
+  `try`/`catch` is left to `async-await`. Lesson 1 introduces `Promise.resolve().then` and
+  `queueMicrotask` only as ways to queue a microtask, and lists `promise`/`promise-then` in its
+  `glossary` so the coverage check stays quiet.
+
+## Milestone 10 — track 7 projects
+
+- **Particle fountain is a dom project with `div.particle` elements, not raw canvas.** Learners
+  have no documented canvas API (the stage canvas belongs to the helpers, and the 2D context
+  was never taught), and drawn pixels are invisible to checks. Absolutely positioned divs
+  placed by `left`/`top` reuse track 5 (createElement, render from state, animation frames)
+  and every frame is checkable with `dom` counts, classes and styles. `index.html` is locked
+  whole; `main.js` locks its rules and element constants.
+- **Time in checks:** `value` checks read the base run, where no animation frame has fired
+  (frames never advance a settling fake clock), so they assert starting state
+  (`fountain.particles.length` 0, `fountain.running`). Counts "after N frames" are `dom` checks
+  with `wait` events (`wait(160)` = 10 frames at 16 ms). No check depends on a random value:
+  drop counts follow from `DROPS_PER_FRAME`/`DROP_LIFE`, sparks start with a fixed `vy`, and
+  `GRAVITY = 0.25` keeps positions exact binary fractions (`top: 363.875px`). The order
+  spawn → update → cull is prescribed; the cull check uses a range (`:nth-child(100)` exists,
+  `:nth-child(121)` does not) so the other plausible order also passes.
+- **Library desk `call` checks use method paths** (`library.lend`, `library.returnBook`,
+  `Library.fineFor`, `books.1.toString`, `fountain.toggle`): the sandbox resolves the dotted
+  path and calls with `this` bound to the owner. Calls in one task share the run's objects, so
+  refusals are checked before the call that changes state. Getters and private fields are not
+  serialized, so they are checked through the card (`cardShows`/`cardFieldMatches`) plus a
+  `structure` check that the getter/setter of that name uses `this`; exact-object `value`
+  checks on a book or member prove the getter's result is not stored.
+- Replies from `lend`/`returnBook` are strings rather than thrown errors (`throw` is a track 6
+  topic and refusals are normal desk events), and days are numbers rather than `Date`s.
+- A step-level console `example` in a dom project needs `entry: "main.js"`: the validator
+  falls back to the project's entry (`index.html`), while the workspace uses the mode default.
+
+## Milestone 10 — track 8 projects
+
+- **`call` only reaches exports of the page's own scripts.** The executor records namespaces
+  and bindings for entry modules only (dom mode: the scripts in `index.html`), not for modules
+  they import, so `call inline` failed with `main.js` as the only page script. Both projects'
+  locked `index.html` therefore ends with a second module script, commented as being for
+  Hoist's checks: `export * from "./escape.js";` and so on. `export *` names nothing, so it
+  links while a module is still an empty title comment, which lets modules start empty and
+  learners write each export themselves. Candidate for `lib/runner`: record the namespace of
+  every linked module (or a `call` `file` option) so the extra script can go.
+- **Multi-file stages**: each `after/<step>/` folder holds every file; generated from versioned
+  sources by a throwaway script (not committed) so stages stay consistent.
+- **Persistence (expense tracker)** follows todo-list: no `storage` check exists yet, so saving
+  is a `dom` check with events followed by `call loadExpenses`; restoring is
+  `call saveExpenses`, `call start`, `call shownExpenses` (a zero-argument reader in `main.js`,
+  given in the starter). A damaged save is `call saveExpenses("broken")` then `call start`
+  (must not throw) and `call shownExpenses` (the sample). `#message` after `start()` is not
+  observable (dom checks re-run the page), so it is taught but not checked.
+- **Visible tasks**: each pure-function task also wires its result into the page in the same
+  task, so every task changes the preview; checks run pure `call`s first, then `dom`.
+- **Immutability** is checked with `structure lacks` (`push` within `addExpense`, `splice` in
+  `state.js`) because in-place changes are not observable through `call` (arguments are fresh
+  copies) or the page. Sorting in place inside `visibleExpenses` is taught, not checked.
+- **Deterministic Intl**: amounts in cents, `en-US`/`USD`, dates parsed from `YYYY-MM-DD` and
+  formatted with `timeZone: "UTC"` (no `fakeClock` needed: nothing reads the current time).
+  Without `timeZone` the validator's machine (UTC-5) shows the day before, so the date checks
+  catch a missing time zone there, but not on machines east of UTC.
+- **Escaping order** in markdown-renderer: blocks are parsed from raw text, each block's text
+  is escaped and then formatted (`formatText = inline(escapeHtml(text))`), links are limited to
+  `http(s)://` (allow list), and code spans are protected with `split` on a capturing pattern.
+
+## Milestone 10 — track 6 projects (tide-table, city-type-ahead)
+
+- **Cancellation: latest-wins guard first, then AbortController on top, and the guard stays.**
+  The mock fetch honours `signal` (an abort before delivery cancels the scheduled answer and
+  rejects with `AbortError`; an abort after delivery does nothing), so both are taught. Step
+  "latest-answer-wins" numbers every search (`latestSearch` shared, `searchNumber` per call)
+  and drops stale answers; step "cancel-stale-requests" aborts the previous controller at the
+  start of each search (before the empty-box check, so emptying the box cancels too), makes a
+  new controller per request, counts `AbortError` in `state.cancelled` and rethrows any other
+  error. The guard is kept as defence in depth (an answer whose body is already being read).
+- **Observing requests made during scripted events.** `helperCalls` only sees the first run, so
+  the city page shows `Requests sent` / `Cancelled` counters (`#sent`, `#cancelled`) that the
+  learner maintains and `dom` checks read; they double as a teaching aid for debouncing and
+  cancelling. `helperCalls` is used only for what happens on page open.
+- **Loading states are checked by behaviour, not by catching "Loading..." on screen.** After a
+  check's events the fake clock answers every pending request before the snapshot, so a
+  mid-request page is never seen. `statusText(current)` is a pure function checked with `call`,
+  and "disabled while loading" is checked by changing station and clicking Load twice with no
+  `wait`: a disabled button ignores the second `click()`, otherwise the slower second station
+  ends up on show.
+- **Promise.all is checked by time.** Under the fake clock, `Date.now()` differences are exact:
+  the page shows `Loaded both stations in 400 ms.` (harbor 400 ms, north-point 250 ms); awaiting
+  one after the other shows 650 ms. A `structure` check for `Promise.all` backs it up.
+- **Failures**: `getJSON` turns a rejected `fetch` (only the `fetch` line is in its own `try`)
+  and a non-OK status into Errors with messages for people; `loadTides` catches, clears the
+  table and always ends the loading state. Retry repeats `state.station`, not the list's value
+  (a check changes the list between failure and Retry).
+- **`import { BASE_URL } from "hoist/api"`** in the locked header: learners use plain `fetch`,
+  and the import switches on the built-in endpoints, so (a) the city preview answers any query
+  and (b) concept examples still run in the workspace, whose `ExampleRunner` does not pass
+  project fixtures (the validator does, via `projectRequest`). Fixture data matches the
+  built-in stations, tides and cities.
+- Generated `files/`, `after/<step>/` and `solution/` from cumulative stages with a throwaway
+  script (not committed), as in the track 4 projects.
+
+## Milestone 10 — track 8 lessons 1–5
+
+- **Multi-file exercises** keep their files in `code/<exercise>/{starter,solution,wrong}/`,
+  loaded with `files()`. `call` and `value` only reach the entry file, so a function that lives
+  in a non-entry module is checked through what `main.js` does with it (a `value` in
+  `main.js`, output) plus `structure` with `file` (`export` in `temperature.js`,
+  `settings.js`); learner functions under test live in `main.js` and are exported there.
+- **Drivers for non-JSON results**: iterators, generators, symbol keys and toPrimitive objects
+  are checked through small given functions in the starter ("The checks use this function.
+  Leave it as it is.") that return plain arrays and objects (`stepsBetween`, `listCells`,
+  `firstOf`, `inspect`, `convert`, `titlesOf`).
+- **Endless generators** are taught with a `take()` that stops; no starter or wrong example
+  spreads an endless generator, so nothing waits for the 3-second loop guard (the message is
+  quoted in prose).
+- **Glossary titles**: `module` is titled "JavaScript module" and `symbol` "Symbol value",
+  because "module" and "symbol(s)" appear in their everyday sense in tracks 2–7.
+- **Visualizer and generators**: checked by recording the countdown example in the real
+  sandbox (`/dev/visualizer`'s `record`): 19 steps, complete, the generator frame leaves the
+  stack at each `yield` and returns at each `next()`.
+- Hints whose code contains `[x](y)` (such as `[Symbol.toPrimitive](hint)`) are read as prose
+  with a broken link by the hint renderer, so near-solution hints avoid that shape.
+
+## Content tooling pass 3
+
+Fixes for what the track 4 and 5 authors reported (the "Milestone 9" notes above), built while
+tracks 6 to 8 were being written in the same tree. New code went into new modules with tests
+first; existing files got small, additive edits. Every schema and protocol change is optional,
+so existing content means what it meant.
+
+### Visible previews run on the real clock
+
+- **`forPreview(request)`** (lib/checker/request.ts) is the one rule for visible runs: a dom or
+  canvas request with `fakeClock: true` gets `fakeClock: false`; `seed` (and everything else)
+  is kept, so the preview shows the shuffle the checks use. `usePreviewRunner` applies it to
+  every `run` and `schedule`, so it covers the workspace result pane, the finish screen, the
+  project overview preview, exercise previews (code, fix, blanks, predict, review cards),
+  examples, the playground and the landing page. Checks and the validator never go through it.
+- **Console runs keep the fake clock** (a deviation from "always real"): console output is
+  shown only once the run has finished and must equal what the checks saw (a predict exercise's
+  answer is the fake-clock output; a 5 s `setTimeout` would be cut by the 3 s settle cap on the
+  real clock). Nothing in a console run is live, so nothing freezes.
+- The visualizer's recordings (`useTraceRun`, `/dev/visualizer`) are not previews and keep
+  `fakeClock: true` (milestone 7).
+- Exercise previews are now built with `exerciseRequest(exercise, files)` plus `animate`, so a
+  preview has exactly the check's settings (and the new `storage` seed).
+- Verified in Chromium by `tests/e2e/preview-clock.spec.ts`: the flashcard-quiz solution's
+  `#timer` counts down by itself on `/projects/flashcard-quiz` (overview preview) and in
+  `/projects/flashcard-quiz/build` after entering the solution and pressing Run.
+
+### Workspace storage stays current between runs
+
+- `useStorageShim(key, seed)` (lib/workspace/use-storage-shim.ts) keeps the preview's
+  `localStorage` in a ref: loaded once per key from IndexedDB (`storage:<key>`), or the content's
+  `storage` seed when nothing was saved; `save()` (wired to `RunHandlers.onStorage` and
+  `RunResult.storage`) updates the ref at once and persists; `current()` is the next run's
+  `RunRequest.storage`. The old code read the shim into state once at page open and never
+  updated it, so a re-Run started from stale contents.
+- **Latent bug fixed on the way**: the first preview run could start before IndexedDB had
+  answered, start empty, and then save `{}` over what an earlier visit had saved. The first run
+  now waits for `ready`, and saves that arrive before the load are ignored.
+- Projects persist under `project:<storageKey ?? slug>` (unchanged default key). Code and fix
+  exercises persist only when they set `storageKey` (`exercise:<storageKey>`); otherwise every
+  preview run starts from the exercise's `storage` seed (or empty), as before.
+- Tests: `tests/unit/workspace-storage-shim.test.tsx` (hook) and the third test of
+  `tests/e2e/preview-clock.spec.ts` (todo-list: add an item, press Run again, it is still there).
+
+### dom snapshots show live form state; `dom` `prop`
+
+- `snapshotHtml` (lib/runner/sandbox/dom-events.ts) now walks the live elements and a deep clone
+  in step (`reflectLiveState`) and copies, onto the clone only: `value` of inputs (not files)
+  when it differs from the `value` attribute; a textarea's `value` when it differs from its text
+  (the text, its default value, is left alone); a select's `value`; `checked` (checkboxes,
+  radios), `selected` (options), `open` (details, dialog) and `disabled` as boolean attributes.
+  Controls nobody touched serialize exactly as before; the live page is never changed. Used for
+  `RunResult.dom`, run snapshots and domEvents replies alike.
+- **`prop: { name, equals }`** on `dom` checks is implemented with an additive protocol field
+  (not just the reflection): `domEvents.props` (selector -> property names) asks the sandbox for
+  `element[name]` of the first match after the events; the reply's `props` carries serialized
+  values and the checker deep-compares (`serializedEqual`, 1e-9). A `prop` check always replays
+  (like `style`). A reply without `props` falls back to the reflected attributes for `value`,
+  `checked`, `selected`, `disabled`, `open`, `hidden`, `id`, `className`.
+- This supersedes "dom checks read a snapshot of attributes, so `input.value` / `checked` are not
+  observable" (Milestone 9, track 5 projects and lessons 6–10). No existing check relied on
+  those attributes being absent (searched); the-dom validates clean after the change.
+
+### `storage` check and storage seeds
+
+- New check type `storage` (`StorageCheckSchema`, `checks/storage.ts`, registered in
+  `checkers`): `{ key, equals? | contains? | exists?, json?, events?, message }`, at most one of
+  the three (none means `exists: true`); without `json`, `equals`/`contains` must be strings.
+  `json: true` parses first: `equals` deep-compares, `contains` matches an array item (objects
+  match on the keys given) or an object's given keys.
+- Without `events` it reads `RunResult.storage` of the fresh base run. With `events` it replays
+  them through `ctx.runDomEvents` (the dom check path, a clean run each time) and reads the
+  storage the replay's `domSnapshot` now carries (`DomSnapshotMessage.storage`,
+  `EvalReply.domEvents.storage`, additive). The context sets `storage` to the reply's value even
+  when it is missing, so an old runtime is reported ("did not report its localStorage after the
+  events") instead of silently reading the storage from before the events.
+- Exercises (runnable and order) and projects take `storage` (initial `localStorage` of every
+  check run, and of the first preview run) and `storageKey` (preview persistence, above).
+  `buildRequest` gained a `storage` setting; `exerciseRequest` / `projectRequest` pass both.
+  This replaces the "commented `setItem` line plays an earlier visit" workaround and the
+  `call saveItems / call start` restore-on-load pattern (both still work).
+- The Node `vm` test sandbox gained a plain `localStorage` seeded from `request.storage`.
+
+### `value` checks after events
+
+- `value` takes optional `events`. The checker calls `ctx.runDomEvents(events, { reads: [root] })`;
+  the context replays, then sends `evalRequest {op: "read", name: root}` on the same run and
+  returns found values in `DomRunResult.values`; the path is followed on the host as before.
+  `from: "export"` vs `"global"` cannot be told apart by `read` (exports first), so the value is
+  filed under the source the check asks for. No protocol change was needed for this.
+
+### Order exercises: `file` and `files`
+
+- `file` (default: the entry) is where the arranged lines go; `files` are the other files the
+  program runs with. In dom mode, when `file` is not the entry and `files` has no entry page,
+  `orderPage(file)` (a minimal page that loads `file` as a module) is used. `orderFiles` in
+  lib/checker/exercise.ts builds the files; the validator goes through `runExercise`, so it is
+  covered too. Supersedes "Order puzzles in dom mode carry no checks" (track 5 lessons 1–5).
+
+### Links inside code are not links
+
+- `stripMarkdownCode` (lib/content/markdown-code.ts) blanks fenced blocks (``` and ~~~, CommonMark
+  closing rules, an unclosed fence runs to the end) and inline code spans (matching backtick run
+  lengths, not across a blank line), keeping offsets. The MDX link check in `references.ts` and
+  `glossary:check`'s `/reference/<slug>` scan run on the stripped text. Supersedes the track 5
+  note that `href="/..."` in inline code is read as a link.
+
+### hoist/chart: `chartShows`, `chartSeries`, `series`
+
+- `predicates/chart.ts`: both read the chart on screen (the last `bar`/`line` call; a later
+  `clear()` means none). `chartShows [data?, options?]`: data deep-equal when given (`null`
+  skips it), options matched partially (only the keys given). `chartSeries [kind, min?]`:
+  `"bar" | "line" | "any"`, at least `min` series (a call without `series` is 1).
+- `series` option: `bar(labels, { series: [{ label, values, color? }, …] })`. With `series`,
+  `data` only supplies labels (an array of strings/numbers, or any old data form whose values
+  are ignored); each series needs one finite number per label; at most 8 series; default
+  palette by position; `options.color` is ignored. Grouped bars / one line per series and a
+  legend (wrapping rows) under the title. Single-series calls draw and describe exactly as
+  before, and recorded calls are still `{ helper, fn, args }` with args as passed.
+  `ChartState.series?` is optional; `describeChart` has a multi-series sentence.
+  Code: `lib/helpers/chart-series.ts`, `lib/helpers/chart-draw-series.ts`, small edits to
+  `chart-model.ts`, `chart.ts`, `lib/runner/describe.ts`. Chart predicate args are validated
+  when the check runs, not by `checkCheckDefinitions` (a possible follow-up).
+
+### Content loader resilience (development)
+
+- `getContent()` outside production: when `buildContent` reports errors (a missing `.mdx`, a
+  schema error, a slug that does not match its folder), the items of those files are dropped
+  (`withoutBrokenFiles` in core.ts) and one `console.error` names them (repeated only when the
+  set changes). Production still throws `ContentError`, and the validator still fails.
+- **TypeScript syntax errors cannot be skipped**: verified in a scratch Next 16 app that a parse
+  error in any module reachable from the registry is a Turbopack build error and the route 500s,
+  even when the module is `require`d lazily inside `try`/`catch`. Next's overlay names the file
+  and line. Loading content outside the bundler (e.g. through tsx at runtime) was rejected as
+  too risky to change while authors use the registry.
+
+### Glossary `commonWord`
+
+- `commonWord?: boolean` on glossary terms: the coverage warning skips the term entirely.
+  Linking (lesson `glossary` lists, `/reference/` links) is unaffected.
+
+### Additive protocol changes (`lib/runner/types.ts`, `lib/runner/index.ts`)
+
+- `EvalOperation` `domEvents.props?`; `DomSnapshotMessage.props?` and `.storage?`;
+  `EvalReply` `domEvents.props?` / `.storage?`. The sandbox validator accepts `props`. The
+  runtime bundle was rebuilt (`npm run build:sandbox`).

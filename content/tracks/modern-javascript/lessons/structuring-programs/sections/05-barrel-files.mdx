@@ -1,0 +1,19 @@
+As a program grows, related modules move into a folder of their own, such as `tasks/state.js` and `tasks/render.js`. Code outside the folder would then need one import line per file. A **[barrel file](/reference/barrel-file)** gives the folder a single front door. By habit it is called `index.js`, and it only re-exports what the folder's files export:
+
+```js
+// tasks/index.js
+export { tasks, addTask } from "./state.js";
+export * from "./render.js";
+```
+
+`export { ... } from` passes on the names you list. `export * from` passes on every named export of that file. Neither line makes the names usable inside `index.js` itself; they only go through. Now `main.js` needs one line:
+
+```js
+import { tasks, addTask, formatTasks } from "./tasks/index.js";
+```
+
+The paths inside a barrel are relative to the barrel, so `"./state.js"` means the `state.js` next to `index.js`, in the `tasks` folder.
+
+Barrels have a cost too. Files inside the folder should import from each other directly, never from their own barrel: `render.js` importing from `./index.js` closes a circle through the barrel. And a barrel that passes on everything hides which file a function lives in, so keep it for the folder's public names.
+
+Folders, barrels and layers all serve the same goal: when you open a file, you should know what it is for, what it may import, and what may import it. If a new function does not obviously belong anywhere, ask what kind of job it does. Changing data belongs with the state, working something out with the logic, and showing it with the render code.

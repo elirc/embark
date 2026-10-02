@@ -1,0 +1,11 @@
+The totals go below the table, in `#totals` and `#grand-total`.
+
+**First task: one total per category.** In `state.js`, export `categoryTotals(expenses)`. It returns an object with one property per category, holding the sum of that category's cents, such as `{ food: 5925, transport: 4875 }`.
+
+Then open `render.js`. Lines 1 and 2 are locked; below them are the functions that draw the table. Export a new one, `renderTotals(list, totals)`. It empties `list`, then adds one `<li>` per category with a `data-category` attribute and text such as `food: $59.25`, using `formatMoney`, which `render.js` already imports.
+
+In `main.js`, import both. In `draw`, keep `shownExpenses()` in a variable `shown`, pass it to `renderExpenses` as before, and add `renderTotals(totalsList, categoryTotals(shown))`.
+
+**Second task: the grand total.** In `state.js`, export `totalCents(expenses)`, which adds up every expense's cents with `reduce`. In `render.js`, export `renderGrandTotal(line, cents)`, which sets the line's text to `Total: ` followed by the formatted amount. Call it in `draw` with `grandTotal` and `totalCents(shown)`.
+
+Run it, then choose a month: the totals follow the filter, because they are worked out from the same view as the table. Delete an expense and they update too, because every change goes through `update`, which calls `draw`.

@@ -1,0 +1,15 @@
+Finish the city finder with a highlight and clear messages.
+
+In `createResult`, instead of setting the item's text to the whole name, make a `<mark>` holding the first `state.query.length` letters of the name, and append it to the item followed by the rest of the name.
+
+Search for `ca`: each result should show `Ca` highlighted. Try `cape t` as well, with the space.
+
+In the second task, finish `statusText(query, count)`. Keep the empty-query case first. Then:
+
+- when `count` is `0`, return `No cities start with "xyz".`, with the query between double quotes;
+- when `count` is `1`, return `1 city found`;
+- otherwise, return the count followed by `cities found`, such as `3 cities found`.
+
+`render` already passes the number of results, so the status line updates by itself.
+
+Search for `xyz`, then `cap`, then `ca`, and read the status line each time.

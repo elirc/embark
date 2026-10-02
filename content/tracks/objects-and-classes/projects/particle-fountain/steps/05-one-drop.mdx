@@ -1,0 +1,7 @@
+Start with a single drop.
+
+Below the marked line in `main.js`, write the `Particle` class. A particle has six properties: its position `x` and `y`, its speed `vx` and `vy` (how many pixels it moves along each axis in one frame), its `life` (how many frames it has left) and its `color`. The constructor takes them in that order and stores each one on `this`.
+
+Then create one drop at the fountain's nozzle, (200, 380), near the middle of the floor. Give it `vx` 1 and `vy` -5, so it will move a little to the right and up, and use the constants `DROP_LIFE` and `DROP_COLOR`. Show where it is in the status line.
+
+In the second task, write `render(particles)`. It takes an array of particles, empties the stage, and adds one `div` with the class `particle` for each of them, placed and painted from the particle's own properties. Call it with an array that holds only your drop. A small blue dot appears near the bottom of the stage.

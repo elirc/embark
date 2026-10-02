@@ -6,8 +6,7 @@ import { CheckFeedback, type CheckStatus } from "@/components/workspace/CheckFee
 import { ConsolePanel } from "@/components/workspace/ConsolePanel";
 import { HintPanel } from "@/components/workspace/HintPanel";
 import { Preview } from "@/components/workspace/Preview";
-import { fillBlanks, runExercise } from "@/lib/checker/exercise";
-import { buildRequest } from "@/lib/checker/request";
+import { exerciseRequest, fillBlanks, runExercise } from "@/lib/checker/exercise";
 import type { TaskResult } from "@/lib/checker/types";
 import type { ExerciseOf, Files } from "@/lib/content/schemas";
 import { codeLanguage, highlightNodes } from "@/lib/mdx/highlight";
@@ -90,16 +89,7 @@ export function BlanksExercise({
     if (check.status === "checking") return;
     setCheck({ status: "checking", result: null });
     const files: Files = fillBlanks(exercise.starter, values);
-    void runner.run(
-      buildRequest(files, {
-        mode: exercise.mode,
-        entry: exercise.entry,
-        fixtures: exercise.fixtures,
-        seed: exercise.seed,
-        fakeClock: exercise.fakeClock,
-        animate: !reduced,
-      }),
-    );
+    void runner.run({ ...exerciseRequest(exercise, files), animate: !reduced });
     let result: TaskResult;
     try {
       result = await runExercise(checkSandbox(exercise.mode), exercise, { kind: "blanks", values });

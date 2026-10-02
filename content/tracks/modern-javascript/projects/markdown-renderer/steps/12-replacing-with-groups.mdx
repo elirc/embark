@@ -1,0 +1,31 @@
+The second level of Markdown happens inside a line: `**bold**`, `_italic_`, links and code. Each one is a pattern you can rewrite with `replace`.
+
+### Groups in the replacement
+
+In the replacement text, `$1` stands for whatever the first capture group matched, `$2` for the second, and so on:
+
+```js
+"2026-10-02".replace(/(\d{4})-(\d{2})-(\d{2})/, "$3/$2/$1"); // "02/10/2026"
+```
+
+So `/\*\*(.+?)\*\*/g` with `"<strong>$1</strong>"` keeps the words and swaps the stars for tags. Each star needs a backslash because `*` is a quantifier in patterns: `\*` means a real star.
+
+### Greedy and lazy
+
+`.+` is **greedy**: it takes as much as it can, and gives back only what the rest of the pattern needs. In `**a** and **b**` it would run from the first pair of stars to the last, swallowing ` and ` in between. Add `?` to make it **lazy**: `.+?` takes as little as it can, so it stops at the first closing stars, and the `g` flag then finds the second pair separately.
+
+### Word boundaries
+
+Underscores appear inside names such as `snake_case_name`, which should not turn italic. `\b` is a **word boundary**: a place between a word character (a letter, a digit or `_`) and anything else, or the start or end of the text. Since `_` counts as a word character, `\b_` matches only an underscore at the start of a word, and `_\b` only one at the end. Inside `snake_case_name` there is a letter on both sides of each `_`, so no boundary sits outside it.
+
+Run the example to see groups, greedy and lazy matching, and `\b` at work.
+
+### Where formatting goes
+
+`inline` will run on text that is already escaped, so the tags it adds are the only real ones. In `render.js`, a small helper keeps that order in one place:
+
+```js
+function formatText(text) {
+  return inline(escapeHtml(text));
+}
+```

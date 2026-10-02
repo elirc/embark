@@ -1,0 +1,27 @@
+Numbers, strings, booleans, `null` and `undefined` are not the only simple values. A **[symbol](/reference/symbol)** is another kind of value, made by calling `Symbol` with a short label:
+
+```js
+const ID = Symbol("id");
+```
+
+Every call to `Symbol` makes a brand new value that is equal only to itself. `Symbol("id") === Symbol("id")` is `false`. The label is called the description. It is only there for people: you read it with `ID.description`, and it shows when you print the symbol as `Symbol(id)`. `typeof ID` is `"symbol"`.
+
+What are symbols for? Property keys that can never clash. Imagine you add your own id to records that come from somewhere else:
+
+```js
+const lamp = { name: "Desk lamp", id: "shop-12" };
+lamp.id = 7; // oops: the shop's id is gone
+```
+
+With a symbol as the key, your value sits next to the record's own properties without touching them:
+
+```js
+lamp[ID] = 7;
+console.log(lamp.id, lamp[ID]); // shop-12 7
+```
+
+Only code that can reach the `ID` variable can read that property, so share the symbol by exporting it if other files need it. A symbol key is written in square brackets, both when you read it and inside an object literal: `{ [ID]: 7 }`.
+
+Symbol-keyed properties are skipped by the tools that list an object's keys. `Object.keys`, `for...in` and `JSON.stringify` leave them out, and so does Hoist's console when it prints an object. That makes symbols a good place for extra information that should not end up in saved data. They are not secret, though: object spread still copies them, and other code can find them if it looks.
+
+One trap: a symbol is never turned into text for you. `"Key: " + ID` stops with `TypeError: Cannot convert a Symbol value to a string`. Use `ID.description` or `String(ID)` when you need text.

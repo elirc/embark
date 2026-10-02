@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Expense tracker</title>
+    <style>
+      body { font-family: system-ui, sans-serif; margin: 16px; max-width: 640px; color: #1f2933; background: #ffffff; }
+      h1 { font-size: 1.3rem; margin: 0 0 12px; }
+      h2 { font-size: 1rem; margin: 16px 0 6px; }
+      form, .controls { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }
+      label { display: flex; flex-direction: column; gap: 2px; font-size: 0.85rem; font-weight: 600; }
+      input, select, button { font: inherit; padding: 4px 8px; }
+      #message { min-height: 1.3em; margin: 6px 0; color: #b42318; }
+      .controls { margin: 4px 0 8px; }
+      table { width: 100%; border-collapse: collapse; }
+      th, td { padding: 6px 4px; border-bottom: 1px solid #e4e7eb; text-align: left; }
+      td.amount, th.amount { text-align: right; font-variant-numeric: tabular-nums; }
+      #totals { margin: 0; padding-left: 20px; }
+      #grand-total { font-weight: 600; }
+    </style>
+  </head>
+  <body>
+    <h1>Expense tracker</h1>
+    <form id="expense-form">
+      <label>Description <input id="description" type="text" autocomplete="off" /></label>
+      <label>Amount <input id="amount" type="text" inputmode="decimal" placeholder="12.50" /></label>
+      <label>Date <input id="date" type="date" /></label>
+      <label>Category
+        <select id="category">
+          <option value="food">food</option>
+          <option value="transport">transport</option>
+          <option value="home">home</option>
+          <option value="fun">fun</option>
+        </select>
+      </label>
+      <button type="submit">Add</button>
+    </form>
+    <p id="message" role="alert"></p>
+    <div class="controls">
+      <label>Month
+        <select id="month">
+          <option value="all">All months</option>
+          <option value="2026-03">March 2026</option>
+          <option value="2026-04">April 2026</option>
+          <option value="2026-05">May 2026</option>
+        </select>
+      </label>
+      <label>Sort by
+        <select id="sort">
+          <option value="date">Date, oldest first</option>
+          <option value="amount">Amount, largest first</option>
+        </select>
+      </label>
+    </div>
+    <table>
+      <thead>
+        <tr><th>Date</th><th>Description</th><th>Category</th><th class="amount">Amount</th><th></th></tr>
+      </thead>
+      <tbody id="expenses"></tbody>
+    </table>
+    <h2>By category</h2>
+    <ul id="totals"></ul>
+    <p id="grand-total"></p>
+    <script type="module" src="main.js"></script>
+    <!-- For Hoist's checks: lets the Tests tab call your exported functions by name. -->
+    <script type="module">
+      export * from "./state.js";
+      export * from "./format.js";
+      export * from "./storage.js";
+      export * from "./render.js";
+    </script>
+  </body>
+</html>

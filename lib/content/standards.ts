@@ -445,7 +445,7 @@ export function mentionsTerm(mdx: string, title: string): boolean {
  * glossary term's title when neither its own `glossary` list nor an earlier lesson's list (in
  * track order) includes the term. The player only links listed terms, so the learner would
  * meet the word without its definition. Fix by listing the term, or ignore the warning when the
- * word is used in its everyday sense.
+ * word is used in its everyday sense. Terms with `commonWord: true` are never matched.
  */
 export function checkGlossaryCoverage(content: Content, sources: SourceMap): ContentIssue[] {
   const issues: ContentIssue[] = [];
@@ -468,6 +468,8 @@ export function checkGlossaryCoverage(content: Content, sources: SourceMap): Con
       .join("\n\n");
     for (const term of content.glossary) {
       if (own.has(term.slug) || introduced.has(term.slug)) continue;
+      // Content tooling pass 3: everyday-word titles opt out of coverage matching.
+      if (term.commonWord) continue;
       if (mentionsTerm(prose, term.title)) {
         issues.push({
           file,

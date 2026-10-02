@@ -1,0 +1,37 @@
+A **module** is a JavaScript file with its own scope: the names it declares stay inside it unless it exports them.
+
+### Exporting and importing
+
+Put `export` in front of a function to share it:
+
+```js
+// units.js
+export function toFahrenheit(celsius) {
+  return (celsius * 9) / 5 + 32;
+}
+```
+
+Another module imports it by name, with a path that starts with `./`:
+
+```js
+// main.js
+import { toFahrenheit } from "./units.js";
+```
+
+Import lines go at the top of a file. An imported name must match an exported one exactly. If `units.js` exports nothing called `toFahrenheit`, the program stops before any of it runs, and the error names the file and the missing export.
+
+### One script on the page
+
+A page loads its first module with a script tag:
+
+```html
+<script type="module" src="main.js"></script>
+```
+
+The browser loads `main.js`, sees its imports, loads those files first, and so on, until every module the program needs has run once. So the page only names one file, and each module only names the files it uses.
+
+### Splitting the work
+
+Good modules have one job each. In the example, `units.js` converts numbers and knows nothing about the page, while `main.js` reads the input box and writes the answer. Run it and change the number: `main.js` calls the imported functions on every `input` event.
+
+The renderer works the same way. `main.js` will import `renderMarkdown` from `render.js` and put its result into the preview with `innerHTML`, which reads HTML text and turns it into elements.

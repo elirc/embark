@@ -1,0 +1,28 @@
+Writing `next()` by hand is fiddly: you have to keep track of where you are between calls. A **[generator](/reference/generator)** function does that for you. Write it with `function*` and hand out values with **[`yield`](/reference/yield)**:
+
+```js
+function* countdown(from) {
+  for (let n = from; n > 0; n -= 1) {
+    yield n;
+  }
+  yield "Lift off!";
+}
+```
+
+Calling `countdown(3)` runs none of the body. It gives back a generator object, which is both an iterator (it has `next()`) and an iterable (it works with `for...of` and spread). Each `next()` runs the body until the next `yield`, hands out that value and pauses right there, with every variable kept. When the body ends, `next()` gives `{ value: undefined, done: true }`. Press Visualize on the example and watch the call to `countdown` leave the stack at each `yield` and come back at the next `next()`.
+
+Generators are lazy. **[Lazy evaluation](/reference/lazy-evaluation)** means a value is worked out only when someone asks for it. That is why a generator can describe a sequence with no end:
+
+```js
+function* naturals() {
+  let n = 1;
+  while (true) {
+    yield n;
+    n += 1;
+  }
+}
+```
+
+`while (true)` is safe here only because `yield` pauses the loop after each number. The code that uses the generator must stop asking: `break` out of the `for...of`, or take a fixed number of items with a helper such as `take(count, iterable)`, which you will write soon. Spreading it, `[...naturals()]`, asks forever. Hoist's loop guard then stops the program with `This loop has been running for 3 seconds. Check that its condition eventually becomes false.` Outside Hoist, the page would simply freeze.
+
+One more rule: a generator object can be used up only once. When it is done, it stays done, and a second loop over it runs zero times. To start again, call the generator function again for a fresh object.

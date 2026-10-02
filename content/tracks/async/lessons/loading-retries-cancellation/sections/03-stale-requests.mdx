@@ -1,0 +1,23 @@
+Responses do not always arrive in the order you sent the requests. Click "Lighthouse", then quickly "Pier". If the lighthouse answer is slower, it arrives last and overwrites the pier, so the page shows a station you no longer want. A bug that depends on which of two jobs finishes first is called a **[race condition](/reference/race-condition)**.
+
+**Latest wins.** Count your requests. Each call takes the next number and remembers it. When its answer arrives, it renders only if no newer request has started since:
+
+```js
+let latest = 0;
+async function show(station) {
+  latest = latest + 1;
+  const mine = latest;
+  const table = await getJSON(`/tides?station=${station}`);
+  if (mine !== latest) return; // a newer request replaced this one
+  render(table);
+}
+```
+
+**Cancel the old request.** The browser's **[AbortController](/reference/abort-controller)** stops a request that is no longer needed. Create one per request and pass its `signal` to `fetch`. Calling `controller.abort()` makes that fetch reject with an error named `AbortError`, which you then ignore:
+
+```js
+controller = new AbortController();
+const response = await fetch(path, { signal: controller.signal });
+```
+
+Cancelling also saves the network the work of a response nobody reads. Both ways fix the race; real apps often use both.

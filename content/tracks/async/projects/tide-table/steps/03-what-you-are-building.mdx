@@ -1,0 +1,11 @@
+Here is the finished tide table. Run the example, then try it out:
+
+- **Watch it start.** The Station list fills up, and the tides of the first station appear. The status line says how many tides there are, and on which day.
+- **Load another station.** Choose North Point and press Load. For a moment the status line says `Loading tides...` and the button fades.
+- **Break it on purpose.** Choose East Jetty. Its gauge is offline, so the service answers with an error status, and a red box explains what happened.
+- **Lose the network.** Choose River Mouth. The first request for it fails as if your connection had dropped. Press **Retry**, and the second try works.
+- **Compare two stations.** Pick a station in the Compare with list and press Compare. Both tables load at the same time, and the line under them says how long that took.
+
+The practice service waits a short while before it answers, like a real one on the internet, so you can see each state of the page.
+
+Now look at the code. Below the locked header is the `state` object. Then come small functions: `getJSON` asks the service for data, `addOptions` and `loadStations` fill the lists, `tideRow` and `pairPanel` build pieces of the page, `statusText` picks the words for the status line, and `render` draws everything. `loadTides` and `compare` do the asking, and the listeners at the bottom only call them.

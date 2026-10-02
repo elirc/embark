@@ -1,0 +1,30 @@
+Debouncing cuts the number of requests, but it cannot stop this:
+
+1. You type `ca` and pause. The search for `ca` goes out. Many cities start with "ca", so the service takes 600 ms to answer.
+2. You type `p` and pause again. The search for `cap` goes out. Few cities match, so it answers in 100 ms.
+3. The answer for `cap` arrives and the list shows Cape Town.
+4. Then the answer for `ca` arrives, late, and replaces the list with Cairo, Calgary and Cape Town. The box says `cap`, but the list belongs to `ca`.
+
+Requests are not answered in the order they were sent. This kind of bug, where the result depends on which of two things finishes first, is called a **race condition**.
+
+### The latest search wins
+
+The fix is to remember which search is the newest, and ignore answers to any other. Number every search with a counter that all calls share, and let each call remember its own number:
+
+```js
+let latest = 0;
+
+async function show(text, ms) {
+  latest += 1;
+  const mine = latest;
+  const answer = await fakeSearch(text, ms);
+  if (mine !== latest) {
+    return; // a newer search has started since
+  }
+  console.log("Showing", answer);
+}
+```
+
+When the old answer finally arrives, its call compares its own number with `latest`. They differ, because a newer search has started, so it quietly does nothing.
+
+Run the example. The second search is shown and the first, slower one is ignored.

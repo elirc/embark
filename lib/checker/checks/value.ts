@@ -159,8 +159,31 @@ export function typeHint(actual: SerializedValue, expected: SerializedValue): st
   return ` (${typeLabel(actual)}, not ${typeLabel(expected)})`;
 }
 
+/**
+ * Content tooling pass 3: with `events`, the value is read after replaying them (dom mode, the
+ * same replay path as `dom` checks), through an `evalRequest {op: "read"}` of the binding.
+ */
+async function valueSource(
+  check: ValueCheck,
+  ctx: Parameters<Checker<ValueCheck>>[1],
+): Promise<{ source: Pick<RunResult, "exports" | "globals">; run: Pick<RunResult, "errors"> }> {
+  if (!check.events?.length) return { source: ctx.result, run: ctx.result };
+  const head = parseValuePath(check.name)?.name;
+  const after = await ctx.runDomEvents(check.events, head ? { reads: [head] } : {});
+  const found = head ? after.values?.[head] : undefined;
+  const bindings: Record<string, SerializedValue> = found && head ? { [head]: found } : {};
+  return {
+    source:
+      check.from === "export"
+        ? { exports: bindings, globals: {} }
+        : { exports: {}, globals: bindings },
+    run: after,
+  };
+}
+
 export const checkValue: Checker<ValueCheck> = async (check, ctx) => {
-  const lookup = lookupPath(ctx.result, check.name, check.from);
+  const { source, run } = await valueSource(check, ctx);
+  const lookup = lookupPath(source, check.name, check.from);
   const expected = toSerialized(check.expected);
   if (!lookup.found) {
     let found: string;
@@ -173,7 +196,7 @@ export const checkValue: Checker<ValueCheck> = async (check, ctx) => {
       const head = parseValuePath(check.name)?.name ?? check.name;
       found = `no top-level ${where} called \`${head}\``;
     }
-    return fail(check.message, joinFound(found, runProblem(ctx.result)), { expected });
+    return fail(check.message, joinFound(found, runProblem(run)), { expected });
   }
   const actual = lookup.value;
   if (serializedEqual(actual, expected, { tolerance: check.tolerance })) {
@@ -183,7 +206,7 @@ export const checkValue: Checker<ValueCheck> = async (check, ctx) => {
     check.message,
     joinFound(
       `\`${check.name}\` is ${describeValue(actual)}${typeHint(actual, expected)}`,
-      runProblem(ctx.result),
+      runProblem(run),
     ),
     { expected, actual },
   );

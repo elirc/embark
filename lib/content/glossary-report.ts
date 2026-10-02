@@ -11,6 +11,7 @@
  * load is reported as such (`knownFiles`), not as missing.
  */
 import { sourceKey, type Content, type SourceMap } from "./core";
+import { stripMarkdownCode } from "./markdown-code";
 import { collectMdx } from "./references";
 import type { ContentKind } from "./schemas";
 import { collectInlineText } from "./standards";
@@ -70,7 +71,7 @@ export function glossaryReport(
   }
   const texts = [...collectMdx(content), ...collectInlineText(content)];
   for (const { kind, id, at, text } of texts) {
-    for (const m of text.matchAll(REFERENCE_LINK)) {
+    for (const m of stripMarkdownCode(text).matchAll(REFERENCE_LINK)) {
       const slug = m[1]!;
       if (!sheets.has(slug)) add(slug, { file: fileOf(kind, id), at });
     }

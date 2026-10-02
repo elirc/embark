@@ -1,0 +1,19 @@
+A subclass can also replace a method it inherits. If `Square` defines its own `outline()`, a square uses that version, because JavaScript finds it on `Square` before it ever reaches `Shape`. Replacing an inherited method like this is called **[method overriding](/reference/method-overriding)**.
+
+The example below is a small family of shapes for the pen. `Shape` knows the steps every shape shares: lift the pen, go to the shape's position, put the pen down and set the colour. Then it calls `this.outline()`. Each subclass overrides `outline()` with its own drawing. The shared `draw()` method never needs to know which kind of shape it is drawing: `this` is the square or the dot, so its own `outline()` runs.
+
+Sometimes you want to add to the parent's method rather than replace it. Inside any method, `super.methodName(...)` calls the parent's version:
+
+```js
+class Label extends Shape {
+  describe() {
+    return `${super.describe()} with a label`;
+  }
+}
+```
+
+Here `super.describe()` runs `Shape`'s `describe` on the same object, and the subclass adds its own words to the result. Writing `this.describe()` there instead would call the subclass's `describe` again, which calls itself again, until the program stops with `RangeError: Maximum call stack size exceeded`.
+
+You have already used **[instanceof](/reference/instanceof)** to ask whether an object was made by a class. With subclasses, it looks along the whole chain. `shape instanceof Square` is `true` for a square, and it is also true for every class further up the chain: a square is an instance of `Square` and of `Shape`. The other way round is `false`, because a plain `Shape` is not a `Square`.
+
+Run the example to see both shapes, then try changing a colour or a size.

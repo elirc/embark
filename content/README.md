@@ -161,16 +161,17 @@ and import them into `lesson.ts`.
 
 All exercises have `id`, `type`, `prompt` and three `hints` (a nudge, a concept reminder, a
 near-solution with blanks). Exercises that run code also have `mode`, `starter`, `solution`,
-optional `wrongExample`, `fixtures`, `seed`, `fakeClock` and `entry`.
+optional `wrongExample`, `fixtures`, `seed`, `fakeClock`, `entry`, `storage` and `storageKey`
+(see "Fixtures, randomness, time and storage").
 
-| `type`    | Extra fields                                                                  | Passes when                               |
-| --------- | ----------------------------------------------------------------------------- | ----------------------------------------- |
-| `code`    | `checks` (1+)                                                                 | every check passes                        |
-| `fix`     | `checks` (1+); `starter` holds the bug                                        | every check passes                        |
-| `predict` | `answer`, `answerMode` (`"type"` or `"choose"` with `options`), `wrongAnswer` | the answer matches the real output        |
-| `order`   | `lines`, `accepted` (index arrays), `checkIndent`, `wrongOrder`               | the order matches an accepted arrangement |
-| `choice`  | `question` (`options` each with an `explanation`, `correct` ids, `multi`)     | exact match of selected ids               |
-| `blanks`  | `blanks` (`id`, `answer`, `accept`), `checks`; `starter` has `{{id}}` markers | the filled-in code passes the checks      |
+| `type`    | Extra fields                                                                     | Passes when                               |
+| --------- | -------------------------------------------------------------------------------- | ----------------------------------------- |
+| `code`    | `checks` (1+)                                                                    | every check passes                        |
+| `fix`     | `checks` (1+); `starter` holds the bug                                           | every check passes                        |
+| `predict` | `answer`, `answerMode` (`"type"` or `"choose"` with `options`), `wrongAnswer`    | the answer matches the real output        |
+| `order`   | `lines`, `accepted` (index arrays), `checkIndent`, `wrongOrder`, `file`, `files` | the order matches an accepted arrangement |
+| `choice`  | `question` (`options` each with an `explanation`, `correct` ids, `multi`)        | exact match of selected ids               |
+| `blanks`  | `blanks` (`id`, `answer`, `accept`), `checks`; `starter` has `{{id}}` markers    | the filled-in code passes the checks      |
 
 Every runnable exercise needs a `wrongExample` (predict: `wrongAnswer`; order: `wrongOrder`): a
 plausible mistake that must fail. A missing one is a standards error; the validator runs it and
@@ -245,6 +246,24 @@ leading spaces. Optional `checks` run against the assembled program.
 }
 ```
 
+The arranged lines are written to `file` (default: the entry, which is `index.html` in dom
+mode) and run together with the optional `files`. So a dom-mode puzzle of script lines sets
+`file: "main.js"` and gives the page that loads it:
+
+```ts
+{
+  type: "order",
+  mode: "dom",
+  file: "main.js",
+  files: { "index.html": '<ul id="guests"></ul>\n<script type="module" src="main.js"></script>\n' },
+  lines: ['const list = document.querySelector("#guests");', "…"],
+  checks: [{ type: "dom", selector: "#guests li", count: 1, message: "…" }],
+  // …
+}
+```
+
+Without `files["index.html"]`, a minimal empty page that loads `file` is used.
+
 #### Multiple choice
 
 The selected ids must equal `correct` exactly. Every option's `explanation` is shown after
@@ -277,14 +296,15 @@ about structure.
 | `type`        | Key fields                                                                                                                                                                                 |
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `output`      | `mode` (`equals`, `contains`, `matches`), `expected`, `ignoreWhitespace`, `ignoreCase`                                                                                                     |
-| `value`       | `name` (a path: `title.length`, `list[2].name`), `expected`, `from` (`any`, `export`, `global`), `tolerance`                                                                               |
+| `value`       | `name` (a path: `title.length`, `list[2].name`), `expected`, `from` (`any`, `export`, `global`), `tolerance`, `events` (dom mode: read after these actions)                                |
 | `call`        | `fn`, `args`, `expected` or `throws` (`name`, `messageIncludes`)                                                                                                                           |
 | `helperCalls` | `helper` plus one of: `sequence` + `order`; `countOf` + `min`/`max`/`exactly`; `predicate` + `args`                                                                                        |
-| `dom`         | `selector`, `exists`, `count`, `text` + `textMatch`, `attribute`, `class`, `style`, `events`                                                                                               |
+| `dom`         | `selector`, `exists`, `count`, `text` + `textMatch`, `attribute`, `class`, `style`, `prop` (`{ name, equals }`), `events`                                                                  |
 | `structure`   | `rule` (`contains`, `lacks`), `construct` (`{ is: "loop", kind: "for" }`, `{ is: "declaration", name, kind }`, `methodCall`, `functionCall`, `recursiveCall`, `keyword`), `file`, `within` |
 | `noHardcode`  | `name`, `mustDeriveFrom`                                                                                                                                                                   |
 | `tests`       | `implementation` (Files), `broken` (Files[]), `brokenLabels` (one per broken entry)                                                                                                        |
 | `custom`      | `name` (registered in `lib/checker/custom/index.ts`), `args`                                                                                                                               |
+| `storage`     | `key`, one of `equals` / `contains` / `exists`, `json`, `events`                                                                                                                           |
 
 Details worth knowing:
 
@@ -312,6 +332,25 @@ Details worth knowing:
   `name` must change with them. Keep those sources as typed-in numbers or strings.
 - `tests` needs `brokenLabels` to say which bug slipped through: "Your tests all passed against
   a cart that never applies discounts." Write each label to complete that sentence.
+- `hoist/chart` predicates (with `helper: "hoist/chart"`): `chartShows [data?, options?]` (the
+  last chart's data deep-equals `data`, and the options given match; other options are ignored;
+  `null` skips the data) and `chartSeries ["bar" | "line" | "any", min?]` (the last chart draws at
+  least `min` series). For several series learners write
+  `bar(labels, { series: [{ label, values }, …] })` (lib/helpers/README.md, hoist/chart).
+- **Form state is visible to `dom` checks.** The page snapshot shows what code set through
+  properties: `input.value = "Ada"` appears as `value="Ada"`, `box.checked = true` as `checked`,
+  and `selected`, `disabled` and `open` likewise, so `#name[value=""]`, `input[checked]` and
+  `attribute: { name: "value", value: "" }` work. For an exact property use `prop`:
+  `{ type: "dom", selector: "#name", prop: { name: "value", equals: "" }, events: [...] }`
+  reads `element.value` in the page (`equals` may be any JSON value: `true`, `0`, `""`).
+- **`storage`** checks a `localStorage` key, after `events` if given (each check starts from a
+  fresh run seeded with the exercise's or project's `storage`):
+  `{ type: "storage", key: "todos", json: true, contains: { text: "Milk" }, events: [...] }`.
+  `exists: false` checks a key is gone; `equals` compares the stored text (or, with `json: true`,
+  the parsed value); `contains` is a substring (or, with `json: true`, an array item or object
+  keys that match). Without `json`, `equals`/`contains` must be text, since storage holds strings.
+- **`value` after events**: `{ type: "value", name: "state.score", expected: 1, events: [{ type:
+"click", selector: "#right" }] }` reads the binding after the clicks (dom mode).
 
 ## Writing checks that give good feedback
 
@@ -381,7 +420,10 @@ Before running anything it also checks, without a browser:
   title when neither its `glossary` list nor an earlier lesson's list includes the term. Add the
   slug to `glossary`, or ignore the warning when the word is used in its everyday sense ("type
   the value", "a number of"). Code-like titles (`let`, `length`, `Math`) count only when written
-  as code.
+  as code. A term whose title is an everyday word ("Set", "Key") can opt out of this check
+  with `commonWord: true` (see "A glossary term");
+- internal links (`[text](/path)`, `href="/path"`) in MDX resolve. Links inside inline code
+  (`` `<a href="/about">` ``) and fenced code blocks are examples, not links, and are skipped.
 
 ### Validating only your part: `--only`
 
@@ -656,6 +698,10 @@ export default defineTerm({
 });
 ```
 
+Optional `commonWord: true` marks a title that is also an everyday word ("Set", "Value"): the
+glossary coverage warning then never looks for it in prose. Listing the term in a lesson's
+`glossary` still links its first mention as usual.
+
 ## A cheat sheet
 
 `content/cheatsheets/first-steps-sheet.ts`
@@ -680,12 +726,24 @@ down, black and 2 px wide; `turn` turns clockwise; `x` grows to the right and `y
 are the reference for every function and its error messages. Checks see each call as
 `{ helper, fn, args }` with the arguments the learner passed.
 
-## Fixtures, randomness and time
+## Fixtures, randomness, time and storage
 
 - `fixtures` declare mock `fetch` responses: `{ method, url, status, body, delayMs, fail, times }`.
   `url` is a path pattern such as `/tides/*`; requests resolve against `https://api.hoist.test/`.
-- `seed` fixes `Math.random` during checks. `fakeClock: true` makes timers and `Date` controllable
-  so checks are repeatable.
+- `seed` fixes `Math.random` during checks and in the preview (the learner sees the same
+  shuffle the checks use). `fakeClock: true` makes timers and `Date` controllable in **checks**
+  (a `wait` event advances time instantly), so checks are repeatable. The visible preview of a
+  dom or canvas exercise or project always runs on the real clock, so countdowns tick and
+  flipped cards turn back while the learner watches; console output keeps the fake clock so it
+  matches the checks.
+- `storage` (exercises and projects): what `localStorage` holds when every check run starts, as
+  if an earlier visit had saved it, e.g. `storage: { todos: '[{"text":"Milk","done":false}]' }`.
+  Use it to check restore-on-load without "uncomment this line to play an earlier visit".
+  The first preview run starts from it too.
+- `storageKey`: the preview keeps `localStorage` between runs under this key, per learner, so
+  pressing Run again shows what the code saved (no need to reload the tab). Projects always do
+  this (default key: the project slug); exercises only when they set `storageKey`. Checks never
+  see the learner's saved storage: they always start from `storage`.
 
 A working example of each kind (track, lesson, project, challenge, term, cheat sheet) lives in
 `tests/fixtures/content/` and is loaded by `tests/unit/content-loader.test.ts`. Validate it with

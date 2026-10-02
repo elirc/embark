@@ -1,0 +1,37 @@
+`for...of` works on arrays, strings, Maps and Sets. Values that `for...of` can loop over are called **[iterables](/reference/iterable)**. What do they have in common?
+
+Before the loop starts, `for...of` asks the value for an **[iterator](/reference/iterator)**: an object with a `next()` method. Every call to `next()` gives back one small object, `{ value, done }`. While `done` is `false`, `value` is the next item. When `done` is `true`, there are no more items and the loop ends. That agreement, one method that gives an iterator whose `next()` gives `{ value, done }`, is called the iteration **[protocol](/reference/protocol)**.
+
+You can do the loop's job by hand:
+
+```js
+const iterator = ["red", "blue"][Symbol.iterator]();
+console.log(iterator.next()); // { value: "red", done: false }
+console.log(iterator.next()); // { value: "blue", done: false }
+console.log(iterator.next()); // { value: undefined, done: true }
+```
+
+The method that gives the iterator has a special name, `Symbol.iterator`. It is not a string; the next lesson explains what it is. To give an object a method with that name, put the name in square brackets: `[Symbol.iterator]() { ... }`. Square brackets around a key in an object literal mean "work out the key from this expression".
+
+Any object with that method is iterable, including your own:
+
+```js
+const countdown = {
+  from: 3,
+  [Symbol.iterator]() {
+    let current = this.from;
+    return {
+      next() {
+        if (current < 1) return { value: undefined, done: true };
+        const value = current;
+        current -= 1;
+        return { value, done: false };
+      },
+    };
+  },
+};
+```
+
+Now `for (const n of countdown)` prints 3, 2 and 1. Everything else that takes an iterable works too: spread (`[...countdown]` makes `[3, 2, 1]`), `Array.from(countdown)`, `new Set(countdown)` and array destructuring (`const [first] = countdown`).
+
+An iterator remembers where it is. Each new loop asks for a fresh iterator, so you can loop over `countdown` as often as you like.

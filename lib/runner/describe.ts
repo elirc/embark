@@ -237,6 +237,13 @@ export function describeChart(
   if (!state) return "The chart is empty.";
   const kind = state.type === "bar" ? "Bar chart" : "Line chart";
   const title = state.options.title ? ` "${state.options.title}"` : "";
+  if (state.series?.length) {
+    const short = (items: readonly string[]) =>
+      items.length > 8 ? `${items.slice(0, 8).join(", ")}, …` : items.join(", ");
+    const all = state.series.flatMap((s) => s.values);
+    const each = state.series.map((s) => `${s.label} ${short(s.values.map(num))}`).join("; ");
+    return `${kind}${title} with ${state.series.length} series over ${plural(state.labels.length, "label")} (${short(state.labels)}): ${each} (lowest ${num(Math.min(...all))}, highest ${num(Math.max(...all))}).`;
+  }
   const items = state.labels.map((l, i) => `${l} ${num(state.values[i]!)}`);
   const shown = items.length > 8 ? `${items.slice(0, 8).join(", ")}, …` : items.join(", ");
   const unit = state.type === "bar" ? "bar" : "point";

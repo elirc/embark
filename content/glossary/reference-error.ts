@@ -17,5 +17,5 @@ export default defineTerm({
     "Using a variable on a line above the one that declares it.",
     "Forgetting the quotes around text, so JavaScript reads the word as a name.",
   ],
-  lessons: ["first-steps/reading-errors"],
+  lessons: ["first-steps/reading-errors", "modern-javascript/error-types"],
 });

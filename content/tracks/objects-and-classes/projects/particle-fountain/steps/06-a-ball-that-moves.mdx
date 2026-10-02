@@ -1,0 +1,29 @@
+To make an object move, change its position a little in every frame. The speed says how much.
+
+```js
+update() {
+  this.x += this.vx;
+  this.y += this.vy;
+  this.vy += 0.3;
+}
+```
+
+### One frame, one update
+
+`update()` moves the object one frame forward: it adds the speed to the position. Then it adds a little to `vy`. That is **gravity**: a ball thrown upwards has a negative `vy`, which shrinks frame by frame until the ball stops, turns and falls faster and faster. The ball does all this to itself, through `this`. Code outside only says `ball.update()`.
+
+### The loop
+
+An **animation frame** is one drawing of the screen, about sixty times a second. `requestAnimationFrame(loop)` asks the browser to run `loop` once, just before the next frame. So `loop` updates the object, redraws it, and asks for the next frame itself:
+
+```js
+function loop() {
+  ball.update();
+  // ... move the element to the ball's new place
+  requestAnimationFrame(loop);
+}
+
+requestAnimationFrame(loop);
+```
+
+Run the example. This ball also bounces off the floor and stops asking for frames when it reaches the right side. Try a stronger gravity, such as `0.6`.

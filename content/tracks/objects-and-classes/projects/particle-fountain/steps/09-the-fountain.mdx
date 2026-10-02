@@ -1,0 +1,12 @@
+Time to turn one drop into a fountain.
+
+Write the `Fountain` class. A fountain has a position, the nozzle where every drop starts, an array of `particles` and a `frame` counter. It has two methods:
+
+- `spawn()` creates `DROPS_PER_FRAME` new drops at the fountain's position and pushes them onto `particles`. Each one gets a random speed: `vx` between -1 and 1, so drops spread to both sides, and `vy` between -4 and -6, so some climb higher than others. The task gives you both formulas.
+- `update()` is one frame of the whole fountain: add 1 to `frame`, spawn new drops, then update every particle.
+
+Now remove the single `drop`, its three test updates and its status line, and create `fountain` at (200, 380) instead. Change `loop` so it updates the fountain and renders all of its particles. Call `render` once with the empty array before the first frame, too.
+
+Run it: a jet of drops shoots up and falls. But nothing ever disappears, and the page holds more and more dots.
+
+In the second task, fix that. A particle is alive while its life is above 0: write that as a getter. At the end of the fountain's `update()`, keep only the particles that are alive. Then make `render` write the number of particles in the status line. After about a second, the count stops growing.

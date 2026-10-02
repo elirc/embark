@@ -1,0 +1,15 @@
+In the lesson on async and await you started two jobs before awaiting them, so their waits overlapped. With three stations, or thirty, writing a variable for each promise gets old fast. JavaScript has helpers that take a whole array of promises and give back one promise. They are called combinators, because they combine promises.
+
+**[`Promise.all(promises)`](/reference/promise-all)** waits for every promise in the array. It fulfils with an array of their values, **in the same order as the promises you passed in**, whichever one finishes first. It pairs naturally with `map`, which turns a list of ids into a list of promises:
+
+```js
+const ids = ["harbor", "north-point", "river-mouth"];
+const tables = await Promise.all(ids.map((id) => getTides(id)));
+console.log(tables[0].name); // always the harbor, even if it arrived last
+```
+
+All three requests are sent at once, so the whole thing takes about as long as the slowest one, not the sum of all three.
+
+`Promise.all` gives up early. As soon as one promise rejects, the combined promise rejects with that error, and the values that did arrive are lost. That is the right choice when the results only make sense together, such as the parts of one page that you cannot show half of. When you need to see what each job did, use one of the combinators in the next section instead.
+
+Note the brackets: `Promise.all` takes **one** argument, an array. `Promise.all(first, second)` ignores `second`, and since a single promise is not a list, it rejects with a `TypeError`.

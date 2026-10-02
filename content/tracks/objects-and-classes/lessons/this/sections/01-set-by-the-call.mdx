@@ -1,0 +1,23 @@
+In track 4 you met **[`this`](/reference/this)** inside methods: it meant the object the method was called on. That rule is true, but it hides something important. A function does not own a `this`. JavaScript works out `this` again every time the function is _called_, from the way it is called.
+
+Here is one function used by two objects. Writing `describe,` inside the braces is short for `describe: describe`, so both objects get the same function as a method:
+
+```js
+function describe() {
+  return `${this.name} has ${this.legs} legs`;
+}
+
+const spider = { name: "Spider", legs: 8, describe };
+const ant = { name: "Ant", legs: 6, describe };
+
+console.log(spider.describe()); // Spider has 8 legs
+console.log(ant.describe()); // Ant has 6 legs
+```
+
+The function is the same, yet it gives two answers. In `spider.describe()` the object before the dot is `spider`, so `this` is `spider` for that call. In `ant.describe()` it is `ant`. This is the first rule: **in a method call, `this` is the object before the dot.**
+
+The second rule covers a plain call with no dot, such as `describe()`. Then there is no object to use, and `this` is `undefined`. Reading `this.name` would stop the program with a TypeError, because `undefined` has no properties.
+
+Every Hoist program runs as a module, and modules always use **[strict mode](/reference/strict-mode)**: a stricter set of rules that turns some silent mistakes into errors. A plain call giving `undefined` is one of those rules. Old scripts without strict mode give the browser's global `window` object instead, which hides the mistake. You may meet that in older code.
+
+Run the example below, then open the visualizer. Step into each call and watch `who` in the function's own box: it holds whatever `this` was for that call.

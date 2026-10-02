@@ -1,0 +1,9 @@
+The library charges a fine for late books: 25 cents for each day late, but never more than 5 dollars for one loan.
+
+Put those numbers on the `Library` class as static fields, `FINE_PER_DAY` and `MAX_FINE`, and write a static method `fineFor(daysLate)` that returns the fine for one loan. Call it as `Library.fineFor(...)`.
+
+Then rewrite each overdue line to show how many days late the loan is and its fine, such as `Kite Weather (Bo Lund), 6 days late, $1.50`. The days late are the library's day minus the loan's due day. Add the fines up for the fines row, and write the total with two decimals after a dollar sign.
+
+The last task protects the calendar. Add one line at the very end of the diary, `library.today = 95;`, and run your code. The day jumps back, the overdue list empties and the fines drop to nothing. A slip of the pen should not be able to do that.
+
+Move the day into a private field, `#today`, and give the class a getter and a setter both called `today`. The getter returns the day. The setter only stores a new day when it is later than the current one. Every line that already reads or sets `library.today` keeps working unchanged, and the slip now does nothing.

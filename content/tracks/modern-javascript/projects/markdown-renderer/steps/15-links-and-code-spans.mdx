@@ -1,0 +1,14 @@
+The last practice step finishes `inline.js`.
+
+**First task: links.** Add a third `replace` to the chain, after bold and italics, that turns `[text](url)` into `<a href="url">text</a>`. Use two capture groups, and start the address group so that only `http://` and `https://` addresses match. Use `$1` and `$2` in the replacement.
+
+Run it: the sample's "tide times" becomes a link. Clicking a link in the preview does not leave the page; Hoist stops it and prints a note in the console.
+
+**Second task: code spans.** Text between single backticks becomes a `<code>` element, and nothing inside it is formatted.
+
+1. Move your chain of three replacements into a new function, `formatPlain(text)`, near the top of `inline.js`. It does not need `export`: only `inline` uses it, so it stays private to the module.
+2. Make `inline` split the text with a code-span pattern inside a capture group, then map every piece: odd indexes become `<code>` elements without their backticks, and even indexes go through `formatPlain`. Join the pieces again.
+
+Run it and look at the last item of the packing list: `coast path` is in code style.
+
+Your renderer is complete. Type a whole page of notes into the box and watch every module do its part.

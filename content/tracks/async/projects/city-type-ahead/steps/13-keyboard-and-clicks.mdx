@@ -1,0 +1,13 @@
+Let people move through the results and pick one.
+
+In `render`, loop over `state.results` with an index, and pass it to `createResult(name, index)` (or build the item inside the loop). Give the item whose index equals `state.active` the class `active`; the page's styles turn it dark.
+
+Write `handleKey(event)` and listen for `keydown` on `searchBox` with it. When there are results, ArrowDown adds 1 to `state.active` but stops at the last index, and ArrowUp takes 1 away but stops at 0. Call `event.preventDefault()` for both keys, and `render()` after each change.
+
+In `search`, set `state.active` back to `-1` wherever you set new results, including the empty-box branch.
+
+In the second task, write `pick(name)`. It stores the name in `state.picked`, puts it in the box with `searchBox.value = name`, sets `state.query` to `""`, `state.results` to an empty list and `state.active` to `-1`, and renders. In `render`, show `You picked Calgary.` (with the real name) in `pickedLine` when `state.picked` is not empty, and nothing otherwise.
+
+Then call `pick` from two places. In `handleKey`, Enter picks `state.results[state.active]`, but only when something is highlighted. For clicks, store each item's index in `li.dataset.index`, and add one click listener to `resultsList` that finds the clicked item with `closest("li")` and picks the name at its index.
+
+Run your code, search for `ca`, and choose a city with the keys, then with the mouse.

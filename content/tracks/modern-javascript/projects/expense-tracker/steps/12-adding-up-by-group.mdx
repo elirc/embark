@@ -1,0 +1,38 @@
+The totals below the table answer two questions: how much went to each category, and how much in all.
+
+### One total per key
+
+To add up by group, keep an object with one property per group, and add each item to its group's property:
+
+```js
+const byStall = {};
+for (const sale of sales) {
+  byStall[sale.stall] = (byStall[sale.stall] ?? 0) + sale.cents;
+}
+```
+
+Square brackets use the value of `sale.stall` as the property name. The first time a stall appears, its property is `undefined`, and `undefined + 450` is `NaN`. The **nullish coalescing** operator `??` gives its right side when its left side is `null` or `undefined`, so the total starts at 0.
+
+`||` would also work here, but only by luck: it replaces every falsy value, including a real total of 0. `??` replaces only missing values, which is exactly what is meant.
+
+### Reading the totals
+
+`Object.entries(totals)` turns an object into an array of `[key, value]` pairs, which a `for...of` loop can take apart:
+
+```js
+for (const [stall, cents] of Object.entries(byStall)) {
+  console.log(`${stall}: ${cents}`);
+}
+```
+
+### One total for everything
+
+`reduce` walks an array and carries a running result from item to item:
+
+```js
+const total = sales.reduce((sum, sale) => sum + sale.cents, 0);
+```
+
+The `0` is the starting value, and also the answer for an empty array.
+
+Run the example to see both kinds of total, and `??` and `||` side by side.

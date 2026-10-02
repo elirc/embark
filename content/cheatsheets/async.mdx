@@ -1,0 +1,407 @@
+Everything track 6 teaches, on one page. Paste any snippet into the [playground](/playground) in **console** mode. Snippets that use `fetch` start with `import "hoist/api";`, which switches on Hoist's practice data (stations, tides and cities); nothing leaves your browser.
+
+## Synchronous and asynchronous
+
+[Synchronous](/reference/synchronous) code runs one line after another, and each line finishes before the next starts. [Asynchronous](/reference/asynchronous) code starts something now and handles the result **later**, in a [callback](/reference/callback), so the page is not frozen while it waits.
+
+```js
+console.log("1: order the tea");
+setTimeout(() => console.log("3: the tea is ready"), 1000);
+console.log("2: read a book while you wait");
+```
+
+## The call stack, the queues and the event loop
+
+- The [call stack](/reference/call-stack) holds the functions that are running right now. JavaScript runs one thing at a time, and nothing interrupts code that is already running.
+- The [task queue](/reference/task-queue) holds callbacks that are ready to run: timers, events, network answers.
+- The [microtask queue](/reference/microtask-queue) holds promise callbacks (`then`, `catch`, `finally`, the code after an `await`) and `queueMicrotask` callbacks.
+- The [event loop](/reference/event-loop) repeats: when the stack is empty, run **every** microtask, including ones added meanwhile, then take **one** task, and start again.
+
+```js
+console.log("A: script");
+setTimeout(() => console.log("E: timer (task)"), 0);
+Promise.resolve().then(() => console.log("C: then (microtask)"));
+queueMicrotask(() => console.log("D: queueMicrotask (microtask)"));
+console.log("B: script");
+// A, B, C, D, E
+```
+
+| Runs                    | When                                                         |
+| ----------------------- | ------------------------------------------------------------ |
+| the script itself       | first, top to bottom                                         |
+| microtasks              | as soon as the stack is empty, all of them, in order         |
+| one task (timer, event) | after the microtasks; then the microtasks are emptied again |
+
+A `setTimeout(fn, 0)` always runs after promise callbacks that are already queued.
+
+## Timers and callbacks
+
+```js
+const ding = setTimeout(() => console.log("ding"), 2000); // once, after at least 2000 ms
+clearTimeout(ding); // cancel it before it runs
+
+let count = 0;
+const tick = setInterval(() => {
+  count++;
+  console.log(`tick ${count}`);
+  if (count === 3) {
+    clearInterval(tick); // stop repeating
+  }
+}, 500);
+```
+
+- A [timer](/reference/timer) or [interval](/reference/interval) delay is the **shortest** wait, not an exact time: a busy page runs it later.
+- Pass the function, do not call it: `setTimeout(save, 100)`, not `setTimeout(save(), 100)`.
+
+Older APIs report through a callback that comes last and takes the error first:
+
+```js
+function readNote(name, callback) {
+  setTimeout(() => {
+    if (name === "") {
+      callback(new Error("No name given"));
+    } else {
+      callback(null, `Note: ${name}`);
+    }
+  }, 100);
+}
+
+readNote("shopping", (error, text) => {
+  if (error) {
+    console.log("Failed:", error.message);
+    return;
+  }
+  console.log(text);
+});
+```
+
+Steps that each need the one before end up as [nested callbacks](/reference/nested-callbacks), each one indented further. Promises flatten that.
+
+## Promises
+
+A [promise](/reference/promise) stands for a result that is not ready yet. Its [state](/reference/promise-state) is **pending**, then it settles once: **fulfilled** with a value or **rejected** with an error. It never changes after that.
+
+```js
+function wait(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function rollDie() {
+  return new Promise((resolve, reject) => {
+    const roll = Math.floor(Math.random() * 6) + 1;
+    if (roll === 1) {
+      reject(new Error("Rolled a 1"));
+    } else {
+      resolve(roll);
+    }
+  });
+}
+
+wait(500).then(() => console.log("half a second later"));
+rollDie()
+  .then((roll) => console.log("rolled", roll))
+  .catch((error) => console.log("lost:", error.message));
+```
+
+| Method or function            | Does                                                                         |
+| ----------------------------- | ---------------------------------------------------------------------------- |
+| `new Promise((resolve, reject) => { ... })` | wraps work; call `resolve(value)` or `reject(error)` once     |
+| `p.then(onFulfilled)`         | runs the callback with the value; returns a **new** promise of what it returns |
+| `p.then(onFulfilled, onRejected)` | as above, and handles a rejection of `p` only                            |
+| `p.catch(onRejected)`         | runs the callback with the error; the chain carries on with what it returns  |
+| `p.finally(onSettled)`        | runs either way, gets no value, passes the result through unchanged          |
+| `Promise.resolve(value)`      | a promise that is already fulfilled                                          |
+| `Promise.reject(error)`       | a promise that is already rejected                                           |
+
+See [then](/reference/promise-then), [catch](/reference/promise-catch) and [finally](/reference/promise-finally). Reject with an `Error`, not a string: it has a `message` and a stack trace.
+
+## Chaining and where errors go
+
+Each `then` returns a new promise, so you can build a [promise chain](/reference/promise-chain). Whatever a callback **returns** goes to the next step; if it returns a promise, the chain waits for it. A [thrown](/reference/throw-statement) error or a rejection skips every `then` until the next `catch`.
+
+```js
+Promise.resolve(4)
+  .then((n) => n * 10) // 40
+  .then((n) => {
+    if (n > 30) {
+      throw new Error(`${n} is too big`);
+    }
+    return n;
+  })
+  .then((n) => console.log("never runs", n)) // skipped
+  .catch((error) => {
+    console.log("caught:", error.message); // caught: 40 is too big
+    return 0; // the chain is fulfilled again
+  })
+  .then((n) => console.log("carries on with", n)) // carries on with 0
+  .finally(() => console.log("done either way"));
+```
+
+| Where the `catch` is      | It catches                                                                  |
+| ------------------------- | --------------------------------------------------------------------------- |
+| at the end of the chain   | a failure in any step before it                                             |
+| in the middle             | failures before it; the steps after it run with what it returned            |
+| `then(ok, onRejected)`    | only a failure of the promise before, not an error thrown in `ok`           |
+| nowhere                   | nothing: you get an [unhandled rejection](/reference/unhandled-rejection)   |
+
+## async and await
+
+An [async function](/reference/async-function) always returns a promise. Inside it, [await](/reference/await) pauses the function (not the page) until a promise settles: it gives the value, or **throws** the error, so you handle failures with [try/catch](/reference/try-catch).
+
+```js
+function wait(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function makeTea() {
+  console.log("kettle on");
+  await wait(300);
+  console.log("water boiled");
+  return "tea";
+}
+
+async function main() {
+  try {
+    const drink = await makeTea();
+    console.log("ready:", drink);
+  } catch (error) {
+    console.log("no tea today:", error.message);
+  } finally {
+    console.log("kitchen tidy");
+  }
+}
+
+main();
+console.log("this prints before the water boils");
+```
+
+- `await` works inside `async` functions, and at the top level of a module (Hoist runs your files as modules).
+- `return await p` and `return p` differ inside `try`: only `await` lets the `catch` see the rejection.
+- An `async` function that throws returns a rejected promise.
+
+## One after another, or all at once
+
+```js
+function wait(ms, value) {
+  return new Promise((resolve) => setTimeout(() => resolve(value), ms));
+}
+
+async function oneAfterAnother() {
+  const a = await wait(300, "a"); // starts, then waits 300 ms
+  const b = await wait(300, "b"); // only starts now: about 600 ms in total
+  return [a, b];
+}
+
+async function allAtOnce() {
+  const pa = wait(300, "a"); // both start now
+  const pb = wait(300, "b");
+  return Promise.all([pa, pb]); // about 300 ms in total
+}
+
+oneAfterAnother().then((r) => console.log("one after another:", r));
+allAtOnce().then((r) => console.log("all at once:", r));
+```
+
+- Wait in a loop (`for...of` with `await`) only when each step needs the result of the one before.
+- Otherwise start everything, then wait once: `await Promise.all(items.map((item) => load(item)))`.
+- `forEach` does not wait for async callbacks. Use `for...of` or `Promise.all` with `map`.
+
+## Combining promises
+
+| Combinator                   | Fulfils                                                       | Rejects                         |
+| ---------------------------- | ------------------------------------------------------------- | ------------------------------- |
+| `Promise.all(promises)`      | when all fulfil, with their values in **array** order         | at the first rejection          |
+| `Promise.allSettled(promises)` | when all settle, with `{ status, value }` or `{ status, reason }` for each | never                   |
+| `Promise.race(promises)`     | if the first to settle fulfils                                | if the first to settle rejects  |
+| `Promise.any(promises)`      | with the first value to arrive                                | only if every promise rejects   |
+
+```js
+const fast = new Promise((resolve) => setTimeout(() => resolve("fast"), 100));
+const slow = new Promise((resolve) => setTimeout(() => resolve("slow"), 300));
+const broken = Promise.reject(new Error("broken"));
+
+Promise.all([fast, slow]).then((values) => console.log("all:", values)); // ["fast", "slow"]
+Promise.race([fast, slow]).then((value) => console.log("race:", value)); // fast
+Promise.any([broken, slow]).then((value) => console.log("any:", value)); // slow
+Promise.allSettled([fast, broken]).then((results) =>
+  console.log("allSettled:", results.map((r) => r.status)), // ["fulfilled", "rejected"]
+);
+```
+
+All four take **one** array. They do not cancel the promises that lose: the work carries on. See [Promise.all](/reference/promise-all), [Promise.allSettled](/reference/promise-all-settled), [Promise.race](/reference/promise-race) and [Promise.any](/reference/promise-any).
+
+## Fetching data
+
+[fetch](/reference/fetch) sends an [HTTP request](/reference/http-request) and returns a promise of a [response](/reference/response-object). It rejects only when there is no answer at all (offline, wrong address). An error [status](/reference/http-status) such as 404 or 500 is still an answer, so check `response.ok` yourself.
+
+```js
+import "hoist/api";
+
+async function getJSON(url) {
+  const response = await fetch(url);
+  if (!response.ok) {
+    throw new Error(`HTTP ${response.status} for ${url}`);
+  }
+  return response.json(); // a promise of the parsed JSON
+}
+
+try {
+  const harbor = await getJSON("/tides?station=harbor");
+  console.log(harbor.name, harbor.tides.length, "tides");
+  await getJSON("/tides?station=moon");
+} catch (error) {
+  console.log("Could not load:", error.message); // HTTP 404 for /tides?station=moon
+}
+```
+
+| Response part           | Gives                                                          |
+| ----------------------- | -------------------------------------------------------------- |
+| `response.ok`           | `true` for statuses 200 to 299                                 |
+| `response.status`       | the number, such as `200`, `404` or `503`                      |
+| `response.json()`       | a promise of the body parsed as [JSON](/reference/json); rejects if it is not JSON |
+| `response.text()`       | a promise of the body as a string                              |
+
+To send data: `fetch("/items", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(item) })`.
+
+## Loading, errors, retries and cancelling
+
+**[Loading and error states](/reference/loading-state).** Show that something is happening, and always clear it, whatever the outcome:
+
+```js
+import "hoist/api";
+
+const ui = { loading: false, error: "", stations: [] };
+
+async function loadStations() {
+  ui.loading = true;
+  ui.error = "";
+  try {
+    const response = await fetch("/stations");
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}`);
+    }
+    ui.stations = await response.json();
+  } catch (error) {
+    ui.error = "Could not load the stations. Try again.";
+  } finally {
+    ui.loading = false; // runs after success and after failure
+  }
+  console.log(ui);
+}
+
+loadStations();
+```
+
+**[Retry](/reference/retry)** a request that may fail now and then, waiting longer each time ([exponential backoff](/reference/exponential-backoff)):
+
+```js
+function wait(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function retry(task, attempts, delay) {
+  let pause = delay;
+  for (let i = 1; i <= attempts; i++) {
+    try {
+      return await task(); // await, so the catch below sees a failure
+    } catch (error) {
+      if (i === attempts) {
+        throw error;
+      }
+      await wait(pause);
+      pause = pause * 2; // 200, 400, 800 ...
+    }
+  }
+}
+
+let tries = 0;
+const flaky = async () => {
+  tries++;
+  if (tries < 3) {
+    throw new Error(`try ${tries} failed`);
+  }
+  return `worked on try ${tries}`;
+};
+retry(flaky, 5, 200).then((result) => console.log(result));
+```
+
+**Time out** with a race against a timer that rejects:
+
+```js
+function withTimeout(work, ms) {
+  let timer;
+  const timeout = new Promise((resolve, reject) => {
+    timer = setTimeout(() => reject(new Error(`Timed out after ${ms} ms`)), ms);
+  });
+  return Promise.race([work, timeout]).finally(() => clearTimeout(timer));
+}
+
+const never = new Promise(() => {}); // never settles
+withTimeout(never, 500).catch((error) => console.log(error.message));
+```
+
+**Cancel** a request with an [AbortController](/reference/abort-controller). A cancelled `fetch` rejects with an error whose `name` is `"AbortError"`:
+
+```js
+import "hoist/api";
+
+let current = null;
+
+async function searchCities(query) {
+  if (current !== null) {
+    current.abort(); // cancel the previous search, if it is still running
+  }
+  const controller = new AbortController();
+  current = controller;
+  try {
+    const response = await fetch(`/cities?q=${query}`, { signal: controller.signal });
+    const cities = await response.json();
+    console.log(query, "->", cities);
+  } catch (error) {
+    if (error.name === "AbortError") {
+      console.log(query, "-> cancelled");
+      return;
+    }
+    throw error;
+  }
+}
+
+searchCities("s");
+searchCities("sa"); // cancels "s"
+searchCities("san"); // cancels "sa": only "san" prints results
+```
+
+**Debounce** to send fewer requests: wait until the typing pauses, then search once.
+
+```js
+let pending = null;
+
+function onType(text) {
+  clearTimeout(pending);
+  pending = setTimeout(() => console.log("search for", text), 300);
+}
+
+onType("o");
+onType("os");
+onType("osl"); // only this one searches, 300 ms after the last key
+```
+
+## Common mistakes
+
+| Mistake | What you see | Fix |
+| --- | --- | --- |
+| Forgetting `await` | a promise instead of the data, or `[object Promise]` in a string | `await` it, or use `.then` |
+| No `return` in a function that builds a chain, or inside a `then` callback | the caller gets `undefined`; the next step runs too early | `return` the promise |
+| `await` inside a function that is not `async` | `SyntaxError: await is only valid in async functions and the top level bodies of modules` | mark the function `async` |
+| `try { return task(); }` inside an async function | the `catch` never runs for a rejection | `return await task();` |
+| `.catch` too early in a chain | later steps run with the fallback value as if it were data | put `catch` where the failure should be handled, usually at the end |
+| No `catch` at all | `Uncaught (in promise)`: an unhandled rejection | end every chain with `catch`, or wrap `await` in `try`/`catch` |
+| Not checking `response.ok` | a 404 page is parsed as if it were your data | `if (!response.ok) throw new Error(...)` |
+| Forgetting that `json()` returns a promise | `data` is a pending promise | `const data = await response.json();` |
+| `await` inside a loop for independent requests | slow: each request waits for the one before | start them all, then `await Promise.all(...)` |
+| `items.forEach(async (item) => ...)` | the code after it runs before any item is done | `for...of` with `await`, or `Promise.all` with `map` |
+| `Promise.all(a, b)` | a rejection with a `TypeError`: the promises must be in **one** array | `Promise.all([a, b])` |
+| `setTimeout(save(), 100)` | `save` runs at once, and the timer gets `undefined` | `setTimeout(save, 100)` or `setTimeout(() => save(), 100)` |
+| An old, slow answer replaces a newer one | the screen shows results for what was typed earlier | cancel the old request, or ignore answers that are not the latest ([race condition](/reference/race-condition)) |
+
+Chrome writes an unhandled rejection as `Uncaught (in promise) Error: ...`; other browsers word it differently. See [unhandled rejection](/reference/unhandled-rejection) and [try/catch](/reference/try-catch).

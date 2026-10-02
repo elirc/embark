@@ -1,0 +1,7 @@
+Now give the books and members a home.
+
+Write the `Library` class. Its constructor stores the library's name and its day, `today`, and starts three empty arrays: `books`, `members` and `loans`. Add the methods `addBook(book)` and `addMember(member)`. Each one pushes onto the right array.
+
+The diary starts three weeks ago, on day 100. So create the library with that day: `new Library("Elm Street Library", 100)`. Then add every book from `books` and every member from `members` with your two methods. A `forEach` loop does each in one line.
+
+Finally, the top of the card: set `cardTitle` to the library's name and `dayLine` to the day, both read from the library rather than typed. The shelf and members rows can now be built from `library.books` and `library.members`. They hold the very same objects as `books` and `members`, so the card looks the same.

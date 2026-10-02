@@ -1,0 +1,28 @@
+Some things belong to a class as a whole rather than to any one object. And some data should only change through a method that checks it.
+
+### Static members
+
+The word `static` puts a field or a method on the class itself. You use it through the class name:
+
+```js
+class Thermostat {
+  static MIN = 10;
+  static MAX = 30;
+
+  static clamp(degrees) {
+    return Math.min(Math.max(degrees, Thermostat.MIN), Thermostat.MAX);
+  }
+}
+
+Thermostat.clamp(45); // 30
+```
+
+A static method needs no instance, because it uses only its arguments and other static members. Instances do not have it: `hall.clamp` is `undefined`. The fine rules at the library are like this: they are the same for every loan, and they belong to the library as a whole.
+
+### Private fields and setters
+
+A field whose name starts with `#` is **private**: only code inside the class body can read or change it. Writing `hall.#target` outside the class is a syntax error, and the field does not appear in `Object.keys(hall)`.
+
+A **setter** is the partner of a getter. `set target(degrees)` runs when someone writes `hall.target = 80`, and it decides whether to accept the value. Together, a private field, a getter and a setter let the outside world read and write `target` as if it were a normal property, while the class keeps it valid.
+
+Run the example: the thermostat ignores 80 degrees.

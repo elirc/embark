@@ -1,0 +1,24 @@
+A request can take a second or more. If the page shows nothing during that time, people click again or think it is broken. So an app that fetches data keeps a **[loading state](/reference/loading-state)**: a value in its state that says a request is in flight, and that the page shows while it waits.
+
+A simple pattern keeps everything in one state object and one `render` function, as in [rendering from state](/lessons/the-dom/rendering-from-state):
+
+1. Set `state.loading = true` and render: show "Loading..." and disable the button, so a second click cannot send a second request.
+2. Await the request inside `try`. On success, store the data; in `catch`, store the error message.
+3. Set `state.loading = false` and render again, whatever happened.
+
+Step 3 must run on success **and** on failure. A **[finally block](/reference/finally-block)** after `try...catch` is made for that: it always runs, after `try` finishes or after `catch` handles an error.
+
+```js
+state.loading = true;
+render();
+try {
+  state.stations = await getJSON("/stations");
+} catch (error) {
+  state.error = error.message;
+} finally {
+  state.loading = false;
+  render();
+}
+```
+
+Forgetting step 3 on the error path is a classic bug: one failed request leaves the spinner on, and the button disabled, for good. Run the example and click the button to see each state.

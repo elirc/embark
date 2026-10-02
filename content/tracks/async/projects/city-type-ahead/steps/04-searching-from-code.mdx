@@ -1,0 +1,27 @@
+The city service answers questions such as "which cities start with `ca`?". You ask by putting the text in the request address:
+
+```js
+fetch(`${BASE_URL}/cities?q=ca`);
+```
+
+The part after `?` is the **query string**. It holds named values, here `q` with the value `ca`. The service answers with a JSON list of names, such as `["Cairo", "Calgary", "Cape Town"]`, or an empty list when nothing matches.
+
+### Making text safe for an address
+
+Some characters mean something special in an address. A `&` starts the next value, a `#` ends the address part the server sees, and a space is not allowed at all. People can type anything, so turn their text into a safe form before it goes into the address:
+
+```js
+const url = `${BASE_URL}/cities?q=${encodeURIComponent(query)}`;
+```
+
+`encodeURIComponent("cape t")` gives `"cape%20t"`: the space is written as `%20`, and the service reads it back as a space. Letters and digits stay as they are.
+
+### Clean up what was typed
+
+People often type a space by accident. `trim()` removes spaces from both ends, so `" ca "` searches for `ca`.
+
+### Reacting to typing
+
+A text box fires an `input` event every time its text changes, whether by a key press, a paste or a deletion. Read the box's `value` in the listener to get the text as it is now.
+
+Run the example to see two searches and an encoded query.

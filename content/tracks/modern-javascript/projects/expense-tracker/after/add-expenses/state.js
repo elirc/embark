@@ -1,0 +1,14 @@
+// state.js: pure functions. Each one takes data and returns new data, never changing its input.
+
+export function createState(expenses) {
+  return { expenses: expenses, month: "all", sort: "date" };
+}
+
+export function nextId(expenses) {
+  return Math.max(0, ...expenses.map((expense) => expense.id)) + 1;
+}
+
+export function addExpense(state, expense) {
+  const added = { ...expense, id: nextId(state.expenses) };
+  return { ...state, expenses: [...state.expenses, added] };
+}

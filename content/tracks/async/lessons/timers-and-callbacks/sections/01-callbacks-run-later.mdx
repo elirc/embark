@@ -1,0 +1,26 @@
+You used **[timers](/reference/timer)** in the DOM track. `setTimeout(fn, ms)` runs `fn` once, at least `ms` milliseconds from now. `setInterval(fn, ms)` runs it again and again. Both return an id at once, and `clearTimeout(id)` or `clearInterval(id)` cancels the timer.
+
+The function you hand to a timer is a **[callback](/reference/callback)**: a function you pass to other code so that it can call it for you. In earlier tracks, `map` and `filter` called your callback straight away, while you waited. A timer's callback is different. It is called later, by the event loop, long after the line that set the timer has finished. That is the heart of asynchronous code: you cannot wait for the result, so you say what should happen when it arrives.
+
+The timer calls your callback with no arguments. So how do you give it data? There are two ways:
+
+```js
+function announce(stop) {
+  console.log(`Next stop: ${stop}`);
+}
+
+setTimeout(() => announce("Harbour"), 400); // a small arrow function makes the call
+setTimeout(announce, 200, "Market");       // extra arguments after the delay are passed on
+```
+
+The arrow function is the more common choice, because it reads like the call you want to make. It works because the arrow function remembers the values around it, as every closure does.
+
+Watch out for this mistake:
+
+```js
+setTimeout(announce("Harbour"), 400);
+```
+
+The brackets call `announce` now, and its return value, `undefined`, is what gets passed to `setTimeout`. In Hoist this stops with `TypeError: setTimeout needs a function to call`. Pass the function itself, or wrap the call in an arrow function.
+
+Run the example. `Doors closing` prints first, then the stops in order of their delays.

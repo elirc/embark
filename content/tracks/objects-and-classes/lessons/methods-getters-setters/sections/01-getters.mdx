@@ -1,0 +1,33 @@
+Some values are worked out from other values. A room's area is its width times its length. You could store the area in the constructor, `this.area = width * length`, but then it goes stale: change the width later and the stored area is still the old number.
+
+A **[getter](/reference/getter)** fixes this. Write a method with the word `get` in front, and you read it like a property, with no round brackets:
+
+```js
+class Room {
+  constructor(name, width, length) {
+    this.name = name;
+    this.width = width;
+    this.length = length;
+  }
+  get area() {
+    return this.width * this.length;
+  }
+  get label() {
+    return `${this.name}, ${this.area} square metres`;
+  }
+}
+
+const den = new Room("Den", 3, 4);
+console.log(den.area); // 12
+den.width = 5;
+console.log(den.area); // 20, worked out again
+console.log(den.label); // Den, 20 square metres
+```
+
+Reading `den.area` runs the getter's code right then, so the answer always matches the current width and length. To the code that uses it, `area` looks like plain data. Notice that `label` reads `this.area` without brackets too: getters can use other getters.
+
+Writing `den.area()` with brackets is a mistake. The getter runs, gives back the number `20`, and then JavaScript tries to call `20` as a function, which stops the program with a TypeError.
+
+Like other methods in a class, getters live on the prototype, not on each instance. So `console.log(den)` shows `Room { name: "Den", width: 5, length: 4 }` with no `area`, and the card helper, which draws own properties, does not show it either. To show a getter's value on a card, put it in the object you pass: `render({ title: den.name, area: den.area })`.
+
+Getters work in object literals too: `{ get total() { ... } }`.

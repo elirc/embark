@@ -1,0 +1,36 @@
+A request takes time: a moment on a good connection, several seconds on a bad one. If the page shows nothing during that time, people wonder whether it is broken, and press the button again.
+
+### Say that you are waiting
+
+A **loading state** is what the page shows while it waits. Keep it in the state like everything else, and let `render` draw it:
+
+```js
+const state = { loading: false, wind: "" };
+
+function render() {
+  statusLine.textContent = state.loading ? "Loading..." : state.wind;
+  checkButton.disabled = state.loading;
+}
+```
+
+### Switch it on, then off
+
+The function that asks for data sets `loading` to `true` and renders before it waits, then sets it back to `false` once the answer is in:
+
+```js
+async function checkWind() {
+  state.loading = true;
+  render();
+  state.wind = await askForWind();
+  state.loading = false;
+  render();
+}
+```
+
+The first `render` happens straight away, so people see the change at once. The code after `await` runs later, when the answer has arrived.
+
+### One request at a time
+
+A disabled button cannot be clicked. That stops a second request from starting while the first is still on its way. Without it, two answers could arrive in either order, and the page would show whichever came last.
+
+Run the example. The console shows the button's `disabled` property before and after the wait. Then click the button to see the loading text for yourself.

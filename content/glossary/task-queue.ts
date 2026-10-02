@@ -15,5 +15,5 @@ export default defineTerm({
   mistakes: [
     "Thinking a job in the queue can jump in while other code runs. It waits until the call stack is empty.",
   ],
-  lessons: ["the-dom/timers-and-animation"],
+  lessons: ["the-dom/timers-and-animation", "async/call-stack-and-event-loop"],
 });

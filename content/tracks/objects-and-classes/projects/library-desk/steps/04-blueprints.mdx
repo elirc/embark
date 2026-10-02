@@ -1,0 +1,24 @@
+So far you have written objects one at a time, with curly brackets. When you need many objects of the same kind, a **class** is a better tool. A class is a blueprint: it says which properties each object gets and what each object can do.
+
+```js
+class Plant {
+  constructor(name, height) {
+    this.name = name;
+    this.height = height;
+  }
+}
+
+const fern = new Plant("Fern", 40);
+```
+
+### new and the constructor
+
+`new Plant("Fern", 40)` makes a fresh, empty object and runs the **constructor** with the arguments you passed. Inside the constructor, `this` is that new object, so `this.name = name;` stores the name on it. When the constructor ends, `new` gives you the object. Each object built from a class is called an **instance** of that class.
+
+### Methods
+
+Functions written in the class body, after the constructor, are **methods**. Every instance can call them, and inside a method `this` is the object the method was called on. So `fern.water()` changes the fern, and the cactus stays dry.
+
+One method name is special. When JavaScript needs an object as text, for example inside a template literal, it calls the object's `toString()` method. Write your own, and a template literal shows a readable line instead of `[object Object]`.
+
+Run the example. Then delete the `toString` method and run it again to see what the template literal shows without it.

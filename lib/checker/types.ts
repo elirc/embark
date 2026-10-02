@@ -92,14 +92,27 @@ export type ComputedStyles = Record<string, Record<string, string>>;
 export interface DomEventsOptions {
   /** Computed styles to report: selector -> kebab-case property names. */
   styles?: Record<string, string[]>;
+  /** Content tooling pass 3: live element properties to report: selector -> property names. */
+  props?: Record<string, string[]>;
+  /**
+   * Content tooling pass 3: top-level bindings (or exports) to read after the events, through
+   * `evalRequest {op: "read"}` on the same run. Found values come back in `values`.
+   */
+  reads?: string[];
 }
 
 /**
  * The state after replaying DOM events: the base run's result with the replay's console output
  * and errors appended, `dom.html` replaced by the snapshot, and `styles` when the runner
- * reports computed styles (optional protocol field, milestone 2).
+ * reports computed styles (optional protocol field, milestone 2). Content tooling pass 3 adds
+ * `props` (requested live properties), `values` (requested bindings that were found) and
+ * replaces `storage` with the storage after the events when the runner reports it.
  */
-export type DomRunResult = RunResult & { styles?: ComputedStyles };
+export type DomRunResult = RunResult & {
+  styles?: ComputedStyles;
+  props?: Record<string, Record<string, SerializedValue>>;
+  values?: Record<string, SerializedValue>;
+};
 
 /** A checker for one check type. `checkIndex` is pre-filled by the caller into the result. */
 export type Checker<C extends Check = Check> = (

@@ -1,0 +1,26 @@
+A missing value usually needs a fallback: "Unknown city", a volume of 50, the theme "light". You already know one way, `||`:
+
+```js
+const volume = settings.volume || 50;
+```
+
+`||` gives the right side whenever the left side is falsy. That includes `null` and `undefined`, but also `0`, `""` and `false`. So a user who turned the volume down to `0` gets 50 instead. `0` was a real choice, not a missing value.
+
+**[Nullish coalescing](/reference/nullish-coalescing)**, written `??`, is the fallback for missing values only. It gives the right side when the left side is `null` or `undefined`, the two **nullish** values, and keeps everything else:
+
+```js
+const volume = settings.volume ?? 50; // 0 stays 0
+```
+
+Compare the two fallbacks on each kind of value:
+
+- `undefined` and `null`: both give the fallback.
+- `0`, `""` and `false`: `||` gives the fallback, `??` keeps the value.
+
+`?.` and `??` work well together. `?.` stops safely at a gap, and `??` turns the `undefined` it gives into a sensible value:
+
+```js
+const city = user.address?.city ?? "Unknown city";
+```
+
+Use `||` when every falsy value should be replaced, for example an empty name. Use `??` when only a missing value should be. JavaScript will not let you mix `??` with `||` or `&&` without brackets, because the order would be unclear: `a || b ?? c` is a SyntaxError. Write `(a || b) ?? c`.

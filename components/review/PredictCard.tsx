@@ -11,8 +11,7 @@ import { Button } from "@/components/ui/Button";
 import { CheckFeedback } from "@/components/workspace/CheckFeedback";
 import { ConsolePanel } from "@/components/workspace/ConsolePanel";
 import { Preview } from "@/components/workspace/Preview";
-import { runExercise } from "@/lib/checker/exercise";
-import { buildRequest } from "@/lib/checker/request";
+import { exerciseRequest, runExercise } from "@/lib/checker/exercise";
 import type { TaskResult } from "@/lib/checker/types";
 import type { ExerciseOf, RunMode } from "@/lib/content/schemas";
 import { codeLanguage, HighlightedCode } from "@/lib/mdx/highlight";
@@ -42,16 +41,7 @@ export function PredictCard({
   const runIt = async () => {
     if (checking || result || answer.trim() === "") return;
     setChecking(true);
-    void runner.run(
-      buildRequest(exercise.starter, {
-        mode: exercise.mode,
-        entry: exercise.entry,
-        fixtures: exercise.fixtures,
-        seed: exercise.seed,
-        fakeClock: exercise.fakeClock,
-        animate: !reduced,
-      }),
-    );
+    void runner.run({ ...exerciseRequest(exercise, exercise.starter), animate: !reduced });
     let verdict: TaskResult;
     try {
       verdict = await runExercise(checkSandbox(exercise.mode), exercise, {

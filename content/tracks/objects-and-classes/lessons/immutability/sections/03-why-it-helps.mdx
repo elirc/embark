@@ -1,0 +1,9 @@
+Copying might look like extra work. It pays off in three ways.
+
+**Changes are easy to spot.** If nothing is ever mutated, a new object means something changed, and the same object means nothing did. Checking `before === after` is instant, even for a huge object. Code that [renders a page from state](/lessons/the-dom/rendering-from-state) can use this to skip redrawing parts whose data is the same object as last time.
+
+**Old versions survive.** When every update makes a new state, the old states are still there, untouched. Keep them in an array and you get undo for free, as in the example below.
+
+**No surprises.** A function that only returns new values cannot break data that other code still holds. You can pass your list to it and be sure your list is the same afterwards.
+
+The example keeps a history. Each `update` stores the current state, then switches to a new one built with spread. At the end, the very first state is still exactly as it was, and comparing the `items` arrays with `===` shows which part changed.

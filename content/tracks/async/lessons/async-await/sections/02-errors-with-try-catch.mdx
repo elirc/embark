@@ -1,0 +1,21 @@
+When an awaited promise rejects, `await` throws its reason as an error, right on that line. If nothing catches it, the async function stops there and its own promise rejects.
+
+To handle the error, wrap the risky lines in a **[try...catch](/reference/try-catch)** statement. JavaScript runs the `try` block. If any line in it throws, it jumps straight to the `catch` block and hands it the error. If nothing throws, the `catch` block is skipped. Either way, the code after the statement carries on:
+
+```js
+try {
+  const message = await checkTicket(code);
+  console.log(message);
+} catch (error) {
+  console.log("Stopped at the gate:", error.message);
+}
+```
+
+This replaces `.catch(...)` at the end of a chain. You can also put several awaits in one `try` block: the first one that fails jumps to `catch` and the others are skipped.
+
+Two rules about where `await` may go:
+
+- Inside an async function, anywhere in its body.
+- At the top level of a module, like your `main.js` in Hoist.
+
+Anywhere else, the program does not run at all. If you write `await` inside a function that is not marked `async`, Chrome reports `SyntaxError: Unexpected reserved word` on the `await` line. Other browsers word it differently, often saying that `await` is only valid in async functions. The fix is almost always to add `async` in front of the function.

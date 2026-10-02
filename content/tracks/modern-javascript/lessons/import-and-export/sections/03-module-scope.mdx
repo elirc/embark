@@ -1,0 +1,13 @@
+Every module has its own **[module scope](/reference/module-scope)**: a variable declared at the top of a file belongs to that file. Other files cannot see it unless it is exported, and two files can each have a variable called `count` without a clash. That is what makes modules safe to combine: a file only promises what it exports.
+
+A module runs once, the first time anything imports it. Imported files run before the file that imports them, so their exports are ready. If three files import `money.js`, they all share the same one copy of it.
+
+A good rule for splitting a program: **one module per concern**. A concern is one kind of job, such as formatting money, storing settings or drawing the screen. Put each in its own file, and name the file after the job. When something about prices goes wrong, you know which file to open.
+
+Watch out for files that import each other. If `orders.js` imports from `prices.js` and `prices.js` imports from `orders.js`, neither can go first. Hoist reports this as a **[circular import](/reference/circular-import)**:
+
+`ImportError: These files import each other in a circle: orders.js → prices.js → orders.js. Hoist links files one after another, so it cannot link a circle. Move the code they share into a separate file that both can import.`
+
+Browsers can load some circles, but the results depend on which file happens to run first, so a circle is a sign that two files are tangled. The fix is the one the message suggests: move what both files need into a third file, and let both import it from there. Arrows between files should point one way, from the files that do the work down to the small files they rely on.
+
+In the example, `main.js` imports `cart.js`, which imports `money.js`. Nothing imports `main.js`.

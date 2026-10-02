@@ -1,0 +1,29 @@
+Whether the fountain is running is part of the fountain, so it belongs in the fountain object, next to its particles.
+
+```js
+toggle() {
+  this.playing = !this.playing;
+  return this.playing;
+}
+```
+
+### A flag and a method
+
+A **flag** is a property that is either `true` or `false`. The `!` operator turns `true` into `false` and `false` into `true`, so one line flips it. Returning the new value is handy for whoever called the method: they learn the result without reading the property again.
+
+### Stop the work, not the loop
+
+To pause an animation, you could stop asking for frames and start again later. It is simpler to keep the loop running and skip the work while the flag is off:
+
+```js
+function loop() {
+  if (fountain.running) {
+    // update and render
+  }
+  requestAnimationFrame(loop);
+}
+```
+
+Nothing is lost while paused. The particles keep their positions, speeds and lives, so the next update carries on from exactly where the last one stopped.
+
+Run the example: the music box only counts notes while it is playing.

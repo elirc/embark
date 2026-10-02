@@ -1,0 +1,400 @@
+Everything track 8 teaches, on one page. Every code block runs as it is in the [playground](/playground), except the module examples, which need several files: try those in a project.
+
+## import and export
+
+A [module](/reference/module) is a file with its own scope: nothing in it is visible to other files unless it is exported, and other files must import it by name. See [module scope](/reference/module-scope).
+
+```js
+// format.js: named exports (any number per file)
+export const CURRENCY = "EUR";
+export function money(cents) {
+  return `${(cents / 100).toFixed(2)} ${CURRENCY}`;
+}
+
+// cart.js: one default export (at most one per file)
+export default class Cart {
+  items = [];
+}
+```
+
+```js
+// main.js
+import Cart from "./cart.js";                   // a default export: you pick the name
+import { money, CURRENCY } from "./format.js";  // named exports: the names must match
+import { money as formatMoney } from "./format.js"; // rename on the way in
+import * as format from "./format.js";          // everything, as one object: format.money(...)
+export { money } from "./format.js";            // pass an export along from another file
+```
+
+A folder can have an `index.js` that only re-exports its files, a [barrel file](/reference/barrel-file), so the rest of the program imports from one place.
+
+| Form | Exports | Imported as |
+| --- | --- | --- |
+| `export const x = 1;` | a [named export](/reference/named-export) `x` | `import { x } from "./a.js";` |
+| `export function f() {}` | a named export `f` | `import { f } from "./a.js";` |
+| `export { a, b as c };` | names declared earlier, `b` renamed to `c` | `import { a, c } from "./a.js";` |
+| `export default value;` | the [default export](/reference/default-export) | `import anyName from "./a.js";` |
+
+- Imports are hoisted and run first: every imported module runs, once, before the code of the file that imports it.
+- Imported names are read-only views: you cannot assign to `money`, but you can call it.
+- Paths start with `./` or `../` and include `.js`. Bare names such as `"hoist/pen"` are libraries.
+- Modules always run in [strict mode](/reference/strict-mode).
+- Two modules that import each other form a [circular import](/reference/circular-import). It can work, but values may still be `undefined` while the loop loads. Move the shared part into a third module.
+
+See [import](/reference/import) and [export](/reference/export).
+
+## ?. and ?? and ??=
+
+```js
+const user = { name: "Ama", address: null, settings: { volume: 0 } };
+
+console.log(user.address?.city);       // undefined: stops at null, no TypeError
+console.log(user.pet?.name);           // undefined
+console.log(user.greet?.());           // undefined: calls only if greet exists
+console.log(user.tags?.[0]);           // undefined: bracket access
+
+console.log(user.settings.volume ?? 5); // 0: only null and undefined are replaced
+console.log(user.settings.volume || 5); // 5: || replaces every falsy value, even 0
+
+const options = { retries: 0 };
+options.retries ??= 3;                  // assigns only if null or undefined
+options.timeout ??= 1000;
+console.log(options);                   // { retries: 0, timeout: 1000 }
+```
+
+| Operator | Gives the right side when the left side is | Keeps `0`, `""`, `false`? |
+| --- | --- | --- |
+| `a \|\| b` | [falsy](/reference/falsy): `false`, `0`, `""`, `NaN`, `null`, `undefined` | no |
+| `a ?? b` | `null` or `undefined` only | yes |
+| `a ??= b` | `null` or `undefined` (and then assigns it) | yes |
+| `a?.b` | (not a default) stops and gives `undefined` if `a` is `null` or `undefined` | yes |
+
+- Use `??` for "missing", and `||` only when every falsy value really means "use the default".
+- `?.` cannot be on the left of `=`: `user.address?.city = "Oslo"` is a SyntaxError.
+- Don't put `?.` everywhere: when a value should always exist, a TypeError tells you about a real bug sooner.
+- Mixing `??` with `||` or `&&` needs brackets: `(a || b) ?? c`.
+
+See [optional chaining](/reference/optional-chaining), [nullish coalescing](/reference/nullish-coalescing), [nullish assignment](/reference/nullish-assignment), [null](/reference/null), [undefined](/reference/undefined) and [short-circuit evaluation](/reference/short-circuit-evaluation).
+
+## Iterators and generators
+
+An [iterable](/reference/iterable) is anything `for...of` can walk: arrays, strings, Maps, Sets. It has a method named `Symbol.iterator` that returns an [iterator](/reference/iterator): an object whose `next()` gives `{ value, done }`. Together these two rules are the iteration [protocol](/reference/protocol).
+
+```js
+const letters = ["a", "b"];
+const it = letters[Symbol.iterator]();
+console.log(it.next()); // { value: "a", done: false }
+console.log(it.next()); // { value: "b", done: false }
+console.log(it.next()); // { value: undefined, done: true }
+```
+
+A [generator](/reference/generator) function (`function*`) writes iterators for you. Each [yield](/reference/yield) hands out a value and pauses until the next one is asked for. Values are made only when asked for: that is [lazy evaluation](/reference/lazy-evaluation).
+
+```js
+function* countdown(from) {
+  for (let n = from; n > 0; n -= 1) {
+    yield n;
+  }
+}
+console.log([...countdown(3)]); // [3, 2, 1]
+
+function* naturals() {           // endless, but lazy: safe to use with a limit
+  let n = 1;
+  while (true) {
+    yield n;
+    n += 1;
+  }
+}
+for (const n of naturals()) {
+  if (n > 3) break;              // break also calls the generator's return()
+  console.log(n);                // 1, 2, 3
+}
+
+function* both() {
+  yield* countdown(2);           // yield* hands out every value of another iterable
+  yield* ["go"];
+}
+console.log([...both()]);        // [2, 1, "go"]
+```
+
+```js
+class Shelf {
+  constructor(...books) {
+    this.books = books;
+  }
+  *[Symbol.iterator]() {        // a generator method: a fresh iterator every time
+    for (const book of this.books) {
+      yield book.toUpperCase();
+    }
+  }
+}
+const shelf = new Shelf("dune", "emma");
+console.log([...shelf], [...shelf]); // ["DUNE", "EMMA"] ["DUNE", "EMMA"]
+const [first] = shelf;               // destructuring uses the protocol too
+console.log(first);                  // DUNE
+```
+
+- A generator object is used up after one pass: spreading it again gives `[]`. Call the function again for a new one.
+- `return()` on an iterator means "done with you"; a generator's `finally` block runs then.
+- Things that use the protocol: `for...of`, spread `[...x]`, `Array.from(x)`, destructuring, `new Map(x)`, `new Set(x)`, `Promise.all(x)`.
+
+## Symbols and well-known symbols
+
+`Symbol("label")` makes a [symbol](/reference/symbol), a value that is unique: no other value is ever equal to it, so a symbol key can never clash with a normal property name. Symbol keys are skipped by `Object.keys`, `for...in` and `JSON.stringify`.
+
+```js
+const id = Symbol("id");
+const item = { name: "lamp", [id]: 42 };
+console.log(item[id], Object.keys(item)); // 42 ["name"]
+console.log(Symbol("id") === Symbol("id")); // false
+```
+
+[Well-known symbols](/reference/well-known-symbol) are built-in symbols that JavaScript looks for to let your objects join in with the language:
+
+| Symbol | JavaScript calls it when | Your method returns |
+| --- | --- | --- |
+| `Symbol.iterator` | `for...of`, spread, destructuring | an iterator |
+| `Symbol.toPrimitive` | the object must become text or a number | a primitive, for the hint `"string"`, `"number"` or `"default"` |
+| `Symbol.toStringTag` | `Object.prototype.toString.call(x)` | a name, shown as `[object Name]` |
+| `Symbol.asyncIterator` | `for await...of` | an async iterator |
+
+```js
+class Temperature {
+  constructor(celsius) {
+    this.celsius = celsius;
+  }
+  [Symbol.toPrimitive](hint) {
+    return hint === "string" ? `${this.celsius}°C` : this.celsius;
+  }
+}
+const today = new Temperature(21);
+console.log(`${today}`, today + 1, today > 20); // 21°C 22 true
+```
+
+The hint is `"string"` for template literals and `String(x)`, `"number"` for `Number(x)`, maths and `<`/`>`, and `"default"` for `+` and `==`.
+
+## Regular expressions
+
+A [regular expression](/reference/regular-expression) describes a pattern of text: `/pattern/flags`. Square brackets make a [character class](/reference/character-class), `*` `+` `?` and `{n}` are [quantifiers](/reference/quantifier), `^` and `$` are [anchors](/reference/regex-anchor), and round brackets make a [capture group](/reference/capture-group). [Flags](/reference/regex-flag) after the last slash change how the whole pattern works.
+
+| Syntax | Matches |
+| --- | --- |
+| `abc` | the exact characters `abc` |
+| `.` | any one character except a line break |
+| `\d` `\w` `\s` | a digit, a word character (`a-z`, `A-Z`, `0-9`, `_`), a space or other whitespace |
+| `\D` `\W` `\S` | anything that is not a digit, word character, whitespace |
+| `[aeiou]` `[a-z0-9]` `[^,]` | one of these, one in these ranges, anything but a comma |
+| `*` `+` `?` | 0 or more, 1 or more, 0 or 1 of the thing before |
+| `{3}` `{2,4}` `{2,}` | exactly 3, from 2 to 4, 2 or more |
+| `*?` `+?` | lazy: as few as possible |
+| `^` `$` | start and end of the text (of each line with the `m` flag) |
+| `\b` | a word boundary |
+| `a\|b` | `a` or `b` |
+| `(...)` `(?:...)` | a capturing group, a group that does not capture |
+| `(?<name>...)` | a named group: `match.groups.name` |
+| `\.` `\(` `\$` | a backslash makes a special character literal |
+| `\p{L}` `\p{N}` | any letter, any number character in any script (needs `u`) |
+
+| Flag | Meaning |
+| --- | --- |
+| `g` | global: find every match, not just the first |
+| `i` | ignore case |
+| `m` | multiline: `^` and `$` work per line |
+| `u` | unicode: whole characters, `\p{...}` escapes |
+| `s` | `.` also matches line breaks |
+
+| Method | Returns |
+| --- | --- |
+| `re.test(text)` | `true` or `false` |
+| `text.match(re)` | without `g`: the first match with its groups, or `null`; with `g`: an array of every match, or `null` |
+| `text.matchAll(re)` | an iterator of match objects, groups included (needs `g`) |
+| `text.replace(re, replacement)` | new text; `$1` or `$<name>` in the replacement, or a function per match |
+| `text.replaceAll(re, replacement)` | like `replace`, but `re` must have `g` |
+| `text.split(re)` | an array of the pieces between matches |
+| `text.search(re)` | the index of the first match, or `-1` |
+
+```js
+const date = /(?<year>\d{4})-(?<month>\d{2})-(?<day>\d{2})/;
+const found = "Due 2026-10-02, paid".match(date);
+console.log(found.groups.month, found.index); // 10 4
+
+console.log("a1b22c333".match(/\d+/g));       // ["1", "22", "333"]
+console.log("x".match(/\d+/g) ?? []);         // []: match gives null when nothing matches
+
+for (const m of "w=3, h=7".matchAll(/(\w)=(\d)/g)) {
+  console.log(m[1], m[2]);                    // w 3, then h 7
+}
+
+console.log("2026-10-02".replace(date, "$<day>/$<month>/$<year>")); // 02/10/2026
+console.log("3 cats, 12 dogs".replace(/\d+/g, (n) => String(n * 2))); // 6 cats, 24 dogs
+console.log("a, b ,c".split(/\s*,\s*/));      // ["a", "b", "c"]
+console.log(/^\d{2}:\d{2}$/.test("09:30"));   // true: ^ and $ make it the whole text
+```
+
+## Dates and Intl
+
+A [Date object](/reference/date-object) holds one moment as a [timestamp](/reference/timestamp): milliseconds since 1 January 1970 [UTC](/reference/utc).
+
+```js
+const start = new Date("2026-03-01");            // date only: midnight UTC
+const meeting = new Date("2026-03-01T09:30:00Z"); // Z means UTC
+console.log(start.getUTCMonth());                 // 2: months count from 0
+console.log(meeting.getUTCDay());                 // 0: days count from Sunday
+console.log(meeting.toISOString());               // 2026-03-01T09:30:00.000Z
+
+const later = new Date(meeting.getTime() + 90 * 60 * 1000); // add 90 minutes: a new Date
+console.log(later.toISOString());                 // 2026-03-01T11:00:00.000Z
+
+const days = (new Date("2026-03-10") - new Date("2026-03-01")) / (24 * 60 * 60 * 1000);
+console.log(days);                                // 9
+console.log(new Date("not a date").getTime());    // NaN: an invalid date does not throw
+```
+
+Date pitfalls:
+
+- Months are `0` to `11`, but days of the month start at `1`. `new Date(2026, 0, 31)` is 31 January.
+- `"2026-03-01"` (date only) is read as UTC, but `"2026-03-01T09:30"` (a time with no `Z` or offset) is read as **local** time.
+- `getHours()`, `getDay()` and friends use the computer's time zone; `getUTCHours()`, `getUTCDay()` do not. Use UTC methods when everyone must get the same answer.
+- `setDate`, `setMonth` and the other setters **change** the Date. Copy it first: `new Date(date)`, or build a new one from `getTime()`.
+
+[Intl](/reference/intl) formats values for a [locale](/reference/locale), such as `"en-US"` or `"de-DE"`:
+
+```js
+const n = 1234567.891;
+console.log(new Intl.NumberFormat("en-US").format(n));        // 1,234,567.891
+console.log(new Intl.NumberFormat("de-DE").format(n));        // 1.234.567,891
+console.log(new Intl.NumberFormat("en-GB", { style: "currency", currency: "GBP" }).format(9.5)); // £9.50
+console.log(new Intl.NumberFormat("en-US", { style: "percent" }).format(0.256));               // 26%
+console.log(new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 }).format(2.345));       // 2.3
+
+const when = new Date("2026-10-02T15:04:00Z");
+const long = new Intl.DateTimeFormat("en-GB", { dateStyle: "long", timeZone: "UTC" });
+console.log(long.format(when));                               // 2 October 2026
+const clock = new Intl.DateTimeFormat("en-US", { timeStyle: "short", timeZone: "UTC" });
+console.log(clock.format(when));                              // 3:04 PM
+
+console.log(new Intl.RelativeTimeFormat("en", { numeric: "auto" }).format(-1, "day")); // yesterday
+console.log(new Intl.ListFormat("en", { type: "conjunction" }).format(["tea", "cake", "jam"])); // tea, cake, and jam
+console.log(new Intl.PluralRules("en-US").select(1), new Intl.PluralRules("en-US").select(2)); // one other
+```
+
+- Pass a fixed locale and `timeZone: "UTC"` when output must be the same on every computer (tests, saved files).
+- Some locales put a non-breaking space (`"\u00a0"`) between a number and its unit: compare with the formatter's own output, not text typed by hand.
+- Make a formatter once and reuse it: creating one is slower than calling `format`.
+
+## Errors and custom errors
+
+| Error | Thrown when |
+| --- | --- |
+| [TypeError](/reference/type-error) | a value is the wrong kind for what you do with it: calling a non-function, reading a property of `undefined` |
+| [ReferenceError](/reference/reference-error) | a name does not exist, or is used before its `let`/`const` line |
+| [RangeError](/reference/range-error) | a number is out of the allowed range: `(1).toFixed(200)`, `new Array(-1)`, too much recursion |
+| [SyntaxError](/reference/syntax-error) | code cannot be read, or `JSON.parse` gets text that is not JSON |
+| `Error` | the general kind; every other error type extends it |
+
+```js
+class ValidationError extends Error {
+  constructor(message, options) {
+    super(message, options);       // passes { cause } on to Error
+    this.name = "ValidationError";
+  }
+}
+
+function readAge(text) {
+  let data;
+  try {
+    data = JSON.parse(text);
+  } catch (error) {
+    throw new ValidationError("Age data is not JSON", { cause: error });
+  }
+  if (!Number.isInteger(data.age) || data.age < 0) {
+    throw new ValidationError("Age must be a whole number, 0 or more");
+  }
+  return data.age;
+}
+
+try {
+  readAge("{age: 3}");
+} catch (error) {
+  if (!(error instanceof ValidationError)) {
+    throw error;                   // not ours: let it carry on
+  }
+  console.log(`${error.name}: ${error.message}`); // ValidationError: Age data is not JSON
+  console.log(error.cause.name);   // SyntaxError: the original error, kept
+} finally {
+  console.log("checked");          // finally runs whether or not something was thrown
+}
+```
+
+- A [custom error](/reference/custom-error) class lets `catch` tell your problems apart with [instanceof](/reference/instanceof). Set `name` so messages and stack traces show it.
+- Wrap a low-level error in one that explains the problem in your program's words, and keep the original as the [error cause](/reference/error-cause).
+- Catch only what you can handle, and rethrow the rest. An empty `catch` hides bugs.
+- Throw `Error` objects, not plain text: only errors carry a stack trace.
+
+See [try...catch](/reference/try-catch) and [throw](/reference/throw-statement).
+
+## Tagged templates
+
+A [tagged template](/reference/tagged-template) calls a [tag function](/reference/tag-function) with the fixed text parts and the `${...}` values, and uses whatever it returns.
+
+```js
+function highlight(strings, ...values) {
+  // strings: ["Total: ", " for ", " items"], values: [12.5, 3]
+  let out = strings[0];
+  values.forEach((value, i) => {
+    out += `[${value}]` + strings[i + 1];
+  });
+  return out;
+}
+const price = 12.5;
+const count = 3;
+console.log(highlight`Total: ${price} for ${count} items`); // Total: [12.5] for [3] items
+
+function parts(strings, ...values) {
+  return { strings: [...strings], raw: strings.raw, values };
+}
+console.log(parts`a${1}b\n`);  // { strings: ["a", "b\n"], raw: ["a", "b\\n"], values: [1] }
+console.log(String.raw`C:\new\table`); // C:\new\table: escapes are not processed
+```
+
+- There is always one more text part than values; the first and last parts may be `""`.
+- `strings.raw` holds the text exactly as typed, backslashes and all.
+- A tag can return anything, not just text: an object with a query and its values, a DOM node, a function.
+- Common uses: escaping values before they go into HTML, building safe database queries, formatting money or dates inside text.
+
+## A module layout pattern
+
+```text
+expenses/
+  index.html        loads main.js with <script type="module">
+  main.js           entry: wires the pieces together, the only file with side effects at load time
+  state.js          the data and the functions that change it (no DOM)
+  format.js         pure helpers: money, dates, plurals (Intl lives here)
+  storage.js        reading and writing localStorage, with JSON and error handling
+  view.js           turns state into DOM; knows nothing about storage
+```
+
+- Imports point one way: `main.js` imports everything; `view.js` and `state.js` import `format.js`; `format.js` imports nothing. No two modules import each other.
+- Keep pure logic (`state.js`, `format.js`) free of the DOM and storage, so it is easy to test and reuse.
+- Prefer named exports: names stay the same everywhere, and editors can find every use.
+- A module runs once, however many files import it, so a module-level value is shared by all of them: a simple way to keep one store.
+
+## Common mistakes
+
+| Mistake | What you see | Fix |
+| --- | --- | --- |
+| Reusing a `g` regex with `test` or `exec` | `true`, then `false` on the same text: the regex remembers `lastIndex` | drop `g` for yes/no checks, or make a new regex each time |
+| `value \|\| 10` when `0` is valid | a real `0` (or `""`, `false`) replaced by the default | `value ?? 10` |
+| `date.setDate(date.getDate() + 1)` on a shared Date | other code sees the date move | copy first: `const next = new Date(date)` |
+| `new Date(2026, 10, 1)` for October | 1 November | months count from `0`: October is `9` |
+| `yield otherGenerator()` | a generator object comes out instead of its values | `yield* otherGenerator()` |
+| Spreading the same generator twice | the second time is `[]` | call the generator function again, or use a class with `*[Symbol.iterator]()` |
+| `text.match(/x/g).length` | TypeError when nothing matches (`match` gives `null`) | `(text.match(/x/g) ?? []).length` |
+| `replaceAll` with a regex without `g` | TypeError | add the `g` flag |
+| Forgetting `\` before `.`, `$`, `(` in a pattern | matches too much, or a SyntaxError | escape it: `\.`, `\$`, `\(` |
+| `getDay()` or `getHours()` in code that must agree everywhere | different answers in different time zones | `getUTCDay()`, or Intl with `timeZone: "UTC"` |
+| `catch (error) {}` with nothing inside | the program carries on with bad data, no message | handle it, or rethrow what you cannot handle |
+| `import { money } from "./format"` | the file is not found | include `.js`: `"./format.js"` |
+| `import money from "./format.js"` for a named export | SyntaxError: the module does not provide an export named `default` | `import { money } from "./format.js"` |
+
+Other browsers word errors differently. Read the error name and the line number first. See [TypeError](/reference/type-error) and [strict equality](/reference/strict-equality).

@@ -1,0 +1,10 @@
+This project puts the whole asynchronous track to work in one small app:
+
+1. **Fetching data.** You will send requests with `fetch`, wait for the answers with `await`, and read the JSON inside them.
+2. **Drawing from state.** The tide table, the status line and the error box are all drawn by one `render` function from one `state` object, as in the DOM track.
+3. **Loading states.** While a request is on its way, the page says so, and the Load button cannot be pressed twice.
+4. **Two kinds of failure.** A server can answer with an error status, or a request can fail with no answer at all. You will handle both and show a message a person can understand.
+5. **Retrying.** Some failures go away on their own. A Retry button gives people a way to ask again.
+6. **Waiting for two things at once.** With `Promise.all`, you will load two stations at the same time and show them side by side.
+
+It helps to have finished the lessons on [async and await](/lessons/async/async-await), [fetching data](/lessons/async/fetching-data), [Promise.all, allSettled and race](/lessons/async/promise-combinators) and [loading states, retries and cancellation](/lessons/async/loading-retries-cancellation), and the DOM lesson on [rendering from state](/lessons/the-dom/rendering-from-state). Every idea is explained again when you need it.

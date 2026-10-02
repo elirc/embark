@@ -1,0 +1,34 @@
+String methods such as `includes` find exact text. To find text that follows a pattern, like "two capital letters, a dash and four digits", you need a **[regular expression](/reference/regular-expression)**, or regex for short. Write it between slashes, or build it from a string with `new RegExp(...)` when the pattern comes from a variable:
+
+```js
+const code = /^[A-Z]{2}-\d{4}$/;
+console.log(code.test("AB-1234")); // true
+const shade = "grey";
+const shadePattern = new RegExp(shade);
+```
+
+`pattern.test(text)` gives `true` when the pattern appears in the text. A regex is built from small pieces.
+
+A **[character class](/reference/character-class)** matches one character from a set:
+
+| Piece | Matches one |
+| --- | --- |
+| `\d` | digit, 0 to 9 |
+| `\w` | letter, digit or underscore |
+| `\s` | space, tab or line break |
+| `.` | character of any kind except a line break |
+| `[aeiou]` | of the characters listed |
+| `[A-Z]` | character in the range A to Z |
+| `[^0-9]` | character that is not in the range |
+
+The capital forms mean "not": `\D` is anything but a digit, `\S` anything but a space.
+
+A **[quantifier](/reference/quantifier)** after a piece says how many times it repeats: `+` one or more, `*` zero or more, `?` zero or one (optional), `{4}` exactly four, `{2,3}` two or three. So `colou?r` matches both `color` and `colour`.
+
+An **[anchor](/reference/regex-anchor)** matches a position instead of a character: `^` is the start of the text and `$` is the end. Without them, `test` is happy when the pattern appears anywhere, so `/\d{4}/` also matches `"PIN 12345"`. For checking a whole value, anchor both ends.
+
+The characters `. * + ? ( ) [ ] { } ^ $ | \ /` have special jobs. To match one of them as itself, put a backslash in front: `\.` matches a real full stop.
+
+A letter after the closing slash is a **[flag](/reference/regex-flag)** that changes how the whole pattern works. `i` ignores capitals: `/cat/i` matches `Cat` and `CAT`.
+
+Keep each regex short enough to read in one go. When one grows long, split the job into smaller steps or use plain string methods for part of it.

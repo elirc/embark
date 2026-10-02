@@ -5,6 +5,7 @@
  */
 import type { HelperCallPredicate } from "../types";
 import { cardFieldMatches, cardRendered, cardShows } from "./card";
+import { chartSeries, chartShows } from "./chart";
 import { circlesAt } from "./circles-at";
 import { drawsClosedShape } from "./draws-closed-shape";
 import { gridHasPattern } from "./grid-has-pattern";
@@ -16,6 +17,8 @@ export const helperCallPredicates: Readonly<Record<string, HelperCallPredicate>>
   cardFieldMatches,
   cardRendered,
   cardShows,
+  chartSeries,
+  chartShows,
   circlesAt,
   drawsClosedShape,
   gridHasPattern,

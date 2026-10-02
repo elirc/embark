@@ -1,0 +1,19 @@
+Now the renderer learns about structure.
+
+Open `blocks.js`. Like `escape.js`, it has a locked comment on line 1 and nothing else.
+
+**First task.** Export `parseBlocks(source)`. It splits `source` into lines and returns an array of blocks:
+
+- a blank line (nothing, or only spaces) makes no block;
+- a line that matches the heading pattern becomes `{ type: "heading", level, text }`;
+- any other line becomes `{ type: "paragraph", text }`, with its text trimmed.
+
+Then open `render.js`. Import `parseBlocks`, and export a new function `renderBlock(block)` that returns the HTML for one block: `<h1>` to `<h6>` for a heading, using its level, and `<p>` for anything else. Escape the block's text with `escapeHtml`, as before. Finally, make `renderMarkdown` return `parseBlocks(source).map(renderBlock).join("\n")`.
+
+Run it: the sample's two headings appear as headings.
+
+**Second task.** In Markdown, lines that follow each other belong to the same paragraph. Change `parseBlocks` so it joins them, with a space between. A blank line or a heading ends the paragraph.
+
+To do that, the loop needs to remember the paragraph it is building. Keep it in a variable `current`, declared with `let` before the loop and set to `null`. A plain line either adds to `current`, if it is a paragraph, or starts a new paragraph, which you push onto `blocks` and keep in `current`. Blank lines and headings set `current` back to `null`.
+
+Because `current` and the last item of `blocks` are the same object, adding to `current.text` updates the block that is already in the array.

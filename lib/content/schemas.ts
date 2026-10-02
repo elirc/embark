@@ -221,6 +221,12 @@ export const ValueCheckSchema = z.object({
   from: z.enum(["any", "export", "global"]).default("any"),
   /** Absolute tolerance for number comparisons (e.g. 1e-9). Exact when omitted. */
   tolerance: z.number().min(0).optional(),
+  /**
+   * Content tooling pass 3 (additive, dom mode): scripted actions replayed before the value is
+   * read, so `state.score` can be checked after clicks. Without events the value is read when
+   * the run settles, as before.
+   */
+  events: z.array(DomEventSchema).optional(),
   message,
 });
 
@@ -328,10 +334,58 @@ export const DomCheckSchema = z.object({
   class: z.string().min(1).optional(),
   /** Computed style property (kebab-case) must equal `value` as the browser reports it. */
   style: z.object({ property: z.string().min(1), value: z.string() }).optional(),
+  /**
+   * Content tooling pass 3 (additive): a live DOM property of the element must deep-equal
+   * `equals`, e.g. `{ name: "value", equals: "" }` or `{ name: "checked", equals: true }`.
+   * Read from the page itself (`element[name]`), not from the HTML snapshot.
+   */
+  prop: z.object({ name: z.string().min(1), equals: z.unknown() }).optional(),
   /** Scripted actions performed, in order, before asserting. */
   events: z.array(DomEventSchema).optional(),
   message,
 });
+
+/**
+ * Content tooling pass 3: `storage`: a `localStorage` key after the run (and after `events`,
+ * if given). At most one of `equals` / `contains` / `exists`; none means `exists: true`.
+ * - `exists`: the key is present (`false`: absent).
+ * - `equals`: the stored text equals it; with `json: true` the stored text is parsed with
+ *   `JSON.parse` and deep-compared with `equals` (any JSON value).
+ * - `contains`: the stored text contains it; with `json: true` a parsed array must have an item
+ *   that matches (objects match on the keys given), a parsed object must match on the keys given.
+ */
+export const StorageCheckSchema = z
+  .object({
+    type: z.literal("storage"),
+    key: z.string().min(1),
+    equals: z.unknown().optional(),
+    contains: z.unknown().optional(),
+    exists: z.boolean().optional(),
+    json: z.boolean().optional(),
+    /** Scripted actions performed, in order, before reading the storage (dom mode). */
+    events: z.array(DomEventSchema).optional(),
+    message,
+  })
+  .superRefine((check, ctx) => {
+    const forms = [check.equals, check.contains, check.exists].filter((f) => f !== undefined);
+    if (forms.length > 1) {
+      ctx.addIssue({
+        code: "custom",
+        message: "a storage check takes at most one of `equals`, `contains` or `exists`",
+      });
+    }
+    if (!check.json) {
+      for (const field of ["equals", "contains"] as const) {
+        if (check[field] !== undefined && typeof check[field] !== "string") {
+          ctx.addIssue({
+            code: "custom",
+            path: [field],
+            message: `\`${field}\` must be text unless \`json: true\` (localStorage stores strings)`,
+          });
+        }
+      }
+    }
+  });
 
 /**
  * Declaration kinds for structure checks. `any` accepts every kind.
@@ -454,6 +508,7 @@ export const CheckSchema = z.discriminatedUnion("type", [
   NoHardcodeCheckSchema,
   TestsCheckSchema,
   CustomCheckSchema,
+  StorageCheckSchema,
 ]);
 export type Check = z.output<typeof CheckSchema>;
 export type CheckInput = z.input<typeof CheckSchema>;
@@ -468,6 +523,7 @@ export const CHECK_TYPES = [
   "noHardcode",
   "tests",
   "custom",
+  "storage",
 ] as const satisfies readonly CheckType[];
 
 export type OutputCheck = z.output<typeof OutputCheckSchema>;
@@ -479,6 +535,7 @@ export type StructureCheck = z.output<typeof StructureCheckSchema>;
 export type NoHardcodeCheck = z.output<typeof NoHardcodeCheckSchema>;
 export type TestsCheck = z.output<typeof TestsCheckSchema>;
 export type CustomCheck = z.output<typeof CustomCheckSchema>;
+export type StorageCheck = z.output<typeof StorageCheckSchema>;
 /** Narrow `Check` by its `type`. */
 export type CheckOf<T extends CheckType> = Extract<Check, { type: T }>;
 
@@ -539,6 +596,20 @@ const exerciseBase = {
   hints: HintsSchema,
 };
 
+/**
+ * Content tooling pass 3 (additive): `localStorage` for exercises and projects.
+ * - `storage`: what `localStorage` holds when every check run starts (and the first preview run),
+ *   as if an earlier visit had saved it, so restore-on-load can be checked. Default: empty.
+ * - `storageKey`: the visible preview keeps `localStorage` between runs under this key (per
+ *   learner, on this device), so pressing Run again shows what the code saved. Projects always
+ *   persist (default key `project:<slug>`); exercises only when a key is given. Checks never
+ *   persist: they always start from `storage`.
+ */
+const storageFields = {
+  storage: z.record(z.string(), z.string()).optional(),
+  storageKey: z.string().min(1).optional(),
+};
+
 /** Fields shared by every exercise that runs learner code. */
 const runnable = {
   mode: RunModeSchema,
@@ -553,6 +624,7 @@ const runnable = {
   seed: z.number().int().optional(),
   /** Replace timers and `Date` with a controllable fake clock during checks. */
   fakeClock: z.boolean().optional(),
+  ...storageFields,
 };
 
 /** Write or complete code. Passes when every check passes. */
@@ -624,9 +696,22 @@ export const OrderExerciseSchema = z
     checkIndent: z.boolean().default(false),
     /** A plausible wrong arrangement, for the validator's wrong-answer requirement. */
     wrongOrder: z.array(z.number().int().min(0)).optional(),
-    /** Optional checks run against the assembled program (file `entry`). */
+    /** Optional checks run against the assembled program (file `file`, default `entry`). */
     entry: FilePathSchema.optional(),
+    /**
+     * Content tooling pass 3 (additive): the file the arranged lines are written to. Defaults to
+     * the entry (`index.html` in dom mode), so a dom-mode puzzle of script lines sets
+     * `file: "main.js"` and gives the page in `files`.
+     */
+    file: FilePathSchema.optional(),
+    /**
+     * Content tooling pass 3 (additive): other files the assembled program runs with, such as
+     * the page (`index.html`) that loads `main.js`. In dom mode, when `file` is not the entry and
+     * `files` has no entry page, a minimal page that loads `file` as a module is used.
+     */
+    files: FilesSchema.optional(),
     checks: z.array(CheckSchema).default([]),
+    ...storageFields,
   })
   .superRefine((ex, ctx) => {
     ex.accepted.forEach((arrangement, i) => {
@@ -866,6 +951,7 @@ export const ProjectSchema = z
     fixtures: z.array(FixtureSchema).optional(),
     seed: z.number().int().optional(),
     fakeClock: z.boolean().optional(),
+    ...storageFields,
     initialFiles: FilesSchema,
     solutionFiles: FilesSchema,
     steps: z.array(StepSchema).min(1),
@@ -962,6 +1048,12 @@ export const GlossaryTermSchema = z.object({
   mistakes: z.array(z.string().min(1)).min(1),
   /** Lessons that teach this term, as "<track>/<lesson>". */
   lessons: z.array(LessonRefSchema),
+  /**
+   * Content tooling pass 3 (additive): the title is an everyday word ("Set", "Key", "Value"), so
+   * the glossary coverage check does not look for it in prose. Listing the term in a lesson's
+   * `glossary` still links it as usual.
+   */
+  commonWord: z.boolean().optional(),
 });
 export type GlossaryTerm = z.output<typeof GlossaryTermSchema>;
 export type GlossaryTermInput = z.input<typeof GlossaryTermSchema>;

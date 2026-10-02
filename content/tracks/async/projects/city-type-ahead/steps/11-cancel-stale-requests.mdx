@@ -1,0 +1,17 @@
+Cancel requests nobody needs any more.
+
+First, let callers cancel a search: give `searchCities` a second parameter, `signal`, and pass it to `fetch` as `{ signal: signal }`.
+
+Below `latestSearch`, add a variable for the controller of the request on its way:
+
+```js
+let controller = null;
+```
+
+In `search`, right after numbering the search, cancel the old request: if `controller` is not `null`, call `controller.abort()` and set `controller` back to `null`. This happens before the empty check, so emptying the box cancels a search too.
+
+Just before you count and send a request, create a new `AbortController`, store it in `controller`, and pass its `signal` to `searchCities`.
+
+Now wrap the `await` and the code that stores the results in `try...catch`. In the `catch`, rethrow the error unless its `name` is `"AbortError"`. For an `AbortError`, add 1 to `state.cancelled`. Call `render()` after the whole `try...catch`, and make `render` show `state.cancelled` in `cancelledCount`.
+
+Run your code and type quickly with short pauses. Each time a search starts while the one before has not answered, the Cancelled number goes up. Pause longer between searches, and nothing is cancelled: those requests had already finished.

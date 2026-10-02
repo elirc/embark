@@ -1,0 +1,33 @@
+People who search with the keyboard should not have to reach for the mouse to pick a result.
+
+### A highlighted index
+
+Keep the highlighted result as a number in the state: its index in the list, or `-1` when nothing is highlighted. `render` gives that one item a class:
+
+```js
+for (let index = 0; index < state.items.length; index++) {
+  const li = document.createElement("li");
+  li.textContent = state.items[index];
+  li.classList.toggle("active", index === state.active);
+  list.append(li);
+}
+```
+
+### Moving it with the keys
+
+The arrow keys fire `keydown` events on the box that has the focus. `event.key` says which key it was: `"ArrowDown"`, `"ArrowUp"`, `"Enter"`. Change the index and render:
+
+```js
+if (event.key === "ArrowDown") {
+  event.preventDefault();
+  state.active = Math.min(state.active + 1, last);
+}
+```
+
+`Math.min(a, b)` gives the smaller of two numbers, so the index never goes past `last`, the index of the last item. `Math.max(state.active - 1, 0)` keeps it from going below the first. In a text box, the up and down arrows normally move the text cursor to the start or end; `event.preventDefault()` stops that.
+
+### New list, no highlight
+
+When new results arrive, the old index means nothing. Set it back to `-1`.
+
+Run the example, click in the box and use the arrow keys and Enter.

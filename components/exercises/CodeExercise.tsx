@@ -7,14 +7,14 @@ import { ConsolePanel } from "@/components/workspace/ConsolePanel";
 import { errorLineOf } from "@/components/workspace/ErrorCard";
 import { HintPanel } from "@/components/workspace/HintPanel";
 import { Preview } from "@/components/workspace/Preview";
-import { runExercise } from "@/lib/checker/exercise";
-import { buildRequest } from "@/lib/checker/request";
+import { exerciseRequest, runExercise } from "@/lib/checker/exercise";
 import type { TaskResult } from "@/lib/checker/types";
 import { DEFAULT_ENTRY, type ExerciseOf, type Files } from "@/lib/content/schemas";
 import { EditorSkeleton, LazyCodeEditor, type CodeEditorHandle } from "@/lib/editor/LazyCodeEditor";
 import { useReducedMotion } from "@/lib/settings/use-settings";
 import { usePreviewRunner } from "@/lib/workspace/use-runner";
 import { useSavedFiles } from "@/lib/workspace/use-saved-files";
+import { useStorageShim } from "@/lib/workspace/use-storage-shim";
 import { CompletedLine, type ExerciseComponentProps } from "./shared";
 import { useExerciseItem } from "./useExerciseItem";
 
@@ -34,7 +34,6 @@ export function CodeExercise({
   const item = useExerciseItem(itemId);
   const saved = useSavedFiles("exercise", itemId, exercise.starter);
   const reduced = useReducedMotion();
-  const runner = usePreviewRunner(exercise.mode);
   const handle = useRef<CodeEditorHandle | null>(null);
   const entry = exercise.entry ?? DEFAULT_ENTRY[exercise.mode];
   const paths = Object.keys(exercise.starter);
@@ -44,19 +43,21 @@ export function CodeExercise({
     result: null,
   });
 
-  const previewRequest = (files: Files) =>
-    buildRequest(
-      files,
-      {
-        mode: exercise.mode,
-        entry: exercise.entry,
-        fixtures: exercise.fixtures,
-        seed: exercise.seed,
-        fakeClock: exercise.fakeClock,
-        animate: !reduced,
-      },
-      "preview",
-    );
+  // Content tooling pass 3: with a `storageKey` the preview keeps localStorage between runs;
+  // otherwise every run starts from the exercise's `storage` seed (or empty).
+  const shim = useStorageShim(
+    exercise.storageKey ? `exercise:${exercise.storageKey}` : null,
+    exercise.storage,
+  );
+  const runner = usePreviewRunner(exercise.mode, { onStorage: shim.save });
+  const previewRequest = (files: Files) => {
+    const storage = shim.current();
+    return {
+      ...exerciseRequest(exercise, files),
+      animate: !reduced,
+      ...(storage ? { storage } : {}),
+    };
+  };
 
   const run = () => void runner.run(previewRequest(saved.files));
 

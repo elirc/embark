@@ -1,0 +1,20 @@
+Because a date is a timestamp underneath, date arithmetic is number arithmetic. A day in UTC is always 24 hours, so it is always the same number of milliseconds:
+
+```js
+const DAY_MS = 24 * 60 * 60 * 1000; // 86,400,000
+```
+
+To move a date forward, add milliseconds to its timestamp and make a new date from the result. Subtracting one date from another gives the milliseconds between them, and dividing by `DAY_MS` turns that into days:
+
+```js
+const order = new Date("2026-02-26T00:00:00Z");
+const due = new Date(order.getTime() + 5 * DAY_MS);
+console.log(due.toISOString().slice(0, 10)); // 2026-03-03
+console.log((due - order) / DAY_MS); // 5
+```
+
+The month and year roll over for you: five days after 26 February 2026 is 3 March.
+
+There is a second way to move a date: `setUTCDate(day)`. It sets the day of the month, and a day past the end of the month carries into the next one, so `setUTCDate(getUTCDate() + 7)` moves a date one week on. But setters **change the date object itself**. Dates are objects, so if two variables point at the same date, both see the change. Make a copy first with `new Date(original)`, then change the copy.
+
+Wrap the division in `Math.round` when you count days between dates that were made from full days. In local time a day can be 23 or 25 hours long when the clocks change, and rounding keeps the answer a whole number. Another good reason to work in UTC.

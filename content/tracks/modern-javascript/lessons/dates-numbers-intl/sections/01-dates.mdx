@@ -1,0 +1,25 @@
+A **[Date object](/reference/date-object)** holds one moment in time. Inside, it keeps a single number: a **[timestamp](/reference/timestamp)**, the count of milliseconds since midnight at the start of 1 January 1970, measured in **[UTC](/reference/utc)**. UTC (Coordinated Universal Time) is the world's reference clock. It has no time zone offset and never changes for summer time.
+
+The clearest way to make a date is from an ISO string, the `year-month-dayThours:minutes:secondsZ` format. The `Z` at the end means "this time is in UTC":
+
+```js
+const launch = new Date("2026-03-14T09:30:00Z");
+console.log(launch.toISOString()); // 2026-03-14T09:30:00.000Z
+console.log(launch.getTime()); // 1773480600000
+```
+
+You can also pass a timestamp, as in `new Date(0)` for the very start of 1970, or build one with `Date.UTC(2026, 2, 14, 9, 30)`. Watch the month in that call: months count from `0`, so January is `0`, March is `2` and December is `11`. Days of the month count from `1` as usual.
+
+To read the parts of a date, use its getters:
+
+- `getUTCFullYear()` gives the year, such as `2026`;
+- `getUTCMonth()` gives the month, from `0` to `11`;
+- `getUTCDate()` gives the day of the month, from `1` to `31`;
+- `getUTCDay()` gives the day of the week, from `0` (Sunday) to `6` (Saturday);
+- `getUTCHours()` and `getUTCMinutes()` give the time.
+
+Each getter has a twin without `UTC` in its name, such as `getMonth()` or `getHours()`. Those twins answer in the time zone of the computer that runs the code. The same program then prints different hours in Lagos and in Lima, and near midnight even different days. This lesson uses the UTC getters, so every reader sees the same result.
+
+One more habit keeps results repeatable: avoid `new Date()` with no arguments while you learn. It means "right now", so it changes every time the program runs. Real apps need it, for example to stamp when something was saved. For practice, start from fixed strings.
+
+A date-only string such as `"2026-03-14"` is read as midnight UTC. A string with a time but no `Z`, such as `"2026-03-14T09:30"`, is read in local time instead. Add the `Z` whenever you mean UTC.

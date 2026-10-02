@@ -1,0 +1,14 @@
+You modelled a library desk with four classes that work together. Along the way you:
+
+- wrote **classes** with **constructors**, and built instances with `new`, one per row of plain data;
+- used **`this`** inside constructors and methods to reach the object being built or called;
+- gave a class a **`toString()`** method, so template literals show your objects as readable text;
+- worked numbers out on every read with **getters** (`available`, `overdue`), instead of storing values that could go stale;
+- built a `Library` from smaller objects, an example of **composition**, and kept all changes behind its methods;
+- wrote methods that check **rules first** with early returns, and change several objects together when the rules pass;
+- created `Loan` objects that hold the very `Book` and `Member` objects they are about, and found them again with `===`;
+- removed one loan with `findIndex` and `splice`, guarding against -1;
+- put the fine rules on the class with **static** fields and a static method;
+- hid the day in a **private field** behind a getter and a **setter** that refuses to go back in time.
+
+Every number on the card comes from your objects. The classes decide what can happen to them, and the diary only asks.

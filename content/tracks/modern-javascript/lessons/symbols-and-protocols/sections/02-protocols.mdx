@@ -1,0 +1,29 @@
+A **[protocol](/reference/protocol)** is an agreement between your object and the language: if the object has a method with a certain name, JavaScript calls it at a certain moment. You have already used one. `for...of` calls an object's `[Symbol.iterator]()` method to get an iterator.
+
+The names of these methods are **[well-known symbols](/reference/well-known-symbol)**: symbols built into the language and kept on `Symbol`, such as `Symbol.iterator`. Because they are symbols, they can never clash with a property you named yourself. An old object that happens to have a method called `"iterator"` is not suddenly treated as iterable.
+
+`Symbol.toPrimitive` decides what your object becomes when JavaScript needs a plain value from it. The method receives a hint that says what is wanted:
+
+| Where the object is used | Hint |
+| --- | --- |
+| `` `${obj}` `` and `String(obj)` | `"string"` |
+| `+obj`, `Number(obj)`, `obj * 2`, `obj - 1` | `"number"` |
+| `obj + "!"` (`+` with text or a number) | `"default"` |
+
+```js
+const temperature = {
+  celsius: 21,
+  [Symbol.toPrimitive](hint) {
+    if (hint === "number") return this.celsius;
+    return `${this.celsius}°C`;
+  },
+};
+```
+
+`` `Today: ${temperature}` `` gives `Today: 21°C`, and `temperature * 2` gives `42`. Return a number, a string or another simple value, never an object.
+
+`Symbol.toStringTag` is not a method but a plain value: the name that appears when an object without its own text form is turned into a string. A plain object prints as `[object Object]`; with `[Symbol.toStringTag]: "Shelf"` it prints as `[object Shelf]`.
+
+Any method can be a generator. Put `*` in front of its name, as in `*[Symbol.iterator]() { ... }`, and `yield` works inside it. That is the shortest way to make an object iterable.
+
+Not every protocol uses a symbol. `JSON.stringify` calls a method named `toJSON` when an object has one, which is an older, string-named protocol.

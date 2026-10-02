@@ -1,0 +1,24 @@
+A method can do more than change one property. It can check rules first, then change several objects together, and tell the caller what happened.
+
+```js
+sell(show) {
+  if (this.sold.length >= this.seats) {
+    return `${show} is sold out`;
+  }
+  const ticket = new Ticket(show, this.sold.length + 1);
+  this.sold.push(ticket);
+  return `Seat ${ticket.seat} for ${show}`;
+}
+```
+
+### Rules first
+
+The rule sits at the top of the method. When it fails, `return` leaves the method straight away, and the lines that change anything never run. This is an **early return**. It keeps the normal path flat and easy to read, and it means a refused request leaves every object exactly as it was.
+
+### Objects that refer to objects
+
+A method can build other objects. Here `sell` makes a `Ticket`. A loan at the library will be the same: an object built by the library that holds the book and the member it is about, not just their ids. Through it you can reach `loan.book.title` or `loan.member.name` directly.
+
+### Replies as text
+
+`sell` returns a short sentence either way. The caller can show it, log it, or ignore it. Run the example: the third sale is refused, and only two tickets exist.

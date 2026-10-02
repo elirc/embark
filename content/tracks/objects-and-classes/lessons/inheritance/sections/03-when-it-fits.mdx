@@ -1,0 +1,12 @@
+Inheritance is a strong link. A subclass gets everything its parent has, now and in the future. So use it only when the subclass really **is a** kind of the parent, everywhere and always. Read it out loud: "a square is a rectangle" holds, so `Square extends Rect` is a good fit. "A rectangle is a shape" holds too.
+
+The payoff is that code written for the parent works for every subclass. In the example, `describe()` lives once in `Shape`. It calls `this.area()`, and each object answers with its own version. The loop treats every item as "some shape" and never checks which kind it is.
+
+Warning signs that inheritance does not fit:
+
+- The sentence sounds wrong. "A torch is a battery" is false: a torch **has** a battery.
+- A subclass has to switch off something it inherits, such as a `fly()` method that a penguin must override to do nothing.
+- You want features from two parents at once. A class can extend only one class.
+- The tree keeps growing. Three or four levels of subclasses are hard to follow, and a change at the top can break classes far below it.
+
+In those cases, build the object from parts instead. [A later lesson](/lessons/objects-and-classes/composition) shows how. Keep inheritance trees shallow: one parent and a few subclasses is a common, healthy shape.

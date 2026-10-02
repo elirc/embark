@@ -1,0 +1,17 @@
+Stop sending a request for every key press.
+
+Write `debounce(fn, ms)` as in the last step. Below `search`, make a debounced version of it:
+
+```js
+const searchSoon = debounce(search, 300);
+```
+
+In the input listener, call `searchSoon` instead of `search`. Now type `ber` quickly again and watch the meter: one request.
+
+In the second task, deal with an empty box. Write `statusText(query, count)`. For now it returns `Type the start of a city name.` when `query` is an empty string, and an empty string otherwise. You will use `count` later. In `render`, show `statusText(state.query, state.results.length)` in `statusLine`.
+
+Then, at the very start of `search`, check for an empty query. When it is empty, there is nothing to ask: set `state.query` to `""` and `state.results` to an empty list, call `render()`, and return before the counting and the request.
+
+Since the listener trims the text, a box with only spaces counts as empty too. And because the empty search also goes through `searchSoon`, emptying the box straight after typing replaces the search that was waiting, so it is never sent.
+
+Run your code, search for something, then empty the box.

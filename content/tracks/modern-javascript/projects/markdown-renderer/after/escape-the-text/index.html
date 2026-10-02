@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Markdown renderer</title>
+    <style>
+      body { font-family: system-ui, sans-serif; margin: 16px; color: #1f2933; background: #ffffff; }
+      .app-title { font-size: 1.2rem; margin: 0 0 12px; }
+      .panes { display: flex; flex-wrap: wrap; gap: 16px; }
+      .pane { flex: 1 1 260px; min-width: 0; }
+      .pane-label { display: block; font-weight: 600; margin: 0 0 4px; }
+      #source { box-sizing: border-box; width: 100%; height: 360px; padding: 8px; font: 14px/1.5 ui-monospace, monospace; }
+      #preview { min-height: 360px; padding: 4px 14px; border: 1px solid #d9dee3; border-radius: 6px; overflow-wrap: anywhere; }
+      #preview code { padding: 1px 4px; border-radius: 3px; background: #eef1f4; font-family: ui-monospace, monospace; }
+      #preview pre { padding: 8px; overflow-x: auto; background: #eef1f4; }
+      #preview pre code { padding: 0; background: none; }
+      #preview a { color: #1d4ed8; }
+    </style>
+  </head>
+  <body>
+    <p class="app-title"><strong>Markdown renderer</strong></p>
+    <div class="panes">
+      <div class="pane">
+        <label class="pane-label" for="source">Markdown</label>
+        <textarea id="source" spellcheck="false"># Trail journal
+
+A short walk to the **old lighthouse** on a _windy_ morning.
+
+## Packing list
+
+- Water bottle
+- Rain jacket
+- A map of the `coast path`
+
+Read the [tide times](https://example.com/tides) before you go.
+Angle brackets such as <b> stay as plain text.
+
+```
+const steps = 4200;
+console.log(steps > 4000);
+```</textarea>
+      </div>
+      <div class="pane">
+        <p class="pane-label">Preview</p>
+        <div id="preview" aria-live="polite"></div>
+      </div>
+    </div>
+    <script type="module" src="main.js"></script>
+    <!-- For Hoist's checks: lets the Tests tab call your exported functions by name. -->
+    <script type="module">
+      export * from "./escape.js";
+      export * from "./blocks.js";
+      export * from "./inline.js";
+      export * from "./render.js";
+    </script>
+  </body>
+</html>

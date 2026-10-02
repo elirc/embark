@@ -16,5 +16,5 @@ export default defineTerm({
     "Leaving out the curly brackets or the quotes around the library name.",
     "Importing a name the library does not have, such as `draw`. The error lists the names it does export.",
   ],
-  lessons: ["first-steps/calling-functions"],
+  lessons: ["first-steps/calling-functions", "modern-javascript/import-and-export"],
 });

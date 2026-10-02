@@ -1,0 +1,9 @@
+Look at the card: almost every row shows a question mark.
+
+The locked lines at the top of your file hold the rules and the data. `BOOKS` is an array of plain objects, one per title, and `MEMBERS` lists the members. You will turn this data into objects built from your own classes.
+
+Below the locked lines are two empty sections, one for classes and one for the library and the diary. At the bottom, each row of the card has its own `const`, and the `render` call shows them.
+
+First, write the `Book` class in the classes section. Its constructor takes four values and stores them on `this`. A book also needs to know how many of its copies are out on loan, so set `onLoan` to 0 in the constructor: no book has been lent yet. Then build `books` from `BOOKS` with `map` and `new Book(...)`, and count them in `titleCount`.
+
+Then give `Book` a `toString()` method, and fill the shelf row with one line per book. Write each line as a template literal that holds only the book. The template literal calls your `toString()` for you.

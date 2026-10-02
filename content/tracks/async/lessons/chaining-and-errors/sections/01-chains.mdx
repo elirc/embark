@@ -1,0 +1,36 @@
+`.then` does more than run a callback. It also returns a **new** promise, and that promise is fulfilled with whatever your callback returns. So you can call `.then` on the result, and again on that result. Joined up like this, the steps form a **[promise chain](/reference/promise-chain)**, and each step receives what the step before it returned:
+
+```js
+Promise.resolve(2)
+  .then((n) => n * 10) // returns 20
+  .then((n) => console.log(n)); // receives 20
+```
+
+The real power shows when a step returns a **promise**. The chain then waits for that promise to settle and passes its value to the next step, not the promise itself. Compare loading a user and then that user's orders, nested and chained:
+
+```js
+// nested: drifts right, like nested callbacks
+findUser("ada").then((user) => {
+  findOrders(user).then((orders) => console.log(orders));
+});
+
+// chained: flat, one step per line
+findUser("ada")
+  .then((user) => findOrders(user))
+  .then((orders) => console.log(orders));
+```
+
+Both work, but the chained version stays flat however many steps you add, and, as you will see next, one `.catch` at the end can handle a failure in any of them.
+
+Watch the braces. An arrow function without braces returns its expression. With braces, it returns `undefined` unless you write `return`:
+
+```js
+.then((n) => {
+  n * 2; // calculated, then thrown away
+})
+.then((n) => console.log(n)); // undefined
+```
+
+Forgetting `return` is the most common chain bug. The next step does not wait, and it receives `undefined`.
+
+Press **Visualize** under the example. Each `then` callback runs from the microtask queue, and its return value settles the next promise in the chain, which queues the next callback.

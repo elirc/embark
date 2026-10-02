@@ -1,0 +1,13 @@
+You built a live Markdown renderer from five modules. Along the way you:
+
+- split a program into **modules** with one job each, shared functions with `export`, and brought them in with `import`;
+- loaded one module from the page and let the imports pull in the rest;
+- kept a helper private by not exporting it;
+- **escaped** typed text before adding any tags of your own, so nothing a person types can become page code, and escaped each character exactly once;
+- split text into lines with `/\r?\n/`, and tested lines with anchored patterns, quantifiers such as `{1,6}` and `+`, and character classes;
+- read parts of a match with **capture groups** and `match`, and rebuilt text with `$1` and `$2` in `replace`;
+- used lazy matching with `.+?`, word boundaries with `\b`, and an allow list of `http` and `https` addresses for links;
+- kept a block open across lines with `current`, asked about it safely with `current?.type`, and used `continue` to skip the other rules inside code;
+- protected code spans with `split` and a capture group.
+
+Look at `render.js`. It is short because each module does its part: `blocks.js` decides what the text is, `escape.js` makes it safe, `inline.js` formats it, and `render.js` only decides how each block looks. That split also makes the code easy to test: every exported function takes text or data and returns text or data.

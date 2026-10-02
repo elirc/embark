@@ -7,7 +7,9 @@
  *   become recording stubs; `export` is stripped and the names become exports);
  * - console capture, helper-call recording, top-level bindings (`globals`), `exports`;
  * - `eval` `call` and `read`; DOM events are not supported;
- * - syntax errors (acorn), runtime errors with line numbers, a synchronous timeout.
+ * - syntax errors (acorn), runtime errors with line numbers, a synchronous timeout;
+ * - a plain `localStorage` (getItem/setItem/removeItem/clear) seeded from `request.storage`,
+ *   returned as `RunResult.storage` (content tooling pass 3).
  *
  * `hoist/test` is emulated closely enough for the `tests` check: `test(name, fn)` and
  * `expect(actual).toBe(expected)` / `.toEqual(expected)`, recording `testResult` and `summary`.
@@ -86,6 +88,16 @@ export function createVmSandbox(mode: RunMode): Sandbox {
       const consoleEntries: ConsoleEntry[] = [];
       const helperCalls: HelperCall[] = [];
       const errors: RuntimeError[] = [];
+      const stored = new Map(Object.entries(request.storage ?? {}));
+      const localStorage = {
+        getItem: (k: string) => (stored.has(String(k)) ? stored.get(String(k))! : null),
+        setItem: (k: string, v: unknown) => void stored.set(String(k), String(v)),
+        removeItem: (k: string) => void stored.delete(String(k)),
+        clear: () => stored.clear(),
+        get length() {
+          return stored.size;
+        },
+      };
       const result = (extra: Partial<RunResult> = {}): RunResult => ({
         id: request.id,
         ok: errors.length === 0,
@@ -95,6 +107,7 @@ export function createVmSandbox(mode: RunMode): Sandbox {
         exports: {},
         globals: {},
         durationMs: Date.now() - started,
+        storage: Object.fromEntries(stored),
         ...extra,
       });
       if (mode === "dom") {
@@ -258,6 +271,7 @@ export function createVmSandbox(mode: RunMode): Sandbox {
           table: sink("table"),
         },
         __hoist: hoist,
+        localStorage,
       });
       if (request.seed !== undefined) {
         const random = seeded(request.seed);

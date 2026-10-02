@@ -1,0 +1,36 @@
+Numbers and dates are stored one way and shown another. This step is about showing them.
+
+### Money in cents
+
+Computers store most numbers with binary fractions, so decimals such as `0.1` are never exact: `0.1 + 0.2` gives `0.30000000000000004`. Adding many amounts can drift by a cent. Whole numbers are exact, so the tracker stores money in **cents**, `4275` for $42.75, and divides by 100 only to show it.
+
+### Intl.NumberFormat
+
+`Intl` is JavaScript's built-in toolbox for writing values the way a language and region expect. `Intl.NumberFormat` takes a **locale**, such as `"en-US"` for English in the United States, and options:
+
+```js
+const dollars = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+dollars.format(1234.56); // "$1,234.56"
+```
+
+The same number in `"de-DE"` with euros is written `1.234,56 €`. The formatter knows the symbol, where it goes, the decimal mark and the thousands grouping. Creating a formatter takes some work, so make it once, at the top of the module, and reuse it.
+
+### Intl.DateTimeFormat
+
+Dates work the same way:
+
+```js
+const day = new Intl.DateTimeFormat("en-US", {
+  year: "numeric",
+  month: "short",
+  day: "numeric",
+  timeZone: "UTC",
+});
+day.format(new Date("2026-03-14")); // "Mar 14, 2026"
+```
+
+### Why the time zone matters
+
+`new Date("2026-03-14")` means midnight at the start of that day in **UTC**, the reference time zone. A formatter without `timeZone` uses the computer's own zone, and anywhere west of UTC, midnight UTC is still the evening before. The same code would then show Mar 13 on some computers. The expense dates are calendar days, not moments, so read and write them in UTC, and every computer shows the same day.
+
+Run the example: it formats one amount for two regions, shows the decimal problem, and formats the same moment in two time zones.

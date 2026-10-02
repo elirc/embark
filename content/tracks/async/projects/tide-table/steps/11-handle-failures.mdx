@@ -1,0 +1,13 @@
+Make your page honest about failures.
+
+Start with the error status. In `getJSON`, check `response.ok` before you read the body. When it is `false`, throw a new `Error` with the message `The tide service answered with status 503.`, using the real status from the response.
+
+Then catch it in `loadTides`. Clear the old error at the start (`state.error = ""`), and wrap the line that awaits `getJSON` in `try...catch`. In the `catch`, set `state.table` to `null` so no old tides stay on show, and put the error's `message` into `state.error`. Move `state.loading = false` below the whole `try...catch`, so the loading state always ends.
+
+In `render`, show `state.error` in `errorText`, and hide the error box while there is nothing to report: set `errorBox.hidden` to whether `state.error` is an empty string.
+
+Choose East Jetty and press Load: the red box should explain the problem, and the button should work again.
+
+In the second task, handle the network. Choose River Mouth and press Load: the box shows the browser's own words, which are not much help to a person. In `getJSON`, put just the `fetch` line inside its own `try`, and in its `catch`, throw a new `Error` with the message `Could not reach the tide service. Check your connection and try again.`
+
+River Mouth fails only once in each run, so to see the failure again, run your code again.

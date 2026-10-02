@@ -1,0 +1,7 @@
+Some failures fix themselves. The network drops for a moment, or a busy server answers `503` (Service Unavailable) or `429` (Too Many Requests). Trying again a little later often works. Sending the same request again after a failure is called a **[retry](/reference/retry)**.
+
+Other failures never fix themselves. A `404` or `400` means the request itself is wrong, so sending it again gives the same answer. Retry network errors and 5xx statuses; report the rest at once.
+
+Retrying straight away can make things worse: a struggling server gets hit again and again. So wait between attempts, and make each wait longer than the last, for example 100 ms, then 200, then 400. Doubling the wait each time is called **[exponential backoff](/reference/exponential-backoff)**. Always stop after a fixed number of attempts and report the last error, so a dead server does not keep your app waiting forever.
+
+A retry loop puts together what you already know: a `for` loop over the attempts, `try...catch` around the request, `throw` for a bad status, and an awaited timer between attempts. Return from the function as soon as an attempt works. In the example, the practice API answers `503` twice before it recovers.

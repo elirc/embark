@@ -1,0 +1,41 @@
+**[`Promise.allSettled(promises)`](/reference/promise-all-settled)** waits for every promise and never rejects. It fulfils with one report object per promise, in order:
+
+- `{ status: "fulfilled", value: ... }` when that promise worked;
+- `{ status: "rejected", reason: ... }` when it failed, with the error in `reason`.
+
+Use it when partial results are useful, like a dashboard where one broken panel should not blank the whole page:
+
+```js
+const results = await Promise.allSettled(paths.map((path) => getJSON(path)));
+for (const result of results) {
+  if (result.status === "fulfilled") {
+    show(result.value);
+  } else {
+    console.log("Failed:", result.reason.message);
+  }
+}
+```
+
+**[`Promise.race(promises)`](/reference/promise-race)** settles as soon as the **first** promise settles, fulfilled or rejected, and copies its outcome. Its classic use is a time limit: race the request against a promise that rejects after a delay.
+
+```js
+function timeout(ms) {
+  return new Promise((resolve, reject) => {
+    setTimeout(() => reject(new Error(`No answer after ${ms} ms`)), ms);
+  });
+}
+const response = await Promise.race([fetch(path), timeout(1000)]);
+```
+
+If the request answers within a second, you get its response. Otherwise the timeout wins and `await` throws. The slow request is not stopped; its answer is simply ignored. The next lesson shows how to cancel it.
+
+**[`Promise.any(promises)`](/reference/promise-any)** fulfils with the first promise that **fulfils** and skips rejections. Only if every promise rejects does it reject, with an `AggregateError` that holds all the errors. It suits asking several copies of the same server and taking whichever answers first.
+
+Which one do you need? Ask what should happen when something fails:
+
+- Nothing makes sense without every result: `Promise.all`.
+- Show what worked and report the rest: `Promise.allSettled`.
+- Only the first answer matters, or you want a time limit: `Promise.race`.
+- Any one success is enough: `Promise.any`.
+
+All four start nothing themselves. The requests begin when you call the functions that make the promises, usually inside `map`; the combinator only decides how long to wait and what to hand back.

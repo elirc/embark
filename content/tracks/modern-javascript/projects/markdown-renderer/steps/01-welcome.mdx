@@ -1,0 +1,11 @@
+Welcome to the first project of the modern JavaScript track.
+
+**Markdown** is a way of writing formatted text with plain characters. A line that starts with `#` is a heading, `**words**` are bold, and `- ` starts a list item. People write it in notes apps, chat tools and code hosting sites, and a program turns it into a web page.
+
+In this project you will write that program: a live preview. You type Markdown on the left, and the formatted page appears on the right, updated with every key you press.
+
+The renderer is split into **modules**: separate files that each do one job and share their functions with `export` and `import`. `escape.js` makes typed text safe, `blocks.js` finds headings, paragraphs, lists and code, `inline.js` adds bold, italics, links and code inside a line, and `render.js` puts them together. `main.js` connects the page to all of it.
+
+Most of the work is done with **regular expressions**: patterns that describe text, such as "one to six `#` characters, then a space, then the rest of the line".
+
+The page is ready, with a sample note in the Markdown box. When you finish a task, press **Check**. Hoist runs your files on a fresh copy of the page, types into the box for you, calls your exported functions, and tells you what it found if something is not right yet. Your code saves on this device as you type.

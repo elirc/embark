@@ -1,0 +1,21 @@
+Each `await` waits for its promise before the next line runs. That is exactly what you want when one step needs the result of the step before, such as reading a user and then reading that user's orders.
+
+When two jobs do not depend on each other, awaiting them one after another wastes time:
+
+```js
+const soup = await cook("soup", 300);   // wait 300 ms
+const bread = await cook("bread", 300); // then wait 300 ms more
+```
+
+The bread does not start cooking until the soup is done, so the whole thing takes about 600 ms. A promise starts its work when you create it, not when you await it. So start both jobs first, keep their promises in variables, and await them afterwards:
+
+```js
+const soupCooking = cook("soup", 300);
+const breadCooking = cook("bread", 300);
+const soup = await soupCooking;
+const bread = await breadCooking;
+```
+
+Now both timers run at the same time and you get both dishes after about 300 ms. Run the example to compare the two ways.
+
+Ask yourself one question before each `await`: does this line need the result of the one before? If not, start the jobs together. In the lesson on combining promises you will meet helpers that do this for a whole list of jobs in one line.

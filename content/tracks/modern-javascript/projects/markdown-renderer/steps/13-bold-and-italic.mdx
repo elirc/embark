@@ -1,0 +1,15 @@
+Now the text inside blocks gets its formatting.
+
+Open `inline.js`: one more module with a locked comment on line 1.
+
+**First task: bold.** Export `inline(text)`, which returns `text` with every `**words**` turned into `<strong>words</strong>`. Use one `replace` with a lazy capture group and `$1`.
+
+Then open `render.js`. Import `inline`, add the `formatText(text)` helper from the concept step, and use it instead of `escapeHtml` for headings, paragraphs and list items. Code blocks keep plain `escapeHtml`: stars in code are part of the code.
+
+Check the order inside `formatText`: escape first, then format. If `inline` ran first, `escapeHtml` would turn your new `<strong>` tags into visible text.
+
+**Second task: italics.** Add a second `replace` to the chain in `inline`, for `_words_`, with a word boundary at both ends so `snake_case_name` stays as it is.
+
+Run it and look at the preview: "old lighthouse" is bold and "windy" is italic. Try `**_both_**` in the box: the replacements run one after the other, so the result is bold and italic.
+
+Notice what `inline` does not know about: blocks, the page or escaping. It takes text and returns text, so the tests can call it with any string.

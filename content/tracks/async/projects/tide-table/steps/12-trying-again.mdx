@@ -1,0 +1,32 @@
+Not every failure means "give up". A phone moves out of signal for a second, a server restarts, a busy service turns a request away. Asking again a moment later often works.
+
+### Let people decide
+
+The simplest retry is a button. Showing the error with a **Retry** button next to it tells people two things: what went wrong, and that it might work if they try again.
+
+### Remember what failed
+
+To try again, the page must know what it was trying to do. Keep that in the state too:
+
+```js
+async function loadTides(station) {
+  state.station = station;
+  // ...the rest as before
+}
+```
+
+Then Retry can repeat exactly that request:
+
+```js
+retryButton.addEventListener("click", () => {
+  loadTides(state.station);
+});
+```
+
+Why not read the list again? Someone might have chosen another station after the failure. Retry should repeat the request that failed, not start a different one.
+
+### Some failures stay
+
+A retry is no cure for everything. If a station's gauge is broken, asking again gives the same error, and the page should say so again. People can then choose something else.
+
+Run the example. A pretend request fails on the first try and works on the second, as River Mouth does in your project.

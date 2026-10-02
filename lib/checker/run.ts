@@ -11,6 +11,7 @@ import { checkDom } from "./checks/dom";
 import { checkHelperCalls } from "./checks/helper-calls";
 import { checkNoHardcode } from "./checks/no-hardcode";
 import { checkOutput } from "./checks/output";
+import { checkStorage } from "./checks/storage";
 import { checkStructure } from "./checks/structure";
 import { checkTests } from "./checks/tests";
 import { checkValue } from "./checks/value";
@@ -28,6 +29,7 @@ export const checkers: CheckerRegistry = {
   noHardcode: checkNoHardcode,
   tests: checkTests,
   custom: checkCustom,
+  storage: checkStorage,
 };
 
 /** Evaluate one check; a checker that throws becomes a failed result, never an exception. */

@@ -1,0 +1,31 @@
+The month menu and the sort menu change what the table shows, not what is stored. The list keeps every expense, in the order they were added. The table shows a **view**: a filtered, sorted copy made fresh on every draw.
+
+### The choices are state too
+
+`state.month` (`"all"` or a month such as `"2026-04"`) and `state.sort` (`"date"` or `"amount"`) are part of the state. A menu change makes a new state with one property changed:
+
+```js
+update({ ...state, month: monthSelect.value });
+```
+
+### Filtering by month
+
+The dates are written year first, `"2026-04-09"`, so every date in April starts with `"2026-04"`. `startsWith` is all the test needs:
+
+```js
+const inMonth = list.filter((item) => item.date.startsWith(month));
+```
+
+### Sorting a copy
+
+`sort` is different from `filter` and `map`: it changes the array it is called on, and returns that same array. When the month is `"all"`, the list you would sort is `state.expenses` itself, and sorting it would change the state behind `update`'s back. So copy before sorting:
+
+```js
+const largestFirst = [...inMonth].sort((a, b) => b.cents - a.cents);
+```
+
+A compare function returns a negative number when `a` should come first and a positive one when `b` should. `b.cents - a.cents` puts larger amounts first. For dates, `a.date.localeCompare(b.date)` compares the text, and because the dates are written year, month, day, text order is time order.
+
+Newer browsers also have `toSorted`, which returns a sorted copy directly. `[...list].sort(...)` does the same and works everywhere.
+
+Run the example. The view is filtered and sorted while the original stays in place, until the last lines sort the original itself.

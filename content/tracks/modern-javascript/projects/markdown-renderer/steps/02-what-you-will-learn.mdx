@@ -1,0 +1,10 @@
+This project puts several parts of the track to work together:
+
+1. **Modules.** Each file exports the functions other files need, and imports only what it uses. The page loads one module, `main.js`, and the rest follow through imports.
+2. **Escaping.** Text someone types must never become page code. You will replace the characters HTML treats as special before anything else touches the text.
+3. **Regular expressions.** You will test lines with patterns, read parts of a match with **capture groups**, and use flags, character classes, quantifiers and anchors.
+4. **Replacing with groups.** `replace` can rebuild a match from its groups with `$1` and `$2`, which is how `**bold**` becomes `<strong>bold</strong>`.
+5. **Parsing in two levels.** First the text is cut into blocks, then each block's text gets its inline formatting. Keeping the two apart keeps each module small.
+6. **Optional chaining.** `current?.type` lets the parser ask about the block it is building, even when there is none.
+
+It helps to have finished the lessons on [import and export](/lessons/modern-javascript/import-and-export), [optional chaining and nullish coalescing](/lessons/modern-javascript/optional-chaining-and-nullish) and [regular expressions](/lessons/modern-javascript/regular-expressions). Every idea is explained again when you need it.

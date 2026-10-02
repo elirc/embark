@@ -16,5 +16,5 @@ export default defineTerm({
     "Expecting `setTimeout(fn, 0)` to run straight away. It runs after the current job has finished.",
     "Writing a long loop and expecting clicks or timers to be handled while it runs. They wait until the loop is done.",
   ],
-  lessons: ["the-dom/timers-and-animation"],
+  lessons: ["the-dom/timers-and-animation", "async/call-stack-and-event-loop"],
 });

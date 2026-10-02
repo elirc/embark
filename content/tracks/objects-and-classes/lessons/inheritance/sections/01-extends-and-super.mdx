@@ -1,0 +1,26 @@
+Sometimes one kind of thing is a more specific version of another. A VIP ticket is still a ticket: it has an event and a price and can describe itself. It just has one extra feature, a lounge. You could copy the whole `Ticket` class and add a line, but then every fix to `Ticket` would have to be made twice.
+
+Instead, you can build one class on top of another with `extends`:
+
+```js
+class VipTicket extends Ticket {
+  constructor(event, price, lounge) {
+    super(event, price);
+    this.lounge = lounge;
+  }
+}
+```
+
+This is called **[inheritance](/reference/inheritance)**. `VipTicket` is a **[subclass](/reference/subclass)** of `Ticket`, and `Ticket` is its parent class. Every object made with `new VipTicket(...)` gets all of the parent's methods, so `vip.describe()` works although `VipTicket` never defines `describe`. When JavaScript looks for a method, it checks the object first, then the subclass, then the parent class, one step at a time up the [prototype chain](/reference/prototype-chain).
+
+Inside a subclass, the **[super keyword](/reference/super-keyword)** reaches the parent class. In the constructor, `super(...)` calls the parent's constructor with the values you pass. The parent sets up its own properties (`event` and `price`) on the new object. Then the subclass adds what is special about it (`lounge`).
+
+There is one strict rule: **call `super(...)` before you touch `this`**. Until the parent constructor has run, the object does not exist yet, so a subclass constructor that uses `this` first stops with an error. Chrome words it like this; other browsers say the same thing differently:
+
+```
+ReferenceError: Must call super constructor in derived class before accessing 'this' or returning from derived constructor
+```
+
+"Derived class" is another name for a subclass. If a subclass needs nothing extra when it is made, leave its constructor out altogether. JavaScript then gives it one that passes every argument straight on to `super`.
+
+Run the example. The VIP ticket describes itself with the parent's method and still knows its lounge.

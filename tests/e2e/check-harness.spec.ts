@@ -215,6 +215,111 @@ document.querySelector("#add").addEventListener("click", () => {
   );
 });
 
+test("storage, dom prop and value-after-events checks read the live page (tooling pass 3)", async ({
+  page,
+}) => {
+  const result = await page.evaluate(async () => {
+    const h = window.__hoistCheck!;
+    const html = `<!doctype html><html><body>
+<input id="item"><input id="urgent" type="checkbox"><button id="add">Add</button><ul id="list"></ul>
+<script type="module" src="app.js"></script></body></html>`;
+    const app = `const state = { items: JSON.parse(localStorage.getItem("items") ?? "[]") };
+const input = document.querySelector("#item");
+function render() {
+  document.querySelector("#list").replaceChildren(...state.items.map((t) => {
+    const li = document.createElement("li");
+    li.textContent = t;
+    return li;
+  }));
+}
+document.querySelector("#add").addEventListener("click", () => {
+  state.items.push(input.value);
+  localStorage.setItem("items", JSON.stringify(state.items));
+  input.value = "";
+  document.querySelector("#urgent").checked = true;
+  render();
+});
+render();`;
+    const events = [
+      { type: "input", selector: "#item", value: "Milk" },
+      { type: "click", selector: "#add" },
+    ];
+    const checks = h.parse.checks([
+      { type: "dom", selector: "#list li", count: 1, message: "Restore the saved item." },
+      { type: "storage", key: "items", equals: ["Bread"], json: true, message: "Seeded." },
+      {
+        type: "storage",
+        key: "items",
+        json: true,
+        contains: "Milk",
+        events,
+        message: "Save the new item.",
+      },
+      {
+        type: "dom",
+        selector: "#item",
+        prop: { name: "value", equals: "" },
+        events,
+        message: "Clear the box after adding.",
+      },
+      {
+        type: "dom",
+        selector: "#item[value='']",
+        exists: false,
+        message: "No value attribute before typing.",
+      },
+      {
+        type: "dom",
+        selector: "#urgent[checked]",
+        events,
+        message: "Tick the box (reflected into the snapshot).",
+      },
+      {
+        type: "value",
+        name: "state.items.length",
+        expected: 2,
+        events,
+        message: "The state holds both items after the click.",
+      },
+    ]);
+    const request = {
+      id: `storage-${Math.random()}`,
+      mode: "dom" as const,
+      files: { "index.html": html, "app.js": app },
+      entry: "index.html",
+      helpers: [],
+      storage: { items: '["Bread"]' },
+    };
+    const good = await h.host.check(request, checks);
+    const forgetful = await h.host.check(
+      {
+        ...request,
+        id: `storage-${Math.random()}`,
+        files: {
+          "index.html": html,
+          "app.js": app
+            .replace('localStorage.setItem("items", JSON.stringify(state.items));', "")
+            .replace('input.value = "";', ""),
+        },
+      },
+      checks,
+    );
+    return {
+      good: good.results.map((r) => [r.pass, r.message]),
+      forgetful: forgetful.results.map((r) => r.message),
+    };
+  });
+  expect(result.good, JSON.stringify(result.good)).toEqual(
+    result.good.map(([, message]) => [true, message]),
+  );
+  expect(result.forgetful[2]).toBe(
+    'Save the new item. Found: localStorage["items"] parses to ["Bread"].',
+  );
+  expect(result.forgetful[3]).toBe(
+    'Clear the box after adding. Found: <input#item> has value "Milk".',
+  );
+});
+
 test("call, value, structure and noHardcode checks run in the browser", async ({ page }) => {
   const result = await page.evaluate(async () => {
     const h = window.__hoistCheck!;

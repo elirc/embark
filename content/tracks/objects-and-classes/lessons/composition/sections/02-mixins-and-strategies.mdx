@@ -1,0 +1,33 @@
+Two more ways to build objects from parts are common.
+
+**Mixins.** A **[mixin](/reference/mixin)** is a plain object full of methods that you copy into another object. `Object.assign(target, ...sources)` copies every property of each source onto the target and returns the target:
+
+```js
+const canBeep = {
+  beep() {
+    return `${this.name} says beep`;
+  },
+};
+const rover = Object.assign({ name: "Rover" }, canBeep);
+rover.beep(); // "Rover says beep"
+```
+
+The copied `beep` uses `this`, so it works for whichever object it ends up on. Write mixin methods with method shorthand, never as arrow functions, which have no `this` of their own. When two sources have a property with the same name, the one listed later wins, because it is copied last.
+
+**Strategies.** Sometimes one step of a job should be swappable. A **[strategy object](/reference/strategy-object)** is a small object you pass to a constructor to decide how that step is done. In the example, a `Stamp` knows where to stand and how big to draw, with a size of 60 unless you pass another. The `shape` it is given decides what to draw:
+
+```js
+const square = {
+  draw(size) {
+    for (let i = 0; i < 4; i++) {
+      move(size);
+      turn(90);
+    }
+  },
+};
+const stamp = new Stamp(-120, 0, square);
+```
+
+`Stamp` delegates the drawing to `this.shape.draw(this.size)`. Any object with a `draw(size)` method will do, so a new shape needs no new class, just a new strategy object. Compare that with a subclass for every shape: the stamp's own code never changes.
+
+Run the example to see two stamps with different strategies.

@@ -1,0 +1,13 @@
+Here is the finished library desk. Run the example to see its card.
+
+- **Day**: the day on the desk calendar. Days are numbered from the day the library opened.
+- **Titles** and **Shelf**: every book, with how many of its copies are in.
+- **Members**: each member and how many books they have, out of the limit of 3.
+- **Loans**: how many loans are open right now.
+- **Overdue**: every loan past its due day, with how late it is and its fine.
+- **Fines**: the total of those fines.
+- **Log**: every reply the desk gave while the diary was replayed, including two loans it refused.
+
+Look at the shape of the code rather than every detail. At the top are locked lines: the rules (`LOAN_DAYS`, `MAX_LOANS`, `TODAY`) and the starting data. Under them come the four classes. Then the library is built and the diary is replayed: each line lends or takes back a book, or moves the calendar on. At the bottom, the rows of the card are read from the library.
+
+Nothing on the card is typed in by hand. Try changing `MAX_LOANS` to 2 in the example and run it again: a different loan is refused, and every row follows.

@@ -1,0 +1,21 @@
+You met `toFixed(digits)` in the first track. It rounds a number to that many decimal places, but it has three catches. It returns a **string**, not a number. It cannot always round the way you expect: `1.005` is stored as a value a tiny bit below 1.005, so `(1.005).toFixed(2)` gives `"1.00"`. And it knows nothing about how people write numbers: no thousands separators, always a dot.
+
+For numbers and dates that people read, use **[Intl](/reference/intl)**, the built-in object for language-aware formatting. You make a formatter once for a **[locale](/reference/locale)** and then call its `format` method as often as you like. A locale is a tag that names a language and, often, a region: `"en-US"` is English as written in the United States, `"de-DE"` is German as written in Germany.
+
+```js
+const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+const eur = new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" });
+console.log(usd.format(1234.5)); // $1,234.50
+console.log(eur.format(1234.5)); // 1.234,50 €
+```
+
+The same amount gets a different separator, decimal mark and symbol position. The space before `€` is a no-break space, a special space that stops the line from breaking there. It looks like a space but is a different character, which matters if you compare formatted text.
+
+`Intl.DateTimeFormat` does the same for dates. Options such as `dateStyle: "long"` choose how much to show. Add `timeZone: "UTC"` so the formatter shows the UTC day rather than the day on the reader's computer:
+
+```js
+const longDate = new Intl.DateTimeFormat("en-GB", { dateStyle: "long", timeZone: "UTC" });
+console.log(longDate.format(new Date("2026-03-14T09:30:00Z"))); // 14 March 2026
+```
+
+Three smaller formatters round out the set. `Intl.RelativeTimeFormat` writes "yesterday" or "in 3 days". `Intl.ListFormat` joins a list with commas and "and". `Intl.PluralRules` tells you which plural form a number takes, `"one"` or `"other"` in English, so you can pick "1 item" or "5 items". Run the example to see all of them.

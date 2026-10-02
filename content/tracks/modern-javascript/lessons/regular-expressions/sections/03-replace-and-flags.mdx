@@ -1,0 +1,22 @@
+`text.replace(pattern, replacement)` gives a new string with the match swapped out. Without the `g` flag only the first match is replaced; with it, every match is. A plain string as the pattern replaces only its first appearance too.
+
+The replacement text can bring back the groups it matched: `$1`, `$2` and so on for numbered groups, and `$<name>` for named ones. That makes reordering easy:
+
+```js
+const dates = "Due 2026-10-02, paid 2026-09-28";
+dates.replace(/(?<y>\d{4})-(?<m>\d{2})-(?<d>\d{2})/g, "$<d>/$<m>/$<y>");
+// "Due 02/10/2026, paid 28/09/2026"
+```
+
+The three flags you will use most, which can be combined in any order:
+
+- `g` (global): find every match, not just the first. `match` returns all of them, `replace` replaces all of them, and `matchAll` requires it.
+- `i` (ignore case): capitals and small letters count as the same.
+- `m` (multiline): `^` and `$` match at the start and end of every line, not only of the whole text. Use it to pick lines out of a block of text: `/^- \w+$/gm` finds every line that is a dash followed by one word.
+
+A few habits keep regular expressions manageable:
+
+1. Anchor patterns that check a whole value, so extra text cannot sneak in.
+2. Name your groups.
+3. Try the pattern on text that should match and on text that should not, before you rely on it.
+4. Escape special characters you mean literally, most often `.`.

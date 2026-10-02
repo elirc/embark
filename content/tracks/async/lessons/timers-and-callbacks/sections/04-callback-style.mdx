@@ -1,0 +1,28 @@
+Timers are not the only slow work. Loading a file or asking a server for data also takes time, and for years JavaScript code handled all of it the same way: the slow function takes a callback and calls it, with the result, when the work is done.
+
+```js
+function bake(item, ms, done) {
+  setTimeout(() => {
+    console.log(`${item} baked`);
+    done(item); // hand the result to whoever asked
+  }, ms);
+}
+```
+
+Why not just `return item`? Because by the time the timer fires, `bake` has long since returned `undefined` to its caller. A `return` inside the timer's callback hands the value to the event loop, which ignores it. The only way to deliver a late result is to call a function the caller gave you.
+
+Now say you need two things baked, one after the other. The second job may only start when the first has finished, so it has to go inside the first job's callback:
+
+```js
+bake("bread", 300, (first) => {
+  bake("rolls", 200, (second) => {
+    console.log(`Shop stocked with ${first} and ${second}`);
+  });
+});
+```
+
+Every extra step adds another level. Five steps in a row drift far to the right, and each level needs its own handling for when something goes wrong. These are **[nested callbacks](/reference/nested-callbacks)**, and long chains of them are hard to read and easy to break. Forget to call `done` and the sequence just stops, with no error to tell you why.
+
+Two habits help: give each step a named function, and keep every callback short. The next lesson brings a better tool, the promise, which keeps steps flat.
+
+Press **Visualize** and step through the example. Watch each `bake` call return at once, and each callback start a new timer from inside the one before.

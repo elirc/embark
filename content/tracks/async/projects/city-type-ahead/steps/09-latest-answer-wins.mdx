@@ -1,0 +1,13 @@
+See the race for yourself first. Run your code, type `ca`, wait about half a second, then type `p`. The practice service takes longer to answer `ca` than `cap`, as a real one might, so the race is easy to catch. When it strikes, the box says `cap` but the list ends up showing three cities. If you are too quick or too slow, empty the box and try again.
+
+Now fix it. Below `state`, add a counter that every search shares:
+
+```js
+let latestSearch = 0;
+```
+
+At the very start of `search`, before the empty check, add 1 to `latestSearch` and keep the new value in a `const`, such as `searchNumber`. Then, right after the `await`, compare: if `searchNumber` is no longer equal to `latestSearch`, a newer search has started, so return without touching the state.
+
+Why number the search before the empty check? Emptying the box is a newer search too. If an old answer arrives after the box was emptied, it should be ignored, not fill the list again.
+
+The meter still counts two requests for `ca` and `cap`: both are sent, and one answer is thrown away. The next step stops that waste.

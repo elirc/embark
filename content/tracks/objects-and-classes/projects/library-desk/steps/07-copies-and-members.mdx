@@ -1,0 +1,7 @@
+Every shelf line should say how many copies are in, out of how many the library owns.
+
+Add a getter called `available` to `Book` that works the number out from `copies` and `onLoan`. Then change the shelf lines so each one ends with the count in round brackets, such as `(2 of 2 in)`. Every copy is in for now, because nothing has been lent. When you start lending in a later step, these numbers will change by themselves.
+
+Next, write the `Member` class. A member has an id and a name, and keeps count of the books they have in `borrowed`, which starts at 0. Build `members` from `MEMBERS` the same way you built `books`.
+
+Fill the members row with one line per member: their name, a colon, how many books they have, the word `of`, and the limit `MAX_LOANS`. Use the constant rather than typing 3, so the card follows if the library changes its rules.

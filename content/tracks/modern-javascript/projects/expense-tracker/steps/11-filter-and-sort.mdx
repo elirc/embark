@@ -1,0 +1,11 @@
+Now the two menus above the table come to life.
+
+**First task: the month.** In `state.js`, export `visibleExpenses(state)`. When `state.month` is `"all"`, it returns every expense; otherwise, only the expenses whose `date` starts with `state.month`. In `main.js`, import it and change `shownExpenses()` to return `visibleExpenses(state)`. Then listen for `change` on `monthSelect`, and pass a copy of the state with the new `month` to `update`.
+
+Choose April 2026: the table shows two expenses.
+
+**Second task: the order.** Make `visibleExpenses` return the kept expenses sorted: oldest first when `state.sort` is `"date"`, largest amount first when it is `"amount"`. Keep the filtered list in a variable such as `inMonth`, and sort a copy of it, never `state.expenses` itself. In `main.js`, listen for `change` on `sortSelect` the same way as for the month.
+
+Run it and try both menus together. Then delete an expense while the table is filtered and sorted: the right one goes, because the rows carry ids, not positions.
+
+`draw` did not change at all. It shows whatever `shownExpenses()` returns, and that function now asks `state.js` for the view.

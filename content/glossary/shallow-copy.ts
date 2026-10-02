@@ -15,5 +15,5 @@ export default defineTerm({
   mistakes: [
     "Changing an inner array of a shallow copy and expecting the original to stay the same.",
   ],
-  lessons: ["arrays-and-objects/destructuring-and-spread"],
+  lessons: ["arrays-and-objects/destructuring-and-spread", "objects-and-classes/immutability"],
 });

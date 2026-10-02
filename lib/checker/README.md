@@ -31,19 +31,20 @@ runTask(sandbox, request, checks)
 - `lib/runner/format.ts` renders values and console output exactly as the console panel does;
   the `output` check compares that text.
 
-## The nine check types
+## The ten check types
 
-| type          | file                     | what it looks at                                                         |
-| ------------- | ------------------------ | ------------------------------------------------------------------------ |
-| `output`      | `checks/output.ts`       | console text (equals / contains / matches, whitespace, case)             |
-| `value`       | `checks/value.ts`        | a top-level binding or export, or a path into it (see `value` paths)     |
-| `call`        | `checks/call.ts`         | the return value or thrown error of a learner function                   |
-| `helperCalls` | `checks/helper-calls.ts` | recorded helper calls: sequence, count, or a named predicate             |
-| `dom`         | `checks/dom.ts`          | the page after optional events: exists, count, text, attr, class, style  |
-| `structure`   | `checks/structure.ts`    | the AST: declarations, loops, method/function calls, recursion, keywords |
-| `noHardcode`  | `checks/no-hardcode.ts`  | re-runs with changed source values; the result must change               |
-| `tests`       | `checks/tests.ts`        | learner tests (hoist/test) vs a correct and several broken versions      |
-| `custom`      | `checks/custom.ts`       | a named function in `custom/`                                            |
+| type          | file                     | what it looks at                                                              |
+| ------------- | ------------------------ | ----------------------------------------------------------------------------- |
+| `output`      | `checks/output.ts`       | console text (equals / contains / matches, whitespace, case)                  |
+| `value`       | `checks/value.ts`        | a binding or export, or a path into it, optionally after `events`             |
+| `call`        | `checks/call.ts`         | the return value or thrown error of a learner function                        |
+| `helperCalls` | `checks/helper-calls.ts` | recorded helper calls: sequence, count, or a named predicate                  |
+| `dom`         | `checks/dom.ts`          | the page after optional events: exists, count, text, attr, class, style, prop |
+| `structure`   | `checks/structure.ts`    | the AST: declarations, loops, method/function calls, recursion, keywords      |
+| `noHardcode`  | `checks/no-hardcode.ts`  | re-runs with changed source values; the result must change                    |
+| `tests`       | `checks/tests.ts`        | learner tests (hoist/test) vs a correct and several broken versions           |
+| `custom`      | `checks/custom.ts`       | a named function in `custom/`                                                 |
+| `storage`     | `checks/storage.ts`      | a `localStorage` key after the run or after `events` (text or JSON)           |
 
 ## Writing good messages
 
@@ -100,6 +101,52 @@ hoist/card (`predicates/card.ts`, use with `helper: "hoist/card"`):
 
 The validator checks the card predicates' args and that `helper` is `"hoist/card"`
 (`checkCheckDefinitions` in lib/content/standards.ts).
+
+For hoist/chart (`predicates/chart.ts`, use with `helper: "hoist/chart"`). Both read the chart
+on screen at the end of the run: the LAST `bar`/`line` call, unless `clear()` came after it
+("no chart was drawn" / "the chart was cleared"):
+
+- `chartShows [data?, options?]`: the last chart's data (first argument) deep-equals `data`, and
+  every key of `options` deep-equals the same option of the chart; other option keys are
+  ignored. Pass `null` for `data` to check only options. Numbers compare with a 1e-9 tolerance.
+- `chartSeries [kind, min?]`: the last chart is a `"bar"` / `"line"` chart (`"any"` for either)
+  that draws at least `min` series (default 1; a chart without the `series` option has 1).
+
+```ts
+{ type: "helperCalls", helper: "hoist/chart", predicate: "chartShows",
+  args: [{ Mon: 3, Tue: 12 }, { title: "Rainfall (mm)" }],
+  message: "Chart the rainfall object with the title Rainfall (mm)." }
+// Found: the chart's `title` option is "Rain" (the last chart is a bar chart of 2 values with title "Rain").
+```
+
+Chart predicate args are checked when the check runs ("the check's args are not valid: …").
+
+## `dom` live properties, `storage`, and checks after events
+
+Content tooling pass 3 (DECISIONS.md):
+
+- **Snapshots reflect live form state.** Before serializing, the sandbox copies `value`
+  (inputs, textareas, selects; only when it differs from the authored attribute), `checked`,
+  `selected`, `disabled` and `open` from the live elements onto a clone, so
+  `#name[value="Ada"]`, `input[checked]` and `attribute` checks see what code set through
+  properties. The live page is never changed.
+- **`dom` `prop: { name, equals }`**: `element[name]` of the first match, read in the page
+  through `domEvents.props` (always a fresh replay, like `style`), deep-compared with `equals`
+  (`{ name: "value", equals: "" }`, `{ name: "checked", equals: true }`). Without a reply (a
+  sandbox that does not report properties) `value`, `checked`, `selected`, `disabled`, `open`,
+  `hidden`, `id` and `className` fall back to the reflected attributes.
+- **`storage`** (`checks/storage.ts`): `{ key, equals? | contains? | exists?, json?, events? }`.
+  Without `events` it reads `RunResult.storage` (the shim when the run settled); with `events` it
+  replays them through `ctx.runDomEvents` and reads the `storage` the domEvents reply now
+  carries. `json: true` parses the text first: `equals` is a deep compare, `contains` matches an
+  array item (objects on the keys given) or an object's given keys. "Found" says what is stored.
+- **`value` with `events`**: replays the events (same path), then reads the path's root binding
+  with `evalRequest {op: "read"}` on the same run (`runDomEvents(events, { reads })`).
+- **Seeds**: exercises and projects take `storage` (initial `localStorage` for every check run)
+  and `storageKey` (preview persistence); `exerciseRequest` and `projectRequest` pass both on.
+- **Previews**: `forPreview(request)` (request.ts) is the rule for visible runs: dom and canvas
+  previews use the real clock (`fakeClock: false`) and keep `seed`; console runs keep the fake
+  clock so what the learner sees matches the checks. `usePreviewRunner` applies it to every run.
 
 ## `value` paths
 

@@ -1,0 +1,9 @@
+The last task wires up the Pause button.
+
+Add a `running` property to the fountain that starts as `true`, and a `toggle()` method that flips it and returns the new value.
+
+Change `loop` so it updates the fountain and renders only while the fountain is running. It must still ask for the next frame every time, or the fountain could never start again.
+
+Then listen for clicks on `pauseButton`. Each click toggles the fountain and sets the button's text: `Resume` while the fountain is paused, `Pause` while it runs. Read the text from the fountain's state rather than keeping a second flag.
+
+Run your page and try it. Press Pause in the middle of a burst: every dot freezes in place. Press Resume: the drops carry on along their curves, and the count picks up where it stopped.

@@ -1,0 +1,9 @@
+Welcome to the second project of the objects and classes track.
+
+You are going to build a **particle fountain**: a stream of water drops that shoots up from the bottom of a dark stage, slows down, falls back and fades away, with golden sparks floating among them. It runs at about sixty frames a second, and at any moment more than a hundred dots are moving at once.
+
+The trick is that every dot is an object. Each drop knows its own position, its speed, how long it has left to live and its colour, and it has a method that moves it one frame forward. You never move a hundred dots by hand: you ask each object to move itself.
+
+On top of that you will write a `Fountain` object that is in charge of all the particles: it creates new ones, moves them and clears away the dead ones. Then you will add sparks with a class that **inherits** from the particle class, so a spark is a particle with a few changes, not a copy of all its code.
+
+When you finish a task, press **Check**. Hoist runs your page with a frozen clock and moves it forward in exact steps, so it can count your dots after 10 frames or 100 frames and get the same answer every time. Your preview runs on the real clock, so you see the fountain move. Your code saves on this device as you type.

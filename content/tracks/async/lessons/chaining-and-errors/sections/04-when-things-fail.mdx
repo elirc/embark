@@ -1,0 +1,22 @@
+A step in a chain can fail in two ways. A promise it waits for can be rejected, or the code in its callback can throw an error. You can throw one yourself with a **[throw statement](/reference/throw-statement)**: `throw new Error("...")` stops the callback at once, and the promise that `.then` returned is rejected with that error. A mistake such as reading a property of `undefined` throws in just the same way.
+
+Either way, the rejection travels down the chain. Every `.then` step it meets is skipped, until it reaches a `.catch`:
+
+```js
+loadPrice("pie")
+  .then((price) => price * 2) // skipped when loadPrice fails
+  .then((total) => console.log(total)) // skipped too
+  .catch((error) => console.log(`Sorry: ${error.message}`));
+```
+
+So one `.catch` at the end of a chain handles a failure in any step before it. That is the main reason to keep chains flat.
+
+A `.catch` callback is a step like any other. Whatever it returns fulfils the promise that `.catch` returns, so the chain carries on after it. Return a fallback value and the steps after the `.catch` receive it as if nothing had gone wrong. That is how you recover.
+
+This also means placement matters. A `.catch` only covers the steps **before** it:
+
+- at the end, it catches everything, and the chain stops there;
+- in the middle, it catches the earlier steps, and the steps after it run with whatever it returned, often `undefined`;
+- an error thrown after the last `.catch` is not caught at all.
+
+Run the example. The order is for a pie, which the shop does not sell, so a step throws. The price line is skipped, the `.catch` prints the reason, and the last step still runs because the `.catch` recovered.

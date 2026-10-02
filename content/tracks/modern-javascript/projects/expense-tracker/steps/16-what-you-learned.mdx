@@ -1,0 +1,13 @@
+You built an expense tracker from six modules. Along the way you:
+
+- gave each module one job: formatting, state, storage, drawing and wiring, and let `main.js` be the only module that knows about the others;
+- stored money in whole cents, and wrote it for people with `Intl.NumberFormat`, created once and reused;
+- wrote dates with `Intl.DateTimeFormat`, and fixed the time zone to UTC so every computer shows the same day;
+- wrote **pure functions** that return a new state with spread instead of changing the old one, and replaced the state in a single place, `update`;
+- identified expenses by id instead of by position, and turned `data-id` text back into a number before comparing with `===`;
+- kept the month and the sort order in the state, and showed a filtered, sorted copy without touching the stored list;
+- added up totals per category with `??` and the whole list with `reduce`;
+- saved the list as JSON after every change, and chose `??` over `||` so an empty list stays empty;
+- wrote a custom error class, `StorageError`, threw it with a `cause`, and caught only that kind of error, so a damaged save shows a message instead of breaking the page.
+
+Look at the shape of `main.js`: imports, elements, state, three small functions and a few listeners that each call `update(someChange(state, ...))`. Most of the logic sits in modules that never touch the page, and the checks could test all of it by calling functions with plain data.

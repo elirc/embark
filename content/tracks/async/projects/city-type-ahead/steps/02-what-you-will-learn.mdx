@@ -1,0 +1,10 @@
+This project is about timing: when to send a request, and what to do with answers that come back at the wrong moment.
+
+1. **Searching as you type.** You will build request addresses from what was typed, safely, and draw the answers from `state`.
+2. **Debouncing.** Instead of one request per key press, you will wait for a short pause in the typing, with `setTimeout` and `clearTimeout` inside a reusable `debounce` function.
+3. **Stale answers.** A slow answer to an old search can arrive after a quick answer to a new one. You will number your searches so the latest one always wins.
+4. **Cancelling requests.** With `AbortController`, you will stop requests that nobody needs any more, and tell a cancelled request apart from a real failure.
+5. **Keyboard control.** The arrow keys will move a highlight through the results, and Enter or a click will pick one.
+6. **Clear messages.** You will highlight the matching part of each name and say how many cities were found, or that none were.
+
+It helps to have finished the lessons on [timers and callbacks](/lessons/async/timers-and-callbacks), [fetching data](/lessons/async/fetching-data) and [loading states, retries and cancellation](/lessons/async/loading-retries-cancellation), and the [closures](/lessons/functions/closures) lesson. If you have not built the Tide table yet, it is a gentler start.

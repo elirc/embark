@@ -158,6 +158,51 @@ test.describe("dom mode runner", () => {
     expect(before.op === "domEvents" && before.html).toContain(">done<");
   });
 
+  test("snapshots reflect live form state; domEvents report props and storage (tooling pass 3)", async ({
+    page,
+  }) => {
+    const result = await runCode(
+      page,
+      "dom",
+      {
+        "index.html":
+          '<input id="name" value="start"><input id="ok" type="checkbox" checked><select id="size"><option value="s">S</option><option value="m">M</option></select><textarea id="note">first</textarea><details id="more"><summary>m</summary></details><button id="go">Go</button><script type="module" src="main.js"></script>',
+        "main.js":
+          'document.querySelector("#name").value = "Ada";\ndocument.querySelector("#go").addEventListener("click", () => {\n  document.querySelector("#ok").checked = false;\n  document.querySelector("#size").value = "m";\n  document.querySelector("#note").value = "second";\n  document.querySelector("#more").open = true;\n  document.querySelector("#go").disabled = true;\n  localStorage.setItem("saved", document.querySelector("#name").value);\n});\n',
+      },
+      { storage: { visits: "1" } },
+    );
+    expectNoErrors(result);
+    expect(result.dom?.html).toContain('<input id="name" value="Ada">');
+    expect(result.storage).toEqual({ visits: "1" });
+    const reply = await evalOp(page, result.id, {
+      op: "domEvents",
+      events: [{ type: "click", selector: "#go" }],
+      props: { "#name": ["value"], "#ok": ["checked"], "#size": ["value", "selectedIndex"] },
+    });
+    expect(reply.op).toBe("domEvents");
+    if (reply.op !== "domEvents") return;
+    expect(reply.html).toContain('<input id="ok" type="checkbox">');
+    expect(reply.html).toContain('<select id="size" value="m">');
+    expect(reply.html).toContain('<option value="m" selected="">M</option>');
+    expect(reply.html).toContain('<textarea id="note" value="second">first</textarea>');
+    expect(reply.html).toContain('<details id="more" open="">');
+    expect(reply.html).toContain('<button id="go" disabled="">Go</button>');
+    expect(reply.props).toEqual({
+      "#name": { value: { type: "string", value: "Ada" } },
+      "#ok": { checked: { type: "boolean", value: false } },
+      "#size": {
+        value: { type: "string", value: "m" },
+        selectedIndex: { type: "number", value: 1 },
+      },
+    });
+    expect(reply.storage).toEqual({ visits: "1", saved: "Ada" });
+    // The visible page keeps its attributes: only the snapshot reflects properties.
+    const frame = page.frameLocator("#sandbox-container iframe");
+    await expect(frame.locator("#name")).toHaveAttribute("value", "start");
+    await expect(frame.locator("#name")).toHaveValue("Ada");
+  });
+
   test("forms submitted without preventDefault and clicked links stay in the preview", async ({
     page,
   }) => {

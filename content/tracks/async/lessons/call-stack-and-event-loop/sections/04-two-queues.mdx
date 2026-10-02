@@ -1,0 +1,22 @@
+The event loop has a second waiting line. Some jobs are small follow-ups that should happen as soon as the current code ends, before any timer or click. They wait in the **[microtask queue](/reference/microtask-queue)**.
+
+You will learn promises properly two lessons from now. For now you need one fact: `Promise.resolve(value).then(fn)` asks for `fn` to be called with `value`, and `fn` waits in the microtask queue. `queueMicrotask(fn)` puts a function there directly.
+
+So the full rule for what runs next is:
+
+1. Run the current job until the call stack is empty.
+2. Run **every** microtask, in the order they were queued. A microtask that queues another microtask adds to the same round.
+3. Take **one** job from the task queue and run it. Then go back to step 2.
+
+Microtasks always jump ahead of timers, even a timer with a delay of 0 that was set first:
+
+```js
+setTimeout(() => console.log("timer"), 0);
+Promise.resolve().then(() => console.log("microtask"));
+console.log("script");
+// script, microtask, timer
+```
+
+One thing at a time also means a long job blocks everything else. A loop that takes two seconds holds the call stack for two seconds. Timers that come due wait, clicks wait, and the page cannot even repaint. Keep each job short and the page stays responsive.
+
+Press **Visualize** under the example and step through it. Watch the timer's callback land in the task queue and the `then` callback land in the microtask queue. When the script ends, the microtask queue empties first.

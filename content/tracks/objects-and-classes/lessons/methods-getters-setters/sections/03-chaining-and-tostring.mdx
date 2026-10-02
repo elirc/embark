@@ -1,0 +1,28 @@
+You have chained methods since track 1: `text.trim().toUpperCase()` calls `toUpperCase` on whatever `trim` gave back. Your own classes can work the same way. If a method that changes the object ends with `return this;`, the call gives back the object, and you can call the next method on it straight away. This is **[method chaining](/reference/method-chaining)**:
+
+```js
+class Order {
+  items = [];
+  add(item) {
+    this.items.push(item);
+    return this;
+  }
+  toString() {
+    return `Order: ${this.items.join(", ")}`;
+  }
+  toJSON() {
+    return { items: this.items, count: this.items.length };
+  }
+}
+
+const order = new Order().add("tea").add("cake");
+```
+
+`new Order()` makes the instance, `.add("tea")` adds an item and gives the same instance back, and `.add("cake")` runs on it. Without `return this;`, `add` would give back `undefined`, and the second call would fail with `TypeError: Cannot read properties of undefined (reading 'add')`.
+
+Two method names are special, because JavaScript calls them for you:
+
+- **`toString()`** runs when the object has to become text, as in `` `${order}` `` or `"Your " + order`. Without one, you get the unhelpful `[object Object]`, which comes from `Object.prototype` at the end of the chain. Your own method sits earlier in the chain, so it wins.
+- **`toJSON()`** runs inside `JSON.stringify(order)`. Whatever it returns is turned into JSON instead of the object, so you choose what gets saved.
+
+`console.log(order)` uses neither: the console shows the instance itself, `Order { items: ["tea", "cake"] }`. Use a template literal when you want your own text.

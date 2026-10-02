@@ -127,6 +127,7 @@ export default async function Page({ params }: { params: Promise<Params> }) {
               fixtures: project.fixtures,
               seed: project.seed,
               fakeClock: project.fakeClock,
+              storage: project.storage,
               solutionFiles: project.solutionFiles,
             }}
           />

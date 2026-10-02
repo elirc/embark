@@ -16,5 +16,5 @@ export default defineTerm({
     "Expecting `const copy = original;` to make a copy. It makes a second name for the same object.",
     "Comparing two objects with `===` to check that their contents match. Two separate objects are never `===`, even when they look the same.",
   ],
-  lessons: ["arrays-and-objects/nested-data"],
+  lessons: ["arrays-and-objects/nested-data", "objects-and-classes/immutability"],
 });

@@ -1,0 +1,21 @@
+Open `storage.js`. Lines 1 and 2 are locked, and line 2 holds the key the list is saved under, `STORAGE_KEY`.
+
+**First task: save and restore.**
+
+1. Export `saveExpenses(expenses)`, which stores the list as JSON under `STORAGE_KEY`.
+2. Export `loadExpenses()`, which returns `null` when nothing is saved and the parsed list otherwise.
+3. In `main.js`, import both. In `update`, call `saveExpenses(state.expenses)` before drawing, so every change is saved.
+4. Replace the `draw();` line at the bottom with a function `start()` that sets `state` to `createState(loadExpenses() ?? SAMPLE_EXPENSES)` and calls `draw()`, and call `start()` instead.
+
+`??` matters here. If someone deletes every expense, the saved list is `[]`, and they should see an empty table next time, not the sample again. `||` would treat the empty list as missing; `??` only replaces `null`.
+
+Add an expense and run the code again: it is still there. Hoist keeps this project's storage on your device, separate from other projects.
+
+**Second task: a damaged save.**
+
+1. In `storage.js`, export a class `StorageError` that extends `Error` and sets `this.name` to `"StorageError"`.
+2. Export `parseExpenses(text)`. It parses the text inside `try`, and throws a `StorageError` from the `catch`, with the original error as its `cause`. If the parsed value is not an array (`Array.isArray` tells you), it throws a `StorageError` too. Otherwise it returns the list.
+3. Make `loadExpenses` return `parseExpenses(saved)` instead of calling `JSON.parse` itself.
+4. In `main.js`, import `StorageError`. In `start`, load inside `try`. In `catch`, throw anything that is not a `StorageError` again; for a `StorageError`, use the sample expenses and show the error's message in `#message`, followed by ` Showing the sample expenses instead.` Clear the message when loading works.
+
+Now a damaged save shows a clear message and a working page, instead of a blank one.

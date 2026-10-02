@@ -1,0 +1,11 @@
+Time to ask the tide service for its stations.
+
+Look at `main.js`. Lines 1 to 19 are locked: they import `BASE_URL` and find each element of the page, such as `stationSelect` for the Station list. Below them is `state`. Its comments say what each property is for; you will put them to use as the project grows.
+
+Every request in this project works the same way, so start with a helper. Write an `async` function `getJSON(path)` that fetches `BASE_URL` followed by `path`, and returns the parsed JSON from the response.
+
+Then write `loadStations()`. It awaits `getJSON("/stations")`, which gives back a list of stations such as `{ id: "harbor", name: "Harbor Steps" }`. For each station, it creates an `<option>`, sets its `value` to the station's `id` and its text to the station's `name`, and appends it to `stationSelect`. Call `loadStations()` at the very bottom of the file.
+
+In the second task, the Compare with list needs the same options. Move the loop into a function `addOptions(select, stations)` and call it once for each list. Watch out: if you create the options once and append them to both lists, they all end up in the second list, because an element can only be in one place on the page.
+
+Run your code and open both lists.

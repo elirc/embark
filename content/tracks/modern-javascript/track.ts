@@ -5,12 +5,13 @@ export default defineTrack({
   title: "Modern JavaScript and modules",
   order: 8,
   summary:
-    "Use the newer parts of the language with confidence: modules, iterators, regular expressions, Intl and custom errors.",
+    "Use the newer parts of the language with confidence: modules, optional chaining, generators, symbols, regular expressions, Intl and custom errors.",
   outcomes: [
-    "Split a program into modules with import and export",
-    "Write safer code with optional chaining and nullish coalescing",
-    "Build iterators, generators and protocol-aware objects",
-    "Match text with regular expressions and format dates and numbers for any locale",
+    "Split a program into modules, one per concern, that share code with import and export",
+    "Read incomplete data safely with optional chaining and nullish coalescing",
+    "Build iterators, generators and objects that plug into the language's protocols",
+    "Match, parse and rewrite text with regular expressions",
+    "Format dates and numbers for any locale and report problems with custom error types",
   ],
   lessons: [
     "import-and-export",
@@ -24,5 +25,4 @@ export default defineTrack({
     "structuring-programs",
   ],
   projects: ["markdown-renderer", "expense-tracker"],
-  draft: true,
 });

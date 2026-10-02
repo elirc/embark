@@ -1,0 +1,17 @@
+When something goes wrong, JavaScript creates an **[error](/reference/error)** object and throws it. Every error object has a `name` that says what kind of problem it is, a `message` that describes it, and a `stack` that lists the function calls that led there. The name is the quickest clue:
+
+- **[TypeError](/reference/type-error)**: a value of the wrong kind for the job, such as calling something that is not a function or reading a property of `undefined`.
+- **[RangeError](/reference/range-error)**: a value of the right kind but outside the allowed range. `(5).toFixed(200)` throws `RangeError: toFixed() digits argument must be between 0 and 100`.
+- **[ReferenceError](/reference/reference-error)**: a name JavaScript does not know.
+- **[SyntaxError](/reference/syntax-error)**: code that cannot be read. You also get one while the program runs when `JSON.parse` is given text that is not valid JSON.
+- plain `Error`: anything else.
+
+You can raise errors yourself with a **[throw statement](/reference/throw-statement)**, such as `throw new RangeError("The age must be 0 or more")`. The moment it runs, the current function stops. So does the function that called it, and the one that called that, down the **[call stack](/reference/call-stack)**, until some code catches the error. This is called _unwinding_ the stack. If nothing catches it, the program stops and the console shows the name and message.
+
+To catch an error, wrap the risky lines in **[try...catch](/reference/try-catch)**. If a line in the `try` block throws, JavaScript jumps to the `catch` block and hands it the error. An optional `finally` block runs last in every case: after `try` finished normally, after `catch` handled an error, and even when one of them ran `return`. Use it for clean-up that must always happen.
+
+To tell kinds of error apart, use **[instanceof](/reference/instanceof)**: `error instanceof TypeError` is `true` for a TypeError. Every built-in error class extends `Error`, so `error instanceof Error` is `true` for all of them.
+
+One rule: always throw error objects. JavaScript lets you write `throw "Out of stock"`, but the catcher then receives a bare string. It has no name, no message and no stack, and `instanceof Error` is `false`.
+
+Press **Visualize** under the example and step to the `throw` line. On the next step, `readAge` and `checkIn` leave the call stack together, and the run carries on in the `catch` block of `checkInAll`. The second guest's error becomes a line of text, and the loop moves on.

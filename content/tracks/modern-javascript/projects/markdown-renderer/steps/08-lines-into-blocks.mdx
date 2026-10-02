@@ -1,0 +1,38 @@
+Markdown is read in two levels. First the text is cut into **blocks**: a heading, a paragraph, a list, a code block. Then the text inside each block gets its formatting. This step is about the first level.
+
+### Lines
+
+`split` cuts a string wherever a pattern matches. Lines end with `\n`, but text from some systems ends them with `\r\n`, so split on a regular expression that allows both:
+
+```js
+const lines = source.split(/\r?\n/);
+```
+
+`?` means "the thing before me, once or not at all".
+
+### Matching a line
+
+A regular expression can describe a whole line. `^` anchors the pattern to the start and `$` to the end. This one matches a heading:
+
+```js
+const HEADING = /^(#{1,6})\s+(.+)$/;
+```
+
+Read it piece by piece: the start of the line, one to six `#` characters (`{1,6}` is a **quantifier**: how many times), one or more spaces (`\s+`), one or more of any character (`.+`), then the end of the line.
+
+### Capture groups
+
+The round brackets are **capture groups**: they remember what their part of the pattern matched. `line.match(HEADING)` returns `null` when the line does not match. When it does, it returns an array: item 0 is the whole match, item 1 the first group and item 2 the second.
+
+```js
+const match = "## Packing list".match(HEADING);
+console.log(match[1].length, match[2]); // 2 "Packing list"
+```
+
+The number of `#` characters is the heading's level, so `match[1].length` gives it directly.
+
+### Describing blocks as data
+
+`parseBlocks` will return plain objects, such as `{ type: "heading", level: 2, text: "Packing list" }`. Data is easy to test and to print, and `render.js` decides how each kind of block looks.
+
+Run the example. It reads a packing note with a different pattern, skips the lines that do not match, and builds objects from the groups of the lines that do.

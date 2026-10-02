@@ -21,7 +21,6 @@ import { formatCode } from "@/lib/editor/format";
 import { EditorSkeleton, LazyCodeEditor, type CodeEditorHandle } from "@/lib/editor/LazyCodeEditor";
 import { renderInline } from "@/lib/mdx/inline";
 import { useActivityMinutes } from "@/lib/progress/activity";
-import { loadStorage, saveStorage } from "@/lib/progress/local";
 import { itemKey, useProgress } from "@/lib/progress/store";
 import { taskXp, XP } from "@/lib/progress/xp";
 import {
@@ -31,6 +30,7 @@ import {
 } from "@/lib/settings/use-settings";
 import { useCheckSandboxes, usePreviewRunner } from "@/lib/workspace/use-runner";
 import { useSavedFiles } from "@/lib/workspace/use-saved-files";
+import { useStorageShim } from "@/lib/workspace/use-storage-shim";
 import { checkError } from "@/components/exercises/CodeExercise";
 import { CheckFeedback, CheckList, PassMark, type CheckStatus } from "./CheckFeedback";
 import { ConsolePanel } from "./ConsolePanel";
@@ -123,25 +123,24 @@ export function ProjectWorkspace({
         ? entry
         : paths[0]!;
   const handle = useRef<CodeEditorHandle | null>(null);
-  const preview = usePreviewRunner(project.mode, {
-    onStorage: (storage) => void saveStorage(`project:${slug}`, storage),
-  });
+  // The preview's localStorage persists per project and stays current between runs (content
+  // tooling pass 3): every change the page saves is what the next Run starts from.
+  const storageKey = `project:${project.storageKey ?? slug}`;
+  const shim = useStorageShim(storageKey, project.storage);
+  const preview = usePreviewRunner(project.mode, { onStorage: shim.save });
   const checkSandbox = useCheckSandboxes();
-  const [shim, setShim] = useState<Record<string, string> | undefined>(undefined);
-  useEffect(() => {
-    void loadStorage(`project:${slug}`).then((s) => {
-      setShim(s);
-    });
-  }, [slug]);
 
   const previewRequest = useCallback(
-    (files: Files) => ({
-      ...projectRequest(project, files),
-      animate: !reduced,
-      storageKey: `project:${slug}`,
-      ...(shim ? { storage: shim } : {}),
-    }),
-    [project, reduced, slug, shim],
+    (files: Files) => {
+      const storage = shim.current();
+      return {
+        ...projectRequest(project, files),
+        animate: !reduced,
+        storageKey,
+        ...(storage ? { storage } : {}),
+      };
+    },
+    [project, reduced, storageKey, shim],
   );
 
   const run = useCallback(() => {
@@ -151,10 +150,10 @@ export function ProjectWorkspace({
   // Show the result as soon as the saved code is loaded (dom and canvas projects).
   const firstRun = useRef(false);
   useEffect(() => {
-    if (!saved.ready || firstRun.current || project.mode === "console") return;
+    if (!saved.ready || !shim.ready || firstRun.current || project.mode === "console") return;
     firstRun.current = true;
     void preview.run(previewRequest(saved.files));
-  }, [saved.ready, saved.files, preview, previewRequest, project.mode]);
+  }, [saved.ready, shim.ready, saved.files, preview, previewRequest, project.mode]);
 
   const onChange = (path: string, text: string) => {
     saved.setFile(path, text);
@@ -367,7 +366,7 @@ export function ProjectWorkspace({
     <div className="space-y-5 p-4" data-testid="instructions">
       <div>
         <p className="text-sm text-muted">
-          Step {stepIndex + 1} of {steps.length} · {KIND_LABEL[step.kind]}
+          Step {stepIndex + 1} of {steps.length} Â· {KIND_LABEL[step.kind]}
         </p>
         <h2
           ref={headingRef}
@@ -583,7 +582,7 @@ export function ProjectWorkspace({
               Console
               {preview.state.errors.length > 0 ? (
                 <span className="text-error">
-                  ●<span className="sr-only"> has errors</span>
+                  â—<span className="sr-only"> has errors</span>
                 </span>
               ) : null}
             </TabsTrigger>
@@ -645,7 +644,7 @@ export function ProjectWorkspace({
             </ul>
           )}
           {latest?.status === "checking" ? (
-            <p className="mt-2 text-sm text-muted">Checking…</p>
+            <p className="mt-2 text-sm text-muted">Checkingâ€¦</p>
           ) : null}
         </TabsContent>
       </Tabs>

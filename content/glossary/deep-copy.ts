@@ -16,5 +16,9 @@ export default defineTerm({
     "Writing `const copy = original;`, which copies only the reference.",
     "Trying to deep-copy an object that holds functions. `structuredClone` stops with an error, because functions cannot be copied.",
   ],
-  lessons: ["arrays-and-objects/nested-data", "arrays-and-objects/destructuring-and-spread"],
+  lessons: [
+    "arrays-and-objects/nested-data",
+    "arrays-and-objects/destructuring-and-spread",
+    "objects-and-classes/immutability",
+  ],
 });

@@ -1,0 +1,25 @@
+A dot on the stage is two things: an object in your program that says where the dot is, and an element on the page that shows it. Keep them apart, and draw the page from the objects.
+
+### The object
+
+A class gives every dot the same shape:
+
+```js
+class Ball {
+  constructor(x, y, color) {
+    this.x = x;
+    this.y = y;
+    this.color = color;
+  }
+}
+```
+
+### The element
+
+A `div` with `position: absolute` inside a box with `position: relative` is placed by its `left` and `top` styles, measured from the box's top-left corner. Styles set from code are text and need a unit, so `left` gets a template literal such as `` `${ball.x}px` ``.
+
+### A render function
+
+`render(list)` empties the box and creates one element per object, as in the rendering lessons of the DOM track. It reads the objects and never changes them. Later, when the objects move, calling `render` again redraws everything in its new place.
+
+Run the example. Then change the numbers of a ball, or add a fourth ball to the array, and run it again.

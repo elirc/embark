@@ -1,0 +1,9 @@
+Here is the finished city finder. Run the example, then try it out:
+
+- **Type a few letters** such as `ber`, quickly. Suggestions appear once you pause, with the letters you typed highlighted. Look at the meter: one request, not three.
+- **Keep typing.** Each pause sends one new request. If an old request is still on its way when a new search starts, it is cancelled, and the meter counts it.
+- **Use the keyboard.** Press the down arrow to highlight a city, the up arrow to go back, and Enter to pick it. Clicking a suggestion picks it too.
+- **Type something no city starts with**, such as `xyz`. The status line says so.
+- **Empty the box.** The list closes and the status line invites you to type again.
+
+Now look at the code. Below the locked header is the `state` object, and two variables that keep track of searches across calls. Then come small functions: `searchCities` asks the service, `createResult` builds one item, `statusText` picks the words for the status line, and `render` draws everything. `search` runs one search from start to finish, `debounce` makes `searchSoon` wait for a pause, and `pick` and `handleKey` deal with choosing a city. The listeners at the bottom are short.

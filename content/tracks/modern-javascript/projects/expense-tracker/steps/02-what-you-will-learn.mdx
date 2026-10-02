@@ -1,0 +1,10 @@
+This project brings much of the track together, with some ideas from earlier tracks:
+
+1. **Modules with one job each.** Formatting, state, storage and drawing live in separate files, and `main.js` is the only one that knows about all of them.
+2. **Intl.** `Intl.NumberFormat` writes `$1,234.56` and `Intl.DateTimeFormat` writes `Mar 14, 2026`, with the rules of a chosen language and region. You will also see why money is stored in whole cents and why a time zone is part of a date's format.
+3. **Immutable state.** No function ever changes the state it was given. Each change builds a new state with spread and hands it to one `update` function.
+4. **Views from state.** The month filter and the sort order are part of the state. The table shows a filtered, sorted copy, while the list itself stays as it was.
+5. **Totals.** You will add up each category with `??` and the whole list with `reduce`.
+6. **Saving safely.** The list is stored as JSON in `localStorage`. You will write your own error type, `StorageError`, and catch it so a damaged save cannot break the page.
+
+It helps to have finished the lessons on [dates, numbers and Intl](/lessons/modern-javascript/dates-numbers-intl), [error types](/lessons/modern-javascript/error-types) and [structuring a program](/lessons/modern-javascript/structuring-programs). Every idea is explained again when you need it.

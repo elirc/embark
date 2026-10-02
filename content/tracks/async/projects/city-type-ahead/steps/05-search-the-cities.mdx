@@ -1,0 +1,15 @@
+Make the box search.
+
+Look at `main.js`. Lines 1 to 12 are locked: they import `BASE_URL` and find each element of the page, such as `searchBox` and `resultsList`. Below them is `state`. Its comments say what each property is for.
+
+Write an `async` function `searchCities(query)`. It fetches `/cities?q=` followed by the query, made safe with `encodeURIComponent`, and returns the parsed JSON: a list of names. It is good practice to throw an `Error` when `response.ok` is false, as in the Tide table.
+
+Write `render()`. It empties `resultsList` and appends one `<li>` per name in `state.results`, with the name as its text.
+
+Write an `async` function `search(query)`. It awaits `searchCities(query)`, stores `query` in `state.query` and the names in `state.results`, and calls `render()`.
+
+Then listen for `input` on `searchBox`, and call `search` with the box's value, trimmed. Call `render()` at the very bottom of the file, so the page is drawn once when it opens. New functions and listeners go above that line.
+
+In the second task, count requests. In `search`, add 1 to `state.sent` and call `render()` just before you ask the service, and make `render` show `state.sent` in `sentCount`.
+
+Run your code and type `ber` slowly. Then delete it and type `ber` as fast as you can. Watch the meter: every key press costs a request.

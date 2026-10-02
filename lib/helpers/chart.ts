@@ -2,6 +2,13 @@
  * hoist/chart: bar and line charts on the canvas stage (SPEC 4). One chart at a time: each
  * `bar()` or `line()` call replaces the previous chart; `clear()` removes it.
  */
+import {
+  drawLegend,
+  drawSeriesBars,
+  drawSeriesLines,
+  legendHeight,
+  legendRows,
+} from "./chart-draw-series";
 import { applyChartCall, chartScale, type ChartOptions, type ChartState } from "./chart-model";
 import { recorder } from "./record";
 import { getStage, type Layer } from "./stage";
@@ -28,10 +35,14 @@ export class ChartLayer implements Layer {
     const state = this.state;
     if (!state) return;
     const scale = chartScale(state);
+    // Multi-series charts get a legend between the title and the plot.
+    const series = state.series?.length ? state.series : null;
+    const legend = series ? legendRows(ctx, series, Math.max(10, w - 52 - 16)) : [];
+    const legendTop = state.options.title ? 32 : 8;
     const pad = {
       left: 52,
       right: 16,
-      top: state.options.title ? 36 : 16,
+      top: series ? legendTop + legendHeight(legend.length) + 8 : state.options.title ? 36 : 16,
       bottom: state.options.xLabel ? 52 : 36,
     };
     const plotW = Math.max(10, w - pad.left - pad.right);
@@ -65,7 +76,12 @@ export class ChartLayer implements Layer {
     const color = state.options.color ?? DEFAULT_COLOR;
     ctx.fillStyle = color;
     ctx.strokeStyle = color;
-    if (state.type === "bar") {
+    if (series) {
+      const box = { left: pad.left, top: pad.top, width: plotW, height: plotH, yOf };
+      if (state.type === "bar")
+        drawSeriesBars(ctx, series, box, yOf(Math.max(scale.min, Math.min(scale.max, 0))));
+      else drawSeriesLines(ctx, series, box);
+    } else if (state.type === "bar") {
       const zero = yOf(Math.max(scale.min, Math.min(scale.max, 0)));
       state.values.forEach((v, i) => {
         const x = pad.left + i * slot + slot * 0.15;
@@ -113,6 +129,7 @@ export class ChartLayer implements Layer {
       ctx.fillText(state.options.yLabel, 0, 0);
       ctx.restore();
     }
+    if (series) drawLegend(ctx, legend, pad.left + plotW, legendTop, INK);
   }
 }
 

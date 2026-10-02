@@ -332,6 +332,12 @@ export const EvalOperationSchema = z.discriminatedUnion("op", [
      * of each selector (selectors that match nothing are omitted).
      */
     styles: z.record(z.string(), z.array(z.string())).optional(),
+    /**
+     * Content tooling pass 3 (additive): live element properties to report afterwards,
+     * selector -> property names (`{ "#name": ["value"] }`). The reply's `props` carries the
+     * serialized `element[name]` of the first match (selectors that match nothing are omitted).
+     */
+    props: z.record(z.string(), z.array(z.string())).optional(),
   }),
 ]);
 export type EvalOperation = z.output<typeof EvalOperationSchema>;
@@ -445,6 +451,13 @@ export const DomSnapshotMessageSchema = z.object({
   errors: z.array(RuntimeErrorSchema).default([]),
   /** Milestone 2 (additive): computed styles requested by `domEvents.styles`. */
   styles: z.record(z.string(), z.record(z.string(), z.string())).optional(),
+  /** Content tooling pass 3 (additive): live properties requested by `domEvents.props`. */
+  props: z.record(z.string(), z.record(z.string(), SerializedValueSchema)).optional(),
+  /**
+   * Content tooling pass 3 (additive): the `localStorage` shim's contents when the snapshot was
+   * taken (after replayed events), so checks can read what the page saved.
+   */
+  storage: z.record(z.string(), z.string()).optional(),
 });
 export const CallOutcomeSchema = z.discriminatedUnion("ok", [
   z.object({ ok: z.literal(true), value: SerializedValueSchema }),

@@ -1,0 +1,11 @@
+Now give the renderer its first real module.
+
+Open `escape.js`. Line 1 is a locked comment, and the rest is yours. This module has one job: make typed text safe for HTML. It knows nothing about Markdown or the page.
+
+In the first task, export a function `escapeHtml(text)` that replaces every `<` and every `>` with its entity. Then, in `render.js`, import it and escape `source` inside `renderMarkdown`, before it is wrapped in `<p>`. Type `<em>loud</em>` in the box: it should now show as plain text.
+
+In the second task, finish the job: `&`, `"` and `'` must be escaped too, and each character exactly once. Type `Fish &amp; chips` to test it. The preview should show it exactly as you typed it, because your `&` became `&amp;`.
+
+The tests call `escapeHtml` directly, with text such as `"3 < 5"`. That works because it is exported: the checks reach it the same way `render.js` does.
+
+A word on names: the module is `escape.js`, but the function is `escapeHtml`. A specific name says exactly what the text is escaped for, and reads clearly wherever it is imported.

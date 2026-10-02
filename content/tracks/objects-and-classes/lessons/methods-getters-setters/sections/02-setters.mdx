@@ -1,0 +1,33 @@
+A getter runs when a property is read. A **[setter](/reference/setter)** runs when a property is _assigned_. Write a method with `set` in front and one parameter; `oven.celsius = 180` calls it with `180`. That makes a setter the place to check a value before you keep it:
+
+```js
+class Thermostat {
+  constructor(celsius) {
+    this.celsius = celsius; // goes through the setter too
+  }
+  get celsius() {
+    return this._celsius;
+  }
+  set celsius(value) {
+    if (value < 5 || value > 30) {
+      console.log(`Ignored ${value}: choose 5 to 30`);
+      return;
+    }
+    this._celsius = value;
+  }
+}
+```
+
+The getter and the setter share one name, `celsius`, so code outside the class reads and writes `celsius` like a normal property and never sees the checking. The real number is stored in `_celsius`. The underscore is a habit that means "for the class's own use, please do not touch". It does not stop anyone; a later lesson shows how to make a property truly hidden.
+
+Why a different name? Look at this setter:
+
+```js
+set celsius(value) {
+  this.celsius = value; // calls the setter again
+}
+```
+
+Assigning to `this.celsius` inside the setter for `celsius` calls the same setter, which assigns again, and again. The call stack fills up, and the program stops with `RangeError: Maximum call stack size exceeded`. A getter that reads its own name, `return this.celsius;`, loops in the same way. Always store the value under another name.
+
+A getter without a setter is read-only. In strict mode, which every Hoist program uses, assigning to it throws a TypeError, so the mistake shows up straight away.

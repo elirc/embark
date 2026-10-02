@@ -1,0 +1,28 @@
+One drop is a start. A fountain needs a steady stream of them, and something has to create them, move them all and clear away the ones that are finished. That is a job for another object.
+
+```js
+class Jar {
+  constructor() {
+    this.flies = [];
+  }
+
+  update() {
+    this.flies.forEach((fly) => fly.update());
+    this.flies = this.flies.filter((fly) => fly.alive);
+  }
+}
+```
+
+### One owner for the array
+
+The jar keeps its fireflies in an array, and only its own methods change it. The rest of the program says `jar.update()` and does not care how many fireflies there are. Building an object out of other objects like this is **composition**.
+
+### Removing the dead
+
+`filter` returns a new array that keeps only the items for which the callback returns `true`. Here the callback reads a getter, `fly.alive`, which each firefly works out from its own `glow`. Storing the result back in `this.flies` lets the old ones go.
+
+### Randomness
+
+`Math.random()` gives a different number on every call, so `add` gives each firefly a different glow. Your fountain uses it the same way, to send each drop at a slightly different angle. When Hoist checks your work, it fixes the random numbers so that runs repeat.
+
+Run the example a few times. The fireflies go out at different moments in every run.

@@ -1,0 +1,29 @@
+Your page needs data that lives on another computer, a **server**. You ask for it with `fetch`.
+
+### A request and its answer
+
+`fetch(url)` sends a request to the address `url` and returns a promise. The promise resolves with a **response**: the server's answer.
+
+```js
+const response = await fetch(`${BASE_URL}/stations`);
+console.log(response.status, response.ok);
+```
+
+A response has a **status**, a number that sums up how things went. `200` means all is well. `response.ok` is `true` for any status from 200 to 299.
+
+### The data inside
+
+The body of the answer is text in JSON format. `response.json()` reads that text and turns it into arrays and objects. Reading the body can take time too, so `json()` also returns a promise:
+
+```js
+const stations = await response.json();
+console.log(stations[0].name);
+```
+
+So getting data takes two waits: one for the response, and one for its body.
+
+### The practice service
+
+`BASE_URL` is the address of Hoist's practice service, `https://api.hoist.test`. Nothing leaves your browser: Hoist answers the requests itself after a short delay, just as a real server would. Add a path to `BASE_URL` to say what you want, such as `/stations`.
+
+Run the example. Notice the order of the lines in the console: the last line of the program prints before the stations, because the rest of the program does not wait for the answer.

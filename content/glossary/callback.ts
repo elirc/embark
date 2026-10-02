@@ -16,5 +16,5 @@ export default defineTerm({
     "Writing brackets after the callback's name, as in `repeat(3, cheer())`. That calls `cheer` at once and passes its return value, usually `undefined`, instead of the function.",
     "Forgetting to call the callback inside the higher-order function, so nothing happens.",
   ],
-  lessons: ["functions/callbacks"],
+  lessons: ["functions/callbacks", "async/timers-and-callbacks"],
 });

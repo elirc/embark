@@ -47,6 +47,8 @@ export interface RunSettings {
   fakeClock?: boolean;
   timeoutMs?: number;
   storageKey?: string;
+  /** Content tooling pass 3: initial `localStorage` contents (an exercise's or project's `storage`). */
+  storage?: Record<string, string>;
   /** Animate helper drawings. Checks never show a preview, so this defaults to false. */
   animate?: boolean;
 }
@@ -67,6 +69,7 @@ export function buildRequest(files: Files, settings: RunSettings, idPrefix = "ch
   if (settings.fakeClock !== undefined) request.fakeClock = settings.fakeClock;
   if (settings.timeoutMs !== undefined) request.timeoutMs = settings.timeoutMs;
   if (settings.storageKey !== undefined) request.storageKey = settings.storageKey;
+  if (settings.storage !== undefined) request.storage = { ...settings.storage };
   return request;
 }
 
@@ -81,7 +84,11 @@ export function exampleRequest(example: Example | { files: Files; mode: RunMode 
 
 /** A request for a project's files (any step), with the project's helpers and settings. */
 export function projectRequest(
-  project: Pick<Project, "slug" | "mode" | "entry" | "helpers" | "fixtures" | "seed" | "fakeClock">,
+  project: Pick<
+    Project,
+    "slug" | "mode" | "entry" | "helpers" | "fixtures" | "seed" | "fakeClock"
+  > &
+    Partial<Pick<Project, "storage" | "storageKey">>,
   files: Files,
 ): RunRequest {
   return buildRequest(
@@ -93,9 +100,28 @@ export function projectRequest(
       fixtures: project.fixtures,
       seed: project.seed,
       fakeClock: project.fakeClock,
+      storage: project.storage,
+      storageKey: project.storageKey,
     },
     `project-${project.slug}`,
   );
+}
+
+/**
+ * Content tooling pass 3: the one rule for VISIBLE runs (live previews, the workspace result,
+ * the project overview, exercise previews, examples, the playground, the finish screen).
+ *
+ * Content's `fakeClock: true` is for checks and validation: time advances instantly, so a
+ * 60-second countdown can be checked with a `wait` event. A page the learner looks at and
+ * clicks needs real time instead, otherwise its timers never fire (a countdown stays at 60,
+ * flipped cards never turn back). So in dom and canvas mode a preview runs on the real clock.
+ * Console-mode output is only shown once the run has finished, and must match what the checks
+ * (and predict exercises) saw, so console runs keep the fake clock. `seed` is always kept, so the
+ * preview shows the same shuffle the checks use.
+ */
+export function forPreview(request: RunRequest): RunRequest {
+  if (request.mode === "console" || !request.fakeClock) return request;
+  return { ...request, fakeClock: false };
 }
 
 /** The file a challenge's code lives in. */

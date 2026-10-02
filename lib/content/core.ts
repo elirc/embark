@@ -272,6 +272,31 @@ export function buildContent(
   return { content, issues, sources };
 }
 
+/**
+ * Content tooling pass 3: `content` without the items whose source file has an error (a missing
+ * `.mdx`, a schema error, a slug that does not match its folder). The development loader uses it
+ * so one author's broken file does not take every page down for the others; production and the
+ * validator still fail on the errors.
+ */
+export function withoutBrokenFiles(
+  content: Content,
+  sources: SourceMap,
+  brokenFiles: ReadonlySet<string>,
+): Content {
+  const keep = (kind: ContentKind, id: string) => {
+    const file = sources.get(sourceKey(kind, id));
+    return file === undefined || !brokenFiles.has(file);
+  };
+  return {
+    tracks: content.tracks.filter((t) => keep("track", t.slug)),
+    lessons: content.lessons.filter((l) => keep("lesson", `${l.track}/${l.slug}`)),
+    projects: content.projects.filter((p) => keep("project", p.slug)),
+    challenges: content.challenges.filter((c) => keep("challenge", c.id)),
+    glossary: content.glossary.filter((t) => keep("term", t.slug)),
+    cheatsheets: content.cheatsheets.filter((c) => keep("cheatsheet", c.slug)),
+  };
+}
+
 /** Thrown by the app loader when content has errors. The message lists every issue. */
 export class ContentError extends Error {
   constructor(public readonly issues: ContentIssue[]) {

@@ -1,0 +1,47 @@
+Data from a server usually arrives as an object with lists inside. Here is the shape the tide service sends for one station:
+
+```js
+{
+  station: "harbor",
+  name: "Harbor Steps",
+  date: "2025-01-06",
+  tides: [
+    { time: "03:12", type: "low", heightM: 0.4 },
+    { time: "09:25", type: "high", heightM: 4.1 },
+    // two more tides
+  ],
+}
+```
+
+### One row per item
+
+A table is made of rows, and each row is made of cells. A small function can build the row for one item, and a loop can append one row per item, just as you built list items in the DOM track:
+
+```js
+function sailingRow(sailing) {
+  const row = document.createElement("tr");
+  for (const text of [sailing.time, `${sailing.minutes} min`]) {
+    const cell = document.createElement("td");
+    cell.textContent = text;
+    row.append(cell);
+  }
+  return row;
+}
+```
+
+Turn raw values into the words people expect while you build the cells. `toFixed(1)` turns a number into text with one decimal: `4.1` becomes `"4.1"` and `3` becomes `"3.0"`, so every height looks the same.
+
+### One thing after another
+
+An `async` function can wait for another one. When the page starts, you need the stations before you can read which one is selected:
+
+```js
+async function start() {
+  await loadStations();
+  await loadTides(stationSelect.value);
+}
+```
+
+Without the first `await`, `loadTides` would run while the list is still empty.
+
+Run the example to see a ferry timetable drawn from an object.

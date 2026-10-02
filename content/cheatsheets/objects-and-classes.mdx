@@ -1,0 +1,285 @@
+Everything track 7 teaches, on one page. Every code block runs as it is: paste it into the [playground](/playground) to try it. Code in Hoist runs in [strict mode](/reference/strict-mode), and so do these snippets.
+
+## The four rules for `this`
+
+[`this`](/reference/this) is decided by **how a function is called**, not where it is written. Check the rules in this order:
+
+| How the function is called | `this` is |
+| --- | --- |
+| `new Thing()` | the new object being built |
+| `fn.call(obj)`, `fn.apply(obj)`, or a function made by `fn.bind(obj)` | `obj` |
+| `obj.method()`: something before the dot | `obj` |
+| `fn()`: nothing before the dot | `undefined` in strict mode |
+
+[Arrow functions](/reference/arrow-function) skip the table: they have no `this` of their own and use the `this` of the code around them.
+
+```js
+const lamp = {
+  name: "Desk lamp",
+  describe() {
+    return `This is the ${this.name}`;
+  },
+};
+
+console.log(lamp.describe());       // This is the Desk lamp: lamp is before the dot
+
+const loose = lamp.describe;        // the function on its own
+try {
+  loose();                          // nothing before the dot: this is undefined
+} catch (error) {
+  console.log(error.name);          // TypeError
+}
+
+const shelf = { name: "Shelf light" };
+console.log(lamp.describe.call(shelf)); // This is the Shelf light: call picks this
+```
+
+## call, apply and bind
+
+All three set `this` by hand. See [call, apply and bind](/reference/call-apply-bind).
+
+```js
+function greet(greeting, mark) {
+  return `${greeting}, ${this.name}${mark}`;
+}
+const guest = { name: "Noor" };
+
+console.log(greet.call(guest, "Hello", "!"));    // Hello, Noor!: arguments one by one
+console.log(greet.apply(guest, ["Hi", "?"]));    // Hi, Noor?: arguments as one array
+
+const greetNoor = greet.bind(guest, "Welcome");  // a new function, this fixed to guest
+console.log(greetNoor("."));                     // Welcome, Noor.
+```
+
+| | Calls the function now? | Arguments |
+| --- | --- | --- |
+| `call(thisValue, a, b)` | yes | one by one |
+| `apply(thisValue, [a, b])` | yes | one array |
+| `bind(thisValue, a)` | no: returns a new function | fixed first ones, rest later |
+
+## Prototypes and Object.create
+
+Every object has a [prototype](/reference/prototype): another object it falls back on when a property is missing. Following prototype after prototype is the [prototype chain](/reference/prototype-chain), which ends at `null`. A property stored on the object itself is an [own property](/reference/own-property), and it hides any property with the same name further up.
+
+```js
+const animal = { legs: 4, speak() { return `${this.name} makes a sound`; } };
+const cat = Object.create(animal);     // a new empty object whose prototype is animal
+cat.name = "Tibs";
+
+console.log(cat.legs);                  // 4: found on animal
+console.log(cat.speak());               // Tibs makes a sound: this is still cat
+console.log(Object.hasOwn(cat, "legs")); // false: inherited, not own
+console.log("legs" in cat);             // true: in follows the chain
+
+cat.legs = 3;                           // writing makes an own property
+console.log(cat.legs, animal.legs);     // 3 4: animal is unchanged
+
+console.log(Object.getPrototypeOf(cat) === animal);            // true
+console.log(Object.getPrototypeOf(Object.prototype));          // null: the end
+console.log(Object.getPrototypeOf(Object.create(null)));       // null: no prototype at all
+```
+
+- Reading looks up the chain. Writing always creates or changes an own property.
+- `Object.keys` and `Object.entries` list own properties only.
+- Arrays get `push` and `map` from `Array.prototype`, and plain objects get `toString` from `Object.prototype`.
+
+## Class syntax
+
+A [class](/reference/class) is a blueprint for objects. [`new`](/reference/new-operator) makes an [instance](/reference/instance) and runs the [constructor](/reference/constructor). Methods are shared through the class's prototype.
+
+```js
+class Plant {
+  water = 0;                  // a class field: every plant starts with its own copy
+  #height;                    // a private field: only code in this class can use it
+  static count = 0;           // a static field: lives on the class itself
+
+  constructor(name, height) {
+    this.name = name;
+    this.#height = height;
+    Plant.count = Plant.count + 1;
+  }
+
+  grow(cm) {                  // a method
+    this.#height = this.#height + cm;
+    return this;              // returning this allows chaining
+  }
+
+  get height() {              // a getter: read like a property
+    return this.#height;
+  }
+
+  set height(cm) {            // a setter: runs on assignment
+    if (cm < 0) {
+      throw new RangeError("Height cannot be negative");
+    }
+    this.#height = cm;
+  }
+
+  static fromText(text) {     // a static method: called on the class
+    const [name, height] = text.split(":");
+    return new Plant(name, Number(height));
+  }
+}
+
+const fern = new Plant("Fern", 20);
+fern.grow(5).grow(5);
+console.log(fern.height);               // 30: no brackets for a getter
+fern.height = 12;                       // runs the setter
+console.log(fern.height, fern.water);   // 12 0
+const ivy = Plant.fromText("Ivy:8");
+console.log(ivy.name, Plant.count);     // Ivy 2
+console.log(Object.keys(fern));         // ["water", "name"]: private fields stay hidden
+console.log(typeof Plant);              // function: a class is a special function
+```
+
+| Piece | Written | Used as |
+| --- | --- | --- |
+| [class field](/reference/class-field) | `water = 0;` | `fern.water` |
+| method | `grow(cm) { }` | `fern.grow(5)` |
+| [getter](/reference/getter) / [setter](/reference/setter) | `get height() { }` / `set height(v) { }` | `fern.height` / `fern.height = 12` |
+| [private field](/reference/private-field) | `#height;` (declare it first) | `this.#height`, inside the class only |
+| static field / [static method](/reference/static-method) | `static count = 0;` / `static fromText() { }` | `Plant.count` / `Plant.fromText()` |
+
+A static method that builds and returns instances, like `fromText`, is a [factory method](/reference/factory-method). A method that returns `this`, like `grow`, allows [method chaining](/reference/method-chaining). Inside a static method, `this` is the class.
+
+## extends, super and overriding
+
+[Inheritance](/reference/inheritance): a [subclass](/reference/subclass) made with `extends` gets every method of its parent. [`super`](/reference/super-keyword) reaches the parent: `super(...)` runs its constructor, and `super.method()` calls its version of a method. Defining a method with the same name is [method overriding](/reference/method-overriding).
+
+```js
+class Vehicle {
+  constructor(wheels) {
+    this.wheels = wheels;
+  }
+  describe() {
+    return `${this.wheels} wheels`;
+  }
+}
+
+class Bike extends Vehicle {
+  constructor(gears) {
+    super(2);                   // must run before any use of this
+    this.gears = gears;
+  }
+  describe() {                  // overrides Vehicle's describe
+    return `${super.describe()} and ${this.gears} gears`;
+  }
+}
+
+const bike = new Bike(21);
+console.log(bike.describe());           // 2 wheels and 21 gears
+console.log(bike instanceof Bike);      // true
+console.log(bike instanceof Vehicle);   // true: Vehicle.prototype is on its chain
+console.log(bike instanceof Array);     // false
+```
+
+- A subclass with no constructor gets one that passes every argument to `super`.
+- [`instanceof`](/reference/instanceof) asks "is `Thing.prototype` anywhere on this object's prototype chain?".
+
+## Composition patterns
+
+[Composition](/reference/composition) builds objects from small parts instead of a tall family of classes. Ask "does it **have** a ...?" rather than "is it a ...?".
+
+```js
+// Mixin: copy a behaviour's methods onto an object or a class prototype.
+const canFloat = {
+  float() {
+    return `${this.name} floats`;
+  },
+};
+class Duck {
+  constructor(name) {
+    this.name = name;
+  }
+}
+Object.assign(Duck.prototype, canFloat);
+console.log(new Duck("Dot").float());     // Dot floats
+
+// Delegation: hold another object and hand work on to it.
+class Playlist {
+  #songs = [];
+  add(song) {
+    this.#songs.push(song);
+    return this;
+  }
+  get length() {
+    return this.#songs.length;            // the array does the work
+  }
+}
+console.log(new Playlist().add("A").add("B").length); // 2
+
+// Strategy: pass in the part that varies.
+const byPrice = (a, b) => a.price - b.price;
+const byName = (a, b) => a.name.localeCompare(b.name);
+class Shelf {
+  constructor(items, order) {
+    this.items = items;
+    this.order = order;                   // a strategy object (here, a function)
+  }
+  sorted() {
+    return this.items.toSorted(this.order).map((item) => item.name);
+  }
+}
+const stock = [
+  { name: "tea", price: 2 },
+  { name: "jam", price: 3 },
+];
+console.log(new Shelf(stock, byPrice).sorted()); // ["tea", "jam"]
+console.log(new Shelf(stock, byName).sorted());  // ["jam", "tea"]
+```
+
+| Pattern | What it is |
+| --- | --- |
+| [mixin](/reference/mixin) | copy methods from small behaviour objects with `Object.assign` |
+| [delegation](/reference/delegation) | keep another object inside and forward work to it |
+| [strategy object](/reference/strategy-object) | pass in the piece of behaviour that varies |
+
+## Object.freeze and copying patterns
+
+[`Object.freeze(obj)`](/reference/object-freeze) stops properties being added, removed or changed. It is **shallow**: objects inside are not frozen. In strict mode, a change to a frozen object throws a TypeError.
+
+```js
+const config = Object.freeze({ theme: "dark", sizes: [12, 14] });
+try {
+  config.theme = "light";
+} catch (error) {
+  console.log(error.name);              // TypeError
+}
+config.sizes.push(16);                  // allowed: the inner array is not frozen
+console.log(config.theme, config.sizes, Object.isFrozen(config)); // dark [12, 14, 16] true
+
+// Change by copying: copy each level you change, share the rest.
+const state = { user: { name: "Ada", tags: ["admin"] }, theme: "dark" };
+const next = { ...state, user: { ...state.user, tags: [...state.user.tags, "editor"] } };
+console.log(state.user.tags, next.user.tags); // ["admin"] ["admin", "editor"]
+console.log(next.theme === state.theme);      // true
+
+const clone = structuredClone(state);  // a full deep copy
+console.log(clone.user === state.user); // false
+```
+
+| Copy | How | Nested objects |
+| --- | --- | --- |
+| [shallow copy](/reference/shallow-copy) | `{ ...obj }`, `[...list]`, `Object.assign({}, obj)` | shared with the original |
+| [deep copy](/reference/deep-copy) | `structuredClone(obj)` | copied too (class instances become plain objects) |
+| copy on change | spread each level along the path you change | untouched branches are shared |
+
+Copying along a path, instead of changing in place, is the heart of [immutability](/reference/immutability): it avoids [mutation](/reference/mutation) that other code holding a [reference](/reference/reference) would see.
+
+## Common mistakes
+
+| Mistake | What you see | Fix |
+| --- | --- | --- |
+| Passing a method as a callback: `list.forEach(counter.add)` | `TypeError: Cannot read properties of undefined` | `counter.add.bind(counter)` or `(x) => counter.add(x)` |
+| `this` inside a nested `function` in a method | `this` is `undefined` | use an arrow function, which keeps the method's `this` |
+| A method written as an arrow function in an object | `this` is not the object | use method shorthand: `describe() { }` |
+| Calling a class without `new`: `Plant("Fern")` | `TypeError: Class constructor Plant cannot be invoked without 'new'` | `new Plant("Fern")` |
+| Using `this` before `super()` in a subclass | `ReferenceError: Must call super constructor in derived class before accessing 'this' ...` | call `super(...)` first |
+| Assigning to a getter with no setter | a TypeError in strict mode | add a `set` method, or do not assign |
+| A getter that reads its own name: `get size() { return this.size; }` | `RangeError: Maximum call stack size exceeded` | store the value in another field, such as `#size` |
+| Using a private field that was not declared | `SyntaxError` before anything runs | declare `#name;` at the top of the class body |
+| An array or object in a shared place, such as a prototype or a static field, changed by one instance | every instance sees the change | give each instance its own copy in a field or the constructor |
+| Thinking `Object.freeze` is deep | nested data still changes | freeze each level, or copy instead |
+| Expecting `{ ...obj }` to copy nested data | changing the copy changes the original | copy every level you change, or use `structuredClone` |
+
+Other browsers word errors differently. Read the error name first. See [type error](/reference/type-error) and [reference error](/reference/reference-error).

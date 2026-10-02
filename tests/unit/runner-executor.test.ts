@@ -694,4 +694,48 @@ describe("sandbox executor", () => {
     ]);
     expect(reply.styles).toEqual({ "#b": { display: "inline-block", color: expect.any(String) } });
   });
+
+  it("dom mode: domEvents replies carry live properties, reflected form state and storage", async () => {
+    document.body.innerHTML =
+      '<input id="name"><input id="ok" type="checkbox"><button id="go">go</button>';
+    const h = harness(
+      {
+        "main.js": (g) => {
+          document.querySelector("#go")!.addEventListener("click", () => {
+            (document.querySelector("#name") as HTMLInputElement).value = "Ada";
+            (document.querySelector("#ok") as HTMLInputElement).checked = true;
+            g.localStorage.setItem("name", "Ada");
+          });
+          return {};
+        },
+      },
+      "dom",
+      document,
+    );
+    const result = await h.run({ storage: { visits: "1" } });
+    expect(result.storage).toEqual({ visits: "1" });
+    await h.send({
+      v: 1,
+      type: "evalRequest",
+      runId: "run-1",
+      callId: "p",
+      request: {
+        op: "domEvents",
+        events: [{ type: "click", selector: "#go" }],
+        props: { "#name": ["value", "nope"], "#ok": ["checked"], "#none": ["value"] },
+      },
+    });
+    // The click also streams a `storage` message; the reply is the snapshot with the callId.
+    const reply = h.of("domSnapshot").find((m) => m.callId === "p");
+    if (!reply) throw new Error("no reply");
+    expect(reply.props).toEqual({
+      "#name": { value: { type: "string", value: "Ada" }, nope: { type: "undefined" } },
+      "#ok": { checked: { type: "boolean", value: true } },
+    });
+    expect(reply.storage).toEqual({ visits: "1", name: "Ada" });
+    expect(reply.html).toContain('<input id="name" value="Ada">');
+    expect(reply.html).toContain('<input id="ok" type="checkbox" checked="">');
+    // The live page keeps its attributes; only the snapshot reflects the properties.
+    expect(document.querySelector("#name")!.hasAttribute("value")).toBe(false);
+  });
 });

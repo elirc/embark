@@ -1,0 +1,9 @@
+Teach the drop to move.
+
+Give `Particle` an `update()` method. It moves the particle by its speed, then adds `GRAVITY` to `vy`, then takes 1 off its `life`. Keep that order: move first, then change the speed.
+
+To see one update at a time, call `drop.update()` three times, after you create the drop and before the status line and the `render` call. Run your code: the dot sits a little higher and to the right, and the status line says where. Work it out by hand once. The drop rises 5 pixels, then 4.75, then 4.5, because gravity slows it a little after every move.
+
+In the second task, animate it. Write a `loop()` function that updates the drop, renders it, writes its position in the status line, and asks for the next frame with `requestAnimationFrame(loop)`. At the bottom of your code, ask for the first frame. The drop flies up, slows, turns round and falls out of the stage.
+
+When Hoist checks this task, it lets exactly 10 frames pass and looks where the dot is.

@@ -1,0 +1,31 @@
+A class usually has rules. A tip jar should only ever grow: `add` refuses negative amounts. But if the amount is an ordinary property, any line of code anywhere can write `jar.amount = -50`, and the rule means nothing.
+
+A **[private field](/reference/private-field)** fixes that. Its name starts with `#`, and you declare it at the top of the class body:
+
+```js
+class TipJar {
+  #amount = 0;
+
+  add(coins) {
+    if (coins > 0) {
+      this.#amount += coins;
+    }
+  }
+
+  get total() {
+    return this.#amount;
+  }
+}
+```
+
+Only code written inside the class can read or change `this.#amount`. Outside, `jar.#amount` is not just refused while the program runs: the program does not start at all. Chrome reports a syntax error; other browsers word it differently:
+
+```
+SyntaxError: Private field '#amount' must be declared in an enclosing class
+```
+
+So the only way in is through the methods and getters the class chooses to offer. Here `total` is a getter, so outside code can read the amount but has no way to set it. Writing `jar.amount = 999` creates a brand new public property called `amount`. It has nothing to do with `#amount`, and the jar's total does not change.
+
+Methods can be private too. A method whose name starts with `#` is a helper for the class's own code, such as `#isValid(coins)`. Other code cannot call it, so you are free to rename or rewrite it later without breaking anyone.
+
+Private fields do not show up in `Object.keys(jar)`, and Hoist's console does not print them either. They really are hidden. Keep public only what other code needs, and make the rest private.

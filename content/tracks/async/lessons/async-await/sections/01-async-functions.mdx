@@ -1,0 +1,26 @@
+In the last lessons you waited for promises with `then` and handled failures with `catch`. That works, but a long chain of callbacks is hard to read. The keywords `async` and `await` let you write the same steps so that they read from top to bottom, like ordinary code.
+
+An **[async function](/reference/async-function)** is a function with the keyword `async` in front of it. It always returns a promise. If the function returns `7`, the caller gets a promise that fulfils with `7`. If the function throws an error, the promise rejects with that error.
+
+Inside an async function you can write **[`await`](/reference/await)** in front of a promise. `await` pauses the function until the promise settles. If the promise fulfils, `await` gives you its value, so you can store it in a variable. These two functions do the same job:
+
+```js
+function serve() {
+  return cook("soup").then((meal) => {
+    console.log(meal);
+  });
+}
+
+async function serve() {
+  const meal = await cook("soup");
+  console.log(meal);
+}
+```
+
+`async` and `await` are a nicer way to write promise code, not a new kind of waiting. Under the hood, `await` attaches a `then` for you.
+
+`await` pauses only the async function, never the whole program. At the first `await`, the function hands its promise back to the caller, and the code after the call keeps running. When the awaited promise settles, the rest of the function is queued as a microtask, so it carries on as soon as the call stack is empty.
+
+Press **Visualize** on the example and step through it. Watch `brew` leave the call stack at the `await`, the last line of the script run, and then `brew` come back to finish.
+
+Hoist runs your `main.js` as a module: a file that can import and export. In a module, `await` also works at the top level of the file, outside any function. The examples in this track use that to wait for results.
