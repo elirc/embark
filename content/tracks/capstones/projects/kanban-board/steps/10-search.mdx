@@ -1,0 +1,24 @@
+**Goal:** find cards by their title.
+
+### Requirements
+
+- `matchesFilter(card, filter)` returns `true` when the card's title contains the filter text, ignoring capitals and ignoring spaces at the ends of the filter. An empty filter matches every card.
+- Typing in `#search` stores its text, exactly as typed, in `state.filter`, and the board shows only the cards that match, in every column.
+- The counts still show **every** card in each column, matching or not, so the WIP limit stays visible.
+- Emptying the search box shows every card again.
+- Searching never changes `state.cards`.
+
+### Acceptance checks
+
+- `matchesFilter` with `Pick the colours`: true for `COL`, true for `  colours `, false for `paint`, true for an empty filter.
+- Typing `colours`: `state.filter` is `colours`, To do shows 1 card, Doing shows none, and To do's count still reads `2`.
+- Typing `SKETCH`: To do shows only `Sketch the layout`.
+- Typing `colours` and then emptying the box: To do shows 2 cards again.
+
+### Scaffolding
+
+The search box is a plain text input; the checks type into it with `input` events.
+
+### Design notes
+
+Filtering is a decision `render()` makes while drawing. The state keeps every card, so counting, moving and the WIP limit are not affected by what happens to be visible.

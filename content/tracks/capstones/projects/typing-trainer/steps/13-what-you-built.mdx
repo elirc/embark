@@ -1,0 +1,15 @@
+You built a typing trainer from a list of requirements. Look back at how it fits together:
+
+- **One state, drawn by one function.** Keys, the clock and the restart all change `state` and call `render`. Colours, numbers and the results screen never get out of step, because none of them is changed directly.
+- **Pure helpers for every calculation.** `pickPassage`, `diffChars`, `accuracy`, `wpm` and `addScore` take values and return values. That is why Hoist could test them directly, and why the live numbers and the results always agree.
+- **Randomness passed in, time counted out.** `pickPassage` takes its random number as an argument, and the speed comes from the seconds the clock counted. Both made the program easy to check with a fixed seed and a fake clock.
+- **Events with care.** One key handler decides, in order, what each key means: restart, ignore, Backspace or a character. The order is the design.
+- **Keyboard first.** Escape, focus that comes back to the passage, and controls that never swallow typing make the trainer usable without a mouse, which is how a typing trainer should be used.
+
+## Next steps
+
+Some ideas for taking the trainer further in the [playground](/playground), starting from your finished files:
+
+- **Your weak keys.** Count mistakes per expected character, save the counts, and show the five you miss most.
+- **Other lengths.** Add 30 and 120 second runs, with a separate best list for each.
+- **A speed graph.** After each run, draw your speed second by second as a line chart with `hoist/chart`.

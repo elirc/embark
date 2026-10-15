@@ -3,6 +3,7 @@ import { defineTerm } from "@/lib/content/define";
 export default defineTerm({
   slug: "value",
   title: "Value",
+  commonWord: true,
   definition:
     'A single piece of data, such as `42`, `"Ada"` or `true`. Every value has a [type](/reference/type). Working something out, such as `4 + 5`, also gives a value, here `9`.',
   example: {

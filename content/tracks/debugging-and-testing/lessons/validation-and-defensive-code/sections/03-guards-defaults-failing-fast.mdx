@@ -1,0 +1,12 @@
+Validation code has a shape. Put each check at the top of the function as a **[guard clause](/reference/guard-clause)**: an `if` that throws or returns straight away when the input is bad. Below the guards, the body handles only good input, with no extra nesting.
+
+Not every missing value is an error, though. You have two choices, and picking the right one matters:
+
+- **Use a default** when there is an obvious, harmless answer. A label with no unit can show grams; a list with no page size can show 10 items. Default parameters (`unit = "g"`) and `??` (`options.size ?? 10`) handle this neatly. Remember that a default parameter only steps in for `undefined`. A caller who passes `null` gets `null`.
+- **[Fail fast](/reference/fail-fast)** when there is no safe guess. A missing price, a quantity of `NaN` or an unknown customer number should stop the program with a clear error right away. Guessing `0` would keep it running and produce a wrong total several steps later, far from the real cause, where it is much harder to debug.
+
+A useful rule: defaults for optional settings, fail fast for required data.
+
+The example shows both in one function. `unit` is optional, so it has a default. `grams` is required, so a bad value throws at once, and the message shows the value that arrived, in quotes, using `JSON.stringify`.
+
+Finally, never trust input from a form, even one with rules. An `<input type="number" min="1" max="8">` stops some typing mistakes, but its `value` is still a string, it can be empty, and anyone can change the page or send the data another way. The browser's rules are a convenience for the person typing. Your code's own checks are the real gate. The last exercise in this lesson puts that gate behind a form.

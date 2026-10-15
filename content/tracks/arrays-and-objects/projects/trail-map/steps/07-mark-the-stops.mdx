@@ -1,0 +1,7 @@
+Each stop needs a marker, coloured by its kind, so walkers can see at a glance where the water and the views are.
+
+The locked `kindColors` object maps each kind to a colour: `kindColors.water` is `"dodgerblue"`, for example. For a stop, the colour you want is `kindColors[stop.kind]`.
+
+After the path code, set the width back to 2 and loop over `stops` again. For each stop, lift the pen, go to the stop, put the pen down, set the colour from `kindColors` and draw a circle of radius 6.
+
+Each marker is drawn after the path, so it sits on top of the line.

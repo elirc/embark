@@ -1,18 +1,29 @@
 "use client";
 
 import * as Dialog from "@radix-ui/react-dialog";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { MobileAuthLinks } from "@/components/auth/AuthLinks";
 import { NavLinks } from "./NavLinks";
 
-/** Navigation drawer for narrow screens (below the lg breakpoint). */
+/** Navigation drawer for screens below the expanded navigation's xl breakpoint. */
 export function MobileMenu() {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
+  // The drawer is hidden from the xl breakpoint up; close it there so its focus trap and scroll
+  // lock do not outlive it (a window widened or a tablet rotated while it is open).
+  useEffect(() => {
+    if (!open || typeof window.matchMedia !== "function") return;
+    const wide = window.matchMedia("(min-width: 80rem)");
+    const onChange = () => {
+      if (wide.matches) setOpen(false);
+    };
+    wide.addEventListener("change", onChange);
+    return () => wide.removeEventListener("change", onChange);
+  }, [open]);
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
       <Dialog.Trigger
-        className="inline-flex h-10 w-10 items-center justify-center rounded-control text-foreground hover:bg-surface lg:hidden"
+        className="inline-flex h-10 w-10 items-center justify-center rounded-control text-foreground hover:bg-surface xl:hidden"
         aria-label="Open menu"
       >
         <svg
@@ -29,8 +40,8 @@ export function MobileMenu() {
         </svg>
       </Dialog.Trigger>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-foreground/40 lg:hidden" />
-        <Dialog.Content className="fixed inset-y-0 right-0 z-50 flex w-[min(20rem,100%)] flex-col gap-6 border-l border-border bg-background p-4 text-foreground shadow-xl lg:hidden">
+        <Dialog.Overlay className="fixed inset-0 z-50 bg-foreground/40 xl:hidden" />
+        <Dialog.Content className="fixed inset-y-0 right-0 z-50 flex w-[min(20rem,100%)] flex-col gap-6 overflow-y-auto border-l border-border bg-background p-4 text-foreground shadow-xl xl:hidden">
           <div className="flex items-center justify-between">
             <Dialog.Title className="font-heading text-lg font-semibold">Menu</Dialog.Title>
             <Dialog.Close

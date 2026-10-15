@@ -19,16 +19,24 @@ import type { ContentIndex } from "@/lib/progress/content-index";
 import { emptyProgress, mergeProgress } from "@/lib/progress/merge";
 import {
   applySync,
+  CODE_DELETION_TTL_MS,
   deleteCodeRow,
   eventsToProgress,
   getCode,
+  getCodeDeletion,
   getStoredSettings,
+  listCodeDeletions,
   loadProgress,
   mergeSettings,
   putCode,
   trustedSnapshot,
 } from "@/lib/progress/server";
-import { SyncRequestSchema, type SyncEventInput } from "@/lib/progress/sync-schema";
+import { codeFitsSync, MAX_FILE_CHARS, MAX_FILES } from "@/lib/progress/limits";
+import {
+  SavedCodeSchema,
+  SyncRequestSchema,
+  type SyncEventInput,
+} from "@/lib/progress/sync-schema";
 import type { ProgressData } from "@/lib/progress/types";
 
 const INDEX: ContentIndex = {
@@ -310,6 +318,22 @@ describe("applySync", () => {
     expect(trustedSnapshot(snap, NOW).activity.map((a) => a.day)).toEqual(["2026-03-11"]);
   });
 
+  it("keeps activity from a device whose clock runs fast (clamped, not dropped)", () => {
+    const today = new Date(NOW).toISOString().slice(0, 10);
+    const events: SyncEventInput[] = [
+      {
+        id: "fast",
+        type: "activity",
+        day: today,
+        source: "d",
+        counts: { minutes: 3, xp: 5, items: 1 },
+        at: NOW + 60 * 60_000,
+      },
+    ];
+    const activity = eventsToProgress(SyncRequestSchema.parse({ events }).events, NOW).activity;
+    expect(activity.map((a) => [a.day, a.minutes])).toEqual([[today, 3]]);
+  });
+
   it("deletes code unless it was saved again after the delete", () => {
     sync({ snapshot: guestSnapshot() });
     sync({
@@ -330,6 +354,64 @@ describe("applySync", () => {
       ],
     });
     expect(getCode(db, userId, "project", "constellation-map")).toBeNull();
+  });
+
+  it("remembers a deletion so a device that still has the row cannot bring it back", () => {
+    const code = (updatedAt: number) => ({
+      scope: "snippet" as const,
+      scopeId: "snip-x",
+      files: { "main.js": `v${updatedAt}` },
+      updatedAt,
+      fileUpdatedAt: { "main.js": updatedAt },
+    });
+    sync({ events: [{ id: "c1", type: "code", code: code(NOW - 5000) }] });
+    // Device A deletes it.
+    const deleted = sync({
+      events: [
+        { id: "d", type: "codeDelete", scope: "snippet", scopeId: "snip-x", at: NOW - 1000 },
+      ],
+      full: true,
+    });
+    expect(getCode(db, userId, "snippet", "snip-x")).toBeNull();
+    expect(getCodeDeletion(db, userId, "snippet", "snip-x")).toEqual({
+      scope: "snippet",
+      scopeId: "snip-x",
+      at: NOW - 1000,
+    });
+    expect(deleted.codeDeletes).toEqual([{ scope: "snippet", scopeId: "snip-x", at: NOW - 1000 }]);
+
+    // Device B, which still had the old copy, sends it back (snapshot or event): it stays deleted.
+    const stale = sync({
+      events: [{ id: "c2", type: "code", code: code(NOW - 5000) }],
+      full: true,
+    });
+    expect(getCode(db, userId, "snippet", "snip-x")).toBeNull();
+    expect(stale.data!.savedCode.map((c) => c.scopeId)).not.toContain("snip-x");
+    expect(stale.codeDeletes).toHaveLength(1);
+    putCode(db, userId, { ...code(NOW - 4000) }, NOW);
+    expect(getCode(db, userId, "snippet", "snip-x")).toBeNull();
+    // A partial sync does not carry the deletions (older clients never see the field either).
+    expect(sync({ events: [] }).codeDeletes).toBeUndefined();
+
+    // A save after the deletion is new work: it is kept and the tombstone is dropped.
+    sync({ events: [{ id: "c3", type: "code", code: code(NOW) }] });
+    expect(getCode(db, userId, "snippet", "snip-x")?.files["main.js"]).toBe(`v${NOW}`);
+    expect(getCodeDeletion(db, userId, "snippet", "snip-x")).toBeNull();
+  });
+
+  it("drops the tombstone when the code is saved again through the code API", () => {
+    deleteCodeRow(db, userId, "challenge", "shout", NOW - 1000);
+    expect(getCodeDeletion(db, userId, "challenge", "shout")).not.toBeNull();
+    putCode(db, userId, { scope: "challenge", scopeId: "shout", files: { "main.js": "new" } }, NOW);
+    expect(getCode(db, userId, "challenge", "shout")?.files["main.js"]).toBe("new");
+    expect(getCodeDeletion(db, userId, "challenge", "shout")).toBeNull();
+  });
+
+  it("prunes deletions older than about 90 days", () => {
+    deleteCodeRow(db, userId, "snippet", "old", NOW - CODE_DELETION_TTL_MS - 1);
+    deleteCodeRow(db, userId, "snippet", "recent", NOW - 1000);
+    expect(listCodeDeletions(db, userId, NOW).map((d) => d.scopeId)).toEqual(["recent"]);
+    expect(getCodeDeletion(db, userId, "snippet", "old")).toBeNull();
   });
 
   it("keeps the newer settings as a whole", () => {
@@ -460,5 +542,30 @@ describe("certificates", () => {
     expect(loadProgress(db, userId)).toEqual(
       mergeProgress(loadProgress(db, userId), { ...emptyProgress(), completions: a.completions }),
     );
+  });
+});
+
+describe("code size limits (device side agrees with the protocol)", () => {
+  const row = (over: Record<string, unknown>) => ({
+    scope: "snippet",
+    scopeId: "s",
+    files: { "main.js": "x" },
+    updatedAt: 1,
+    fileUpdatedAt: {},
+    ...over,
+  });
+  const files = (n: number) =>
+    Object.fromEntries(Array.from({ length: n }, (_, i) => [`f${i}.js`, ""]));
+  it.each([
+    ["a small file set", row({})],
+    ["a file at the size limit", row({ files: { "main.js": "x".repeat(MAX_FILE_CHARS) } })],
+    ["a file over the size limit", row({ files: { "main.js": "x".repeat(MAX_FILE_CHARS + 1) } })],
+    ["the most files allowed", row({ files: files(MAX_FILES) })],
+    ["one file too many", row({ files: files(MAX_FILES + 1) })],
+    ["a very long path", row({ files: { [`${"p".repeat(201)}.js`]: "" } })],
+    ["a very long name", row({ name: "n".repeat(201) })],
+    ["a very long id", row({ scopeId: "i".repeat(301) })],
+  ])("%s", (_label, code) => {
+    expect(codeFitsSync(code as never)).toBe(SavedCodeSchema.safeParse(code).success);
   });
 });

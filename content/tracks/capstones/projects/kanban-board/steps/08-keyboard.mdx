@@ -1,0 +1,28 @@
+**Goal:** the whole board works without a mouse.
+
+### Requirements
+
+- Every card element can take keyboard focus: it has the attribute `tabindex="0"`, so Tab reaches it.
+- When a card has focus:
+  - the right arrow key moves it right, and the left arrow key moves it left, with exactly the same rules as the buttons, the WIP limit included;
+  - the Delete key removes it;
+  - other keys do nothing.
+- The arrow keys should not scroll the page while they move a card.
+- After a move, the moved card should still have focus, so you can press the arrow key again (the checks cannot test focus, but try it in your preview).
+
+### Acceptance checks
+
+- The first card in To do has `tabindex` 0.
+- The right arrow on the first To do card moves `Sketch the layout` to the bottom of Doing.
+- The left arrow on the card in Doing moves it to To do, which then shows 3 cards.
+- Delete on the card in Done empties Done.
+- With Doing full, the left arrow on the card in Done shows the WIP message.
+- Pressing `x` on a card changes nothing.
+
+### Scaffolding
+
+The CSS draws a blue outline around the focused card.
+
+### Design notes
+
+Key presses on a focused card bubble up like clicks, so one `keydown` listener on the board can handle every card. Check that the key was pressed on a card itself, not on something inside it: next milestone puts a text box inside a card.

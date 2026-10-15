@@ -1,0 +1,29 @@
+**Goal:** draw faster, and show where the snake crashed.
+
+### Requirements
+
+**Create the board once**
+
+- The 400 cells are created once, when the page loads, in the same order and with the same data attributes as before.
+- `render()` no longer creates elements or empties the board. It only brings each existing cell up to date: `snake`, `head`, `food` and `crash` are added where they belong and removed everywhere else.
+
+**Show the crash**
+
+- When the game is over, the head's cell also has the class `crash`, which the page colours dark red.
+- No cell has `crash` while a game is on or paused, and Restart clears it.
+
+### Acceptance checks
+
+- `render()` contains no call to `createElement`.
+- After three ticks the board still has exactly 400 cells, the head is drawn at column 13, the body at column 11, and exactly one `.head` and three `.snake` cells remain.
+- At the start no cell is `.crash`.
+- After running into the right wall, the cell at `(19, 10)` has `crash`, and it is the only one.
+- After Restart, no cell is `.crash`.
+
+### Scaffolding
+
+The CSS for `.crash` is already on the page.
+
+### Design notes
+
+Building 400 elements five or more times a second works, but it is wasteful, and it throws away anything attached to the old cells. Updating classes on cells that already exist is the usual shape of a `render()` function for a fixed layout. The crash mark shows why rendering from state pays off: it is one more rule in `render()`, and Restart clears it without a single extra line.

@@ -1,0 +1,26 @@
+An interval keeps the delay it was started with. To change its speed, stop it and start a new one with the new delay.
+
+```js
+function start() {
+  clearInterval(timer);
+  timer = setInterval(tick, Number(speedSelect.value));
+}
+```
+
+Put that in one function and call it from everywhere that starts the interval. Because it always clears the old interval first, you can call it as often as you like and there is never more than one interval running. Calling `clearInterval` with an id that has already been cleared, or with `null`, does nothing, so it is always safe.
+
+A `select` fires a `change` event when another option is picked:
+
+```js
+speedSelect.addEventListener("change", () => {
+  if (timer !== null) {
+    start();
+  }
+});
+```
+
+The `if` matters. Picking a speed should only restart a running interval, not start one when nothing is playing. That works because the code sets `timer` back to `null` whenever it stops the interval, so `null` means "not running".
+
+The same idea fixes any button that should interrupt the show: stop the interval first, through the one place that knows how. An interval nobody stops keeps running, and keeps changing your state long after you have moved on.
+
+Run the example and change the pace while it counts.

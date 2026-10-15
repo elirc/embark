@@ -1,0 +1,26 @@
+**Goal:** new cards from the form.
+
+### Requirements
+
+- `nextId(cards)` returns one more than the highest `id` in `cards`, or 1 for an empty list.
+- `addCard(cards, title)` returns a **new** array: all the old cards, then a new card with the next id, the title without spaces at its ends, in `"todo"`. It never changes the array it is given.
+- Submitting `#add-form` adds a card with the text of `#new-title` and empties the box. The page does not reload.
+- A title that is empty, or only spaces, adds nothing and shows `Type a title for the new card.` in `#message`.
+- **Any successful change clears `#message`.** This rule holds for every milestone from now on.
+- A title is always shown exactly as typed, even if it looks like HTML.
+
+### Acceptance checks
+
+- `nextId` gives 5 for the sample cards, 8 for a list whose highest id is 7 (wherever it is), and 1 for an empty list.
+- `addCard` with the sample cards and `"  Buy paint  "` returns the four samples followed by `{ id: 5, title: "Buy paint", column: "todo" }`.
+- Submitting `Buy paint`: To do shows 3 cards, the new one last; `state.cards` holds 5; the box is empty; To do's count reads `3`.
+- Submitting only spaces: To do still shows 2 cards and `#message` shows the message above. Adding a card after that clears the message.
+- Submitting `<b>Bold</b>`: the new title shows those characters, and no `b` element appears on the board.
+
+### Scaffolding
+
+The checks fill in `#new-title` and submit the form, as a person would.
+
+### Design notes
+
+Where should the message live? If the submit handler writes into `#message` itself, every later feature has to remember to clear it. If the message is part of the state, `render()` shows it and clearing it is just one more change of state.

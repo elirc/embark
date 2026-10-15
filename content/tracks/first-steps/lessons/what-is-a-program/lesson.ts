@@ -9,7 +9,17 @@ export default defineLesson({
   minutes: 20,
   access: "free",
   concepts: ["programs", "statement-order", "syntax", "console-log"],
-  glossary: ["program", "javascript", "javascript-engine", "output", "syntax", "bug"],
+  glossary: [
+    "program",
+    "javascript",
+    "javascript-engine",
+    "output",
+    "console",
+    "console-log",
+    "syntax",
+    "syntax-error",
+    "bug",
+  ],
   sections: [
     {
       kind: "explain",

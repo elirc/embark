@@ -1,0 +1,5 @@
+The sky is empty. Fill it with stars, then hang the moon.
+
+After the tower loop, set the colour to white and declare two `let` variables: `sx`, where the next star goes, starting at -180, and `high`, which says whether the next star sits high or low. A `while` loop runs while `sx` is less than 200. On each pass it draws a small star at `(sx, high ? 175 : 145)`, flips `high` and moves `sx` 45 to the right. The stars zig-zag across the whole sky.
+
+Now the moon. Declare `const moonX = 140;` above the stars. At the start of the star loop, `break` out as soon as `sx` is more than `moonX - 30`, so no star lands on the moon. After the stars, draw the moon at `(moonX, 150)`: set the colour to lemonchiffon and the width to 5, then use a `for` loop to draw circles of radius 4, 8, 12 and so on, up to 24. Set the width back to 2 when you are done.

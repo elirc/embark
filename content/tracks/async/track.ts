@@ -22,5 +22,5 @@ export default defineTrack({
     "promise-combinators",
     "loading-retries-cancellation",
   ],
-  projects: ["tide-table", "city-type-ahead"],
+  projects: ["tide-table", "city-type-ahead", "live-bus-board"],
 });

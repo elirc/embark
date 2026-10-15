@@ -1,0 +1,26 @@
+Bus times change every minute, so the board must ask again, by itself and when someone presses a button.
+
+### An async function on a timer
+
+`setInterval(fn, ms)` calls `fn` every `ms` milliseconds until `clearInterval` stops it. `fn` can be an `async` function. The interval does not wait for it, though: it starts the function, and the next tick comes on time whether or not the last call has finished.
+
+### One at a time
+
+So two updates could overlap: a tick could arrive while a slow update, or one started by a button, is still on its way. Keep a flag that says an update is running, and return straight away while it is set:
+
+```js
+if (busy) {
+  return;
+}
+busy = true;
+// ... await the work ...
+busy = false;
+```
+
+The board already has such a flag: `state.loading`. A disabled button is the visible half of the same idea.
+
+### Pause and resume
+
+To pause, stop the interval with `clearInterval` and forget its id. To resume, start a new interval. Keep the id in a variable so the pause button can find it.
+
+Run the example and press Start checking. It checks the service every three seconds and lists each answer. Press the button again to stop.

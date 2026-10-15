@@ -1,0 +1,15 @@
+A file, like a function, reads best when it has one job. When part of a file does a different job from the rest, it can move to a **module** of its own: a file that exports what other files need, and imports what it needs from them.
+
+The example has two files. `units.js` knows how to write a weight with its unit, and exports `formatWeight`. `main.js` knows about parcels, and imports `formatWeight` instead of working out the text itself. Open both tabs, then run it.
+
+### What goes where
+
+A good test for a split: could the code be used, as it is, by a different program? `formatWeight` could print weights for a recipe site or a shipping label. It knows nothing about parcels, so it belongs in a file about units. The parcel list belongs to this program alone.
+
+In `report.js`, writing a number as money (`"$" + amount.toFixed(2)`) is that kind of code. It knows nothing about sales. It is a formatting job, and `format.js` is waiting for it.
+
+### The pieces
+
+- `export function formatMoney(amount) { ... }` in `format.js` makes the function available to other files.
+- `import { formatMoney } from "./format.js";` at the top of `report.js` brings it in. The path starts with `./`, which means "in the same folder".
+- A module only sees what it imports. If you call `formatMoney` in `report.js` without the import line, you get `ReferenceError: formatMoney is not defined`.

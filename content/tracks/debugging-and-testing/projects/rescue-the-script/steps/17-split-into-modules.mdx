@@ -1,0 +1,22 @@
+The last refactoring moves the money formatting out of `report.js`.
+
+### format.js
+
+Open `format.js`. Its first line is locked; replace the second line with the function:
+
+- `formatMoney(amount)` returns a dollar sign followed by the amount with two decimals, such as `$3.50` for `3.5`.
+- Export it, so `report.js` can import it, and so Hoist can call it through `main.js`.
+
+### report.js
+
+Add the import line under the title comment of `report.js`. Then find every place that writes money, and let `formatMoney` do it:
+
+- the line in `categoryLine`;
+- the "Total" line;
+- the "Best sale" line.
+
+Watch the dollar signs. The old code put the `$` inside the text before the number, as in `", $" + sum.toFixed(2)`. `formatMoney` adds its own `$`, so that text becomes `", " + formatMoney(sum)`. If a test fails with `$$` in its message, there is one dollar sign too many.
+
+When you are done, `report.js` should not call `toFixed` at all.
+
+Run the tests one last time. The report is the same as on the first day, character for character, and every test is green.

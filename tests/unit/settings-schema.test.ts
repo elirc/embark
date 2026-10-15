@@ -81,3 +81,65 @@ describe("settings schema", () => {
     expect(resolveReducedMotion("system", false)).toBe(false);
   });
 });
+
+describe("parseSettings (hand-written, zod-free) agrees with SettingsSchema", () => {
+  // Milestone 12 (performance): lib/settings/store.ts validates without zod; the zod schema stays
+  // the reference for the server and sync. Both must give the same result for any input.
+  const values: unknown[] = [
+    undefined,
+    null,
+    "",
+    "2",
+    0,
+    2,
+    4,
+    10,
+    12,
+    14,
+    14.5,
+    20,
+    21,
+    40,
+    -1,
+    Number.NaN,
+    Number.POSITIVE_INFINITY,
+    2 ** 53,
+    true,
+    [],
+    {},
+    "system",
+    "light",
+    "dark",
+    "vim",
+    "default",
+    "on",
+    "off",
+    "LIGHT",
+  ];
+  const fields = [
+    "theme",
+    "editorFontSize",
+    "tabWidth",
+    "keymap",
+    "reducedMotion",
+    "dailyGoalMinutes",
+  ] as const;
+
+  it("field by field, for valid and invalid values", async () => {
+    const { SettingsSchema } = await import("@/lib/settings/schema");
+    const viaZod = (input: unknown) => {
+      const source = input && typeof input === "object" ? input : {};
+      const parsed = SettingsSchema.safeParse({ ...DEFAULT_SETTINGS, ...source });
+      return parsed.success ? parsed.data : { ...DEFAULT_SETTINGS };
+    };
+    for (const field of fields) {
+      for (const value of values) {
+        const input = { [field]: value, extra: "dropped" };
+        expect(parseSettings(input), `${field} = ${String(value)}`).toEqual(viaZod(input));
+      }
+    }
+    for (const input of [undefined, null, "junk", 3, [1, 2], { theme: "dark", tabWidth: 4 }]) {
+      expect(parseSettings(input)).toEqual(viaZod(input));
+    }
+  });
+});

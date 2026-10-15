@@ -63,6 +63,8 @@ export function TrackList({ tracks }: { tracks: readonly TrackSummary[] }) {
           <h3 className="text-lg font-bold">
             <Link
               href={`/tracks/${t.slug}`}
+              // Milestone 12 (performance round 2): a dozen track pages are not prefetched on sight.
+              prefetch={false}
               className="after:absolute after:inset-0 after:rounded-card focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-focus focus-visible:after:outline-solid"
             >
               {t.title}

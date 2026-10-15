@@ -1,0 +1,19 @@
+The colours show the text as it is now. Accuracy needs a memory: a mistake you fixed was still a mistake.
+
+## Requirements
+
+- Every typed key (not Backspace, not ignored keys) adds 1 to `state.correct` when it matches the passage's character at the position it fills, and 1 to `state.errors` when it does not.
+- Backspace changes neither count.
+- `accuracy(correct, errors)` returns the percentage of key presses that were right, rounded to a whole number, and 100 before any key press.
+- `#accuracy` shows the accuracy with a `%` sign, from the moment the page opens.
+
+## Acceptance checks
+
+- `accuracy` gives 90 for 9 right and 1 wrong, rounds 2 of 3 to 67, and gives 100 for no presses.
+- Two right keys and one wrong key give `state.correct` 2 and `state.errors` 1, and `#accuracy` shows `67%`.
+- Fixing the wrong key with Backspace and typing the right one keeps `state.errors` at 1.
+- Before typing, `#accuracy` shows `100%`.
+
+## Scaffolding
+
+`accuracy` is in `stats.js`; `state.correct` and `state.errors` are in the state sketch.

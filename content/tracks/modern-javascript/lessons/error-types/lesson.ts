@@ -533,7 +533,8 @@ export default defineLesson({
   quiz: [
     {
       id: "errors-range",
-      prompt: 'Which kind of error does `"ab".repeat(-1)` throw?',
+      prompt:
+        'Which kind of error does `"ab".repeat(-1)` throw? (`repeat` builds a string by writing the text that many times.)',
       options: [
         {
           id: "a",

@@ -1,0 +1,12 @@
+Now make every row safe.
+
+Open `html.js`. Line 1 is locked. `ENTITIES` and `escapeHtml(value)` are ready: `escapeHtml` turns any value into text and replaces the five characters that mean something in HTML.
+
+**The task.**
+
+1. In `html.js`, export a tag function `html(strings, ...values)`. Start the result with `strings[0]`. Then, for each value, add `escapeHtml(value)` followed by the next string, `strings[i + 1]`. Return the result.
+2. In `board.js`, line 1 is locked. Import `html` from `"./html.js"`, and put `html` straight in front of the backtick that starts the row's template literal in `row`.
+
+Run your code. R2's note now reads `Cash only <card readers down>` in full. Every value in every row passes through `escapeHtml`: the times, the lines, the destinations, the platforms and the waits. Only the table's own tags, which you wrote in `board.js`, stay as HTML.
+
+One thing stays as it was: the "No more trains today." row in `renderBoard`. It has no values in it at all, so there is nothing to escape.

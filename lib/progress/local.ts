@@ -38,7 +38,8 @@ import {
   update,
   type UseStore,
 } from "idb-keyval";
-import { activityFromSources, activitySources } from "./merge";
+import { pendingAccountBoot, resetAccountBootForTests } from "./boot-signal";
+import { activityFromSources, activitySources, mergeSavedCode } from "./merge";
 import type {
   ActivityCounts,
   ActivityDay,
@@ -52,6 +53,7 @@ import type {
   SavedCode,
   SavedCodeScope,
 } from "./types";
+import { codeFitsSync } from "./limits";
 
 export const GUEST_DB_NAME = "hoist-guest";
 export const GUEST_STORE_NAME = "progress";
@@ -131,6 +133,7 @@ export function resetGuestStoreForTests(options: { memory?: boolean } = {}): voi
   cachedUserId = null;
   listeners.clear();
   readGate = null;
+  resetAccountBootForTests();
 }
 
 // ---------------------------------------------------------------------------
@@ -156,6 +159,11 @@ export function gateReads(gate: Promise<unknown>): void {
 }
 
 async function ready(): Promise<void> {
+  // Milestone 12 sync regression fix: the sync engine loads lazily, so its own gate may not be
+  // set yet when the first read arrives. A signed-in device (one with an owner) also waits for
+  // the header's pending boot (lib/progress/boot-signal.ts); guests never wait.
+  const boot = pendingAccountBoot();
+  if (boot && (await getOwner())) await boot;
   while (readGate) await readGate;
 }
 
@@ -417,7 +425,10 @@ export async function saveCode(input: SaveCodeInput): Promise<SavedCode> {
     };
     return saved;
   });
-  if (before !== JSON.stringify(saved)) emit({ kind: "code", code: saved! });
+  // Code larger than the sync protocol allows stays on this device (the server would reject
+  // the whole batch or sign-in snapshot that carried it).
+  if (before !== JSON.stringify(saved) && codeFitsSync(saved!))
+    emit({ kind: "code", code: saved! });
   return saved!;
 }
 
@@ -427,6 +438,21 @@ export async function loadCode(
 ): Promise<SavedCode | undefined> {
   await ready();
   return store().get<SavedCode>(codeKey(scope, scopeId));
+}
+
+/**
+ * Merge the account's copy of a file set (`GET /api/code/...`) into the device copy, per file
+ * (the newer `fileUpdatedAt` wins, lib/progress/merge.ts), and return the result. Announces
+ * nothing: the newer files came from the server, and the device's own newer files were queued
+ * when they were saved.
+ */
+export async function mergeCodeFromServer(code: SavedCode): Promise<SavedCode> {
+  let merged!: SavedCode;
+  await store().update<SavedCode>(codeKey(code.scope, code.scopeId), (old) => {
+    merged = old ? mergeSavedCode(old, code) : structuredClone(code);
+    return merged;
+  });
+  return merged;
 }
 
 export async function deleteCode(scope: SavedCodeScope, scopeId: string): Promise<void> {

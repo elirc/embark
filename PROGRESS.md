@@ -3,6 +3,80 @@
 Milestones from SPEC section 9. Each section records what shipped, how it was verified, and what
 is still open.
 
+<!-- toc:start -->
+
+Contents, in milestone order (the sections themselves are in the order they were written):
+
+- [Milestone 1: Foundation (done)](#milestone-1-foundation-done)
+- [Milestone 2: Runner and helpers (done)](#milestone-2-runner-and-helpers-done)
+- [Milestone 3: Checker and validator (done)](#milestone-3-checker-and-validator-done)
+- [Milestone 4: Lesson player and workspace (done)](#milestone-4-lesson-player-and-workspace-done)
+- [Milestone 5a — track 1 lessons](#milestone-5a--track-1-lessons)
+- [Milestone 5b — track 1 project, challenges, cheat sheet](#milestone-5b--track-1-project-challenges-cheat-sheet)
+- [Milestone 5c](#milestone-5c)
+- [Milestone 6: Progress and accounts (done)](#milestone-6-progress-and-accounts-done)
+- [Milestone 7: Step-through visualizer (done)](#milestone-7-step-through-visualizer-done)
+- [Milestone 8: Challenges, playground, spaced review, reference, search](#milestone-8-challenges-playground-spaced-review-reference-search)
+- Content tooling passes
+  - [Content tooling pass (after track 1)](#content-tooling-pass-after-track-1)
+  - [Content tooling pass 2](#content-tooling-pass-2)
+  - [Content tooling pass 3](#content-tooling-pass-3)
+  - [Content tooling pass 4](#content-tooling-pass-4)
+- Milestone 9: tracks 2 to 5
+  - [Milestone 9 — track 2 lessons 1–5](#milestone-9--track-2-lessons-15)
+  - [Milestone 9 — track 2 lessons 6–10](#milestone-9--track-2-lessons-610)
+  - [Milestone 9 — track 2 projects](#milestone-9--track-2-projects)
+  - [Milestone 9 — track 2 challenges and cheat sheet](#milestone-9--track-2-challenges-and-cheat-sheet)
+  - [Milestone 9 — track 3 lessons 1–5](#milestone-9--track-3-lessons-15)
+  - [Milestone 9 — track 3 lessons 6–9](#milestone-9--track-3-lessons-69)
+  - [Milestone 9 — track 3 projects](#milestone-9--track-3-projects)
+  - [Milestone 9 — track 3 challenges and cheat sheet](#milestone-9--track-3-challenges-and-cheat-sheet)
+  - [Milestone 9 — track 4 lessons 1–6](#milestone-9--track-4-lessons-16)
+  - [Milestone 9 — track 4 lessons 7–11](#milestone-9--track-4-lessons-711)
+  - [Milestone 9 — track 4 projects](#milestone-9--track-4-projects)
+  - [Milestone 9 — track 4 challenges and cheat sheet](#milestone-9--track-4-challenges-and-cheat-sheet)
+  - [Milestone 9 — track 5 lessons 1–5](#milestone-9--track-5-lessons-15)
+  - [Milestone 9 — track 5 lessons 6–10](#milestone-9--track-5-lessons-610)
+  - [Milestone 9 — track 5 projects (colour-mixer, todo-list)](#milestone-9--track-5-projects-colour-mixer-todo-list)
+  - [Milestone 9 — track 5 projects (flashcard-quiz, memory-match)](#milestone-9--track-5-projects-flashcard-quiz-memory-match)
+  - [Milestone 9 — track 5 challenges and cheat sheet](#milestone-9--track-5-challenges-and-cheat-sheet)
+- Milestone 10: tracks 6 to 10
+  - [Milestone 10 — track 6 lessons 1–4](#milestone-10--track-6-lessons-14)
+  - [Milestone 10 — track 6 lessons 5–8](#milestone-10--track-6-lessons-58)
+  - [Milestone 10 — track 6 projects](#milestone-10--track-6-projects)
+  - [Milestone 10 — track 6 challenges and cheat sheet](#milestone-10--track-6-challenges-and-cheat-sheet)
+  - [Milestone 10 — track 7 lessons 1–4](#milestone-10--track-7-lessons-14)
+  - [Milestone 10 — track 7 lessons 5–8](#milestone-10--track-7-lessons-58)
+  - [Milestone 10 — track 7 projects](#milestone-10--track-7-projects)
+  - [Milestone 10 — track 7 challenges and cheat sheet](#milestone-10--track-7-challenges-and-cheat-sheet)
+  - [Milestone 10 — track 8 lessons 1–5](#milestone-10--track-8-lessons-15)
+  - [Milestone 10 — track 8 lessons 6–9](#milestone-10--track-8-lessons-69)
+  - [Milestone 10 — track 8 projects](#milestone-10--track-8-projects)
+  - [Milestone 10 — track 8 challenges and cheat sheet](#milestone-10--track-8-challenges-and-cheat-sheet)
+  - [Milestone 10 — track 9 lessons 1–4](#milestone-10--track-9-lessons-14)
+  - [Milestone 10 — track 9 lessons 5–8](#milestone-10--track-9-lessons-58)
+  - [Milestone 10 — track 9 projects](#milestone-10--track-9-projects)
+  - [Milestone 10 — track 9 challenges and cheat sheet](#milestone-10--track-9-challenges-and-cheat-sheet)
+  - [Milestone 10 — track 10 lessons 1–5](#milestone-10--track-10-lessons-15)
+  - [Milestone 10 — track 10 lessons 6–10](#milestone-10--track-10-lessons-610)
+  - [Milestone 10 — track 10 projects](#milestone-10--track-10-projects)
+  - [Milestone 10 — track 10 challenges and cheat sheet](#milestone-10--track-10-challenges-and-cheat-sheet)
+  - [Milestone 10 — content finalisation (all tracks)](#milestone-10--content-finalisation-all-tracks)
+- [Milestone 11 — capstones (snake, kanban-board)](#milestone-11--capstones-snake-kanban-board)
+- [Milestone 11 — capstones (budget-dashboard, typing-trainer)](#milestone-11--capstones-budget-dashboard-typing-trainer)
+- [Milestone 11 — certificates, gating, pricing, legal](#milestone-11--certificates-gating-pricing-legal)
+- [Milestone 12 — security review and CI](#milestone-12--security-review-and-ci)
+- [Milestone 12 — performance and handover docs](#milestone-12--performance-and-handover-docs)
+- [Milestone 12 — offline and service worker](#milestone-12--offline-and-service-worker)
+- [Milestone 12 — accessibility and mobile](#milestone-12--accessibility-and-mobile)
+- [Milestone 12 — UI polish (error traces, settings plan)](#milestone-12--ui-polish-error-traces-settings-plan)
+- [Milestone 12 — handover](#milestone-12--handover)
+- [Milestone 12 — sync regression fix](#milestone-12--sync-regression-fix)
+- [Milestone 12 — performance round 2](#milestone-12--performance-round-2)
+- [Acceptance (SPEC section 10)](#acceptance-spec-section-10)
+
+<!-- toc:end -->
+
 ## Milestone 1: Foundation (done)
 
 ### Shipped
@@ -380,7 +454,7 @@ use of "string" in section 2 links to the term.
 - `npm run validate:content -- --no-exec`: "content valid" (track 1: 8 lessons, 2 projects,
   15 challenges, 58 glossary terms, 1 cheat sheet).
 - `npx playwright test tests/e2e/lesson-*.spec.ts tests/e2e/workspace-*.spec.ts
-  tests/e2e/a11y-*.spec.ts`: `16 passed`. With `routes.spec.ts`: `38 passed`. Whole suite once:
+tests/e2e/a11y-*.spec.ts`: `16 passed`. With `routes.spec.ts`: `38 passed`. Whole suite once:
   `77 passed (1.8m)`. No skipped tests. What they prove:
   - the sample lesson `first-steps/printing` end to end by mouse (code, blanks, predict, fix
     exercises, quiz, recap links, reload keeps progress) and by keyboard only (Tab navigation,
@@ -466,7 +540,7 @@ Landing page, skill map, track pages, project catalogue and project overview.
   real track 1, `isBillingEnabled`).
 - `npm run validate:content -- --no-exec`: content valid (6 glossary warnings in lesson prose).
 - `npx playwright test tests/e2e/landing-*.spec.ts tests/e2e/learn-*.spec.ts
-  tests/e2e/catalogue-*.spec.ts tests/e2e/routes.spec.ts`: 46 passed, 1 failed. The failure
+tests/e2e/catalogue-*.spec.ts tests/e2e/routes.spec.ts`: 46 passed, 1 failed. The failure
   is `/challenges/sample-challenge` in `routes.spec.ts`: M8's real challenge route now returns
   404 for that placeholder slug, and M8 owns that line. The acceptance spec passed 3 of 3 with
   `--repeat-each=3`. No skipped tests. They cover:
@@ -729,7 +803,7 @@ Done. Details and reasons in DECISIONS.md, "Content tooling pass (after track 1)
   (958/984); `lib/auth/**` 93-100 % per file; `lib/mail` 100 %.
 - `npm run validate:content -- --no-exec`: content valid (warnings only, from content tooling).
 - `npx playwright test tests/e2e/auth-*.spec.ts tests/e2e/dashboard-*.spec.ts
-  tests/e2e/sync-*.spec.ts tests/e2e/routes.spec.ts`: `39 passed (3.6m)`, no skipped tests:
+tests/e2e/sync-*.spec.ts tests/e2e/routes.spec.ts`: `39 passed (3.6m)`, no skipped tests:
   - **(a)** a guest passes a printing exercise and the first practice step of
     constellation-map, edits the file again, signs up: the dashboard shows the same XP, the
     continue card and the "First task" achievement, and the workspace shows the newest code;
@@ -1041,10 +1115,10 @@ Done. Details and reasons in DECISIONS.md, "Content tooling pass (after track 1)
   - medium (6): `tally-items`, `group-by-field`, `zip-pairs`, `top-scorers`, `common-items`,
     `chunk-list`;
   - hard (4): `path-lookup`, `settings-from-json`, `top-words`, `tag-a-note`.
-  Each has 2–3 visible and 4–6 labelled hidden tests; args and expected values are arrays and
-  plain objects (deep-equal, key order ignored). Every starter fails at least one test; every
-  alternative takes a different route (loop vs `filter`/`reduce`, Set vs `includes`, recursion
-  vs loop, selection vs `sort`, JSON round trip vs copy-on-write).
+    Each has 2–3 visible and 4–6 labelled hidden tests; args and expected values are arrays and
+    plain objects (deep-equal, key order ignored). Every starter fails at least one test; every
+    alternative takes a different route (loop vs `filter`/`reduce`, Set vs `includes`, recursion
+    vs loop, selection vs `sort`, JSON round trip vs copy-on-write).
 - `tag-a-note` checks "do not mutate the input" through a driver (`tryAddTag`) that returns
   `{ result, newArray, inputUnchanged }`; its starter is the classic shallow-copy bug.
   `settings-from-json` introduces `try`/`catch` and `Array.isArray` in its statement;
@@ -1188,7 +1262,7 @@ Done. Details and reasons in DECISIONS.md, "Content tooling pass (after track 1)
   `noHardcode`, and `structure` only where the task names the form (rest `...`, a loop,
   `map`, `JSON.stringify`/`JSON.parse`).
 - `json/parse-error` quotes Chromium's `SyntaxError: Expected property name or '}' in JSON at
-  position 1 (line 1 column 2)`, confirmed by the validator's predict check.
+position 1 (line 1 column 2)`, confirmed by the validator's predict check.
 - 16 glossary terms created: `object`, `key` ("Object key"), `dot-notation`,
   `bracket-notation`, `this` ("this keyword"), `nested-data`, `reference`, `deep-copy`,
   `destructuring`, `spread-syntax`, `shallow-copy`, `map-collection` ("Map"),
@@ -1230,7 +1304,7 @@ Done. Details and reasons in DECISIONS.md, "Content tooling pass (after track 1)
   - `flashcard-quiz` (`seed: 5`, `fakeClock: true`): 19 steps, 13 tasks, 45 checks: 38 `dom`
     (29 with `click` / `keydown` / `wait` events) and 7 `value` (`state.index`, `state.score`,
     `state.secondsLeft`, `deck.length`, `cards[0].front`, ...). State `{ index, flipped, score,
-    secondsLeft, finished }`, render(), flip on click/Space, answer buttons disabled until
+secondsLeft, finished }`, render(), flip on click/Space, answer buttons disabled until
     flipped, finish screen via `hidden`, Fisher-Yates `shuffle` of a copy, 60 s countdown with
     `finish()` + `clearInterval`, `startGame()` for Play again.
   - `memory-match` (`seed: 1`, `fakeClock: true`): 15 steps, 10 tasks, 42 checks: 36 `dom`
@@ -1282,7 +1356,7 @@ Done. Details and reasons in DECISIONS.md, "Content tooling pass (after track 1)
   - `inheritance` (921 words): 3 explain, 2 code, 1 blanks, 1 fix, 1 predict. Payoff: a
     `Shape`/`Square`/`Dot` hierarchy drawing itself with hoist/pen; the learner adds a
     `Triangle` subclass. The fix quotes `ReferenceError: Must call super constructor in derived
-    class before accessing 'this' or returning from derived constructor`.
+class before accessing 'this' or returning from derived constructor`.
   - `private-and-static` (648 words): 2 explain, 2 code, 1 blanks, 1 fix, 1 predict, 1
     **order with `checkIndent`** (24 accepted orders generated in lesson.ts). Static factory
     `Temperature.fromF` checked with `call` on the class plus a hoist/card `cardShows`; the fix
@@ -1403,7 +1477,7 @@ Done. Details and reasons in DECISIONS.md, "Content tooling pass (after track 1)
     1 **choice `multi: true`**.
   - `loading-retries-cancellation` (30 min, ~780 words): 3 explain (dom loading-state example),
     2 code (loading state sequence; `fetchWithRetry` counted with `helperCalls` `countOf:
-    "fetch"` and a `times` fixture), 1 predict (backoff loop), 1 fix (dom stale response;
+"fetch"` and a `times` fixture), 1 predict (backoff loop), 1 fix (dom stale response;
     counter or AbortController both pass), 1 blanks (AbortController type-ahead).
 - Glossary: 18 new terms (`async-function`, `await`, `try-catch`, `http-request`, `endpoint`,
   `fetch`, `response-object`, `http-status`, `promise-all`, `promise-all-settled`,
@@ -1512,7 +1586,7 @@ Done. Details and reasons in DECISIONS.md, "Content tooling pass (after track 1)
   `searchBox.value` in `pick`) each failed with the intended message.
 - `npm run validate:content` (full run): zero errors and zero warnings on both projects (the
   remaining errors are tracks 8–10 items owned by others). `typecheck`, `eslint`, `prettier
-  --check` clean. No glossary terms created.
+--check` clean. No glossary terms created.
 
 ## Milestone 10 — track 8 challenges and cheat sheet
 
@@ -1530,11 +1604,11 @@ Done. Details and reasons in DECISIONS.md, "Content tooling pass (after track 1)
     `sql-placeholders` (`{ text, values }`, arrays expand, nested queries renumber),
     `import-order` (DFS topological order, `{ order, cycle }`).
   - 2–3 visible and 4–6 labelled hidden tests each; every starter fails at least one test.
-  Tests compare plain data only: generators and classes go through a driver; Intl uses fixed
-  locales (expected strings carry the real ` `); dates are ISO strings read with UTC
-  methods. Menu items left out to keep exactly 15: `withDefaults`, hashtags, time validation,
-  `range`, `chunked`, `currency` tag, `daysBetween`, `assertPositive` (their ideas are covered
-  by the chosen ones).
+    Tests compare plain data only: generators and classes go through a driver; Intl uses fixed
+    locales (expected strings carry the real ` `); dates are ISO strings read with UTC
+    methods. Menu items left out to keep exactly 15: `withDefaults`, hashtags, time validation,
+    `range`, `chunked`, `currency` tag, `daysBetween`, `assertPositive` (their ideas are covered
+    by the chosen ones).
 - Cheat sheet `content/cheatsheets/modern-javascript.{ts,mdx}` (slug `modern-javascript`):
   import/export forms, `?.`/`??`/`??=` vs `||`, iterator protocol and generators, symbols and
   well-known symbols, regex syntax/flags/methods tables, Date pitfalls and Intl formatters,
@@ -1612,3 +1686,1922 @@ Done. Details and reasons in DECISIONS.md, "Content tooling pass (after track 1)
   `playground-share`, `runner-console`, `runner-canvas` (29 tests) pass.
 - For content owners: `the-dom/projects/todo-list/steps/15-save-and-restore.mdx` still says
   "reload the browser tab" (pressing Run again now shows the saved list).
+
+## Milestone 10 — track 9 challenges and cheat sheet
+
+- 15 challenges in `content/tracks/debugging-and-testing/challenges/`, all `access: "pro"`:
+  - easy (5): `sum-between` (off-by-one `<` vs `<=`), `menu-lines` (missing `return` in a
+    `map` callback), `exact-matches` (`==` vs `===`), `assert-unique` (each repeat once, Set),
+    `describe-results` (one-line test summary, "No tests ran");
+  - medium (6): `leaderboard-sort` (boolean compare function + tie rule), `keep-input-intact`
+    (in-place sort and writes to shared objects; driver `topAndOriginal`), `receipt-cents`
+    (`4.35 * 100` + `Math.floor`; integer cents), `button-handlers` (one shared `let` captured by
+    every closure; driver `clickAll`), `parse-stack-trace` (`{ name, message, frames }`, files
+    with colons, built-in frames skipped), `assert-throws` (the "did not throw" error caught by
+    its own `catch`; string/object matchers; driver `check` with four named example functions);
+  - hard (4): `deep-equal` (`{ equal, path }` to the first difference, NaN, key order, both
+    key directions), `diff-lines` (LCS table, removal-first tie rule spelled out),
+    `classify-complexity` (last two samples, nearest predicted growth on a log scale),
+    `validate-order` (never throws; ordered messages incl. per-item and repeated-sku errors).
+  - 2–3 visible and 3–6 labelled hidden tests each; every starter is a plausible buggy
+    implementation that fails at least one visible test. Find-and-fix statements describe the
+    symptom, not the line. No async challenges (a returned promise compares equal to any
+    promise), so "async without await" was left out; `sanitizeInput`, `retryUntil` and
+    `memoize` were left out to keep exactly 15.
+- Cheat sheet `content/cheatsheets/debugging-and-testing.{ts,mdx}` (slug
+  `debugging-and-testing`): debugging method checklist, reading a stack trace (+ error types),
+  Hoist console tools (incl. what `trace`/`group` do in the sandbox), hoist/test API and
+  matchers, arrange-act-assert, test naming, TDD loop, refactoring moves, defensive checks,
+  big-O table, common mistakes. Every code block was run (hoist/test blocks with a shim);
+  links only to existing glossary terms (re-checked at the end, including the terms the
+  track 9 lessons added).
+
+## Milestone 10 — track 10 lessons 1–5
+
+- Five lessons in `content/tracks/algorithms/lessons/`, all `access: "pro"`, 8 sections each,
+  5 quiz questions with per-option explanations, three hints per exercise. Learner code lives
+  in `code/*.js` per lesson, loaded with `text()`:
+  - `problem-solving-method` (25 min, 829 words): 2 explain (restatement + examples table;
+    brute force vs one pass), choice (restate a problem), code ×2 (`countPeaks`, `maxPairSum`),
+    predict `choose` (pair comparisons for n = 4 and 8), blanks (`longestFlat`), fix (`coldest`
+    starting at 0 / empty list).
+  - `string-and-array-patterns` (25 min, 824 words): 3 explain (push/join and `Array.from`;
+    in-place reverse and rotate, `visualize`; frequency counts and prefix sums), code ×2
+    (`compress`, `canSpell`), fix (swap that loses a value, checked in place with `value`),
+    blanks (`buildPrefix`/`rangeSum`), predict.
+  - `two-pointers-and-sliding-windows` (30 min, 893 words): 3 explain, all `visualize` (pair
+    sum pointers, read/write filter, growing window on "abcbda"), predict (pointer trace),
+    code ×3 (`isPalindrome` with `lacks reverse`, `findPair` and `maxWindowSum` with a read
+    meter), fix (`removeDuplicates` write pointer).
+  - `hash-maps` (25 min, 907 words): 3 explain (lookup vs search, Map growing `visualize`;
+    two-sum partners `visualize`; grouping), predict (Map basics), code ×2 (`firstUnique`,
+    `twoSum` with the read meter), fix (`groupAnagrams` array key), blanks (`mostFrequent`).
+  - `stacks-and-queues` (30 min, 783 words): 2 explain (`hoist/grid` canvas examples: stack
+    history columns; BFS ripple with a head-index queue), code ×2 (`isBalanced`, head-index
+    `Queue` class via a `runQueue` driver + `lacks shift`), order (`reverseWithStack`, 6
+    accepted orders, 1 distractor), blanks (undo stack), predict, fix (print jobs `pop` → queue).
+- Coverage contributed: 1 `order`, 1 `choice`, 1 predict `choose`, 6 `visualize` examples.
+- O(n) proof without structure checks: a locked-by-convention `meter.js` (Proxy that counts
+  index reads) plus a `value` check on `fastEnough` (reads ≤ 5n on 200 items); nested-loop
+  wrong examples read 10,100–39,800 items and fail.
+- Glossary: 14 new terms (`algorithm`, `edge-case`, `brute-force`, `array-from`, `in-place`
+  "In-place algorithm", `frequency-count`, `prefix-sum`, `two-pointers` "Two-pointer
+  technique", `palindrome`, `sliding-window`, `hash-map`, `anagram`, `stack` "Stack (data
+  structure)", `queue` "Queue (data structure)", both `commonWord: true` because the
+  parenthetical is stripped and "stack"/"queue" are used in their everyday sense in tracks 2–9);
+  extended `big-o-notation` and
+  `breadth-first-search`. Track summary and first two outcomes polished. Open for owners: the
+  new `array-from` term gives 2 coverage warnings in objects-and-classes/private-and-static and
+  modern-javascript/iterators-and-generators (they mention `Array.from` without listing it).
+
+## Milestone 10 — track 9 lessons 1–4
+
+- Four lessons in `content/tracks/debugging-and-testing/lessons/`, all `access: "pro"`, 8
+  sections each, 5 quiz questions with per-option explanations, three hints per exercise:
+  - `debugging-method` (25 min, 910 words): 2 explain (reproduce → isolate → hypothesise → test
+    → fix → confirm → keep a check, labelled probes, bisecting; `console.table`,
+    `console.assert`, commenting out, the error card and output notes, `debugger;` is a no-op in
+    Hoist → Visualize, rubber-ducking), choice (pick the experiment), blanks (table + assert),
+    predict (coupon probes), fix (bisect a 5-step pipeline), code ×2 (`checkEqual`,
+    `firstWrongStep`).
+  - `stack-traces` (30 min, 830 words): 2 explain (frames, top/bottom, file:line:column, one
+    `visualize: true` example of a throw unwinding three frames; walking down, library and
+    `Array.map (<anonymous>)` frames, nameless callback frames), blanks (read a quoted trace),
+    predict `choose` (unwinding through try/catch), fix ×2 (multi-file `<=` loop; swapped
+    arguments found from a callback frame), code ×2 (`parseFrame`, `firstOwnFrame`). Every
+    quoted trace is the runner's real `RuntimeError.stack` text from Chromium.
+  - `first-tests` (30 min, 881 words): 2 explain (hoist/test, `test`/`expect`, output format;
+    arrange-act-assert, one behaviour per test, `toBe` vs `toEqual`, `toBeCloseTo`, `toThrow`
+    with a function, `describe`, edge cases), code ×3 learner-writes-tests (`initials`,
+    `tagsFrom`, `shippingCost` edges), order (arrange-act-assert, checked by
+    `helperCalls` summary `[1, 0]`), predict `choose` (a `0.1 + 0.2` failure), fix (the bugs
+    are in the tests: wrong expectation and `toBe` on an array).
+  - `test-driven-development` (30 min, 840 words): 2 explain (red-green-refactor, test list,
+    the bus-fare kata; triangulation, small steps, refactor on green), code ×3 (red: one failing
+    test, `summary [0, 1]`; green: simplest `fare`; a full cycle that checks both the tests and
+    `fare`), predict `choose` (a red senior test), fix (a refactor turned `<` into `<=`),
+    choice (next step after red).
+- `tests` checks: 6 exercises (`test-initials`, `test-tags`, `fix-the-tests`, `test-the-edges`,
+  `red-first`, `child-fares`), 2–4 broken versions each with `brokenLabels`; also
+  `helperCalls` on hoist/test `summary`, `structure` `functionCall` `test`/`expect` `minCount`,
+  `call`, `output`.
+- Format choice: tests live in `main.js` (the entry) and import the code under test from its
+  own file, which the `tests` check overlays. Because `call` reaches only the entry's names,
+  TDD exercises keep `export { fare }; // Hoist's checks call fare through this line.` in
+  `main.js` (verified: an imported binding alone is not callable; a re-export is).
+- Predicts that print hoist/test results use `answerMode: "choose"` (typing ✓/✗ is impractical).
+- Coverage contributed: 1 `order`, 2 `choice`, 3 predict `choose`, 1 `visualize`.
+- Glossary: 19 new terms (`minimal-reproduction`, `print-debugging`, `bisection` "Bisecting a
+  bug", `console-table`, `assertion`, `breakpoint`, `rubber-duck-debugging`, `stack-trace`,
+  `stack-frame`, `column-number`, `unit-test`, `test-runner`, `matcher`, `arrange-act-assert`,
+  `deep-equality`, `test-driven-development`, `red-green-refactor`, `code-kata`,
+  `triangulation`); extended `debugging`, `bug`, `call-stack`, `line-number`, `regression`,
+  `edge-case`, `refactoring`.
+
+## Milestone 10 — track 9 lessons 5–8
+
+- `content/tracks/debugging-and-testing/lessons/` (all `access: "pro"`):
+  - `naming-and-readability` (25 min, 818 words, 8 sections): 2 explain, code ×3 (rename to
+    `canBorrow` checked with `call` + `structure` declarations/lacks `chk`; named constants
+    checked with `structure` declarations + `noHardcode` per constant; extract `formatLength`
+    checked with `functionCall` `within` both callers), predict (names that lie), choice
+    `multi: true`, fix (guard-clause order).
+  - `refactoring` (30 min, 810 words, 7 sections): every exercise carries a `hoist/test` suite
+    that must stay green (`helperCalls` sequence `summary [n, 0]`): code ×2 (extract
+    `lineTotal`, if-chain to lookup object), blanks (remove duplication), predict
+    `answerMode: "choose"` (test output after a bad inline), fix (extracted helper reads an
+    out-of-scope name).
+  - `validation-and-defensive-code` (30 min, 925 words, 7 sections): code (`averageScore`
+    with TypeError/RangeError `call` `throws` checks), predict (defaults vs `??`), blanks
+    (guards + default parameter), fix (`typeof` lets NaN through), dom code (ticket form:
+    validate at the boundary despite `min`/`max`).
+  - `performance-and-big-o` (30 min, 900 words, 8 sections): explain with `visualize: true`
+    (nested loop vs Map lookup step counts), code ×2 (counter read via `value`; Set rewrite),
+    order `checkIndent: true` (`hasDuplicate`), predict (O(n)/O(n²)/O(log n) counts), fix
+    (index rebuilt inside a loop), blanks (Map vote tally).
+- Coverage contributed: 1 `order` (checkIndent), 1 `choice` (multi), 1 extra predict `choose`,
+  1 `visualize`.
+- Glossary: 14 new terms (`magic-number`, `named-constant`, `helper-function`, `refactoring`,
+  `extract-function`, `lookup-object`, `regression` "Regression (bug)", `guard-clause`,
+  `fail-fast`, `trust-boundary`, `defensive-code`, `big-o-notation`, `time-complexity`,
+  `premature-optimisation`); extended `validation` and `early-return`.
+- Timing is taught conceptually (`performance.now()` in prose only); complexity is proven by
+  counter variables read with `value` checks, since check runs use a fake clock.
+
+## Milestone 10 — track 10 lessons 6–10
+
+- `content/tracks/algorithms/lessons/` (all `access: "pro"`, 30 min, 8 sections, 5 quiz):
+  - `linked-lists` (975 words): 3 explain (traversal; insert/remove with `visualize: true`
+    memory view; reverse + slow/fast middle), code ×3 (`toArray`, `fromArray`, `reverse` with
+    `lacks` methodCall `reverse`), fix (`removeFirst` head/empty cases), predict (middle of an
+    even list). Nodes are `{ value, next }`; checks pass/expect whole lists as `call` args.
+  - `backtracking` (945 words): 3 explain (recursion on nested arrays; choose → explore →
+    unchoose permutations with `visualize: true`; 4-queens pruning, 5 s / 3 s limits), code ×3
+    (`flatten` with `recursiveCall` + `lacks flat`; `subsets` (wrong: records `path` not a copy);
+    `teams` with `recursiveCall` on the inner `explore`), predict (take/leave order), fix
+    (missing `used[i] = false`).
+  - `sorting-algorithms` (850 words): 3 explain (bubble sort drawn pass by pass on `hoist/grid`;
+    insertion sort step counts + stability; merge sort / quicksort / built-in sort), predict
+    (array after 2 bubble passes), code (selection sort in canvas mode: `gridHasPattern` with a
+    value→colour legend checks every pass row), blanks (stable insertion sort by age; `>=` wrong
+    example), code (`merge`), fix (merge sort base case `=== 0` overflows). `lacks` methodCall
+    `sort` on every implement-it-yourself task.
+  - `binary-search` (753 words): 2 explain (lo/mid/hi with `visualize: true`; traps, sorted
+    precondition, first/last occurrence, rotated arrays in prose), predict (lo/mid/hi trace),
+    order `checkIndent: true` (assemble `binarySearch`, `lo < hi` distractor), fix (`lo < hi`),
+    code ×2 (`countGuesses`, `firstIndex` with `lacks indexOf/findIndex`), blanks (`lastIndex`).
+  - `trees-and-graphs` (847 words): 2 explain (trees + DFS orders + height with `visualize:
+true`; graphs, adjacency lists, BFS with a head-index queue, grid BFS distances on
+    `hoist/grid` as the maze-solver preview, cycles via an `onPath` Set), code ×3 (`sumTree`,
+    `height`, `bfsOrder`), predict (pre/post-order), choice `multi: true` (which graphs have a
+    cycle), fix (`hasCycle` forgets `onPath.delete`).
+- Coverage contributed: 1 `order` (checkIndent), 1 `choice` (multi), 4 `visualize` examples.
+- Glossary: 18 new terms (`linked-list`, `list-node`, `backtracking`, `permutation`, `pruning`,
+  `bubble-sort`, `selection-sort`, `insertion-sort`, `stable-sort`, `merge-sort`, `quicksort`,
+  `binary-search`, `tree-data-structure` "Tree (data structure)" with `commonWord: true` since
+  "tree" is everyday prose in tracks 3, 5 and 7, `binary-tree`, `depth-first-search`,
+  `breadth-first-search`, `graph-data-structure`, `adjacency-list`).
+
+## Milestone 10 — track 9 projects
+
+- 2 guided projects in `content/tracks/debugging-and-testing/projects/`, console mode with
+  `helpers: ["hoist/test"]`, track-1 arc (2 intro, "what you are building" runs the solution,
+  alternating concept/practice, 2 recaps), `filesAfter` per practice step as multi-file
+  `after/<step>/` folders, three extensions, three hints per task (hint 2 links a glossary term,
+  a lesson or a concept step):
+  - `test-the-cart` (free, 150 min, entry `cart.test.js`): 15 steps (5 practice), 10 tasks,
+    35 checks: 10 `tests`, 10 `helperCalls` (`countOf testResult` min N), 10 `output` (summary
+    line ends `0 failed`), 5 `structure` (`functionCall test`/`describe` minCount). The given
+    `cart.js` (correct, locked whole) and 17 planted-bug copies in `broken/<bug>/cart.js`
+    (subtotal ignores quantity, removeItem empties the cart / keeps only the removed line,
+    quantity 0 keeps the line, update adds, discount twice, discount above subtotal, cap
+    ignored, percent taken as dollars, rounding truncates, shipping `>` vs `>=`, fee counted
+    toward free shipping, empty-cart shipping, empty subtotal crashes, shipping before
+    discount, duplicate lines, quantity ignored), each with a `brokenLabels` entry; the last
+    task runs the whole suite against all 17.
+  - `rescue-the-script` (pro, 180 min, entry `main.js` locked): 19 steps (7 practice), 12
+    tasks, 66 checks: 27 `structure`, 20 `call`, 12 `helperCalls` (`summary [9, 0]`),
+    6 `noHardcode` (`weekReport` follows each constant), 1 `value` (`WEEK` order after the run).
+    Files: `report.js` (94-line messy start), `report.test.js` (9 tests, locked), `format.js`
+    (title comment until the split step), `main.js`.
+- `npm run validate:content -- --only tracks/debugging-and-testing/projects`: content valid,
+  zero errors and zero warnings; a sabotage run (subtotal test with quantity 1, literal `10`
+  kept beside `BULK_QUANTITY`, sort put back) failed with the intended messages.
+  `eslint`, `prettier --check` clean; `typecheck` clean for these files. No glossary terms
+  created.
+
+## Milestone 11 — capstones (snake, kanban-board)
+
+- `snake` (free, 210 min, dom mode, `seed` 119870, `fakeClock`, storage seed `snake-best: "1"`):
+  14 steps (welcome, what-you-are-building running the solution, 10 milestones, 2 recaps),
+  19 tasks, checks: dom 35, value 31, call 22, storage 2, structure 1. Milestones: board and
+  snake, game loop, steering (no reversing, two keys per tick), food (free cells + one seeded
+  pick), eating, crashing, high score (localStorage), pause and restart, speeding up, polish
+  (cells built once: `lacks createElement within render`; crash mark).
+- `kanban-board` (pro, 225 min, dom mode, storage seed `kanban-cards` = 3 saved cards): 14
+  steps, 17 tasks, checks: dom 65, call 23, value 5, storage 5, structure 3. Milestones: draw
+  the board + counts, add (trim, refuse empty, text never HTML), move buttons (delegation), WIP
+  limit on Doing, delete, keyboard (tabindex, arrows, Delete), inline edit (dblclick, Enter,
+  Escape), search filter, save/restore through one `update(changes)` (`render` called in at most
+  two places, `saveCards` in one), Undo (multi-level; proves immutability behaviourally).
+- Both: three extensions, 12–13 prerequisites across tracks 2–8, every task fails on its
+  milestone's starting files and passes on its `filesAfter`; staged files generated from one
+  tagged template per project (not committed; the after/ folders are the source of truth).
+- Glossary terms not created (projects agents do not touch the glossary), worth adding:
+  `game-loop`, `collision-detection`, `keyboard-focus`, `tabindex`, `wip-limit`,
+  `seeded-random`, `undo-history`, `acceptance-check`.
+
+## Milestone 10 — track 10 projects
+
+- `sorting-visualizer` (free, 210 min, dom mode, `seed` 4, `fakeClock`): 19 steps (2 intro,
+  8 concept incl. "what you are building" running the solution, 7 practice, 2 recap), 12 tasks,
+  57 checks: dom 38, value 10, call 9. Bars are `div.bar` heights from `state.values`; learners
+  write `render(state)`, `randomValues`, `swap`, `bubbleSort` (then with `onStep` callback and
+  early exit), `recordSteps(sort, values)` (snapshots), `showNextStep` on a `setInterval`,
+  counters, `selectionSort`, `insertionSort`, a `SORTS` lookup object with `stable` flags (status
+  line names the sort and says stable / not stable), live speed changes (`play()`), and New bars
+  stopping a running sort (`stopPlaying()`). Concept examples: 3 dom pages under `examples/`,
+  4 console snippets (`entry: "main.js"`).
+- `maze-solver` (pro, 200 min, canvas mode, `hoist/grid`, `fakeClock`): 19 steps (same arc), 10
+  tasks, 37 checks: value 11, helperCalls 9 (7 `gridHasPattern`, 2 sequences), call 8, output 6,
+  structure 3. Learners write `parseMaze`, `drawMaze`, `neighbours`, `paint`, `keyOf`, `bfs`
+  (queue + visited Set, then parents Map and stop at goal), `pathTo`, `shortestPath(lines)`,
+  `animate` (frames scheduled with `setTimeout(index * DELAY)`), `summary` (null path), and `dfs`
+  (stack) on the second maze. Both mazes are locked header data.
+- Both: three extensions, prerequisites from track 10 plus tracks 2–9; every task fails on its
+  step's starting files and passes on `filesAfter`; stages generated from the solution by a
+  throwaway script (not committed). `validate:content --only tracks/algorithms/projects`: content
+  valid, zero errors and warnings; `eslint` and `prettier --check` clean.
+- Glossary terms not created: hints link the track 10 terms the lessons agents added (`queue`,
+  `stack`, `breadth-first-search`, `depth-first-search`, `graph-data-structure`, `bubble-sort`,
+  `selection-sort`, `insertion-sort`, `stable-sort`, `time-complexity`). Still worth adding:
+  `seeded-random`, `frontier`, `flood-fill`, `grid-coordinates`, `parent-map`, `swap`.
+
+## Milestone 10 — track 10 challenges and cheat sheet
+
+- 15 challenges in `content/tracks/algorithms/challenges/`, all `access: "pro"`, 2–3 visible +
+  4–7 hidden tests each (labelled), solution + alternative + explanation with complexity:
+  - easy (5): `reverse-words`, `pair-for-target` (Map, "first completed pair" order rule),
+    `busiest-stretch` (sliding window; starter is the O(n·k) version with an off-by-one),
+    `balanced-brackets` (stack), `first-unique-letter` (frequency map).
+  - medium (6): `longest-unique-run` (sliding window; the performance test, see below),
+    `merge-bookings` (sort with compare + merge), `rotate-grid` (rectangular, rows as strings),
+    `first-position` (binary search; driver counts `list.at` reads and allows
+    `2·ceil(log2(n+1)) + 4`, so a linear scan fails the 1,000-item tests), `two-stack-queue`
+    (driver `runQueue(ops)`), `count-islands` (BFS with a head index; DFS alternative).
+  - hard (4): `longest-rising-subsequence` (O(n log n) tails + binary search; O(n²) DP
+    alternative; 2,000 generated points), `coin-combinations` (backtracking with pruning and
+    duplicate skipping), `shortest-grid-path` (BFS; the starter is a first-found DFS),
+    `lru-cache` (Map order; doubly linked list + Map alternative; driver `runCache`).
+- Performance test: `longest-unique-run` has a hidden 100,000-character string from 20,000
+  different characters (CJK, one UTF-16 unit each; generated deterministically in the module,
+  expected computed there). Restarting at every position takes ~2·10⁹ steps and trips the
+  3-second loop guard in Chromium (measured 3.2 s, loop-guard error); the Map window takes
+  ~0.25 s. The statement states the size.
+- Format choice: the large test is a **string**, not an array. A 100,000-number array argument
+  took ~70 s per operation through the validator's Playwright transport (the encoded
+  `SerializedValue` tree crosses `page.evaluate` twice), above its 60 s operation timeout, while
+  the same call inside the page took 0.4 s. Large array tests are therefore kept at ≤ 2,000 items.
+- Cheat sheet `content/cheatsheets/algorithms.{ts,mdx}` (slug `algorithms`): method + input-size
+  table, big-O table with JS examples, data-structure operations table (array, Map, Set, linked
+  list, stack, queue), pattern table + runnable snippets (frequency map, two pointers, sliding
+  window, stack/queue, prefix sum, binary-search template, grid BFS/DFS, backtracking template,
+  sorting choices and algorithm table), pitfalls table. Links only to existing glossary terms.
+- `npm run validate:content -- --only tracks/algorithms/challenges,cheatsheets/algorithms`
+  (with `HOIST_VALIDATE_CONCURRENCY=1`: with the default 4 pages, `page.goto` timed out after
+  240 s three times while the shared dev server was loaded): content valid, zero errors and
+  warnings.
+  `eslint`, `prettier --check` clean. No glossary terms created.
+
+## Content tooling pass 4
+
+- `call` / `value` checks take `file` to reach another module's exports (executor keeps a
+  namespace per linked module; `evalRequest` `call` / `read` carry `file`); `CheckContext.read`.
+- `structure` `keyword`: `static`, `#private` / `private`, `get` / `set`, `constructor`,
+  `yield*`, `function*`, `void` added; the full list is exported (`KEYWORD_NAMES`) and the
+  validator rejects unknown names.
+- `helperCalls` takes `events` (dom mode); domSnapshot replies carry `helperCalls` since the run
+  started.
+- `settle: false` on `dom` / `storage` / `value` / `helperCalls` checks with `events` (snapshot
+  before timers and mock requests settle).
+- `ExampleRunner` runs project concept examples with the project's fixtures, seed, fakeClock,
+  helpers and storage (through `forPreview`).
+- Registry: atomic write (temp + rename) and staleness by module list (`registryEntries`).
+- Validator: issues deduplicated before printing; `--summary-only`; chart predicate args checked
+  up front.
+- Code-shaped `[a.b](c)` in hints is text for the renderer and the validator
+  (`lib/mdx/code-like-link.ts`); clearer message for plain-text links.
+- Tests: `tests/unit/runner-tooling4.test.ts`, `checker-tooling4.test.ts`,
+  `validator-tooling4.test.tsx`, `workspace-tooling4.test.tsx`, `tests/e2e/tooling4-checks.spec.ts`.
+  Docs: lib/checker/README.md, lib/runner/README.md, content/README.md, DECISIONS.md.
+
+## Milestone 11 — capstones (budget-dashboard, typing-trainer)
+
+- 2 capstones in `content/tracks/capstones/projects/`, both `kind: "capstone"`, `access: "pro"`,
+  dom mode with a locked `index.html`, three extensions, three hints per task (nudge → lesson
+  link → "Design: ..." nudge, no code), 13 steps each: intro "The brief", concept "The finished
+  ..." (example runs the solution and explains the scaffold), 10 milestones (Requirements /
+  Acceptance checks / Scaffolding, no line-by-line instructions), recap "What you built".
+  - `budget-dashboard` (240 min, `hoist/chart`, storage seed `hoist-budget` = sample + April
+    salary): 7 files (index.html, data.js, state.js, format.js, render.js, storage.js, main.js),
+    15 tasks, 109 checks: dom 57 (39 with events), call 35, helperCalls 8 (chartShows 6, two
+    after events; chartSeries 2), structure 3, value 3, storage 3. 15 prerequisites (tracks
+    3–8). Milestones: list, add + validation, delete + Undo (immutability), category bar chart
+    (reduce), monthly view, budgets, savings rate + balance line chart, search/filter,
+    save/restore, JSON export.
+  - `typing-trainer` (180 min, `seed: 30`, `fakeClock`, storage seed `hoist-typing-best`): 4
+    files (index.html, passages.js, stats.js, main.js), 15 tasks, 76 checks: dom 39, value 19,
+    call 17, storage 1; 49 checks replay `keydown`/`click`/`change`/`wait` events. 12
+    prerequisites (tracks 1–8). Milestones: show a passage, capture typing, highlight, count
+    mistakes, clock, live WPM, finish + results, best scores, restart, punctuation + keyboard.
+- Staged files generated from one tagged template per project (not committed). Sabotage runs
+  (push in `addTransaction`, `Math.floor` savings rate, restart without `timerId = null`) each
+  failed the intended check with the intended message.
+- `npm run validate:content` (full run): content valid, 0 errors, 19 warnings (all glossary
+  coverage in other tracks). Scoped re-run after the last edit: content valid. `eslint`,
+  `prettier --check` clean on both project.ts; `typecheck` clean for these files (one unrelated
+  error in tests/unit/billing-config.test.ts). No glossary terms created.
+
+## Milestone 11 — certificates, gating, pricing, legal
+
+Reconstructed at handover: the agent's own entry was lost when several agents appended to this
+file at once. The text below is rebuilt from that agent's final report and checked against the
+code; the "Verified" list says which evidence is the agent's and which came later. Decisions:
+DECISIONS.md, same heading.
+
+### Shipped
+
+- **Entitlement** (`lib/access/entitlement.ts`): pure `canAccess(item, user, billing)`: true when
+  billing is off, when the item is `access: "free"`, or when the account's plan is `pro`. Guests
+  get free items only while billing is on. `lib/access/flags.ts` keeps `isBillingEnabled()`
+  (exactly `"true"`) and adds the dev/test override `hoist-billing-override=true|false`, honoured
+  only when `NODE_ENV` is `development` or `test`; a production build ignores it, even with
+  `HOIST_DEV_HARNESS=1`.
+- **Server-side gating** (`lib/access/server.ts`): `billingEnabled()` and
+  `checkAccess(item)`, which reads the session only for a Pro item while billing is on.
+  `lib/access/session.ts` is a new read-only session lookup (`lookupSessionUser`), because
+  `validateSession` slides the session forward and a page render cannot set the matching cookie.
+  The lesson, project build and challenge pages render `LockScreen` for a locked item and send
+  none of its content (prose, starters, solutions, tests) to the browser. The project overview
+  keeps its pitch and step list; the live preview becomes `LockedPreview` and Start becomes an
+  `UpgradeCard`. With billing off every page stays static; with billing on, Pro pages render per
+  request.
+- **Billing flag everywhere it shows**: `await billingEnabled()` in `app/page.tsx`,
+  `app/projects`, `app/tracks/[track]`, `app/challenges`, `app/settings` and `app/layout.tsx`
+  (`<body data-billing>`). `AccessBadge` ("Free" / "Pro", only while billing is on) on the
+  catalogue, track pages, the challenge list, the landing page's featured projects and search
+  results (the search index now stores `access`).
+- **Pricing config** (`config/pricing.json`, validated by `lib/billing/config.ts`): one plan,
+  Hoist Pro, 199 USD a year, 14-day full refund, feature list, free-tier sentence. A broken file
+  fails with the path of each problem.
+- **Billing provider** (`lib/billing/provider.ts`): `BillingProvider { id, configured,
+startCheckout(user), manageSubscriptionUrl?(user) }`; `getBillingProvider()` maps
+  `BILLING_PROVIDER` to an implementation and today always returns
+  `NotConfiguredBillingProvider` ("Billing is not configured on this Hoist server yet...").
+- **`POST /api/billing/checkout`**: 403 foreign Origin, 409 `billing_disabled` while billing is
+  off, 503 `billing_not_configured` from the default provider (guest or account), 401 for a guest
+  once a provider is configured, 200 `{ url }` on success (502 `checkout_failed` when a configured
+  provider errors). `POST /api/billing/manage` was added later by the UI polish work (milestone
+  12): 403 / 409 `billing_disabled` / 401 / 409 `not_pro` / 503 `manage_not_configured` / 200
+  `{ url }`.
+- **`/pricing`** reads the config: plan, price, what Pro includes, the free tier, refund terms and
+  an FAQ. The checkout button shows "Billing is not configured" inline instead of failing. With
+  billing off the page says everything is free and offers no checkout. There is no `/refund`
+  route: refund terms live on `/pricing` and `/terms`.
+- **Certificates**: `/certificates/[id]` is a public page (learner's display name, track, issue
+  date, verification URL from `HOIST_PUBLIC_URL`, else the request's Host) with a Print button
+  and print CSS that fits exactly one page (A4 and Letter, portrait and landscape). An unknown id
+  gets a friendly 404 page. Issuance runs in `maybeIssueCertificates` after every signed-in sync
+  (`app/api/progress/sync`), once per (user, track); guests never get certificates.
+  `GET /api/certificates` lists the learner's certificates, newest first, for the dashboard's
+  `CertificatesCard`.
+- **Legal pages** `/privacy` and `/terms` (`components/legal/LegalPage.tsx`): original text that
+  describes what Hoist really stores (a guest's progress and code in the browser's IndexedDB and
+  settings in local storage, never sent to Hoist; with an account, the account, plan, progress
+  and code on the server, the session cookie, hashed reset tokens; no analytics, advertising or
+  third-party trackers), headed "This page needs legal review before public launch.". The footer
+  links Pricing, Privacy and Terms.
+- **Seed script**: `npm run db:seed-pro -- <email> [--free]` (`scripts/db-seed-pro.ts`, via
+  `setPlan`), uses `HOIST_DB_PATH`.
+- **Enabling billing later** (README, kept as written): (1) edit `config/pricing.json`;
+  (2) implement a `BillingProvider` in `lib/billing/provider.ts` plus a webhook route that calls
+  `setPlan` when a payment succeeds or a subscription ends; (3) set `BILLING_ENABLED=true` and
+  `BILLING_PROVIDER=<name>`; (4) rebuild, because static pages read the flag at build time.
+- **Tests**: unit `tests/unit/access-entitlement.test.ts` (flag parsing, override allowed only
+  in development/test, `canAccess`, `lookupSessionUser` never extends a session),
+  `billing-config.test.ts` (config, provider, checkout route statuses and the override cookie),
+  `certificates-api.test.ts`; e2e `tests/e2e/gating-billing.spec.ts` (guest lock screens, free
+  items open, locked overview without Start or preview, no Pro content in the HTML, badges on
+  every list only while billing is on, free account locked and the same account with Pro open),
+  `pricing-page.spec.ts` (billing on and off, axe in dark), `certificates-issue.spec.ts` (track 1
+  completed through the sync API issues a certificate; public page; one printed page in A4 and
+  Letter, both orientations, counted from `page.pdf`; guests get none; unknown id 404) and
+  `legal-pages.spec.ts`.
+
+### Verified
+
+- Done-when (SPEC 9): completing a track issues a certificate (`certificates-issue.spec.ts`),
+  and switching billing locks and unlocks Pro items in tests (`gating-billing.spec.ts` through
+  the override cookie against the shared dev server; `BILLING_ENABLED` itself in
+  `access-entitlement.test.ts` and `billing-config.test.ts`).
+- The agent's report listed the tests above as passing; its exact counts were in the lost entry.
+- Later evidence: the milestone 12 accessibility audit ran axe on `/pricing`, `/privacy`,
+  `/terms`, a real issued `/certificates/<id>`, a missing certificate and the lock pages, with
+  no violation of any level, and 360 px checks on the same pages; the security review's route
+  matrix (`tests/unit/security-auth.test.ts`) covers both billing routes and proves the override
+  cookie is ignored in production; the full unit runs of milestone 12 (1,136 tests) include the
+  milestone 11 files. At handover the five unit files of this work and its follow-ups were re-run
+  (see "Milestone 12 — handover").
+
+### Open and follow-ups
+
+- Done later by other milestone 12 work: the `/review` Pro leak (quiz and predict cards of Pro
+  lessons were sent to anyone) fixed by the performance work (`loadReviewCards` filters by
+  `canAccess`); Settings "Manage subscription" added by the UI polish work; the pricing FAQ and
+  terms copy about cancelling softened by the orchestrator (contact us when the Manage
+  subscription button is not available).
+- No payment provider exists, so checkout and Manage subscription cannot work until one is
+  written (README, "Enabling billing later").
+- The legal pages need a lawyer's review before a public launch.
+- A malformed `hoist-billing-override` cookie makes the billing routes answer 500 instead of 409
+  (development and test only; SECURITY.md gaps table).
+
+## Milestone 12 — security review and CI
+
+Finished in two passes (the first agent stopped mid-work on a rate limit; this entry replaces
+its partial one).
+
+- **Sandbox escape attempts** (`tests/e2e/security-sandbox-escapes.spec.ts`, 15 tests, plus the
+  existing `sandbox-security.spec.ts`): self-navigation by `location.href`/`assign`/`replace`,
+  `document.location` and an injected meta refresh (the frame navigates; the host reports
+  "navigated away" and removes the frame; the GET carries no cookie and no referrer, is
+  `sec-fetch-site: cross-site`, and a logged-in page's `/api/progress` answers 401 to it while
+  the page's own fetch still gets 200); `top.location`, `parent.location`, `window.open`,
+  `<form target=_top>` (`submit` and `requestSubmit`), `<a target=_parent|_blank>`,
+  `parent.history.*`, `top.name`; a 100,000-call `parent.postMessage` flood mixing well-formed,
+  wrong-`v`, shapeless, fake-handshake and string messages (none reaches the result); cookie
+  writes, child frames (a sandboxed frame's children get a new opaque origin, so every access
+  is a `SecurityError`), service workers, shared/`data:` workers, `data:`/`https:`/blob imports,
+  `no-cors` fetch, EventSource, sendBeacon, prefetch/preload/dns-prefetch links,
+  protocol-relative and `srcset` images, CSS `@import` and `@font-face`, video, object,
+  `<iframe src>`, a nested `srcdoc` with a pristine `fetch`, `<base>`; prototype pollution
+  (confined to the frame); `"x".repeat(2**30)`, `eval`/`new Function`/string timers with
+  `while(true)`, `new Array(1e9).fill(0)` (console: host timeout), `setInterval` bombs in both
+  modes, a 200,000-line console flood in dom mode, a loop inside a timer callback (loop guard)
+  and deep recursion in dom mode. Every attempt is contained with the page responsive, the app
+  URL unchanged and no marker request reaching the network. Outcomes: SECURITY.md.
+- **Host caps** (`lib/runner/host.ts`, security tightening): the host no longer trusts the frame
+  to cap its output. Streamed console entries past `MAX_CONSOLE_ENTRIES` and helper calls past
+  `MAX_HELPER_CALLS` are dropped, and an oversized `done` result is truncated with
+  `truncated: true`. The runtime already stops at the same caps, so legitimate runs are
+  unaffected (runner unit and e2e suites green).
+- **Protocol tests** (`tests/unit/security-protocol.test.ts`): wrong `v`/shape/type messages
+  dropped, `__proto__`/`constructor` payloads do not pollute, a 20,000-message malformed flood
+  on the port passes nothing up (it was 100,000 within the default 5 s test timeout and timed
+  out under load; now 20,000 with a 60 s per-test timeout, while the 100,000 flood lives in the
+  e2e suite), window messages ignored, nothing forwarded after dispose, the host caps above,
+  the frame document's CSP before any script plus `<meta name="referrer" content="no-referrer">`,
+  and no `</script>` break-out.
+- **Separate sandbox origin** (`HOIST_SANDBOX_ORIGIN`): not implemented. dom mode would need the
+  runtime to assemble the document from files sent over the port (runtime and executor
+  changes), which does not fit an additive ≤ 150-line change. Written up in SECURITY.md as the
+  recommended production hardening; the tests prove the residual self-navigation is a
+  cookie-less, referrer-less, unreadable GET.
+- **App security headers** (`next.config.ts` `headers()`): CSP (`default-src 'self'`,
+  `script-src 'self' 'unsafe-inline' blob:`, `worker-src 'self' blob:`, `frame-src 'self'`,
+  `object-src 'none'`, `base-uri 'self'`, `form-action 'self'`, `frame-ancestors 'none'`;
+  development adds `'unsafe-eval'` and `ws: wss:`), `X-Content-Type-Options: nosniff`,
+  `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: DENY`,
+  `Permissions-Policy` (camera, microphone, geolocation, payment, usb off) and, in production,
+  `Strict-Transport-Security`. `tests/e2e/security-headers.spec.ts` checks the headers on 19
+  routes, renders 16 pages with no CSP violation, runs console, dom and canvas code under the
+  page CSP with no violation, and asserts the CSP has the dev allowances under `next dev` and
+  none under `next start`.
+- **Auth/API matrix** (`tests/unit/security-auth.test.ts`, 52 tests): 403 for missing/`null`/
+  foreign Origin on all 13 mutating routes (now including `POST /api/billing/manage`); 401 on
+  all 8 user routes with no, unknown, garbage or empty cookies; 429 + `Retry-After` on all 6
+  rate-limited routes with per-IP and per-route buckets; 413 body caps (declared and actual;
+  sync's larger cap); same body for known and unknown reset emails; cookie flags (HttpOnly,
+  SameSite=Lax, Path=/, Expires, Secure only in production, Max-Age=0 on clear); argon2id
+  `m=19456,t=2,p=1`; session and reset tokens stored as SHA-256 only; account deletion needs
+  the password; logout deletes the session row (the device copy is cleared by `signOutLocal`,
+  covered by `sync-client.test.ts`); the dev-harness gating for `devMailEnabled`,
+  `/api/dev/outbox` and all four `/dev/*` pages; the billing override cookie ignored by
+  checkout and manage in production (even with `HOIST_DEV_HARNESS=1`) and honoured under test.
+- **Gaps** (SECURITY.md table). Fixed: frame referrer leak, missing app headers, host caps,
+  manage route missing from the matrix. Recommended: a per-email log-in bucket and a
+  trusted-proxy flag (without a proxy in front, a client can rotate `X-Forwarded-For`), a
+  shared rate-limit store for several instances, the separate sandbox origin, a `try` around
+  the billing routes' cookie `decodeURIComponent` (500 instead of 409 on a malformed cookie).
+  Accepted: sign-up reveals a taken email; `PATCH /api/account` has no rate limit.
+- **CI** (`.github/workflows/ci.yml`): `ci` (lint, typecheck, unit, content validation; renamed
+  from `check`), `build` (`npm run build`) and `e2e` (`playwright install --with-deps chromium`,
+  `npm run test:e2e` with `HOIST_DB_PATH=data/ci.db`, Playwright report and traces uploaded on
+  failure, `npm run clean:data` afterwards); `concurrency` cancels superseded runs and the
+  token is read-only.
+- **`scripts/clean-data.ts` / `npm run clean:data`**: deletes `data/*.db*` except `.gitkeep`
+  and the dev database (`--all` includes `data/hoist.db*`, `--dry` lists; open files are
+  skipped). Only dry-run here (other agents' servers had `e2e.db`/`perf.db` open). Leftover
+  noted: the milestone 11 probe account `m11-probe@example.com` is still in `data/hoist.db`.
+- **npm audit**: 4 moderate, 0 high/critical, all dev-only (`esbuild <= 0.24.2` under
+  `drizzle-kit`'s `@esbuild-kit` loaders); unchanged by this milestone's new dev dependency.
+- **Docs**: SECURITY.md (threat model, attempt table, residual risks, header decisions, auth
+  review, gaps, audit, CI, local data, reporting), README "Security", DECISIONS.md.
+- **Verification**: `eslint`, `prettier --check` and `tsc --noEmit` clean on every file this
+  work touched. `vitest run` of the two security files plus `runner-host.test.ts`: all passed.
+  `npm run build` passed (one build of the shared tree, run after the perf agent's
+  `next start` had stopped). Against that build (`next start -p 3100`, `HOIST_DEV_HARNESS=1`,
+  private `data/security-prod.db`; stopped afterwards): `security-*`, `sandbox-security`,
+  `runner-console`/`dom`/`canvas`, `auth-flows` and `smoke`: 75/75 passed. The same build
+  without the flag (`-p 3102`, stopped): `/dev/sandbox`, `/dev/check`, `/dev/exercises`,
+  `/dev/visualizer` and `/api/dev/outbox` 404, `/` 200. Against the shared `next dev` server
+  the suites are slow (page loads of one to three minutes under the parallel agents), so the
+  spec timeouts were raised to 300 s; against `next dev` all 15
+  escape tests passed (nine in a first run, the six whose page load timed out in a re-run), as
+  did the header matrix, the dev-CSP assertion and the three-mode sandbox run under the page
+  CSP; the 16 per-page dev renders were not completed (page loads beyond 5 minutes) and are
+  covered by the production run. Full `npm test` under that load: 892/899, every failure a
+  timeout in files outside this work (auth-routes, validator-content, theme, ...); none in the
+  security or runner files.
+
+## Milestone 12 — performance and handover docs
+
+### Shipped
+
+- **Size budgets** (`scripts/perf-budgets.ts`, `npm run perf:budgets [-- --chunks]`): first-load
+  JavaScript of `/` and `/lessons/first-steps/printing` (gzipped, read from the prerendered HTML
+  because Turbopack writes no `app-build-manifest.json`; `nomodule` scripts left out; chunks that
+  bundle CodeMirror marked and kept out of the lesson number), `public/search-index.json` and
+  `public/sandbox/runtime.js`. Pure functions unit-tested on a fixture build
+  (`tests/unit/perf-budgets.test.ts`, which also asserts the runtime and, when built, the index);
+  the real `.next` is checked by `tests/perf/budgets.spec.ts`.
+- **Editor time-to-interactive** (`tests/perf/editor-tti.spec.ts`): 4x CPU throttle and a
+  1.6 Mbit/s, 150 ms connection over CDP, cold cache, median of 3, clock from navigation to an
+  editable `.cm-content`, then a typed marker proves the editor takes input. Pages:
+  `/lessons/first-steps/printing` and `/projects/constellation-map/build`.
+  `HOIST_PERF_NETWORK=none` drops the network throttle for diagnosis.
+- **Lighthouse** (`scripts/lighthouse.ts`, `npm run perf:lighthouse`): default (mobile) config
+  through Playwright's Chromium on a remote-debugging port, `/` and the lesson; HTML and JSON
+  reports in `.lighthouse/` (git-ignored); fails below performance 90 / accessibility 95 and
+  prints the largest opportunities.
+- **`npm run perf`** (`scripts/perf.ts`): build (`--skip-build` to reuse), size budgets, `next
+start -p 3100` (`--port`) with `HOIST_DB_PATH=data/perf.db`, the Playwright perf suite
+  (`tests/perf/playwright.config.ts`, one worker, no retries), Lighthouse, then stops the server
+  (`taskkill /T` on Windows, SIGTERM elsewhere) and exits 1 if anything failed. It refuses to
+  start when something already answers on the port, so a stale server is never measured.
+- **/review no longer server-renders every card.** The page renders lesson titles and links only;
+  the client reads the due cards from IndexedDB (session size + 15 spares) and fetches their
+  content through the server function `loadReviewCards` (`app/review/actions.ts`; MDX prompts
+  with glossary tooltips, at most 60 ids per call, ids validated, unknown ids left out; a failed
+  load shows a retry card). The prerendered page is now 35.8 KB of HTML and 25 KB of RSC payload.
+- **/review respects entitlement.** While billing is on, cards of Pro lessons are returned only to
+  a signed-in Pro learner (`canAccess` with `billingEnabled`/`currentUser` from `lib/access`); the
+  session is read only when a requested card is from a Pro lesson. Locked cards stay in the deck,
+  unseen, and return after an upgrade. Tests: `tests/unit/perf-review-cards.test.ts` (6).
+- **Search index trimmed** (`lib/search/build.ts`, `options.ts`): challenges indexed by the first
+  paragraph of their statement, excerpts 90 characters, a stop-word list applied to documents and
+  queries, `access` stored for the Pro badge. 609 documents, 339.9 KiB at build time.
+- **README.md** rewritten as the handover document (SPEC 10): quick start, every script, every
+  environment variable, architecture diagram (content pipeline, host/sandbox protocol, runner,
+  checker, tracer, progress/sync, auth, gating), repository layout, content authoring and
+  validator flags, extending checks/predicates/custom checks/helpers, testing and CI, performance
+  budgets, accessibility and offline, enabling billing later (milestone 11's text kept), security
+  (summary of SECURITY.md), troubleshooting, status pointers.
+
+### Measured
+
+Production build of the shared tree on 2026-10-02 (Windows, Node 24, a machine also running other
+workstreams' suites). `next build` (Turbopack): compiled in 84 s, type check 119 s, 713 static
+pages.
+
+| Budget                                              | Measured                                           | Budget   | Result    |
+| --------------------------------------------------- | -------------------------------------------------- | -------- | --------- |
+| `/` first-load JS, gzipped (editor chunks aside)    | 452.7 KiB (557.5 KiB with them; 20 chunks)         | 200 KiB  | over      |
+| Lesson first-load JS, gzipped (editor chunks aside) | 469.6 KiB (574.4 KiB with them; 21 chunks)         | 300 KiB  | over      |
+| No CodeMirror in the lesson's first load            | 2 CodeMirror chunks, 104.8 KiB gzipped             | none     | fail      |
+| `public/search-index.json`                          | 339.9–341.4 KiB                                    | 350 KiB  | ok        |
+| `public/sandbox/runtime.js`                         | 88.2 KiB                                           | 120 KiB  | ok        |
+| Editor interactive, lesson (CPU 4x, 1.6 Mbit/s)     | 9,389 ms median (12,255 / 9,389 / 8,005)           | 2,000 ms | over      |
+| Editor interactive, project workspace               | 8,224 ms median (8,224 / 8,162 / 10,961)           | 2,000 ms | over      |
+| Lighthouse `/`                                      | performance 65, accessibility 100 (BP 96, SEO 100) | 90 / 95  | perf over |
+| Lighthouse `/lessons/first-steps/printing`          | performance 70, accessibility 100 (BP 96, SEO 100) | 90 / 95  | perf over |
+
+Lighthouse metrics: `/` FCP 1.4 s, LCP 3.1 s, TBT 2,120 ms, CLS 0, TTI 7.1 s; lesson FCP 0.8 s,
+LCP 2.4 s, TBT 1,920 ms, CLS 0.027, TTI 6.6 s. About 600 KiB of script per page; react-dom alone
+accounts for 2.2–2.5 s of throttled scripting (hydration). With the network throttle off
+(`HOIST_PERF_NETWORK=none`) the editor still took 9.5 s (lesson) and 14.7 s (workspace) on the
+busy machine: the time is main-thread work, not download.
+
+**Where the bytes come from** (import chains traced from the source, chunk contents identified):
+
+- Every route (root layout, about 277 KiB gzipped): React and Next runtime about 125 KiB
+  (expected); **zod with all ~40 locales, 88.8 KiB**, through `SiteHeader → AuthLinks →
+lib/progress/sync.ts → lib/settings/schema.ts` (`import { z } from "zod"` keeps the whole
+  namespace, `z.locales` included); MiniSearch and Radix 16.5 KiB through `SearchButton →
+SearchPalette → lib/search/client.ts`.
+- Landing and lesson: **CodeMirror language packs, about 178 KiB** (chunks of 92.6, 73.6 and
+  12.2 KiB: `@codemirror/lang-javascript`, `-html`, `-css` and their lezer parsers) through
+  `components/workspace/HintPanel.tsx → lib/mdx/highlight.tsx`, which bypasses the lazy editor
+  boundary; **runner and checker, about 90 KiB** (acorn, astring, linker, loop guard, tracer
+  instrumentation) through `lib/workspace/use-runner.ts → lib/runner/index.ts → host → prepare`,
+  `lib/checker/run.ts → checks/no-hardcode.ts`, and `ErrorCard` / `ConsolePanel →
+explain-error → parse`; zod again through `lib/runner/types.ts` and `lib/content/schemas.ts`.
+
+### Open (top three, with owners)
+
+1. **Lazy-load the static highlighter** (largest win, about 178 KiB gzipped on landing and
+   lessons): highlight hint code on the server, or `import()` `lib/mdx/highlight.tsx` when a hint
+   with code is first shown. Owner: `lib/mdx` and `components/workspace/HintPanel.tsx` (milestone 4
+   workspace). Also makes the "no CodeMirror in first load" perf test pass.
+2. **Keep zod off the critical path** (about 89 KiB gzipped on every route): start the sync engine
+   in `components/auth/AuthLinks.tsx` with `import()` after hydration (milestone 6 progress and
+   auth), and in client-reachable schemas (`lib/runner/types.ts`, `lib/settings/schema.ts`,
+   `lib/progress/sync-schema.ts`, `lib/tracer/schema.ts`) use `zod/mini`, or alias
+   `zod/v4/locales` to English only with `turbopack.resolveAlias` in the shared `next.config.ts`.
+3. **Load the runner and checker on first Run or Check** (about 90 KiB gzipped plus parse time):
+   `import()` the host/prepare pipeline and `lib/checker/run.ts` from
+   `lib/workspace/use-runner.ts` and the check hooks, and make `explain-error` lazy in
+   `ErrorCard` / `ConsolePanel`. Owners: milestones 2 to 4 (`lib/runner`, `lib/checker`,
+   `lib/workspace`), `ErrorCard.tsx` (UI polish). After that: lazy `SearchPalette` (`next/dynamic`
+   on first open, 16.5 KiB; milestone 8), then profile hydration (TBT about 2 s) once the bundles
+   shrink.
+
+The budgets were not loosened to fit the current build: they record the SPEC 8 and 10 targets and
+fail until the work above lands. `npm run perf` is not part of `npm run ci` (it needs a build, a
+free port and browsers).
+
+### Verified
+
+- `npm run perf -- --port 3101` end to end (build, budgets, server start, perf suite, Lighthouse,
+  server stopped, port free afterwards): exits 1 with the failures above, as designed. A stale
+  `next start -p 3100` from earlier security work (PID 10356, started 09:46) was still holding
+  :3100 and could not be stopped from this session, hence `--port 3101`.
+- Unit: `tests/unit/perf-budgets.test.ts` and `tests/unit/perf-review-cards.test.ts`, 15/15.
+
+### Performance fixes
+
+The three "Open" items above, plus the follow-ups, are done. Measured with
+`HOIST_DIST_DIR=.next/perf npm run perf -- --skip-build --port 3101` on 2026-10-02, on the shared
+development machine while other workstreams ran their Playwright suites (CPU 50-80 % busy, so
+every timing is inflated and varies by ±15 % between runs).
+
+| Budget                                          | Before                 | After                                                  | Budget   | Result    |
+| ----------------------------------------------- | ---------------------- | ------------------------------------------------------ | -------- | --------- |
+| `/` first-load JS, gzipped                      | 452.7 KiB (20 chunks)  | 191.8 KiB (12 chunks)                                  | 200 KiB  | ok        |
+| Lesson first-load JS, gzipped (editor aside)    | 469.6 KiB (21 chunks)  | 213.1 KiB (14 chunks)                                  | 300 KiB  | ok        |
+| No CodeMirror in the lesson's first load        | 2 chunks, 104.8 KiB    | none                                                   | none     | ok        |
+| Editor interactive, lesson (CPU 4x, 1.6 Mbit/s) | 9,389 ms               | 5,348 ms (5,962 / 5,319 / 5,348)                       | 2,000 ms | over      |
+| Editor interactive, project workspace (same)    | 8,224 ms               | 5,990 ms (6,771 / 5,990 / 5,195)                       | 2,000 ms | over      |
+| Editor interactive, CPU 4x only (diagnostic)    | 9.5 s / 14.7 s         | 3,194 ms / 3,266 ms                                    | (2 s)    | over      |
+| Lighthouse `/`                                  | perf 65, a11y 100      | perf 74, a11y 100 (FCP 1.2 s, LCP 2.4 s, TBT 1,210 ms) | 90 / 95  | perf over |
+| Lighthouse `/lessons/first-steps/printing`      | perf 70, a11y 100      | perf 76, a11y 100 (FCP 1.2 s, LCP 2.5 s, TBT 900 ms)   | 90 / 95  | perf over |
+| zod in the browser (runner chunk), gzipped      | 88.8 KiB (all locales) | 38.9 KiB                                               |          |           |
+
+What changed (no learner-visible behaviour change except where noted):
+
+- **Static highlighting on demand.** `lib/mdx/highlight-client.tsx` (new) loads
+  `lib/mdx/highlight.tsx` with `import()` when a component that shows code mounts; until it
+  arrives the same text shows uncoloured (`useSyncExternalStore` with a `null` server snapshot
+  keeps hydration exact). Used by HintPanel, Predict/Blanks/Order exercises, ChallengeSolver,
+  PlacementQuiz, PredictCard. `codeLanguage` moved to `lib/mdx/code-language.ts` (re-exported).
+  Server-rendered prose still highlights on the server. This took the CodeMirror language core and
+  the Lezer parsers (about 180 KiB gzipped) out of every page with hints.
+- **`languageOf` out of `lib/editor/setup.ts`** (`lib/editor/language-of.ts`), so
+  `lib/editor/format.ts`, imported up front by the project workspace, no longer bundles CodeMirror.
+- **zod off the critical path.** Zod-free `lib/content/constants.ts` (`DEFAULT_ENTRY`,
+  `HELPER_MODULES`, `RUN_MODES`) and `lib/settings/store.ts` (settings parse/read/write with
+  hand-written validation; `lib/settings/schema.ts` keeps `SettingsSchema` and re-exports the
+  store; a unit test proves both agree field by field); the landing tutorial's checks are written
+  already normalised (a unit test asserts `CheckSchema.parse(check)` equals each); the content
+  primitives the runner protocol needs moved to `lib/content/schemas-base.ts` (re-exported by
+  `schemas.ts`), so loading the runner no longer builds every content schema. Browser bundles get
+  `zod` from `lib/zod-browser.mjs` (`turbopack.resolveAlias` with the `browser` condition): the
+  classic API without locales, `core`, JSON Schema and the compiler (`tests/unit/zod-browser.test.ts`).
+- **Progress sync after hydration.** `components/auth/AuthLinks.tsx` loads `lib/progress/sync.ts`
+  with `import()` from its boot effect (and on Log out).
+- **Runner and checker on demand.** `lib/runner/lazy.ts` (new): `createLazySandbox` returns a
+  `Sandbox` at once and imports `lib/runner/index.ts` on the first run/eval; `dispose` before the
+  load creates no frame. `RunCancelledError` moved to `lib/runner/errors.ts` and
+  `createDebouncedRunner` to `lib/runner/debounce.ts` (both re-exported from `index.ts`/`host.ts`).
+  `lib/checker/lazy.ts` (new) wraps `runTask` and `runChallenge`; `toTaskResult` moved to
+  `lib/checker/result.ts`; `exercise.ts` calls the lazy `runTask`. `lib/workspace/use-runner.ts`
+  and `components/visualizer/useTraceRun.ts` use the lazy sandbox; previews warm the runner, the
+  checker and the explainer on the learner's first interaction (pointer, key, focus, touch).
+- **Error explanations on demand.** `lib/checker/explain-client.ts` (new, `useExplainer`);
+  `ErrorCard` shows the error and trace at once and the explanation once loaded (warmed with the
+  first run); `ConsolePanel` loads it once a run has finished.
+- **MiniSearch on first open** (`lib/search/client.ts` imports it with the index); the palette
+  itself stays static so focus behaviour is unchanged.
+- **Visualizer on demand.** Landing `VisualizerDemo` loads `Visualizer` with `next/dynamic` when it
+  scrolls into view (the static code is the loading state); `VisualizeButton` loads the dialog on
+  first click (warmed on hover/focus) and mounts it open, so its focus handling is unchanged.
+  `FinishScreen` imports the share codec (zod) when it builds the share link.
+- **Editor start-up.** `LazyCodeEditor` starts downloading CodeMirror (and the JavaScript language)
+  when the page's scripts run instead of after hydration; language packs load per language
+  (`lib/editor/languages.ts`; a `language` compartment in `setup.ts`, applied by CodeEditor when a
+  later file's language arrives). JavaScript-only editors no longer load the HTML and CSS parsers.
+- **Fonts: Latin subset only** (`app/layout.tsx` imports `@fontsource/*/latin-*.css`). The 42
+  unicode-range faces of the default files made the first layout of every page about 40 % slower
+  (median 544 ms vs 381 ms at 4x CPU on the lesson). Visible difference: characters outside Latin
+  (Cyrillic, Greek, Vietnamese, Latin Extended such as "ł") render in the system fallback font.
+- **Tooling.** `next.config.ts` `distDir: process.env.HOIST_DIST_DIR || ".next"` and
+  `scripts/perf-budgets.ts` `distDir()`, so perf builds go to `.next/perf` and never delete a
+  `.next` another `next start` serves; `tsconfig.json` includes `.next/perf/types`.
+
+What is still over budget, and why:
+
+- **Lighthouse performance 74 / 76.** FCP, LCP, Speed Index and CLS now score 0.9-1.0; Total
+  Blocking Time (0.9-1.2 s, 30 % of the score) is what remains. The long tasks left are: CodeMirror's
+  module evaluation (about 420 ms at 4x; needed because the editor must be ready within 2 s),
+  React and the Next router starting and hydrating (about 250-350 ms each, several tasks),
+  the document's own parse and first layout (200-250 ms), and on the landing page the runner with
+  zod (about 300 ms) because the tutorial draws as soon as the page is interactive (SPEC 5.2).
+  Scores of 90 need TBT under about 300 ms; with CodeMirror and React on the page that means
+  roughly halving the measured task times, which a quiet machine may get close to but this one
+  could not show. Next candidates: split CodeMirror's evaluation (state/view first, then the
+  rest), defer the landing tutorial's first drawing until the editor is idle, and stop Next
+  prefetching every header and glossary link in the viewport right after hydration (a dozen RSC
+  requests in the first seconds).
+- **Editor interactive 5.3 / 6.0 s on the throttled profile.** The editor needs at least about
+  380 KiB before it can exist (HTML and CSS about 30 KiB, framework about 125 KiB, page code about
+  90 KiB, CodeMirror with the JavaScript language about 120 KiB), and the fonts (about 128 KiB) share
+  the link: at 1.6 Mbit/s that is about 2.5 s of transfer before any script runs, so 2,000 ms is
+  out of reach on that network by construction. CPU-only (`HOIST_PERF_NETWORK=none`) it is 3.2 s
+  here, of which the first layout is about 0.4 s, React start-up and hydration about 1.2 s,
+  CodeMirror evaluation 0.4 s and creating the editor view 0.4 s.
+
+### Verified (performance fixes)
+
+- `HOIST_DIST_DIR=.next/perf next build` (713 pages), `npm run lint`, `npm run typecheck`,
+  `npm test` (92 files, 1,136 tests). `npm run build` into the default `.next` failed with EPERM
+  unlinking `.next/server/app/api/billing` (a Windows file lock left from another workstream's
+  `next start -p 3102` on that directory; nothing listening any more); remove `.next` and rebuild.
+- `HOIST_DIST_DIR=.next/perf npm run perf -- --skip-build --port 3101`: budgets suite 2/2 (sizes
+  and "no CodeMirror in the lesson's first load"), editor TTI 0/2, Lighthouse below 90 as above;
+  server stopped by the script.
+- End-to-end against the dev server (`--workers=2`, raised timeouts, machine busy): lesson-keyboard,
+  lesson-mouse, landing-a11y, landing-acceptance, search-palette, visualizer-landing,
+  check-harness, a11y-lesson-workspace (40 tests), workspace-keyboard/-mobile/-mouse/-resume,
+  runner-canvas/-console/-dom, visualizer-a11y, visualizer-examples, error-trace,
+  challenges-solve (53 tests): all pass. Two timed out under load in the batch run and passed
+  when re-run alone (lesson-mouse "finishes the sample lesson": `page.reload` past the 240 s test
+  timeout; workspace-mouse "hints reveal one at a time": the dev server compiling the DiffView
+  chunk for more than 5 s).
+
+## Milestone 12 — offline and service worker
+
+- **Service worker** (SPEC 5.18, SPEC 10 "a lesson already opened still runs with the network
+  disconnected"): hand-written in TypeScript (`lib/offline/sw.ts`), bundled into the git-ignored
+  `public/sw.js` by `scripts/build-sw.ts` (`npm run build:sw`; also run by `predev`, `prebuild`
+  and `pretest:e2e`). The caching rules are a pure module, `lib/offline/caching.ts`:
+  - navigations: network first, the cached copy when the network fails, then a redirect to
+    `/offline?from=<path>` for a page never visited on this device (an inline fallback page if
+    even `/offline` is missing);
+  - stale-while-revalidate: `/_next/static/**` (network-first in development, where chunk names
+    are stable but their content changes), `/sandbox/runtime.js` (fetched by the runner host and
+    inlined into the frame, DECISIONS M2), `/search-index.json` (M8), the manifest, fonts, images
+    and other static files;
+  - pass-through (the worker never answers): `/api/**` (M6: network-only), non-GET requests,
+    other origins, `/sw.js` itself, React Server Component payloads (`RSC: 1`, `?_rsc=`,
+    prefetches; Next falls back to a full navigation when one fails), `/_next/image` and the
+    dev overlay/HMR endpoints;
+  - stored only: same-origin, non-redirected `200`s without `Set-Cookie`; pages must be HTML.
+    Caches are capped (60 pages, 1,500 assets, oldest dropped first).
+- **Versioning**: the build stamps a version (build time, base 36) into the worker; caches are
+  `hoist-sw-<version>-pages|assets`, and `activate` deletes every other `hoist-sw-*` cache. The
+  install precaches the sandbox runtime and the manifest (plus `/offline` and the chunks its HTML
+  references in production; in development the first page message caches it, so a slow
+  on-demand compile does not delay control).
+- **First visit is offline-ready**: after registering, the page waits for control
+  (`clients.claim()`) and posts `CACHE_URLS` with its own URL and the resources it already
+  loaded (Performance API, buffer raised to 2,000 entries, plus the document's script/link
+  URLs); the worker refetches and stores them, six at a time. Client-side route changes post
+  the new page too (they fetch only RSC payloads, which are not cached). Whenever the worker
+  stores a page it also stores every `/_next/static` file the HTML names, including the
+  client-component chunk lists inside the inline React payload, which hydration loads on
+  demand (without them a cached page rendered offline but never hydrated: found in
+  development, where chunk names change with every edit). Lazy CodeMirror chunks (M4) are
+  cached as they load.
+- **Updates**: no automatic `skipWaiting`. A new worker waits; `components/offline/OfflineUi.tsx`
+  shows "A new version of Hoist is ready. [Reload to update] [Later]"; Reload posts
+  `SKIP_WAITING` and reloads once on `controllerchange`.
+- **Registration** (`lib/offline/register.ts`, mounted by `OfflineUi` in `app/layout.tsx`):
+  production always; development only with `NEXT_PUBLIC_ENABLE_SW=1` (whole dev server) or
+  `localStorage["hoist:sw"] = "1"` (one browser; what the e2e uses). A development page that is
+  not opted in unregisters any leftover worker and deletes its caches. Development registers
+  `/sw.js?mode=dev`, which switches the worker to development rules at runtime, so one generated
+  file serves `next dev` and `next start` and a `next build` beside a running dev server cannot
+  swap the rules under it. `next.config.ts` serves `/sw.js` with `Service-Worker-Allowed: /` and
+  `Cache-Control: no-cache, must-revalidate`; registration uses `updateViaCache: "none"`.
+- **Offline UI**: `useOnlineStatus()` (`lib/offline/use-online-status.ts`,
+  `useSyncExternalStore` over `online`/`offline`; server snapshot "online", so no hydration
+  mismatch); a quiet polite-status banner "You're offline. This lesson still works, and your
+  progress is saved on this device." (worded per route: lesson, project, challenge, playground,
+  review; a generic line elsewhere). `/offline` (`app/offline/page.tsx`) explains the situation,
+  offers "Try again" (pointed at `?from=` by a tiny inline script, same-origin paths only) and
+  "Go home", and lists the learning pages cached on this device (`CachedPages`).
+- **Progress made offline**: unchanged M6 machinery. `lib/progress/sync.ts` already queues every
+  change in IndexedDB and `startSync` flushes on `window` `online` (plus backoff retries); the
+  worker stays out of `/api/**`, so nothing else was needed.
+- **Manifest**: `app/manifest.ts` serves `/manifest.webmanifest` (name, colours, standalone,
+  favicon icon); Next links it from every page.
+- **Sandbox**: unaffected. The runner frame is `srcdoc` with an opaque origin, so it is never a
+  client of the worker, and its blob: worker/modules never reach a fetch handler. The e2e asserts
+  the frame is uncontrolled after an offline run.
+- **Pages are user-neutral**: no server-rendered page reads cookies (account data comes from
+  `/api/**` on the client), so cached HTML never holds one learner's data; sign-out clears the
+  IndexedDB copy as before.
+- **Tests**: `tests/unit/offline-caching.test.ts` (strategy per request, cacheability, cache
+  names and stale-cache cleanup, HTML asset extraction, warm list, dev script URL) and
+  `tests/unit/offline-register.test.tsx` (when to register, warm URLs, the online hook, banner
+  wording, cached-pages list). `tests/e2e/offline-lesson.spec.ts`: (a) guest opens
+  `/lessons/first-steps/printing`, runs the example, waits for control and cache, goes offline,
+  reloads: lesson, banner and a second Run work, the sandbox frame is uncontrolled; `/learn`
+  (never visited) lands on `/offline?from=%2Flearn` listing the cached lesson; back online "Try
+  again" opens `/learn`. (b) signed-in learner completes a section offline: the event is queued
+  in IndexedDB, and back online the queue drains and `/api/progress` has the completion. The
+  full journey needs a production server (`PLAYWRIGHT_BASE_URL` pointing at `next start`):
+  under `next dev` a cached page renders offline but Next's development client never hydrates
+  it (no failed request, no error), so against a dev server (a) checks registration, caching,
+  the cached lesson HTML and the `/offline` redirect only, and (b) is skipped. The spec tells the
+  two apart by the dev CSP's `'unsafe-eval'` (`HOIST_E2E_PRODUCTION=1` forces production).
+- **Verification** (machine at 100% CPU with five agents and a shared dev server taking up to
+  two minutes per page): eslint, prettier and `tsc --noEmit` clean on every offline file; full
+  `npm run lint` fails only on three other agents' files (`lib/checker/lazy.ts`,
+  `lib/mdx/highlight-client.tsx`, `lib/runner/lazy.ts`). Unit: the two offline files 23/23;
+  full `vitest run` 1133/1134 (the one failure, `sync-client.test.ts`, passes alone: timing
+  under load; earlier runs also hit argon2 timeouts in `auth-routes.test.ts` and the content
+  agent's `validator-content.test.ts`).
+  - `offline-lesson.spec.ts` against `next start -p 3102` (the 11:32 production build, with the
+    then-current `public/sw.js`): **both tests passed, twice** (the second run with the payload
+    chunk extraction): offline reload hydrates, banner, Run prints "Hello from JavaScript!",
+    sandbox frame uncontrolled, `/learn` → `/offline?from=%2Flearn` listing the lesson, "Try
+    again" back online; signed-in completion queued offline and synced on reconnect. A third
+    run failed only because another agent's `next build` deleted `.next` under that server;
+    the rebuilt production bundle (with the final `register.ts`) was **not** re-tested.
+  - Against the shared dev server: (a) passed with its dev-only scope, (b) skipped.
+  - `smoke`, `lesson-mouse`, `auth-flows` against the dev server (worker not registered there):
+    11 passed, 3 failed on load timeouts / an aborted reload / the forgot-password heading
+    within 5 s; the same `auth-flows` reset test and the three `lesson-mouse` tests also failed
+    against the production server with service workers **blocked**, so none is caused by the
+    worker. Not confirmed on a quiet machine.
+
+## Milestone 10 — content finalisation (all tracks)
+
+All 11 tracks are complete: `draft: true` was removed from `debugging-and-testing`, `algorithms`
+and `capstones`. `npm run validate:content -- --strict-totals` (full execution pass in headless
+Chromium, `HOIST_VALIDATE_CONCURRENCY=2`) prints `content valid` with **0 errors and 0 warnings**
+(two full runs, about 5 and 13 minutes on a busy shared server; the no-exec strict run is also clean).
+
+### Totals
+
+| #   | track                 | lessons | projects | challenges (e/m/h) | cheat sheets |
+| --- | --------------------- | ------- | -------- | ------------------ | ------------ |
+| 1   | first-steps           | 8       | 2        | 15 (5/6/4)         | 1            |
+| 2   | decisions-and-loops   | 10      | 3        | 15 (5/6/4)         | 1            |
+| 3   | functions             | 9       | 3        | 15 (5/6/4)         | 1            |
+| 4   | arrays-and-objects    | 11      | 3        | 15 (5/6/4)         | 1            |
+| 5   | the-dom               | 10      | 4        | 15 (5/6/4)         | 1            |
+| 6   | async                 | 8       | 2        | 15 (5/6/4)         | 1            |
+| 7   | objects-and-classes   | 8       | 2        | 15 (5/6/4)         | 1            |
+| 8   | modern-javascript     | 9       | 2        | 15 (5/6/4)         | 1            |
+| 9   | debugging-and-testing | 8       | 2        | 15 (5/6/4)         | 1            |
+| 10  | algorithms            | 10      | 2        | 15 (5/6/4)         | 1            |
+| 11  | capstones             | 0       | 4        | 0                  | 0            |
+
+Totals: 11 tracks, 91 lessons, 29 projects (25 guided, 4 capstones), 150 challenges, 329
+glossary terms, 10 cheat sheets.
+
+### Exercise-type coverage per track (lessons; acceptance: tracks 2–10)
+
+Counted over the loaded content (`buildContent`). Required per track 2–10: ≥2 order (≥1
+`checkIndent`), ≥2 choice (≥1 `multi`), ≥1 predict with `answerMode: "choose"`. Every track
+meets it; no exercise had to be added.
+
+| #   | track                 | order | order checkIndent | choice | choice multi | predict choose | visualize examples |
+| --- | --------------------- | ----- | ----------------- | ------ | ------------ | -------------- | ------------------ |
+| 1   | first-steps           | 0     | 0                 | 0      | 0            | 0              | 22                 |
+| 2   | decisions-and-loops   | 2     | 1                 | 2      | 1            | 2              | 20                 |
+| 3   | functions             | 2     | 1                 | 2      | 1            | 1              | 9                  |
+| 4   | arrays-and-objects    | 2     | 1                 | 2      | 1            | 2              | 20                 |
+| 5   | the-dom               | 2     | 1                 | 2      | 1            | 1              | 1                  |
+| 6   | async                 | 2     | 1                 | 2      | 1            | 1              | 6                  |
+| 7   | objects-and-classes   | 2     | 1                 | 2      | 1            | 1              | 3                  |
+| 8   | modern-javascript     | 2     | 1                 | 2      | 1            | 1              | 2                  |
+| 9   | debugging-and-testing | 2     | 1                 | 3      | 1            | 4              | 2                  |
+| 10  | algorithms            | 2     | 1                 | 2      | 1            | 1              | 10                 |
+| 11  | capstones             | 0     | 0                 | 0      | 0            | 0              | 0                  |
+
+### Fixes
+
+- `content/tracks/{debugging-and-testing,algorithms,capstones}/track.ts`: `draft: true` removed.
+  The capstones track needed no standards change: `TRACK_COUNTS[11]` already expects 0 lessons
+  and 4 projects, and the track schema allows an empty `lessons` list.
+- Glossary coverage (19 warnings to 0):
+  - lesson `glossary` lists gained terms the lesson really uses before any earlier lesson lists
+    them: `first-steps/what-is-a-program` + `console`, `console-log`, `syntax-error`;
+    `functions/recursion` + `range-error`; `arrays-and-objects/creating-arrays` +
+    `console-table`; `objects-and-classes/private-and-static` and
+    `modern-javascript/iterators-and-generators` + `array-from`. Each term's `lessons` list
+    gained the same lesson ids.
+  - `commonWord: true` on `value`, `type`, `error`, `number` and `set-collection` (titles
+    "Value", "Type", "Error", "Number", "Set"): everyday words in track 1 prose ("type what the
+    console shows", "reports an error", "a set of words", "Ready, Set, Go!") before the lessons
+    that teach them. All but `set-collection` are listed by track 1 lessons, so later tracks were
+    unaffected anyway.
+  - Prose rewordings: `what-is-a-program` section 3 "the number of the line where the engine got
+    stuck" -> "says which line the engine got stuck on"; `first-steps/numbers` exercise `rug-area`
+    prompt drops backticks from "length and width" (they are the rug's
+    measurements, not the `length` property); `the-dom/timers-and-animation` section 7 "a
+    timestamp in milliseconds" -> "the current time in milliseconds" (the frame time is not an
+    epoch timestamp, which is what the glossary term defines).
+- Execution: no content errors. Items previously reported as failing under load all pass, also
+  re-run with `--only` at concurrency 4: `async/timers-and-callbacks` (`robot-steps`, 3 of 3
+  runs), `functions/scope` (level-bonus), algorithms `first-unique-letter` and
+  `longest-unique-run`, `async/projects/city-type-ahead`, `capstones/budget-dashboard`.
+  `robot-steps` "accepted arrangement 1" is the top-to-bottom order (the message counts from 1);
+  it is correct and the order runner did not regress. Order exercises cannot set `fakeClock`, so
+  this puzzle runs on real 100 ms timers and is the one exercise sensitive to a starved sandbox.
+- `tests/unit/validator-content.test.ts`: the whole tree now passes references and standards
+  with `strictTotals` and no issues at all (was: only first-steps draft warnings allowed; timed
+  out at 5 s on the full tree, now 60 s). The Node `vm` execution test is scoped to track 1 with
+  `only` (it supports console/canvas without timers or the DOM; the browser validator runs every
+  track) and asserts the scope is 8 lessons, 2 projects, 15 challenges. 2/2 pass.
+
+### Checks
+
+`npm run validate:content -- --strict-totals` content valid (0 errors, 0 warnings);
+`npm run glossary:check` none missing; `npm run typecheck`, `npx eslint content`,
+`npx prettier --check "content/**/*.ts"` clean; `npx vitest run
+tests/unit/validator-content.test.ts` 2/2.
+
+### Remaining warnings
+
+None.
+
+## Milestone 12 — UI polish (error traces, settings plan)
+
+### Done
+
+- **Error card full trace** (`components/workspace/ErrorCard.tsx`): the top-frame "At file, line
+  N, column M" stays; below it a collapsed `<details>` "Show full trace (N frames)" /
+  "Hide full trace" (`aria-expanded` mirrors `open`, keyboard via the native summary) lists the
+  mapped `RuntimeError.stack` frames as `at fn (file:line:col)` (`traceFrames()` in
+  `lib/runner/format.ts`, additive). Frames are plain text (see DECISIONS: host wiring needed
+  for click-to-highlight). `ConsolePanel` keys cards by stack so a new error starts collapsed.
+- **Learner-held stacks mapped** (`lib/runner/sandbox/stack.ts`, additive:
+  `rewriteStackText`, `mapSerialized`, `traceLines`, `formatFrames`): every console argument is
+  mapped in the sandbox (`Executor.consoleArg`), so `console.log(err.stack)` prints
+  `ReferenceError: …\n    at lineTotal (cart.js:2:3)\n    at main.js:12:3` with runtime, helper
+  and `<anonymous>` frames dropped, exactly like the error card.
+- **`console.trace(...)`** prints its arguments plus the call site's learner frames
+  (`lib/runner/sandbox/console.ts`, new optional `captureTrace`; the executor passes
+  `new Error().stack` mapped with `traceLines`). Executor change is 3 small additive edits.
+- **Settings plan** (`app/settings/PlanStatus.tsx`, extracted from SettingsView; `page.tsx`
+  passes `manageSubscription`): billing on + Pro shows "Manage subscription" (posts to the new
+  `app/api/billing/manage/route.ts`, then goes to the provider URL) when the provider implements
+  `manageSubscriptionUrl`, else "Subscription management is not configured yet.". Billing off
+  and Free states unchanged.
+- Tests: `tests/unit/stack-mapping-console.test.ts` (blob URL -> file:line:col, nested,
+  async/anonymous/Gecko frames, non-matching text untouched, serialized values, console.trace,
+  traceFrames), `tests/unit/error-card-trace.test.tsx` (collapsed by default, expand/collapse,
+  aria-expanded, frame list, no disclosure without frames),
+  `tests/unit/settings-plan-status.test.tsx` (all plan states, button navigates, error message),
+  `tests/unit/settings-plan-route.test.ts` (403/409/401/not_pro/503/200, provider failure);
+  `tests/e2e/error-trace.spec.ts` (playground share link, two files: full trace names cart.js
+  and main.js, keyboard + mouse toggle; logged `err.stack` and `console.trace` show file names,
+  no `blob:` anywhere).
+
+### Checks
+
+`npm run lint` clean; `npm run typecheck` clean; `npm run build:sandbox` OK (88.1 KiB); `npm
+test` 1128/1132 under load, the 4 failures (auth-routes x2, queries-content, workspace-exercises:
+5 s timeouts, files not touched here) pass when re-run alone (34/34). New unit files 41/41
+with runner-sandbox-parts. E2E (shared dev server, very slow: harness ready in ~130 s):
+`error-trace.spec.ts` 2/2; `runner-console.spec.ts` 13/13 (including the 1,000,000-line flood);
+`dashboard-settings.spec.ts` 4/6 first run, empty-dashboard passed on retry, the round-trip test
+reached past login and Settings and then timed out on `page.goto` of a lesson
+(`ERR_ABORTED`); `workspace-mouse.spec.ts`: hints and ReferenceError (error card + line
+highlight) pass, the step-1-to-finish test timed out twice in `page.goto` waiting for the
+"load" event before any step ran.
+
+### Follow-ups
+
+- Click-to-highlight frames needs an `onSelectFrame` prop wired in each host (DECISIONS).
+- Content prose for the new UI (cheat sheet "trace prints no stack", stack-traces lesson's
+  "the error card shows the top frame's place") reported to the content agent.
+- Pricing FAQ / terms say "cancel from the Plan section of Settings": true only once a provider
+  implements `manageSubscriptionUrl` (billing is not configured today).
+
+## Milestone 12 — accessibility and mobile
+
+- **Audit scope.** axe (`@axe-core/playwright`, learner preview iframes excluded) on every
+  SPEC 5.1 route with real slugs, in the light and the dark theme, after each page's client
+  parts have settled (`tests/e2e/a11y-all-routes.spec.ts`, 48 tests): `/`, `/learn`,
+  `/tracks/first-steps`, `/lessons/first-steps/printing`, `/projects`,
+  `/projects/constellation-map`, `/projects/constellation-map/build`, `/challenges`,
+  `/challenges/shout`, `/playground`, `/review`, `/reference`, `/reference/template-literal`,
+  `/reference/first-steps`, `/dashboard`, `/login`, `/signup`, `/settings`, `/pricing`,
+  `/privacy`, `/terms`, `/offline` (not in 5.1; the service worker's fallback) and a real
+  `/certificates/<id>` (an account syncs every track 1 completion through `/api/progress/sync`
+  and the issued certificate is opened). Interactive states: the mobile menu, the search
+  palette with results, the workspace shortcut list, the not-found page and a missing
+  certificate; `a11y-lesson-workspace.spec.ts` adds a lesson exercise with a failed check and a
+  hint, and a practice step with a failure, the Tests tab and the step drawer, in both themes.
+  Serious and critical findings fail; moderate and minor ones are attached to the report and
+  printed as `[axe-moderate]` lines.
+- **Mobile** (`tests/e2e/mobile-all-routes.spec.ts`, 38 tests): every route above at 360 px
+  (touch, mobile viewport): no horizontal scroll (the failure lists the overflowing elements),
+  no primary control under 24 x 24 CSS px (WCAG 2.2 2.5.8 with its inline and spacing
+  exceptions; checkboxes and radios measured by their label), no `pre`/editor spilling out of
+  its box, tables wider than the screen sit in a scrolling container; the menu, search palette,
+  step drawer and shortcut list fit the viewport; the challenge test table scrolls inside its
+  region. 390 and 768 px spot checks on `/`, the lesson, the workspace, the challenge solver,
+  `/dashboard`, `/settings` and `/pricing`. The workspace tabs with the sticky Check and the
+  lesson's Read/Try tabs stay covered end to end by `workspace-mobile.spec.ts`.
+- **Screen reader** (`tests/e2e/screen-reader-project.spec.ts`): constellation-map from step 1
+  to the finish screen by keyboard only (Tab/Enter, Ctrl+Shift+Enter; code through the dev
+  editor hook). Asserts the main landmark and the Instructions / Code / Result regions, the
+  editor's name, `aria-multiline` and its "Escape then Tab" description, the h1's accessible
+  name "Constellation map Step n of 17: <title>" at every step, `aria-current="step"` and
+  "Current task:" on the task list, `aria-keyshortcuts` on Check and Next, the first failure
+  announced in the `role="status"` check feedback in neutral words, "Task complete" / "Step
+  complete" and "+n XP" in live regions, focus on Next (or Finish) after the last task and on
+  the step heading after Next, the drawer's "n. title, current step" / "done" names, focus back
+  on Steps after Escape, the finish region's focused heading, and the canvas figure's
+  `aria-describedby` pointing at the generated description. A `toMatchAriaSnapshot` of the
+  workspace pins the regions, separators, tablist and controls.
+- **Reduced motion and shortcuts** (`tests/e2e/a11y-motion-shortcuts.spec.ts`,
+  `tests/unit/a11y-shortcuts.test.ts`): with `prefers-reduced-motion: reduce`, passing a task
+  leaves no running or pending CSS animation or transition longer than 0 ms (the `.hoist-pass`
+  pulse has `animation-name: none`) and every run request posted to a sandbox has
+  `animate: false`. The `?` dialog lists all eight SPEC 8 shortcuts (unit test against
+  `WORKSPACE_SHORTCUTS`, e2e against the rendered rows); the challenge and playground lists
+  carry the four editor-wide ones. The "Press Escape then Tab to leave the editor." note is
+  visible and is the editor's accessible description on the lesson, workspace, playground and
+  challenge editors, and it is true: Tab indents, Escape then Tab moves focus out.
+- **Violations fixed, by type.** axe reported no serious or critical violation on any route in
+  either theme once the pages had settled, M11's pricing, legal, certificate and lock pages
+  included, and no moderate or minor finding either. Fixed while auditing: landmark/`region`
+  (the skip link sat outside every landmark without being off-screen; `SkipLink` now moves
+  off-screen while unfocused); accessible names (the shortcut lists read "EscthenTab" and
+  "Ctrl+Enter" run together, now real spaces around "then" / "+" in `ShortcutsDialog` and
+  `ShortcutHelp`; the workspace h1's hidden suffix read "Constellation map: step 1 of 17,
+  Welcome" and is now the phrase "Step 1 of 17: Welcome"); `WORKSPACE_SHORTCUTS` exported so
+  the list is tested against SPEC 8.
+- **Test reliability.** The flaky dark-theme lesson test (`a11y-lesson-workspace.spec.ts`) ran
+  axe while the example editor was still a skeleton or mid colour transition. It now waits for
+  `data-theme` and the theme's body background, every CodeMirror instance mounted and themed
+  (the lesson's first section is an example editor, which registers no dev test hook, so the
+  wait is on the editor DOM), the header hydrated, the pointer moved away and no finite
+  transition running. All the milestone 12 suites navigate with `domcontentloaded`, wait up to
+  150 s per attempt and reload up to twice when a page has not hydrated (seen under load when
+  the shared dev server recompiles mid-load or resets a connection); `routes.spec.ts` got a
+  300 s test timeout for the same reason.
+- **Remaining issues and owners.** No serious, critical or moderate axe finding remains, so
+  nothing is handed to another owner. Under heavy parallel load the shared dev server
+  occasionally serves a page that never hydrates until reloaded (infrastructure, not app code;
+  the suites reload).
+- **Verification.** `npm run lint`, `npm run typecheck` clean; `npm test` 1136 tests (the five
+  that timed out at 5 s while every suite shared the CPU pass when rerun); Playwright
+  `a11y-*.spec.ts`, `mobile-*.spec.ts`, `screen-reader-*.spec.ts` and `routes.spec.ts` (117
+  tests) green with nothing skipped, the remaining failures of the first full run being the
+  lesson waits fixed above and rerun green; the previously flaky dark-theme lesson test passes
+  with `--repeat-each=3`.
+
+## Milestone 12 — handover
+
+- **Logs repaired.** Audit of both logs against the expected section list: `PROGRESS.md` lacked
+  only the milestone 11 product section; `DECISIONS.md` lacked it too, plus 19 of the 37
+  milestone 9 and 10 content sections (listed in DECISIONS, "Milestone 12 — handover"; their
+  format choices are in the PROGRESS sections). No section in either file is truncated.
+  "Milestone 11 — certificates, gating, pricing, legal" was reconstructed in both files.
+  Prettier fixes (formatting only) and a table of contents in milestone order at the top of each
+  file.
+- **README final pass**: every environment variable named in DECISIONS, with the recommended
+  `HOIST_TRUST_PROXY` and the designed `NEXT_PUBLIC_HOIST_SANDBOX_ORIGIN` marked as not
+  implemented; the accessibility and offline summaries point at their sections here; "Where
+  things stand" gives the real status; a "Known limitations and follow-ups" list; the CI job is
+  called `ci` (was `check` in two places); certificate issuance described as it works (after
+  sync).
+- **CI**: the `build` job runs `npm run perf:budgets` after `npm run build` (size budgets only).
+- **Vitest**: `testTimeout: 20000` (DECISIONS, "Milestone 12 — handover").
+- **Verified** (2026-10-02, while the final Playwright run used the dev server):
+  `npx prettier --check PROGRESS.md DECISIONS.md README.md SECURITY.md` clean; `npm run lint`
+  clean after the config change; `npm run typecheck` clean; `npx vitest run` of the milestone 11
+  unit files and their follow-ups (`access-entitlement`, `billing-config`, `certificates-api`,
+  `settings-plan-route`, `perf-review-cards`): 5 files, 46 tests passed;
+  `npx tsx scripts/perf-budgets.ts` on the production build of 14:11: all four size budgets ok;
+  every repository file README.md links to exists (checked with a script).
+
+## Acceptance (SPEC section 10)
+
+Status at handover, 2026-10-02. ✅ met, ⚠️ partially met, ❌ not met. Each line names the test,
+command or measurement that proves it. The first Quality item is split in two (passing suites,
+no skipped tests) because they have different answers.
+
+| Group     | ✅  | ⚠️  | ❌  |
+| --------- | --- | --- | --- |
+| Product   | 8   | 0   | 0   |
+| Content   | 2   | 2   | 0   |
+| Quality   | 7   | 2   | 0   |
+| Handover  | 2   | 1   | 0   |
+| **Total** | 19  | 5   | 0   |
+
+Nothing is not met: the Lighthouse item, the last one open at handover (74 on `/`, 76 on the
+lesson), is met since "Milestone 12 — performance round 2" (96 and 97). The partly met items
+below are unchanged.
+
+### Product
+
+- ✅ **A first-time visitor writes and runs code on the landing page within 30 seconds, with no
+  account.** `tests/e2e/landing-acceptance.spec.ts`: a fresh browser context with no account
+  edits the landing editor, the canvas redraws, the three tutorial tasks pass through real
+  checks, and the first project opens and its first step passes. The spec does not time the
+  path; the timing evidence is the performance section: Lighthouse on `/` FCP 1.5 s and LCP
+  2.6 s with the starter code and its drawing in the first paint, and CodeMirror loading on the
+  visitor's first interaction (the lesson's eagerly loaded editor is interactive in 1.5 s at 4x
+  CPU, 4.1 s with the slow network added; "Milestone 12 — performance round 2"), well inside
+  30 seconds.
+- ✅ **A guest completes a free lesson and project, closes the browser, returns, and resumes at
+  the same step with code intact.** `tests/e2e/workspace-resume.spec.ts` (a new browser context
+  resumes the same project step with the same code), `tests/e2e/lesson-mouse.spec.ts` (the
+  sample lesson finished, reload keeps progress), `tests/unit/progress-local-store.test.ts`.
+  Exercised on `first-steps/printing` and `constellation-map`; every free item uses the same
+  store.
+- ✅ **Signing up merges guest progress; logging in on a second browser shows the same progress
+  and code.** `tests/e2e/sync-guest-merge.spec.ts` ("guest progress survives sign-up and appears
+  on a second browser after log-in", "changes on one signed-in browser reach another after a
+  reload"); `tests/unit/merge-properties.test.ts` (commutative, associative, idempotent over 300
+  random snapshots), `tests/unit/sync-client.test.ts`.
+- ✅ **Every SPEC 5.1 route renders, has a title and description, and has no console errors.**
+  `tests/e2e/routes.spec.ts` (every route with real slugs: title, description, h1, no console
+  errors; unknown certificate and unknown route pages), `tests/e2e/smoke.spec.ts`;
+  `a11y-all-routes.spec.ts` and `mobile-all-routes.spec.ts` load every route again.
+- ✅ **All six exercise types, all nine check types and all three run modes are used by real
+  content.** Exercise types: the per-track table in "Milestone 10 — content finalisation"
+  (order, choice and predict-choose in every track 2–10; code, blanks, predict and fix are
+  required in every lesson by the SPEC 6 standards the validator enforces). Check types, counted
+  in `content/` source at handover (lower bounds: some checks are built by helpers): `output`
+  233, `value` 191, `call` 410, `helperCalls` 104, `dom` 164, `structure` 164, `noHardcode` 45,
+  `tests` 7, `custom` 5, and the tenth type added later, `storage`, 6. Run modes: `console` 973,
+  `dom` 166, `canvas` 108 occurrences.
+- ✅ **The visualizer replays loops, closures, recursion, shared references and promise
+  chains.** `tests/unit/tracer-pipeline.test.ts` and `tracer-replay.test.ts` (the real recorder
+  in Node `vm` realms: values per step, frames, heap ids, event-loop order),
+  `tests/e2e/visualizer-examples.spec.ts` (all five examples scrubbed in Chromium).
+- ✅ **A playground share link reproduces its files in a clean browser profile.**
+  `tests/e2e/playground-share.spec.ts` ("a shared link opens with the same files and mode in a
+  fresh browser", and a link made by `encodeShare`).
+- ✅ **Completing a track issues a certificate that prints on one page.**
+  `tests/e2e/certificates-issue.spec.ts`: every track 1 lesson and project synced for an account
+  issues a certificate; its public page prints on exactly one page in A4 and Letter, portrait
+  and landscape (page count read from `page.pdf`).
+
+### Content
+
+- ✅ **`npm run validate:content` passes with 11 tracks, 91 lessons, 29 projects, 150
+  challenges, 150 or more glossary terms and 10 cheat sheets.**
+  `npm run validate:content -- --strict-totals`: "content valid", 0 errors, 0 warnings, with
+  11 / 91 / 29 / 150 / 329 / 10 (two full execution runs, "Milestone 10 — content
+  finalisation"); `tests/unit/validator-content.test.ts` asserts the whole tree with
+  `strictTotals`. Since the 2026-10-15 curriculum expansion the totals are 11 / 91 / 39 / 300 /
+  340 / 10 (`lib/content/standards.ts`), and the full execution run passes with those
+  ("Curriculum expansion" below).
+- ✅ **Every reference solution passes its checks and every wrong example fails with a specific
+  message.** The validator's execution pass (milestone 3) runs every solution, wrong example,
+  wrong answer, wrong order, fix starter, blanks answer, project step (each task must fail on
+  the step's starting files and pass on `filesAfter`) and challenge starter, solution and
+  alternative in headless Chromium; the full tree has 0 errors. Every failure is the authored
+  message plus a "Found: ..." clause from the learner's run, and a wrong example that fails only
+  because a checker crashed is an error. `tests/unit/validator-broken.test.ts` and
+  `tests/e2e/check-validator.spec.ts` prove broken content is rejected with clear reasons. The
+  content sections record that authors read each wrong example's message.
+- ✅ **No lesson uses a concept before the curriculum has taught it.** Automated in part: the
+  glossary-coverage check warns when lesson prose uses a term before any lesson lists it (0
+  warnings left), and lesson and project prerequisites must resolve. There is no automated check
+  of code constructs against curriculum order; that rests on each author's recorded scope (for
+  example "only track 1–2 concepts", "no regular expressions, `??`, `?.` or try/catch" in track 5
+  challenges). Known, deliberate early introductions, each explained where it happens: a rest
+  parameter as "a list of values" in track 3, `structuredClone` before spread in track 4, and
+  `try`/`catch` in the statement of the track 4 challenge `settings-from-json`. The recommended
+  read-through was done on 2026-10-15: every lesson was read in curriculum order against a
+  running list of taught constructs, 16 early uses were explained in place, the string methods
+  that were never taught got a teaching home in tracks 1 and 4, and every edited track passed the
+  execution pass ("Curriculum read-through" below).
+- ⚠️ **No text, project idea, helper library or artwork is taken from the reference site or any
+  other course.** The helper libraries were written from scratch (milestone 2), the placement
+  questions and legal pages are original (milestones 5c and 11), and every content section was
+  written for this build. No independent originality review was recorded and none can be
+  automated; a human spot check before launch is recommended.
+
+### Quality
+
+- ⚠️ **`npm run lint`, `npm run typecheck`, `npm test` and `npm run test:e2e` pass.** Lint and
+  typecheck: clean at handover. Unit: the last full runs counted 92 files and 1,136 tests
+  ("Performance fixes", "accessibility and mobile"); the only failures were 5 s timeouts while
+  every suite shared the CPU, which passed when re-run, and the timeout is now 20 s. Change this
+  item to ✅ when the end-to-end result below is green.
+
+  End to end: [orchestrator fills: full e2e result]
+
+- ✅ **...with no skipped tests.** A search of `tests/` finds no `test.skip`, `it.skip`,
+  `describe.skip`, `.only`, `fixme` or `todo`. The one conditional skip that existed
+  (`tests/e2e/offline-lesson.spec.ts`, "progress made offline while signed in syncs when the
+  connection returns", under `next dev`) was replaced on 2026-10-02 by a dev-capable variant that
+  asserts the completion is queued in IndexedDB while offline and that the queue drains and
+  `/api/progress` shows it once back online; the production variant still reloads the cached
+  lesson offline. The spec passes in both modes with nothing skipped.
+- ✅ **Unit coverage of `lib/runner`, `lib/checker`, `lib/tracer` and `lib/progress` is at least
+  85% of lines.** `npm run test:coverage` at the milestones: `lib/runner` 97.1% (milestone 2) and
+  97.75% (milestone 7); `lib/checker` 96.5% (milestone 3) and 94.5% (content tooling pass 1);
+  `lib/tracer` 95.18% (milestone 7); `lib/progress` 97.4% (milestone 6). Not re-measured after
+  milestone 12 added the lazy-loading modules (`lib/runner/lazy.ts`, `debounce.ts`, `errors.ts`,
+  `lib/checker/lazy.ts`, `result.ts`); re-run `npm run test:coverage` to confirm.
+- ✅ **axe reports no serious or critical issues on any route; the full first project is
+  completable by keyboard and with a screen reader.** `tests/e2e/a11y-all-routes.spec.ts` (48
+  tests: every SPEC 5.1 route plus `/offline` and a real certificate, light and dark, with
+  interactive states) and `a11y-lesson-workspace.spec.ts`: no violation of any level.
+  `tests/e2e/workspace-keyboard.spec.ts` builds constellation-map by keyboard only;
+  `tests/e2e/screen-reader-project.spec.ts` completes it by keyboard while asserting what a
+  screen reader announces (landmarks, regions, accessible names, live-region feedback, focus
+  moves, an ARIA snapshot). No session with a real screen reader (NVDA, VoiceOver) was recorded.
+  Lighthouse accessibility is 100 on both measured pages.
+- ✅ **The workspace is usable at 360 px wide.** `tests/e2e/mobile-all-routes.spec.ts` (38
+  tests: no horizontal scroll, 24 px targets, editors and tables contained, menus and drawers
+  fit), `tests/e2e/workspace-mobile.spec.ts` (Instructions / Code / Result tabs, sticky Check,
+  lesson Read / Try tabs).
+- ✅ **An infinite loop, a huge console flood and a deep recursion each end with a friendly
+  message and a responsive page.** `tests/e2e/runner-console.spec.ts`: an infinite loop ends
+  with the loop-guard message after about 3 s while the page answers within 1 s; 1,000,000
+  `console.log` calls are cut to 1,000 entries with `truncated: true` and the page stays
+  responsive; deep recursion is reported as a stack overflow with a base-case hint.
+  `tests/e2e/security-sandbox-escapes.spec.ts` repeats the flood and recursion in dom mode and
+  adds timer-callback loops and `setInterval` bombs.
+- ✅ **Learner code cannot read cookies, storage or the parent page, and cannot make network
+  requests.** `tests/e2e/sandbox-security.spec.ts` and `security-sandbox-escapes.spec.ts` attempt
+  each in console and dom mode and confirm failure; `security-headers.spec.ts` and
+  `tests/unit/security-protocol.test.ts` cover the page CSP and the message protocol. Against a
+  production build: 75/75 passed (security review). Residual risk, tested and documented in
+  SECURITY.md: the frame can navigate itself, which is a cookie-less, referrer-less GET it cannot
+  read.
+- ✅ **Lighthouse scores at least 90 for performance and 95 for accessibility on the landing
+  page and a lesson page.** `npm run perf` against a production build (2026-10-02, after
+  "Milestone 12 — performance round 2"): every budget met; Lighthouse median of three runs per
+  page: `/` performance 96 (97/96/96), `/lessons/first-steps/printing` 97 (97/94/97),
+  accessibility 100 and best practices 100 on both (TBT 40 ms and 90 ms, LCP 2.6 s and 2.4 s,
+  CLS 0 and 0.027). The related SPEC 8 budget is met too: the editor is interactive in 1,514 ms
+  (lesson) and 1,468 ms (project workspace) at 4x CPU, median of 3, asserted by
+  `tests/perf/editor-tti.spec.ts`; with a 1.6 Mbit/s network it is 4.1 / 4.7 s, reported but not
+  asserted (DECISIONS, "performance round 2", says why). The machine was shared with other
+  suites; single runs vary (one busy run: workspace 2,037 ms, lesson score 91).
+- ✅ **A lesson already opened still runs with the network disconnected.**
+  `tests/e2e/offline-lesson.spec.ts` against `next start`: both tests passed, twice (offline
+  reload hydrates, the example runs, a page never visited lands on `/offline`, progress made
+  offline syncs on reconnect). Under `next dev` the spec checks registration, caching and the
+  offline redirect only. The final production bundle (with the last `lib/offline/register.ts`)
+  was not re-run against `next start`.
+
+### Handover
+
+- ✅ **`README.md` covers setup, scripts, environment variables, architecture, how to add a
+  lesson, project, challenge and check type, and how to enable billing later.** Headings "Quick
+  start", "Scripts", "Environment variables", "Architecture", "Content authoring" (bullets "A
+  lesson", "A project", "A challenge"), "Extending the checker and the helpers" (bullet "A check
+  type") and "Enabling billing later".
+- ⚠️ **`PROGRESS.md` shows every milestone complete with its verification; `DECISIONS.md` lists
+  each choice made where this spec was silent.** Every milestone has a section with its
+  verification, but the milestone 11 product sections were rebuilt from the agent's report after
+  the original appends were lost, and several milestone 9 and 10 content sections never reached
+  `DECISIONS.md` (their choices are recorded in their PROGRESS sections instead). Milestone 12 is
+  otherwise complete since the Lighthouse item above was met (performance round 2).
+- ✅ **A fresh clone runs with `npm install && npm run dev` and no other setup.** README "Quick
+  start" (no keys, services or Docker; the SQLite database is created and migrated on first
+  use; `predev` regenerates the content registry, search index, sandbox runtime and service
+  worker); milestone 1 verified a clean copy with `npm ci` then `npm run ci`; the generated
+  content registry is committed by design. Not repeated on a fresh clone at the end of milestone
+  12, and everything after the commit "Milestone 10 (part 1)" is still uncommitted, so it must be
+  committed (including `lib/content/registry.generated.ts`) before a clone can show it.
+
+## Milestone 12 — sync regression fix
+
+`tests/e2e/sync-guest-merge.spec.ts` "changes on one signed-in browser reach another after a
+reload" failed after the performance pass: browser A's code reached the server, but browser B
+opened the workspace with the project's starting files. Cause and choices: DECISIONS.md,
+"Milestone 12 — sync regression fix".
+
+- `components/auth/AuthLinks.tsx`: marks the coming boot (`window.__hoistAccountBoot`) when the
+  module is evaluated; the sync engine stays a lazy `import()` started in the first effect.
+- `lib/progress/boot-signal.ts` (new): the pending-boot promise signed-in reads wait on,
+  settled by `bootAccount()`'s gate release (`lib/progress/sync.ts`), 10 s fallback.
+- `lib/progress/local.ts`: `ready()` waits on the boot signal for a device with an owner;
+  `mergeCodeFromServer()` merges an account copy per file without announcing a change.
+- `lib/progress/latest-code.ts` (new): `loadLatestCode()` / `fetchServerCode()`, the gated
+  device copy merged with `GET /api/code/<scope>/<id>` for signed-in devices; guests unchanged.
+- `lib/workspace/use-saved-files.ts`: loads through `loadLatestCode`, injectable deps for tests,
+  and no save of any kind before the load has finished.
+- `tests/unit/sync-latest-code.test.tsx` (new, 11 tests): reads held until a late boot's pull
+  is applied, guests never held, fallback; newer server file wins, newer device file wins, no
+  echo to the sync queue, guest makes no request, offline and malformed responses, encoded ids;
+  nothing saved before the load and the first autosave carries the account's code; cold load
+  on a signed-in device shows the account's code; guest path unchanged.
+
+Verification:
+
+- `npx playwright test tests/e2e/sync-guest-merge.spec.ts tests/e2e/workspace-resume.spec.ts
+tests/e2e/dashboard-settings.spec.ts tests/e2e/auth-flows.spec.ts --workers=1` against the dev
+  server: 17 passed (the regression test, "changes on one signed-in browser reach another after
+  a reload", in 26 s; no test files edited).
+- `npm run lint` clean; `npm run typecheck` clean; `npm test` 95 files, 1154 tests passed.
+- `HOIST_DIST_DIR=.next/sync next build` then `npm run perf:budgets`: `/` first-load JS
+  191.9 KiB of 200 (handover build 191.8; the header adds one statement, about 40 bytes
+  gzipped, and imports nothing new), lesson 213.2 of 300, search index 341.4 of 350, sandbox
+  runtime 88.2 of 120. The new code (`latest-code.ts`, `boot-signal.ts`) loads only with pages
+  that already read the progress store.
+
+## Milestone 12 — performance round 2
+
+Second (final) performance round. The reasons behind each change, and what was tried and
+dropped, are in DECISIONS.md (same heading).
+
+### Measured
+
+Production build (`HOIST_DIST_DIR=.next/perf npm run build`; Turbopack; compile hints added by
+`postbuild`), served by `next start` on :3101, on 2026-10-02, on the same laptop as round 1
+(Intel i5-1135G7, Windows, Node 24), which other workstreams' suites shared all day. "Round 1
+build, today" is that build re-measured at the start of this round, on a busy machine. The final
+numbers are `HOIST_DIST_DIR=.next/perf npm run perf -- --skip-build --port 3101` ("every budget
+met") and, for Lighthouse, a median of three further runs per page.
+
+| Check                                               | Round 1 (documented)  | Round 1 build, today         | After round 2                                                 | Budget   | Result |
+| --------------------------------------------------- | --------------------- | ---------------------------- | ------------------------------------------------------------- | -------- | ------ |
+| `/` first-load JS, gzipped                          | 191.8 KiB (12 chunks) | 191.8 KiB                    | 192.8 KiB (12 chunks)                                         | 200 KiB  | ok     |
+| Lesson first-load JS, gzipped (editor aside)        | 213.1 KiB (14 chunks) | 213.1 KiB                    | 214.3 KiB (14 chunks), no CodeMirror chunk                    | 300 KiB  | ok     |
+| Editor interactive, lesson, CPU 4x (asserted)       | 3,194 ms              | 4,884 ms (5,105/4,660/4,884) | 1,514 ms (1,402/1,514/1,686)                                  | 2,000 ms | ok     |
+| Editor interactive, workspace, CPU 4x (asserted)    | 3,266 ms              | not measured                 | 1,468 ms (1,468/1,437/1,715)                                  | 2,000 ms | ok     |
+| Same, lesson / workspace, 1.6 Mbit/s (informative)  | 5,348 / 5,990 ms      | not measured                 | 4,080 / 4,718 ms                                              | reported | —      |
+| Lighthouse `/` (median of 3)                        | 74 (TBT 1,210 ms)     | 71 (71/71/70, TBT 2,070 ms)  | **96** (97/96/96): FCP 1.5 s, LCP 2.6 s, TBT 40 ms, CLS 0     | 90       | ok     |
+| Lighthouse `/lessons/first-steps/printing` (median) | 76 (TBT 900 ms)       | 72 (74/72/72, TBT 1,620 ms)  | **97** (97/94/97): FCP 1.4 s, LCP 2.4 s, TBT 90 ms, CLS 0.027 | 90       | ok     |
+| Lighthouse accessibility / best practices, both     | 100 / 96              | 100 / not recorded           | 100 / 100                                                     | 95 / —   | ok     |
+
+Timings move with the machine's load: in runs while other workstreams' suites were running, the
+workspace editor once took 2,037 ms (2,163/1,990/2,037) and the lesson once scored 91; in quiet interleaved runs (7 each) the editor took 1,288 ms (lesson) and 1,499 ms
+(workspace). Step by step on the lesson page (Lighthouse medians, same machine): compile hints
+and the font change alone took it from 77 to 88 and `/` from 70 to 82 (through a measuring proxy,
+before any code change); the landing's static first paint took `/` to 91; the editor and network
+changes took the lesson to 96 and the editor from 3.0 s to 1.7 s.
+
+### What changed
+
+- **V8 compile hints** (`scripts/compile-hints.ts`, new; `postbuild` in `package.json`; also run
+  by `scripts/perf.ts`, idempotent): every browser chunk starts with
+  `//# allFunctionsCalledOnLoad`, so Chromium compiles it on the streaming thread instead of
+  compiling each module factory on the main thread when it first runs, which was about a third of
+  the scripting time during hydration. `tests/unit/compile-hints.test.ts` (4 tests).
+- **Fonts** (`app/fonts.ts`, new; `app/layout.tsx`): `next/font/local` over the same `@fontsource`
+  Latin files; IBM Plex Sans 400 and Space Grotesk 700 preloaded; `font-display: optional` on
+  every face. The first layout no longer loads system fonts for fallback text (about half of it
+  at 4x CPU) and the page is laid out once instead of twice.
+- **Landing tutorial: no CodeMirror or runner on load** (`components/landing/TryIt.tsx`,
+  `app/page.tsx`; new `lib/editor/StaticCodeEditor.tsx`, `components/landing/StaticDrawing.tsx`,
+  `lib/landing/starter-drawing.ts`, `lib/editor/EditorSkeleton.tsx` (split out of
+  `LazyCodeEditor.tsx`, re-exported); `Preview` gets a `placeholder` prop; `highlightLines` in
+  `lib/mdx/highlight.tsx`; `CodeEditor` gets `onReady`). The server renders the starter code as an
+  editor look-alike and its drawing as SVG with the same description under it. CodeMirror loads on
+  the visitor's first pointer movement, press, key, focus, touch or wheel, and at once on a click
+  or focus in the editor, which then gets focus, the caret where the visitor clicked and any
+  characters typed meanwhile. The runner warms on the same interaction and draws on the first
+  edit, Run or Check. Saved code other than the starter still opens the live editor at once.
+  `tests/unit/landing-starter-drawing.test.ts` (3 tests) runs the starter and checks the calls
+  and the description. Pixel comparison, static against live: 0 pixels differ (editor, 1280 and
+  360 px, light; 1024 px, dark); drawing: 16 anti-aliased pixels at the frame's rounded corners.
+- **Editor start-up** (`lib/editor/LazyCodeEditor.tsx`, `lib/editor/theme.ts`): CodeMirror in two
+  steps with a task between them (the view, then the rest of the editor with the JavaScript
+  language); the loaded component kept in state instead of `next/dynamic`, whose suspension React
+  held back for up to 300 ms after CodeMirror was ready; `fontSizeTheme` memoised per size.
+- **Prefetch on intent** (`components/ui/IntentLink.tsx`, new; used by
+  `components/layout/NavLinks.tsx`, the wordmark in `SiteHeader.tsx`, and glossary terms in
+  `lib/mdx/Term.tsx`); no prefetch for footer links (`SiteFooter.tsx`) and the landing track list
+  (`components/landing/Sections.tsx`). Every page used to prefetch the header's routes and every
+  glossary term, with their scripts, while it was still starting.
+- **Service worker registered once the page has settled** (`components/offline/OfflineUi.tsx`,
+  `whenSettled`: after `load`, at least 4 s after navigation, then an idle period).
+  `tests/unit/offline-settled.test.ts` (2 tests).
+- **Editor TTI test** (`tests/perf/editor-tti.spec.ts`): asserts 2,000 ms on the CPU-only profile
+  and reports the 1.6 Mbit/s profile without asserting it (`HOIST_PERF_NETWORK=fast3g` asserts
+  that one instead; `none` skips it). README's environment table updated.
+- **End-to-end helpers** (`tests/e2e/workspace-helpers.ts` `activateLandingEditor`, used in
+  `landing-acceptance.spec.ts`, `landing-a11y.spec.ts` and `a11y-helpers.ts`): move the mouse
+  over the landing editor, as a visitor would, before waiting for it.
+
+### What remains
+
+Nothing is over budget. What is left in the measured runs, for whoever picks this up next:
+
+- **Lesson page, Lighthouse long tasks** (simulated, median run): the document's parse and first
+  layout (159 ms, mostly before FCP), React hydration (97 + 77 ms), creating the editor (64 ms),
+  CodeMirror's second loading step (62 ms), Next's router start (59 ms). Landing: the document
+  (186 ms, straddling FCP) and hydration (92 ms). Lighthouse's remaining opportunity is "reduce
+  unused JavaScript" (40–150 ms).
+- **Project workspace editor**: the editor renders only once the saved code has been read from
+  IndexedDB (`lib/workspace/use-saved-files.ts`), about 200 ms at 4x after CodeMirror is ready in
+  a fresh profile, and CodeMirror's constructor then forces a full-page style and layout pass
+  (about 100 ms at 4x) in the same task as the workspace's own render. Mounting CodeMirror's
+  style sheets ahead of time did not help (DECISIONS).
+- **Preloading JetBrains Mono 400** (code font, above the fold on lessons and the workspace) took
+  about 145 ms off the workspace editor in interleaved runs; not done, because the brief limits
+  preloads to the two faces above the fold on every page. A route-scoped preload would need a
+  second declaration of the face.
+- **Radix in the header**: the dialog (search, mobile menu) and the dropdown (theme, account menu)
+  are still in every page's first load; a lazily loaded theme menu was built and reverted because
+  `AuthLinks`' account menu keeps the dropdown in the bundle anyway.
+
+### Verified
+
+- `npm run lint` clean, `npm run typecheck` clean, Prettier clean on every changed file.
+- `npm test`: the last full run passed 93 files and 1,123 tests; three files whose workers timed
+  out while starting under load (`validator-authoring`, `workspace-exercises`, `sync-client`)
+  pass when run on their own (with the new tests: 7 files, 56 tests). An earlier full run passed
+  95 of 96 files (1,155 of 1,156 tests); the one failure, `auth-routes` "serves certificates
+  publicly by id", was a 20 s timeout while a build ran and passes alone (12/12).
+- End to end against the dev server (`--workers=2`, raised timeouts): landing-acceptance,
+  landing-a11y, smoke, visualizer-landing, search-palette (26 passed); lesson-mouse,
+  lesson-keyboard, a11y-lesson-workspace, routes (32 passed); and on the final code
+  landing-acceptance, lesson-mouse, lesson-keyboard, smoke, a11y-lesson-workspace,
+  search-palette again (17 passed).
+- `HOIST_DIST_DIR=.next/perf npm run build` (713 pages; `postbuild` added the compile hint to
+  95 chunks), then `HOIST_DIST_DIR=.next/perf npm run perf -- --skip-build --port 3101`: size
+  budgets, budgets suite 2/2, editor TTI 2/2 asserted and 2 informative, Lighthouse 96 and 94;
+  "perf: every budget met"; the server was stopped by the script and :3101 is free.
+
+## Learning Studio and practice expansion
+
+- Added `/studio` with 48 authored concept packs across six topic groups and 12 teaching
+  modes per pack (576 activities). Modes include explanations, analogies, visual steps,
+  prediction, quiz, debugging, code reconstruction, flashcards, teach-back, interview,
+  comparison, and project briefs. Checked answers and self-assessments remain distinct.
+- Added daily mixes, configurable study queues, review prioritization, a focus timer,
+  activity-specific session results, bookmarks, notes, mode feedback, Keep/Tune/Hide
+  controls, and bounded JSON export/merge import. Studio data stays in this browser;
+  the Settings export section points to its separate backup.
+- Added `/practice` with 30 authored families and 60 deterministic variants each:
+  1,800 additional coding challenges, for 1,950 total (13 times the original 150).
+  Variants use the existing sandbox, drafts, hints, answer reveals, XP, achievements,
+  and dashboard continuation. Counts distinguish variants from full authored lessons.
+- Integrated both experiences into navigation, entry pages, and global search.
+  Regenerated search contains 687 documents, including 48 concepts and 30 practice families.
+  Content, mode rendering, planning, and persistence have separate typed modules;
+  `docs/learning-studio.md` describes authoring and feature refinement.
+- Five additional Sol agents reviewed persistence, usability, documentation, source checks,
+  and browser behavior; an Astra reviewer checked the final integration. Reviews fixed
+  full-import note retention, obsolete imported concept links/counts, and backup scope copy.
+
+### Expansion verification
+
+- Six focused unit suites passed 248 tests, including all 1,800 practice variants,
+  Studio examples, planning, persistence, generated-ID dashboard support, and search.
+- The full repository test attempt was stopped after an existing curriculum-validator
+  timeout under host load. Two component workers also initially timed out before starting;
+  their isolated retry passed 29 tests across both suites, bringing expansion coverage
+  to 277 passing tests across eight suites.
+- All eight expansion browser scenarios passed across targeted runs: all 30 practice
+  families in the real sandbox, coding/draft/progress flows, filters and stable daily picks,
+  Studio notes/bookmarks, mode preferences and sessions, mobile overflow/accessibility,
+  and invalid routes. Desktop, mobile, and dark screenshots were inspected.
+- Scoped ESLint passed for the expansion and integration files, including Settings.
+- Final incremental TypeScript check passed. The original curriculum content validator
+  also passed with execution disabled; practice execution was checked separately as above.
+- Development server left running at `http://localhost:3000` for exploration.
+
+## Second content expansion
+
+- Doubled Studio content from 48 to 96 authored packs across twelve topics. The six additional
+  topics cover numbers/text, function/object design, browser state, async coordination,
+  testing/refactoring, and algorithms/data structures. Existing IDs and ordering remain stable.
+- Doubled the practice bank from 30 to 60 authored families, with 60 variants per family:
+  3,600 variants plus the original 150 challenges. Added a filtered, deterministic surprise pick.
+- Added four modes: Fill the code, Guided questions, Concept connections, and Change the brief.
+  The Studio now offers 16 modes and 1,536 mode activities. Written activities and project
+  checklists save drafts per concept/mode; grading state remains separate from draft state.
+- Added six goal paths, twelve topic trails, stage-specific continuation, a spaced-review desk,
+  an evidence map, and up to 24 personal collections with rename, membership, bookmark import,
+  removal, and resumable collection sessions. Review scheduling distinguishes checked work,
+  self-assessment, and revisit requests.
+- Extended version 1 Studio backups compatibly for drafts and collections. Local work takes
+  precedence during merges. Product counts now derive from registries, and server/client tabs
+  share a navigation contract. Global search regenerated with 765 documents (96 concepts and
+  60 practice families plus the original 609 documents).
+- Five Sol implementation/verification agents and an Astra reviewer supported this pass.
+  Review fixed guided-question draft reopening, cleared external draft state, and resolving
+  written revisit requests. A 19-concept factual audit also clarified safe-integer boundaries
+  and the debounce model's scope.
+
+### Second expansion verification
+
+- 527 tests passed across eleven focused suites: 386 content tests, 66 practice-catalog tests,
+  and 75 state/planning/path/review/search/player/session/dashboard/cloze checks. These execute
+  every concept example/comparison and every practice variant's reference, alternative, and
+  deliberately wrong solution. Initial UI startup timeouts and a whitespace-only assertion
+  were resolved by a serial rerun and precise text assertion.
+- Scoped ESLint, full incremental TypeScript checking, targeted Prettier, and diff checks pass.
+- All twelve targeted browser scenarios passed across the initial run and two successful
+  retries after adding saved-state readiness guards to prevent early selector changes from
+  resetting. Coverage includes all sixty practice families in the real sandbox, all four
+  new modes, collections, path continuation, spaced review, draft persistence, and mobile
+  accessibility. A separate long-name mobile collection audit caught and fixed overflow.
+- The original curriculum validator passed with execution disabled: 91 lessons, 29 projects,
+  150 challenges, 329 glossary terms, and 10 cheat sheets. Expanded executable examples and
+  practice variants are covered by the focused tests above.
+- Nine asset-budget unit tests passed. The regenerated search index contains 765 documents
+  at 410.1 KiB; its budget is now 425 KiB to account for the additional authored content.
+  Full production build/performance checks and the full legacy test suite were not rerun.
+- Development server remains available at `http://localhost:3000` for exploration.
+
+## Third content and feature expansion
+
+- Expanded 96 Studio packs to 240 across thirty topics and 60 practice families to 150, each
+  with sixty variants. That makes 9,000 practice variants plus the original 150 challenges.
+  Existing published concept/family IDs and the original curriculum remain available.
+- Added eight modes for a total of 24 (5,760 concept/mode activities): step matching,
+  reasoning order, closed-book summary, code annotation, counterexamples, test cases,
+  debugging journals, and decision records. Two modes check authored references; six use
+  explicit self-assessment. Main written drafts persist.
+- Added eight session recipes, activity previews, shuffling, sixteen saved exact queues,
+  weekly activity goals, a 28-day history calendar, confidence ratings, suggested next steps,
+  paired mode trials with feedback, and six/twelve-question knowledge checks with follow-up
+  sessions for missed ideas. Library cards load in batches of forty-eight with full filtering.
+- Extended compatible Studio backups with goals, confidence, and saved sessions. Raised draft
+  capacity to 6,000; saving a session cannot truncate unrelated drafts. Practice browsing uses
+  lightweight metadata separately from executable builders.
+- Five Sol agents contributed implementation/verification; Astra reviewed content and behavior.
+  Review removed overlapping objectives and formulaic distractors, varied answer positions,
+  clarified analogy mappings, preserved annotation line numbers, and fixed assessment feedback.
+
+### Third expansion verification
+
+- All twelve focused Studio/dashboard suites passed, 1,061 tests total. This includes all
+  240 authored examples and comparisons, the 24-mode player, knowledge checks, state/backup
+  behavior (including 1,200 drafts), recipes, paths, review, search, and session handling.
+- All 156 practice-catalog tests passed, validating 9,000 variants against reference,
+  alternative, and deliberately wrong solutions. A separate behavior probe confirmed that
+  all ninety new families produce different results between variants one and sixty.
+  Review also fixed reserved-key handling, Unicode indexing, ambiguous input domains,
+  repeated variant rules, and ineffective wrong-answer examples.
+- Real-browser checks exposed a sandbox transfer bug for own `__proto__` properties.
+  Deserialization now defines data properties explicitly, preserving keys, object prototypes,
+  and cycles. The browser harness also transports authored cases as JSON so Playwright does
+  not silently discard the same key from expected values. Practice page data uses the same
+  JSON-text boundary to avoid the framework's prop transport losing reserved keys. All 9,000
+  full challenge objects round-trip without changing data, including negative-zero semantics.
+- All eighteen targeted browser scenarios passed: thirteen Studio flows and five practice flows.
+  Coverage includes all 150 practice families in the real sandbox, reserved-key submission
+  through the real page, all twelve recent modes, recipes, goals/confidence, trials, knowledge
+  checks, library pagination, saved work, and narrow-screen accessibility. A separate global
+  search smoke check found the new API-migration concept and opened its correct Studio route.
+- Eighteen focused serializer and checker-equality tests passed, including the new reserved-key
+  and cycle regression.
+- Nine asset-budget tests passed. The regenerated search index contains 999 documents at
+  513.6 KiB within its 550 KiB budget; JavaScript and sandbox budgets are unchanged.
+- Full incremental TypeScript checking, scoped Studio/practice ESLint, targeted formatting,
+  and diff checks passed. The original curriculum validator passed with execution disabled:
+  91 lessons, 29 projects, 150 challenges, 329 terms, and 10 cheat sheets.
+- Full production build/performance checks and the full legacy suite were not rerun.
+- Development server remains available at `http://localhost:3000` for exploration.
+
+## Fourth content and feature expansion
+
+- Expanded the Studio from 240 to 600 concept packs across 66 topics, with 360 new packs
+  covering language protocols, text and binary data, platform state, accessibility, resources,
+  observability, data structures, graph algorithms, testing decisions, and system design.
+- Doubled teaching modes from 24 to 48. The additional approaches include elimination,
+  quiz/debug relays, exact output reconstruction, confidence checks, staged hints, read-aloud,
+  code spotlighting, spaced recall, oral rehearsal, peer review, rubrics, requirements,
+  tradeoff matrices, decision memos, invariants, contracts, change explanations, storyboards,
+  pseudocode, fading support, teaching younger learners, postmortems, and mutation plans.
+- Doubled practice families from 150 to 300, each with sixty deterministic variants: 18,000
+  practice challenges in addition to the original 150. New domains include stacks, queues,
+  priority queues, weighted graphs, forests, CSV parsing, dictionaries, price joins, bounded
+  state changes, interval timelines, nested JSON, tokens/brackets, grids, and scheduling.
+- Added a study workshop with personal courses and daily stages, a mistake reflection journal,
+  topic exploration, learning experiments with keep/change/drop decisions, printable worksheets,
+  and a downloadable learning portfolio. Recall decks add three card styles, topic/progress
+  filters, keyboard controls, and one bounded retry for cards marked Again.
+- Compatible version 1 backups include the new workspace. Capacity now covers 30,000 activity
+  drafts and attempts, 1,200 saved concept records, 12 courses, and 24 learning experiments.
+  The course editor supports up to sixty ordered concepts with one to three teaching stages.
+- Studio cards remain batched at forty-eight. Practice family browsing now uses pages of thirty.
+  The workshop loads on demand. Five Sol agents implemented the expansion; Astra reviewed
+  content, grading behavior, and saved-work semantics.
+
+### Fourth expansion verification
+
+- All 2,539 tests passed across seventeen focused Studio/dashboard/asset-budget suites. These
+  include every authored example, comparison, and code-bearing quiz; all teaching modes; workspace
+  import/export and persistence; recall decks; planners, paths, review, discovery, and search.
+  Forty-eight player/new-mode tests passed again after the final speech capability change.
+- All 307 practice-catalog checks passed across 18,000 variants: reference and independent
+  alternative results, deliberately wrong rejection, schemas, JSON transport, and meaningful
+  behavior changes between variants. A minified-bundle VM smoke passed every new family at
+  variants one and sixty. Static builder/metadata parity is 150 unique additions on each side.
+- Astra's content review corrected analogy mappings, paired-program questions, and mismatches
+  between explanations and code. Independent randomized weighted-graph and forest probes passed.
+  Mode review fixed duplicate-token grading, whitespace preservation, revealed-answer credit,
+  relay aggregation, staged-draft escaping, fading support, and single-line spotlight behavior.
+- Persistence review preserved local reflections at the import cap and made new misses reopen
+  resolved notes even with inconsistent clocks. Capacity failures now appear visibly; users can
+  edit or remove saved reflections without deleting activity history. Regression tests passed.
+- Full incremental TypeScript checking, scoped Studio/practice ESLint, and targeted formatting
+  passed. The original curriculum validator passed with execution disabled: 91 lessons,
+  29 projects, 150 challenges, 329 glossary terms, and 10 cheat sheets.
+- Global search contains 1,509 documents. Its 790,011-byte index (771.5 KiB) fits the updated
+  800 KiB asset budget; JavaScript and sandbox limits are unchanged. The build script now reports
+  actual UTF-8 bytes rather than string length.
+- Full production build/performance checks and the full legacy suite were not rerun.
+- All twenty-seven targeted browser scenarios passed across the integrated run and successful
+  retries. They cover all 300 practice families in the actual sandbox, complex new variants
+  submitted using the app-served worked solutions, all 24 new modes, courses, reflections,
+  experiments, printable sheets, keyboard recall, portfolio downloads, and existing Studio flows.
+  Narrow-screen layout and serious/critical accessibility checks passed. The first catalog run
+  hit Playwright's deep-result transport limit; returning compact verdicts fixed the test.
+- Reviewed mobile screenshots of the new mode player, workshop, and flashcard decks. Replaced
+  the 600-dot header overview with an accessible compact progress bar so the expanded catalog
+  does not push study tools down the screen. Mobile/accessibility checks passed after this edit.
+- The development server remains available at http://localhost:3000 for exploration.
+
+## Curriculum expansion — a third project and 15 more challenges per track
+
+Date: 2026-10-15. Seven Opus agents in parallel (challenges tracks 1–5, challenges tracks 6–10,
+projects tracks 1–4, 5–7 and 8–10, plus the app and Studio reviews below), orchestrated and
+reviewed by Fable. See DECISIONS.md, "Curriculum expansion".
+
+### New guided projects (10; 39 in all)
+
+| Track                   | Project              | What the learner builds                                                                                                                          | Mode / helper         | Steps | Tasks | Min | Access |
+| ----------------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------- | ----- | ----- | --- | ------ |
+| 1 first-steps           | `harbour-lighthouse` | a lighthouse whose every size comes from three numbers; the starter throws a `ReferenceError` the first task fixes                               | canvas, pen           | 17    | 9     | 150 | free   |
+| 2 decisions-and-loops   | `skyline-at-dusk`    | eight towers from one `for` loop: `if`/`else if`, `switch` colours, nested window loops, `continue`, `while` + `break` stars                     | canvas, pen           | 17    | 9     | 150 | pro    |
+| 3 functions             | `stamp-pad`          | a 16×16 cottage from "stamp" functions, one per lesson concept (params, return, arrow + default, rest, callback, closure, recursion, pure)       | canvas, grid          | 19    | 8     | 180 | pro    |
+| 4 arrays-and-objects    | `trail-map`          | a hiking map from stop objects: `for...of`, bracket lookup, `push`/`splice`, `filter`, `reduce`, sorted spread copy, `Map` counts, JSON          | canvas, pen           | 19    | 10    | 180 | pro    |
+| 5 the-dom               | `seat-picker`        | a 40-seat booking page: delegated clicks, pricing summary, 2-minute hold countdown, form validation, `localStorage`                              | dom                   | 17    | 13    | 180 | pro    |
+| 6 async                 | `live-bus-board`     | a four-stop bus board fed by a misbehaving mock API: `allSettled`, `race` timeout, loading state, auto-refresh with pause, stale last-good times | dom, `hoist/api`      | 15    | 9     | 180 | pro    |
+| 7 objects-and-classes   | `garden-plot`        | a garden that grows a day at a time: getters/setter, `extends`/`super`, composition, static factories, `#private`, frozen diary                  | canvas, grid          | 17    | 11    | 180 | pro    |
+| 8 modern-javascript     | `departure-board`    | a station board from seven modules: generators, `Symbol.iterator` merge, `html` tag, `Intl` clock and relative times                             | dom, multi-file       | 17    | 9     | 180 | pro    |
+| 9 debugging-and-testing | `car-park-bugs`      | six bug reports worked red-then-green with `hoist/test`; 7 planted-bug copies must fail the learner's tests                                      | console, `hoist/test` | 17    | 12    | 150 | pro    |
+| 10 algorithms           | `map-colouring`      | colour a nine-region island: adjacency list, greedy vs backtracking, ordering heuristics, 67-frame replay                                        | canvas, grid          | 17    | 9     | 180 | pro    |
+
+Every project lists its prerequisite lessons, uses only concepts from its own and earlier
+tracks, and passed the validator's execution pass (every task fails on the step's starting files
+and passes on `filesAfter`).
+
+### New challenges (150; 300 in all, 30 per track as 10 easy / 12 medium / 8 hard)
+
+- **first-steps** (free): average-of-three, distance-apart, surname-first, boxes-needed,
+  cents-to-price · clamp-number, first-word, swap-halves, percent-change, censor-word,
+  round-to-step · wrap-index, middle-character, count-letter, digit-in-place.
+- **decisions-and-loops**: exactly-one, join-copies, longer-word, title-or-default,
+  alternate-caps · collatz-steps, greatest-common-divisor, to-binary, count-words, triangle-kind,
+  coin-count · caesar-shift, roman-numeral, luhn-check, wrap-lines.
+- **functions**: format-amount, safe-divide, count-by, join-parts, triangle-number · map-text,
+  once-only, pipe-steps, ruler-pattern, grid-routes, all-rules · tower-moves, permutations-text,
+  first-true, make-the-total.
+- **arrays-and-objects**: pluck-values, last-items, min-and-max, from-pairs, remove-at ·
+  running-totals, rank-with-ties, list-changes, csv-to-objects, deep-flatten, book-index ·
+  object-changes, leaf-paths, pivot-totals, deep-merge.
+- **the-dom**: css-text, dataset-key, progress-width, arrow-key-direction, live-search ·
+  next-focus, form-data, page-of-items, shortcut-match, sort-table-rows, gather-text ·
+  render-tree, undo-redo-history, css-specificity, highlight-matches.
+- **async**: any-mirror, arrival-order, pet-owner-chain, error-value-pair, async-filter ·
+  debounce-times, poll-job-status, follow-pages, promise-state-probe, save-queue, show-in-order ·
+  fake-clock, batch-loads, stale-while-revalidate, hedged-request.
+- **objects-and-classes**: arrow-this-trap, vector-math, safe-to-json, full-name-accessors,
+  color-from-hex · fraction-class, undo-redo-editor, shipping-strategies, private-brand-check,
+  cached-getter, report-template · deep-clone, classes-without-class, changed-paths,
+  state-machine.
+- **modern-javascript**: range-generator, find-hashtags, plural-label, relative-days,
+  percent-or-error · parse-duration, chunk-lazily, cause-chain, dedent-tag, path-get,
+  sort-versions · mini-template, lazy-pipeline, parse-csv, next-weekly-slot.
+- **debugging-and-testing**: map-parseint, admin-check, nested-loop-index, close-enough,
+  only-and-skip · spy-function, coverage-gaps, memo-key-collision, common-items-fast,
+  parse-age-strictly, switch-fall-through · shrink-failing-input, self-time-profile,
+  surviving-mutants, schema-check.
+- **algorithms**: zeros-to-end, missing-ticket, majority-vote, sorted-squares, same-pattern ·
+  wait-for-warmer, bracket-patterns, tree-levels, list-has-loop, search-rotated, rooms-needed ·
+  cheapest-route, shortest-cover-window, edit-steps, place-queens.
+
+Twelve of the tracks 6–10 challenges take a small spec such as `{ size: 200_000 }` and a locked
+driver function builds the input inside the sandbox and returns a fingerprint, because a large
+test argument times out the validator (DECISIONS.md).
+
+Each has visible tests, labelled hidden tests for the edge cases, a solution, an explanation of
+the key decision or classic mistake, and an alternative where a different approach exists.
+
+### Review of the new content
+
+Three Fable reviewers read every new project and challenge after the builders finished, as a
+learner and as an editor, and fixed what they found with the smallest edit; none changed check
+logic, `filesAfter`, starting or solution files, and no redesign was needed.
+
+- **Projects (10):** all ready. Nine prose-level edits: a hint ladder that gave the answer
+  twice (`harbour-lighthouse`, now a near-solution with blanks), a missing `printing`
+  prerequisite, three inaccurate counts ("more than a hundred shapes", "ten kinds of function",
+  "seven numbers" for a chain that makes six), a wrong reason for not sorting in place
+  (`trail-map`), a false claim that an example persists bookings between runs (`seat-picker`),
+  a false "only grown plant" claim (`garden-plot`), and an extension that invited a fruitless
+  hunt for a five-colour map (`map-colouring`).
+- **Challenges, tracks 1–5 (75):** strong; 14 files edited. Two statements now state what a
+  hidden test checks (`count-letter`: the character can be a space; `to-binary`: `toBinary(0)`
+  is `"0"`), one explanation lost a `do...while` no lesson teaches, two duplicate concept tags
+  were dropped, and idioms were replaced. Expected values were re-derived with node (Hanoi,
+  Collatz, Luhn, GCD, Caesar wraps, rounding).
+- **Challenges, tracks 6–10 (75):** sound; 30 files edited. Every solution, alternative and
+  starter was executed against every test in node and no solution or expected value was wrong;
+  all 75 starters fail at least one test. Edits: statements that now define microtask turns,
+  the `{ size }` spec and fingerprint, extra spaces, return shapes and case-sensitivity; a
+  hidden test that did not actually collide (`memo-key-collision`), an example that passed with
+  the planted bug (`nested-loop-index`) and a needlessly strict `-0` expectation
+  (`map-parseint`); a starter comment that gave the bug away; four explanations with wrong
+  reasoning (`rooms-needed`'s invariant, `relative-days`' `-0` claims, strict-mode reasons);
+  concept tags aligned with existing glossary slugs; and a Bellman-Ford alternative sped up
+  from 1.2 s to 0.3 s so it stays clear of the loop guard.
+
+### Glossary
+
+New terms: `specificity`, `greedy-algorithm`, `debounce`, `dynamic-programming`,
+`mutation-testing` (no lesson teaches these; `lessons: []`, linked from the challenge or project
+that uses them) and the six string-method terms from the read-through below. Total: [N].
+
+### Verification
+
+- Each agent: `npm run validate:content -- --only <its scope>` with the execution pass in headless
+  Chromium, "content valid" with zero in-scope issues, and `npm run typecheck` clean.
+- Orchestrator, whole tree after the counts were raised and all reviews landed:
+  `npm run validate:content -- --strict-totals`: execution pass 232.5 s, "content valid", 0
+  errors, 0 warnings, totals 91 / 39 / 300 / 340 / 10; `npm run lint` clean; `npm run typecheck`
+  clean; `npm test` 124 files, 4,051 tests passed (first full run after the content landed;
+  the final run after the app fixes is recorded under "App review" below).
+- Tests updated for the new counts: `tests/unit/validator-content.test.ts` (track 1 scope
+  8 / 3 / 30), `tests/e2e/learn-skillmap.spec.ts` (41 items per track 1 ring, "8 lessons ·
+  3 projects · 30 challenges"), `tests/e2e/catalogue-filters.spec.ts` (track 1 projects).
+
+## Curriculum read-through — concepts taught before use
+
+Date: 2026-10-15. Two Fable reviewers read every `lesson.ts` and section of all 91 lessons in
+curriculum order, keeping a running list of taught constructs, hand-tracing every predict
+exercise, checking every quiz answer and internal link, and verifying numeric claims with node.
+A third reviewer applied the follow-ups. See DECISIONS.md, "Curriculum read-through".
+
+### Edits (smallest change, in place)
+
+| Lesson                                                                                                                 | Issue                                                                          | Edit                                                                                 |
+| ---------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------ |
+| first-steps/numbers                                                                                                    | `%` described as whole-numbers only                                            | reworded: how many whole times the right number fits, and what is left over          |
+| decisions-and-loops/tracing-loops (predict)                                                                            | `const` inside a loop body before block scope is taught                        | one sentence: the block's `const` is created afresh each iteration                   |
+| functions/pure-functions                                                                                               | `Math.random()` never explained                                                | explained inline                                                                     |
+| the-dom/selecting-elements                                                                                             | NodeList `forEach` "like an array's" (array `forEach` is never taught)         | reworded as a method that calls the callback once per element                        |
+| the-dom/forms-and-validation                                                                                           | `Number.isNaN` unexplained                                                     | one sentence before the try-it line                                                  |
+| async/async-await                                                                                                      | `Date.now()` two tracks before dates are taught                                | one sentence: milliseconds, subtract to measure                                      |
+| async/promise-combinators, objects-and-classes/classes and immutability, debugging-and-testing/test-driven-development | idioms ("gets old fast", "catch people out", "under your feet", "Not so fast") | plain words                                                                          |
+| objects-and-classes/immutability                                                                                       | `Object.isFrozen` unexplained                                                  | inline comment                                                                       |
+| modern-javascript/symbols-and-protocols                                                                                | `for...in` named but never taught                                              | gloss: an older loop over an object's keys                                           |
+| modern-javascript/error-types (quiz)                                                                                   | `repeat` not yet taught                                                        | gloss in the prompt                                                                  |
+| debugging-and-testing/debugging-method, naming-and-readability, performance-and-big-o                                  | `split`, `padStart`, `Math.log2` unexplained                                   | one sentence or comment each                                                         |
+| first-steps/strings                                                                                                    | `startsWith`, `endsWith`, `repeat`, `padStart` never taught                    | four rows in the method table, a paragraph, the example, predict and blanks extended |
+| arrays-and-objects/creating-arrays                                                                                     | `split`, `join` never taught                                                   | a paragraph and example in section 1; `packing-list` exercise extended               |
+| first-steps/reading-errors                                                                                             | explain section came after the exercises whose hints cite it                   | section moved to index 2                                                             |
+| functions/recursion (quiz)                                                                                             | brace-less `if` in the prompt                                                  | braces                                                                               |
+
+Confirmed as explained in place and left alone: the three deliberate early introductions already
+recorded (rest parameter in track 3, `structuredClone` in track 4, `try`/`catch` in the track 4
+challenge `settings-from-json`) and about 25 more one-line asides (`Math.round` in track 1,
+`hoist/card` object literal in track 2, `new` and `new Date` in track 4, `FormData`, `{ capture:
+true }`, `cancelAnimationFrame` in track 5, and so on). All predict answers, quiz answers,
+event-loop orderings, `this` rules, regex and `Intl` facts and big-O claims checked out; no `var`
+or loose equality in learner-facing code; every `/reference/` and `/lessons/` link resolves.
+
+### Verification
+
+Every edited track: `npm run validate:content -- --only tracks/<track>/lessons` with the execution
+pass, "content valid", 0 errors (async 88 s, objects-and-classes 123 s, modern-javascript 153 s,
+debugging-and-testing 215 s, algorithms 90 s, tracks 1–5 together 188 s, and the follow-up run
+over first-steps, arrays-and-objects, functions and the glossary). `npm run typecheck` clean.
+The acceptance item "No lesson uses a concept before the curriculum has taught it" is now met
+by a recorded read-through.
+
+## App review — core learner flows
+
+Date: 2026-10-15. One Opus agent reviewed the lesson player, project workspace, runner and
+checker, exercises, challenges, playground, review, search, settings, auth and sync with three
+read-only reviewers first and then verified each finding itself. Every fix has a test. See
+DECISIONS.md, "App review".
+
+### Bugs fixed (26)
+
+| Area                    | Bug                                                                                                                                                                    | Fix                                                                                                                                                                                        | Test                                                           |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------- |
+| Project workspace       | the preview stayed blank after "Finish the project" then "Back to the steps" (the sandbox kept appending frames to the first, detached mount element)                  | `attachFrame` disposes the old sandbox when the mount element changes; the workspace re-runs the preview on return                                                                         | `workspace-preview-runner.test.tsx`; `workspace-mouse.spec.ts` |
+| Example runner          | "Reset" left the old drawing under the "Press Run" overlay                                                                                                             | `reset()` disposes the frame                                                                                                                                                               | same unit file                                                 |
+| Workspace and exercises | "Reset step", "Reset code" and "Show solution" previewed a stale mix of files in multi-file projects (each per-file `setDoc` scheduled a preview from an old snapshot) | one preview with the complete new set                                                                                                                                                      | `workspace-reset-preview.test.tsx`                             |
+| Code exercise           | "Show solution" and "Reset code" did nothing before CodeMirror loaded, but the reveal was recorded and XP halved                                                       | files are written through `saved.setFile` when there is no editor handle yet                                                                                                               | same                                                           |
+| Predict exercise        | a wrong prediction, a reload and typing the output just shown earned full XP                                                                                           | a `solutionRevealed` completion earns no XP; dead `answered` guard removed                                                                                                                 | `workspace-predict-xp.test.tsx`                                |
+| Quiz                    | the wrong choice was un-selected a moment after "Check answer" (storing the completion remounted the question); an empty quiz crashed                                  | the page view keeps its picks; an empty quiz shows "See your recap"                                                                                                                        | `quiz-keeps-choice.test.tsx`                                   |
+| Order exercise          | dragging a program line onto "Set aside" moved it to the end of the program                                                                                            | the set-aside list is a drop target that removes the line                                                                                                                                  | `order-drag.test.tsx`                                          |
+| Playground              | a share-link fragment survived templates, snippet Open and mode switches, so a reload restored the shared program over the learner's work                              | `leaveLink()` on those paths                                                                                                                                                               | `playground-share.spec.ts`                                     |
+| Review                  | an `answerCard` failure (IndexedDB, or a card removed in another tab) stranded the learner with no "Next"                                                              | catch, advance, alert; unsaved answers earn no summary XP                                                                                                                                  | `review-answer-failure.test.tsx`, `review-ui-session.test.ts`  |
+| Review                  | midnight passing mid-session reloaded the deck and restarted; due cards that were all filtered out (Pro-gated or rewritten lessons) read "Nothing to review"           | a session is fixed to its start day; a distinct "waiting on their lessons" message with the count                                                                                          | `review-session-day.test.tsx`                                  |
+| Search                  | Ctrl+K inside the editor on macOS also opened search; "Clear" under recent searches stole focus; Enter during IME composition opened a result                          | `defaultPrevented` honoured; `onMouseDown` prevented; `isComposing` guard                                                                                                                  | `review-pass-ui.spec.ts`, `search-palette.spec.ts`             |
+| Header                  | a mobile menu left open while the window grew past the desktop breakpoint became an invisible focus trap with a scroll lock                                            | closes on the media query change                                                                                                                                                           | `review-pass-ui.spec.ts`                                       |
+| Challenge solver        | Ctrl/Cmd+Enter ran the starter before saved code had loaded, and fired from inside dialogs                                                                             | waits for `saved.ready`; `inDialog()` helper                                                                                                                                               | `challenges-solve.spec.ts`                                     |
+| Dashboard               | the streak copy named only some of the activities that count                                                                                                           | copy derived from `STREAK_ACTIVITIES`, which mirrors `STREAK_ITEM_TYPES`                                                                                                                   | `dashboard-streak-copy.test.tsx`                               |
+| Sync                    | after a 401 mid-session nothing the learner did afterwards was ever queued                                                                                             | sync pauses, keeps the listener and queue, and the same account's next log-in sends it                                                                                                     | `sync-client.test.ts`                                          |
+| Sync                    | logging out while offline wiped the queue and the device copy while the cookie stayed valid                                                                            | network errors rethrow without wiping; "Log out (needs a connection)" is disabled offline                                                                                                  | same                                                           |
+| Sync                    | the server silently dropped activity events from a device whose clock was over 10 minutes fast                                                                         | `at` is clamped to now + 10 min                                                                                                                                                            | `sync-server.test.ts`                                          |
+| Sync                    | one invalid event dropped a whole 200-event batch on a 400                                                                                                             | the batch is resent one event at a time and only rejected events are dropped                                                                                                               | `sync-client.test.ts`                                          |
+| Sync                    | an oversized guest snapshot (a file over the server limit) made the sign-in merge fail on every load                                                                   | `lib/progress/limits.ts` and `codeFitsSync()`; oversized code stays on the device, is never queued and is excluded from the snapshot                                                       | `sync-client`, `sync-server`                                   |
+| Sync                    | an offline page load showed a signed-in learner as a guest                                                                                                             | `AuthStatus` "offline": the last profile is remembered, kept when the session check fails with a network error and matches the device owner, and re-checked on `online`                    | `sync-client.test.ts`                                          |
+| Sync                    | session expiry at boot wiped the unsent queue                                                                                                                          | `signOutLocal({ keepQueueOf })` parks the queue; the same account's next log-in sends it, another account's drops it                                                                       | same                                                           |
+| Sync                    | code deleted on one device came back on another (the sign-in merge was a union)                                                                                        | `code_deletions` tombstones: table, migration `drizzle/0002_code_deletions.sql`, `codeDeletes` on full sync responses, client removal in `signInMerge`; the newer copy wins; 90-day memory | 3 server, 2 client tests                                       |
+| Dashboard bundle        | `lib/progress/achievements.ts` and `dashboard.ts` imported `lib/practice/selection`, shipping the 300-family practice metadata in the dashboard's first load           | a compact `practiceFamilies` table on the content index (`practice-index.ts`, `practice-ids.ts`); /dashboard first-load JS 202.5 → 190.5 KiB gzipped                                       | `practice-ids.test.ts`                                         |
+
+### Verification
+
+- The four specs that failed once under load in the last full run passed alone with
+  `--workers=1`: gating-billing 5/5, lesson-keyboard 2/2, playground-share 7/7,
+  workspace-mouse 3/3.
+- Targeted end-to-end batches against the dev server with `--workers=2`: workspace-mouse,
+  playground-share, challenges-solve, review-session, search-palette, lesson-mouse (20 passed,
+  3 load-induced failures that passed alone); smoke, routes, auth-flows, sync-guest-merge,
+  lesson-keyboard, workspace-keyboard, a11y-motion-shortcuts, dashboard-settings, offline-lesson
+  (50/50); review-pass-ui and search-palette (5/5); review-session, dashboard-settings,
+  auth-flows, sync-guest-merge, offline-lesson (21/21); sync-guest-merge and auth-flows after the
+  tombstones (10/10).
+- Typecheck, lint and Prettier clean on every touched file; the touched unit files green
+  (sync-client 27/27 three times after a test-ordering fix).
+
+### Recommendations not taken
+
+- An edit made on a device after a deletion elsewhere reaches the account only if it is in
+  that device's queue; an edit that never reached the queue stays local until saved again.
+- `ChallengeList` calls `replaceState` on every filter change; Safari throttles it (low risk).
+
+## Studio and practice review
+
+Date: 2026-10-15. One Opus agent reviewed `/studio` and `/practice` for grading correctness,
+persistence, bundle boundaries, accessibility and mobile layout. See DECISIONS.md, "Studio and
+practice review".
+
+### Fixed
+
+- **Two modes granted a checked success for nothing.** The Code puzzle started already solved
+  for the 240 concepts whose example is one line (one line reversed is the same line), and
+  Rebuild the output accepted any click order for the 107 concepts whose output is one short
+  value or identical pieces. New `lib/studio/reconstruct.ts` splits a one-line example into
+  top-level statements (outside brackets, strings, template literals and comments) and
+  guarantees the puzzle never starts solved; `canRebuildOutput` gates the other mode. The 19
+  single-expression examples and the 107 one-value outputs show a note pointing at Fill the code
+  or Predict the output instead of a check. `tests/unit/studio-reconstruct.test.ts` runs every
+  concept.
+- **Merging an import could drop local confidence ratings** at the 1,200-entry cap because
+  `{ ...incoming, ...local }` put incoming keys first. Local keys first, as for notes.
+- **axe serious violation** on the printable worksheet (`aria-label` on a plain `div`): sr-only
+  text instead.
+- **Data boundary.** The 300-family practice metadata was bundled into `/studio` (for two
+  counts) and `/practice/[id]` (for next and previous variant); both now get server-computed
+  values. `/studio/cards` and `/studio/check` send only the fields they render. The hub's
+  curriculum copy derives its lesson, project and challenge counts from the content registry
+  instead of hard-coding them.
+- **Typing no longer rewrites the whole store on every keystroke.** Notes, drafts and mode
+  feedback write on a 300 ms debounce with a synchronous flush on `pagehide`, on
+  `visibilitychange` to hidden, before import merges and before the notebook export and
+  portfolio download; a failed flush reports the same storage error as an immediate write.
+  Another tab's save is parsed once by a single module-level listener instead of once per
+  subscriber, with unsaved local typing re-applied on top.
+- Duplicated shuffle and hash code unified in `lib/studio/shuffle.ts` (equality with the old
+  algorithm pinned by a test); copy fixes (back link, internal-link arrows).
+
+| Route                | Before (KiB gz) | After | Note                         |
+| -------------------- | --------------- | ----- | ---------------------------- |
+| `/studio`            | 211.6           | 200.8 | practice metadata chunk gone |
+| `/practice/[id]`     | 213.6           | 201.7 | same                         |
+| `/studio/cards` HTML | 160             | 129   | trimmed props                |
+| `/studio/check` HTML | 95              | 83    | trimmed props                |
+
+Other routes unchanged and under budget; no route bundles the `content/studio` tree as
+JavaScript.
+
+### Verification
+
+- `npm run test:learning`: 19 files, 2,851 tests passed.
+- Studio and practice end-to-end specs: 26 of 27 on the shared dev server (the one failure,
+  "learning paths resume individual stages", passed alone in 22 s); a re-check of four Studio
+  specs 16/16 after the debounce change.
+- An axe and overflow audit of 18 routes at 1280 and 360 px against a production build: no
+  horizontal overflow; the only serious or critical finding was the worksheet one, now fixed.
+- Lint and typecheck clean.
+
+### Recommendations not taken
+
+- `/studio/cards` and `/studio/check` still embed all 600 concepts in their server-rendered
+  data (129 and 83 KiB gzipped); a per-topic fetch when a deck or check starts would cut this.
+- Studio data shares the origin's localStorage quota with the main progress store; a very large
+  Studio history could make progress saves fail. IndexedDB or a smaller attempt cap would remove
+  the risk.

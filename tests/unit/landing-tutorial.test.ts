@@ -28,7 +28,8 @@ describe("landing tutorial tasks", () => {
       expect(task.checks.length).toBeGreaterThan(0);
       for (const check of task.checks) {
         expect(check.type).toBe("helperCalls");
-        expect(() => CheckSchema.parse(check)).not.toThrow();
+        // Written already normalised so the landing page does not need zod at load.
+        expect(CheckSchema.parse(check)).toEqual(check);
         expect(check.message.length).toBeGreaterThan(20);
       }
       expect(task.hints).toHaveLength(3);

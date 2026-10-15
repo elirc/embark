@@ -14,10 +14,12 @@
  *
  * Flags
  *   --root <dir>       validate another content folder (e.g. test fixtures); skips the registry sync
- *   --strict-totals    also require the full curriculum totals (11 tracks, 91 lessons, ...)
+ *   --strict-totals    also require the full curriculum totals (11 tracks, 91 lessons, 39 projects,
+ *                      300 challenges, ...)
  *   --skip-standards   skip step 4 (useful for small fixture trees)
  *   --check-registry   fail instead of rewriting a stale registry (implied when CI is set)
  *   --no-exec          skip step 5 (no browser or dev server needed)
+ *   --summary-only     print the counts and the summary table, not the issue lists
  *   --only <a,b,...>   report and execute only items whose path (relative to content/) starts
  *                      with one of these prefixes, e.g. `--only tracks/the-dom/lessons,glossary`.
  *                      The whole tree still loads so references resolve; a missing lesson,
@@ -47,6 +49,7 @@ import {
   runExecutionChecks,
   type ExecutionHost,
 } from "@/lib/content/execution";
+import { dedupeIssues } from "@/lib/content/issues";
 import { createPlaywrightHost } from "@/lib/content/playwright-host";
 import { checkReferences } from "@/lib/content/references";
 import { REGISTRY_FILE, syncRegistry } from "@/lib/content/registry-sync";
@@ -72,6 +75,7 @@ interface Options {
   checkRegistry: boolean;
   exec: boolean;
   only: ContentScope | null;
+  summaryOnly: boolean;
 }
 
 function parseArgs(argv: string[]): Options {
@@ -92,6 +96,7 @@ function parseArgs(argv: string[]): Options {
     checkRegistry: argv.includes("--check-registry") || Boolean(process.env.CI),
     exec: !argv.includes("--no-exec"),
     only: onlyIndex >= 0 || onlyInline !== undefined ? parseScope(onlyArg) : null,
+    summaryOnly: argv.includes("--summary-only"),
   };
 }
 
@@ -221,19 +226,20 @@ async function main(): Promise<number> {
 
   printSummary(content);
 
-  let reported = issues;
+  let reported = dedupeIssues(issues);
   if (options.only) {
-    const scoped = scopeIssues(issues, options.only, content);
+    const scoped = scopeIssues(reported, options.only, content);
     reported = scoped.issues;
     console.log(`--only: ${scoped.hidden} issue(s) outside the scope not shown`);
   }
   const errors = reported.filter((i) => i.severity === "error");
   const warnings = reported.filter((i) => i.severity === "warning");
   const prefix = `${display}/`;
-  if (warnings.length > 0)
-    console.warn(`\n${warnings.length} warning(s):\n${formatIssues(warnings, prefix)}`);
+  const list = (items: ContentIssue[]) =>
+    options.summaryOnly ? " (hidden by --summary-only)" : `:\n${formatIssues(items, prefix)}`;
+  if (warnings.length > 0) console.warn(`\n${warnings.length} warning(s)${list(warnings)}`);
   if (errors.length > 0) {
-    console.error(`\n${errors.length} error(s):\n${formatIssues(errors, prefix)}`);
+    console.error(`\n${errors.length} error(s)${list(errors)}`);
     console.error("\ncontent validation failed");
     return 1;
   }

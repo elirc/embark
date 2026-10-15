@@ -1,0 +1,30 @@
+Run the page again now and every booking is gone, because `state` starts again from the given lines. The browser can keep data for you in `localStorage`.
+
+### Text in, text out
+
+`localStorage.setItem(key, text)` stores text under a name, and `localStorage.getItem(key)` gives it back, even after the page is closed and opened again. When nothing is stored under the key, `getItem` returns `null`.
+
+Storage only holds text. To store an array, turn it into JSON text with `JSON.stringify`, and turn it back with `JSON.parse`:
+
+```js
+localStorage.setItem(KEY, JSON.stringify(["Visit 1"]));
+const visits = JSON.parse(localStorage.getItem(KEY));
+```
+
+### A safe first visit
+
+The first time someone opens the page, nothing is saved. Check for `null` before you parse, and fall back to a starting value:
+
+```js
+function loadVisits() {
+  const saved = localStorage.getItem(KEY);
+  if (saved === null) {
+    return [];
+  }
+  return JSON.parse(saved);
+}
+```
+
+Hoist keeps a separate `localStorage` for each project on this device, so your seat picker's saved seats stay apart from everything else.
+
+Run the example. It loads the saved list, adds a visit, and saves the list again.

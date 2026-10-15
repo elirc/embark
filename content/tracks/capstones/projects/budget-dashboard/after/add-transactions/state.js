@@ -1,0 +1,95 @@
+// state.js: pure functions. Each one takes data and returns new data, never changing its input.
+import { INCOME_CATEGORIES } from "./data.js";
+
+// The starting state. The checks read these names, so keep them.
+export function createState(transactions) {
+  return {
+    transactions: transactions, // every transaction, in the order it was added
+    month: "all", // "all" or one month, such as "2026-02"
+    search: "", // what is typed in the search box
+    typeFilter: "all", // "all", "income" or "expense"
+    chartView: "categories", // "categories" or "balance"
+  };
+}
+
+// Milestone 1. A copy of the list, newest date first; on the same date, the higher id first.
+export function newestFirst(transactions) {
+  return [...transactions].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
+}
+
+// Milestone 2. One more than the largest id in the list, or 1 for an empty list.
+export function nextId(transactions) {
+  return Math.max(0, ...transactions.map((transaction) => transaction.id)) + 1;
+}
+
+// Milestone 2. "" when the transaction can be added; otherwise the first problem, as a message.
+export function validateTransaction(transaction) {
+  if (transaction.description.trim() === "") {
+    return "Enter a description.";
+  }
+  if (!(transaction.cents > 0)) {
+    return "Enter an amount above 0.";
+  }
+  if (transaction.date === "") {
+    return "Choose a date.";
+  }
+  const incomeCategory = INCOME_CATEGORIES.includes(transaction.category);
+  if (incomeCategory !== (transaction.type === "income")) {
+    return "Choose a category that matches the type.";
+  }
+  return "";
+}
+
+// Milestone 2. A new state with the transaction, given the next id, at the end of the list.
+export function addTransaction(state, transaction) {
+  const added = { ...transaction, id: nextId(state.transactions) };
+  return { ...state, transactions: [...state.transactions, added] };
+}
+
+// Milestone 3. A new state without the transaction that has this id.
+export function removeTransaction(state, id) {
+}
+
+// Milestone 4. Spending per category in cents, such as { housing: 360000, food: 71025 }.
+// Income is not spending, so it is left out.
+export function categoryTotals(transactions) {
+}
+
+// Milestone 4. The same object with every amount turned from cents into dollars.
+export function toDollars(totals) {
+}
+
+// Milestone 5. Every month that has a transaction, oldest first: ["2026-01", "2026-02"].
+export function monthsIn(transactions) {
+}
+
+// Milestone 5. The transactions of one month, or all of them when month is "all".
+export function inMonth(transactions, month) {
+}
+
+// Milestone 6. One row per budget category, in the order of `budgets`:
+// { category, spent, budget, over }. `budget` is the monthly budget times `months`.
+export function budgetRows(totals, budgets, months) {
+}
+
+// Milestone 7. { income, spending }: the cents of each type added up.
+export function totalsByType(transactions) {
+}
+
+// Milestone 7. The share of income that was not spent, as a whole percentage; 0 with no income.
+export function savingsRate(income, spending) {
+}
+
+// Milestone 7. Oldest first (on the same date, the lower id first), one point per transaction:
+// { label: date, value: the balance in dollars after it }.
+export function runningBalance(transactions) {
+}
+
+// Milestone 8. The transactions whose description contains `search` (ignoring capitals and
+// spaces at the ends) and whose type matches `typeFilter` ("all" matches both).
+export function filterTransactions(transactions, search, typeFilter) {
+}
+
+// Milestone 10. A plain object that sums up one month (or "all") for the export.
+export function buildSummary(transactions, budgets, month) {
+}

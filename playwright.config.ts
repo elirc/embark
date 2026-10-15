@@ -14,14 +14,18 @@ export default defineConfig({
     trace: "on-first-retry",
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
-  webServer: {
-    command: "npm run dev",
-    url: baseURL,
-    reuseExistingServer: !process.env.CI,
-    timeout: 180_000,
-    env: {
-      // Milestone 6: accounts created by end-to-end tests go to a separate database file.
-      HOIST_DB_PATH: process.env.HOIST_DB_PATH ?? "data/e2e.db",
-    },
-  },
+  // An explicit URL points at an already managed server (including production). Do not
+  // start or repeatedly health-check another dev server in that case.
+  webServer: process.env.PLAYWRIGHT_BASE_URL
+    ? undefined
+    : {
+        command: "npm run dev",
+        url: baseURL,
+        reuseExistingServer: !process.env.CI,
+        timeout: 180_000,
+        env: {
+          // Milestone 6: accounts created by end-to-end tests go to a separate database file.
+          HOIST_DB_PATH: process.env.HOIST_DB_PATH ?? "data/e2e.db",
+        },
+      },
 });

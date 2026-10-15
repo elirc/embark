@@ -1,0 +1,22 @@
+The last milestone turns what the dashboard knows into data another program could read: a summary of the month in view, as JSON.
+
+## Requirements
+
+- `buildSummary(transactions, budgets, month)` returns a plain object with these keys, **in this order**:
+  1. `month`: the month given, such as `"2026-03"`, or `"all"`;
+  2. `income` and 3. `spending`: the totals of that month, in dollars;
+  4. `savingsRate`: the savings rate as a number, such as `43`;
+  5. `spendingByCategory`: an object with one key per category in `budgets`, in that order, holding the spending in dollars (0 when nothing was spent);
+  6. `overBudget`: an array of the categories over budget, in the order of `budgets`.
+- For All months, budgets cover every month in `transactions`, as in milestone 6.
+- Pressing `#export` puts the summary of the month in view into the text box `#export-output`, written with `JSON.stringify` and an indent of 2 spaces.
+
+## Acceptance checks
+
+- `buildSummary` returns the right object for March and for All months of the sample.
+- After choosing March and pressing Export summary, the text box holds March's summary as indented JSON.
+- With All months, the export covers every saved transaction, April's salary included, so the budgets cover four months.
+
+## Scaffolding
+
+`buildSummary` is the last function in `state.js`. Almost everything it needs already exists: this milestone is mostly about reusing your own functions.

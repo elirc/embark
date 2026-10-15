@@ -1,0 +1,22 @@
+Not every maze can be solved. If walls cut the goal off from the start, the search explores every cell it can reach, the queue runs empty, and the loop ends without finding the goal.
+
+That is not an error. It is a complete answer: **there is no path**. Breadth-first search proves it, because by the time the queue is empty, every reachable cell has been explored.
+
+### Saying "nothing"
+
+A function that sometimes has no answer usually returns `null`. Whoever calls it checks for `null` before using the result:
+
+```js
+const answer = stepsToGoal(["S.#", "..#", "##G"]);
+console.log(answer === null ? "No way through" : `${answer} steps`);
+```
+
+Be careful with the parents map here. If you walk back from a goal that was never reached, the goal has no parent, so the walk stops at once and returns `[goal]`. That looks like a path of one cell. So only walk back when the search really found the goal.
+
+The `??` operator is a short way to say "or this, when there is nothing": `result.path ?? []` gives an empty array when the path is `null`.
+
+### Counting steps
+
+A path of 5 cells takes 4 steps, one for each move between neighbours. So the number of steps is the path's length minus one.
+
+Run the example. It finds the number of steps through one small maze, and `null` for another whose goal is walled off.

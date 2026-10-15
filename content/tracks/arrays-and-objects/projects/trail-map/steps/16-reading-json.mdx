@@ -1,0 +1,9 @@
+**JSON** is a way of writing data as text, so it can be saved in a file or sent in a message. It looks very like JavaScript: arrays in square brackets, objects in curly brackets. Keys and strings must use double quotes.
+
+But JSON text is still only text. Before you can loop over it or read its properties, turn it back into real arrays and objects with `JSON.parse`:
+
+```js
+const towns = JSON.parse(message);
+```
+
+Run the example. Before parsing, `message` is a string, and its length counts characters. After parsing, `towns` is an array of two objects. The last lines push every town name into another list in one go: `push(...list)` spreads the list, so each item is pushed separately.

@@ -1,0 +1,9 @@
+Give each stop at most `TIME_LIMIT_MS`, two seconds, to answer.
+
+Write `timeout(ms)`. It returns a promise that rejects after `ms` milliseconds with an `Error` whose message says how many seconds that is: `No answer after 2 seconds.` for 2000, or `No answer after 0.5 seconds.` for 500.
+
+Then change `loadBoard`. Keep the request's promise in a variable instead of awaiting it straight away, race it against `timeout(TIME_LIMIT_MS)` with `Promise.race`, and await the race.
+
+Nothing else needs to change. When the timer wins, `loadBoard` rejects, `Promise.allSettled` reports a rejected result, and `boardFrom` turns it into a board with a problem, exactly like a stop that answered with an error.
+
+Run your code. Hill Park now says it gave up, and the status line shows that the whole update took two seconds instead of three and a half. In the next step, a refresh gives Hill Park a second chance.

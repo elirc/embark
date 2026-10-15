@@ -1,0 +1,26 @@
+**Goal:** a board of 400 cells with a three-cell snake on it, all drawn from data.
+
+### Requirements
+
+- A top-level `state` object holds the game. For now it has one property, `snake`: an array of `{ x, y }` cells, **head first**.
+- The snake starts at `(10, 10)`, `(9, 10)` and `(8, 10)`: three cells in row 10, head on the right. Column `x` counts from the left and row `y` from the top, both from 0.
+- A function `render()` draws the state into `#board`, which the page already lays out as a 20 by 20 grid.
+- The board holds `SIZE` × `SIZE` elements with the class `cell`, in **reading order**: row 0 from left to right, then row 1, and so on.
+- Every cell carries its position in two data attributes, `data-x` and `data-y`.
+- Cells covered by the snake have the class `snake`. The head's cell also has the class `head`.
+- Call `render()` once when the page loads.
+
+### Acceptance checks
+
+- `#board` holds exactly 400 `.cell` elements.
+- The 1st cell is column 0, the 21st starts row 1, and the 400th is column 19.
+- `state.snake` is the three starting cells, head first.
+- Exactly three cells are `.snake` and exactly one is `.head`, at column 10, row 10. The tail is at column 8.
+
+### Scaffolding
+
+The CSS colours `.snake`, `.head` and `.food` cells for you. The settings at the top of `main.js` give you `SIZE`; use it instead of typing 20.
+
+### Design notes
+
+Keep `render()` simple for now: it may empty the board and create every cell again each time it runs. Milestone 10 makes it faster. What matters today is the idea every later milestone relies on: **change the state, then call `render()`**, and never edit the page anywhere else.

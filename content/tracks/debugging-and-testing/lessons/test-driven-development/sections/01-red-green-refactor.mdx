@@ -1,0 +1,17 @@
+So far you have written tests for code that already existed. **[Test-driven development](/reference/test-driven-development)**, or TDD, turns that around: you write a test first, watch it fail, and only then write the code. You repeat a short cycle called **[red, green, refactor](/reference/red-green-refactor)**:
+
+1. **Red.** Pick the next small behaviour and write one test for it. Run it and watch it fail. A test you have never seen fail might not be testing anything, and the failure message shows that it checks the right thing.
+2. **Green.** Write the simplest code that makes every test pass. Simple means simple: if returning a fixed value passes, that is allowed for now.
+3. **Refactor.** With every test green, tidy up: better names, no repeated code, clearer steps. **[Refactoring](/reference/refactoring)** changes how code is written without changing what it does, and the tests prove that after each small change.
+
+Then pick the next behaviour and go round again. Each cycle takes a few minutes, so you are never far from a program that works.
+
+Before you start, write a short test list: the behaviours you expect to need, smallest first. This lesson builds one **[kata](/reference/code-kata)**, a small practice problem solved test by test. A bus company prices tickets like this:
+
+- each zone costs 2;
+- children under 12 pay half;
+- no ticket costs more than 10.
+
+The example shows the end of the first cycle. `main.js` holds two tests, `fare.js` the code that makes them pass. Notice how little code there is: only what the tests asked for. The age rule and the limit of 10 are not written yet, because no test asks for them yet.
+
+TDD feels slow for the first few cycles, but it pays back. Every line of code exists because a test asked for it, so every line is tested. And you always know what to do next: make the red test green.

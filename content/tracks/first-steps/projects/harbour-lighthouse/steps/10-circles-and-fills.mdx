@@ -1,0 +1,9 @@
+Two more pen functions finish the top of the lighthouse.
+
+`circle(radius)` draws a circle around the point where the pen is now. The pen does not move. To put a circle somewhere, go there first with the pen lifted, then put it down and call `circle`. The radius can be a name or a sum, like any other argument.
+
+`fill(color)` fills the shape the pen has drawn since it last went down. So the pattern is: lift the pen, go to the first corner, put it down, draw every side until you are back at the start, then call `fill`. The fill colour can be different from the line colour.
+
+Run the example. On the left, two teal circles share one centre, one half the size of the other. On the right, a black triangle is outlined and then filled with plum.
+
+`fill` only fills what was drawn since the last `penDown()`. If a shape comes out empty, check that the pen went down at the first corner and that nothing lifted it before the fill.

@@ -14,7 +14,7 @@ import { HintPanel } from "@/components/workspace/HintPanel";
 import { runExercise } from "@/lib/checker/exercise";
 import type { TaskResult } from "@/lib/checker/types";
 import type { ExerciseOf } from "@/lib/content/schemas";
-import { highlightNodes } from "@/lib/mdx/highlight";
+import { useHighlight } from "@/lib/mdx/highlight-client";
 import {
   indentUnit,
   initialOrderState,
@@ -77,6 +77,7 @@ export function OrderExercise({
   onCompleted,
 }: ExerciseComponentProps<ExerciseOf<"order">>) {
   const item = useExerciseItem(itemId);
+  const highlightNodes = useHighlight();
   const [state, dispatchRaw] = useReducer(orderReducer, undefined, () =>
     initialOrderState(exercise.lines.length, exercise.id, exercise.accepted),
   );
@@ -122,11 +123,17 @@ export function OrderExercise({
     dispatch(action, line);
   };
 
-  const onDrop = (event: DragEvent, index: number) => {
+  const onDrop = (event: DragEvent, index: number, list: "program" | "unused" = "program") => {
     event.preventDefault();
     const line = dragLine.current;
     dragLine.current = null;
-    if (line !== null) dispatch({ type: "moveTo", line, index }, line);
+    if (line === null) return;
+    // Dropped on the set-aside list: set a program line aside (moveTo only reorders the program).
+    if (list === "unused") {
+      if (state.program.includes(line)) dispatch({ type: "remove", line }, line);
+      return;
+    }
+    dispatch({ type: "moveTo", line, index }, line);
   };
 
   const doCheck = async () => {
@@ -163,7 +170,11 @@ export function OrderExercise({
           e.dataTransfer.setData("text/plain", String(line));
         }}
         onDragOver={(e) => e.preventDefault()}
-        onDrop={(e) => onDrop(e, list === "program" ? index : state.program.length)}
+        onDrop={(e) => {
+          // Handled here, not again by the list around it.
+          e.stopPropagation();
+          onDrop(e, index, list);
+        }}
         className={`flex items-center gap-1 rounded-control border bg-surface p-1 ${
           grabbed ? "border-accent ring-2 ring-accent" : "border-border"
         }`}
@@ -267,7 +278,11 @@ export function OrderExercise({
           <h3 id={`${itemId}-unused`} className="mb-2 text-base font-bold">
             Set aside
           </h3>
-          <ul className="space-y-1">
+          <ul
+            className="space-y-1"
+            onDragOver={(e) => e.preventDefault()}
+            onDrop={(e) => onDrop(e, 0, "unused")}
+          >
             {state.unused.map((line, i) => renderLine(line, i, "unused"))}
           </ul>
         </section>

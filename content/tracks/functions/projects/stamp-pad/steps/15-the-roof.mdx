@@ -1,0 +1,5 @@
+The cottage needs a roof. A stepped roof is a row of cells with a smaller stepped roof on top of it, so it is a good fit for recursion.
+
+Write `roof(x, y, w, color)`. If `w` is 0 or less, there is nothing left to draw, so it returns at once. Otherwise it stamps one row `w` cells wide, starting at `(x, y)`, with your `rect` stamp. Then it calls itself for the next row up: one cell further right, one row higher and two cells narrower.
+
+Add the roof to the picture with `roof(centerX(8), 6, 8, "firebrick")`. The bottom row is 8 wide and sits on the house. Then come rows of 6, 4 and 2, and the call with a width of 0 stops.

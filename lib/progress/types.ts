@@ -47,6 +47,17 @@ export interface Completion {
 
 export type SavedCodeScope = "project" | "exercise" | "challenge" | "snippet";
 
+/**
+ * A saved file set deleted on some device (`code_deletions`). Sent with a full sync response so
+ * other devices drop their copy if it is not newer than the deletion.
+ */
+export interface CodeDeletion {
+  scope: SavedCodeScope;
+  scopeId: string;
+  /** When it was deleted (ms). */
+  at: number;
+}
+
 export interface SavedCode {
   scope: SavedCodeScope;
   scopeId: string;

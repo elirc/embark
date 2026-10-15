@@ -90,7 +90,7 @@ export default defineLesson({
         id: "swap-steps",
         type: "predict",
         prompt:
-          "Three variables change together in this loop. Trace it with a table that has columns for `i`, `next`, `a` and `b`, then type what the program prints. Run it to check.",
+          "Three variables change together in this loop. Trace it with a table that has columns for `i`, `next`, `a` and `b`, then type what the program prints. The `const next` inside the block is created afresh on every iteration, so declaring it there is fine. Run it to check.",
         mode: "console",
         starter: {
           "main.js":

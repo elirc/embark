@@ -1,0 +1,13 @@
+You worked through six bug reports and left the car park with eight passing tests. Along the way you:
+
+- turned each report into a **test that fails** before you changed any code, so you knew the bug was real and that the test could catch it;
+- fixed the code until the test **passed**, and kept every older test passing too;
+- tested **on the line** where a rule changes: exactly 30 minutes, and 70 minutes against a whole hour;
+- chose `Math.ceil` for "every started hour", after seeing why `Math.round` can hide for so long;
+- read a **stack trace** from the top, found `price` in `parking.js`, and read a missing field safely with `?.`;
+- saw one fix uncover the next bug, and followed a `NaN` back from the takings to `toMinutes`;
+- used `split` instead of fixed positions to read text that varies;
+- found an **off-by-one** loop by checking a total against your own sum, and confirmed it with a probe;
+- added a rule the test-first way: two failing tests, then **guard clauses** that throw a `RangeError` with the bad value in quotes.
+
+Look at the test file now. Each test has a name that states a rule and checks one thing. Together they are a record of everything that has gone wrong with this code, and a promise that none of it will happen again unnoticed.

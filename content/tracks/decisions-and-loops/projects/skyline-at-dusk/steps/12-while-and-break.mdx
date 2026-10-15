@@ -1,0 +1,17 @@
+A `for` loop is a good fit when you know how many times to repeat. A `while` loop repeats as long as a condition is true, which fits when you know where to stop rather than how many steps it takes:
+
+```js
+let x = -160;
+while (x < 200) {
+  // ... use x
+  x += 70;
+}
+```
+
+Something inside the loop must change `x`. Otherwise the condition stays true and the loop never ends.
+
+`break` leaves a loop at once, wherever it is, and the program carries on after the loop. Use it for a second reason to stop, such as reaching something in the way.
+
+The example also flips a boolean with `!`: `up = !up` turns `true` into `false` and back each time round. `up ? "high" : "low"` uses the conditional operator to pick one of two values.
+
+Run the example and read the output. The loop stops at the `break` long before `x` reaches 200, and `x` keeps the value it had when the loop stopped.

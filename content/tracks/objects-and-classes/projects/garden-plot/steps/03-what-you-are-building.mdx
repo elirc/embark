@@ -1,0 +1,10 @@
+Here is the finished garden. Run the example and look at the grid and the console:
+
+- **The console** reports each of five days: how many of the eleven plants are ready. The carrots are ready first, on day 3, and the lettuce on day 4.
+- **The grid** shows the diary page for day 3: the carrots are already orange, while the lettuce and the sunflowers are still light green sprouts.
+- **Change `SHOW_DAY`** at the bottom of the file to `5` and run it again. The lettuce is dark green now. Try `1` as well.
+- **The last two lines** of the console show the garden's rules at work: a second plant on a taken cell is refused, and pushing onto `garden.plants` from outside does not change the garden.
+
+Now read the code from the top. `Plant` holds the rules every plant shares. `Carrot` and `Sunflower` extend it. `Garden` holds the plants, makes the days pass and writes the reports, and `Garden.fromPlan` reads the text plan. At the bottom, a few lines plant the garden and keep the diary.
+
+Your `main.js` starts with the grid, its size and the plan. By the last step you will have written the rest.

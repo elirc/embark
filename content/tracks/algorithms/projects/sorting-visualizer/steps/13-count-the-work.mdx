@@ -1,0 +1,11 @@
+Put the counts on the page.
+
+In the first task, keep two counters in `state`. `showNextStep` adds 1 to one of them for every step it shows, and `render` writes both into the page. When Sort is clicked, everything about the previous run starts again: both counters go back to 0, no bar is marked, and the page is rendered at once, before the first step plays.
+
+Run a full sort. With bubble sort as it is now, the comparisons reach 66, exactly `12 × 11 / 2`.
+
+In the second task, let bubble sort stop early, as in the last step. A `swapped` flag starts each pass as `false`, and any swap sets it to `true`. After the inner loop, if the flag is still `false`, `break` out of the outer loop.
+
+Now press Sort twice. The first run saves a few comparisons, because these bars happen to be sorted before the last passes. The second run, on bars that are already sorted, needs a single pass and no swaps at all.
+
+When Hoist checks these tasks, it lets enough time pass for every step to play, then reads the counters.

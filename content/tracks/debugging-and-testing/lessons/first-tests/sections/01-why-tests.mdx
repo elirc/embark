@@ -1,0 +1,19 @@
+Probes and checks help while you hunt one bug, and then you delete them. A test stays. It is a small piece of code that runs your code with a chosen input and checks the result. A **[unit test](/reference/unit-test)** tests one small unit, usually one function.
+
+Tests pay for themselves in three ways. They prove that code works now. They keep proving it after every change, so a **[regression](/reference/regression)**, a bug in something that used to work, shows up the moment it appears. And they document what the code is meant to do, with real examples.
+
+Hoist has a small **[test runner](/reference/test-runner)**: a library that collects tests, runs them one by one and reports the results. Import it by name:
+
+```js
+import { test, expect } from "hoist/test";
+```
+
+- `test(name, fn)` registers a test. The name says what should happen; `fn` is a function that does the checking.
+- `expect(actual).toBe(expected)` is an **[assertion](/reference/assertion)**. If `actual` is not the same value as `expected`, the test fails with a message such as `Expected "Tea" to be "TEA".`
+- `toBe` is a **[matcher](/reference/matcher)**: the part that decides whether the value passes.
+
+The tests run after the rest of the file has finished. Each prints `✓` and its name when it passes, or `✗`, its name and the reason when it fails, and a last line counts them: `2 passed, 0 failed`. A failing test is not an error: the program does not stop, and the next test still runs.
+
+Tests usually live in a file of their own and import the code they test, as in the example: `main.js` holds the tests, and `text.js` holds the function. Larger test runners used in real projects work the same way, with almost the same words.
+
+Run the example. Then change `"Tea"` in the first test to `"TEA"` and run it again to see a failure.

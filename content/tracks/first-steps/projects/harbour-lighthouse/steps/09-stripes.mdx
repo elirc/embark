@@ -1,0 +1,7 @@
+A lighthouse needs stripes, so ships can tell it apart from the land. You will paint two thick crimson stripes across the tower with a single `let` variable.
+
+Divide the tower into four equal bands: `band` is a quarter of `towerHeight`. The first stripe goes one band above the ground, so start `stripeY` there. Set the colour and a thick pen, then draw a line straight across the tower at `stripeY`, from the left edge to the right edge.
+
+For the second stripe, do not make a new variable. Move `stripeY` up by two bands, then draw the same kind of line again at its new value. The second stripe lands three bands above the ground, a quarter of the way down from the top.
+
+Finish with `width(2)`, so the pen is thin again for the parts that come next.

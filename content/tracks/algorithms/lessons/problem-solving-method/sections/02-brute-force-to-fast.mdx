@@ -1,0 +1,16 @@
+Good examples include the ordinary case and the awkward ones. An **[edge case](/reference/edge-case)** is an input at the limits of what the problem allows, where code most often breaks. Run through this list for every problem:
+
+- an empty array or empty string;
+- exactly one item;
+- all items the same;
+- items already in order, or in reverse order;
+- negative numbers and zero;
+- the answer at the very start or the very end.
+
+Next, the **[brute force](/reference/brute-force)** solution: try every possibility and keep the best. For the longest climb, start a run at every day and walk forward while each day beats the one before. It is easy to trust, and it gives you something to test the faster version against.
+
+Then optimise. Ask what work the brute force repeats. After walking from day 0 through a climb, starting again at day 1 walks most of the same days. Instead, walk once and carry two numbers: `run`, the length of the climb ending today, and `best`, the longest seen so far. Each day either extends the run or starts a new one.
+
+How much faster is that? Count the basic steps. For `n` days the brute force can compare about `n × n / 2` pairs of days; one pass compares `n - 1`. **[Big-O notation](/reference/big-o-notation)** names that growth: the brute force is *O(n²)* (quadratic: double the input, four times the work), the one pass is *O(n)* (linear: double the input, double the work). At 10 days nobody notices. At 100,000 days the quadratic version does about five billion comparisons.
+
+Finally, test both versions against the examples, edge cases included. The example below prints one line per example.

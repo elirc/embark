@@ -1,0 +1,7 @@
+Plant a row of flowers in the grass.
+
+Start with the higher-order function. `repeatAcross(start, step, stamp)` calls `stamp(x)` for every `x` from `start`, going up by `step` each time, while `x` is less than `side`. It never draws anything itself.
+
+Then write the stamp it will repeat. `flower` is an arrow function that takes one parameter, `x`. It colours a tomato head at `(x, 13)` and a dark green stem just below it, at `(x, 14)`.
+
+Finally, plant the bed with `repeatAcross(1, 3, flower)`. Five flowers grow across the grass, three cells apart.

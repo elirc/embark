@@ -1,0 +1,30 @@
+A test is a small program that runs your code and checks the result. With `hoist/test`, you write one like this:
+
+```js
+test("shows the price with two decimals", () => {
+  const label = priceLabel("Green tea", 4.5);
+  expect(label).toBe("Green tea: $4.50");
+});
+```
+
+`test` takes a name and a function. Hoist runs the whole file first, then calls each test's function, one at a time, in order. Run the example: the last line of the file prints before any test runs.
+
+### expect and its matchers
+
+`expect(value)` starts an **assertion**: a statement of what should be true. The method after it is a **matcher**, which does the comparing. When the comparison fails, the matcher throws an error, the test stops, and the console shows ✗ with a message such as `Expected "Green tea: $4.5" to be "Green tea: $4.50".`
+
+- `toBe(x)` checks the value is exactly `x`. Use it for numbers, text and true or false.
+- `toEqual(x)` compares the contents of arrays and objects. `toBe` would say two separate objects are different, even when they look the same.
+- `toHaveLength(n)` checks the length of an array or a string.
+
+### Arrange, act, assert
+
+Most good tests have three parts, in this order:
+
+1. **Arrange**: set up the data the test needs.
+2. **Act**: call the one function you are testing.
+3. **Assert**: check the result with `expect`.
+
+A blank line between the parts makes the shape easy to see. When the parts are short, as in the second test of the example, they can share a line.
+
+Try changing `"Green tea: $4.50"` to `"Green tea: $4.5"` and run again to see a failing test.

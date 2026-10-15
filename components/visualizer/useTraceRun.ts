@@ -7,8 +7,9 @@
  */
 import { useEffect, useState } from "react";
 import { buildRequest } from "@/lib/checker/request";
-import { DEFAULT_ENTRY, type Files, type RunMode } from "@/lib/content/schemas";
-import { createSandbox, RunCancelledError } from "@/lib/runner";
+import { DEFAULT_ENTRY } from "@/lib/content/constants";
+import type { Files, RunMode } from "@/lib/content/schemas";
+import { createLazySandbox as createSandbox, RunCancelledError } from "@/lib/runner/lazy";
 import type { RunResult } from "@/lib/runner/types";
 
 export type TraceRun =

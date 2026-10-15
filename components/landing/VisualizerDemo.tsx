@@ -6,12 +6,37 @@
  * when it scrolls into view (nothing runs during page load), then plays on its own, unless the
  * learner prefers reduced motion: then it waits on the Play button.
  */
+import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
-import { Visualizer } from "@/components/visualizer/Visualizer";
 import { traceExample } from "@/lib/tracer/examples";
 
 const example = traceExample("loop");
 const CODE = example.files["main.js"]!.trimEnd().split("\n");
+
+/** The example as plain numbered lines: before the demo scrolls into view, and while it loads. */
+function StaticCode() {
+  return (
+    <figure className="min-w-0" aria-label="Example code">
+      <ol className="space-y-0.5 font-mono text-code">
+        {CODE.map((line, i) => (
+          <li key={i} className="flex gap-3 px-2">
+            <span aria-hidden className="w-4 shrink-0 text-right text-muted">
+              {i + 1}
+            </span>
+            <span className="whitespace-pre">{line}</span>
+          </li>
+        ))}
+      </ol>
+    </figure>
+  );
+}
+
+// Milestone 12 (performance): the visualizer (and the runner it records with) loads when the demo
+// scrolls into view, not in the landing page's first load.
+const Visualizer = dynamic(
+  () => import("@/components/visualizer/Visualizer").then((m) => m.Visualizer),
+  { ssr: false, loading: StaticCode },
+);
 
 export default function VisualizerDemo() {
   const root = useRef<HTMLDivElement>(null);
@@ -53,18 +78,7 @@ export default function VisualizerDemo() {
             codeHeight="13rem"
           />
         ) : (
-          <figure className="min-w-0" aria-label="Example code">
-            <ol className="space-y-0.5 font-mono text-code">
-              {CODE.map((line, i) => (
-                <li key={i} className="flex gap-3 px-2">
-                  <span aria-hidden className="w-4 shrink-0 text-right text-muted">
-                    {i + 1}
-                  </span>
-                  <span className="whitespace-pre">{line}</span>
-                </li>
-              ))}
-            </ol>
-          </figure>
+          <StaticCode />
         )}
       </div>
       <div className="min-w-0 space-y-3 text-sm">

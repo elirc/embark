@@ -1,0 +1,12 @@
+You modelled a whole garden with classes. Along the way you:
+
+- wrote a `Plant` class with a constructor, methods and a default parameter, and made many plants with `new`;
+- worked out `stage` and `colour` with getters, so they are always right for the plant's age, and guarded `age` with a setter that throws a `RangeError`;
+- extended `Plant` into `Carrot` and `Sunflower`, passed settings up with `super(...)`, and overrode a getter and a method while reusing the parent's versions through `super`;
+- saw the prototype chain at work: `grow` and `describe` came from `Plant` without a line of new code;
+- built a `Garden` that has plants, which is composition, and kept `this` pointing at the garden with arrow callbacks;
+- hid the garden's list in a private field, handed out copies through a getter, and enforced a rule in `add`;
+- turned a text plan into objects with two static factory methods;
+- kept a diary of frozen copies, so old pages never change when the garden does.
+
+Look at the bottom of your file. It makes a garden from a plan, lets days pass and draws a page, and it never needs to know how any plant grows or what colour it is. Each class keeps its own rules to itself.

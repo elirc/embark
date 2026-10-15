@@ -27,6 +27,8 @@ import type {
   ComputedStyles,
   DomEventsOptions,
   DomRunResult,
+  ModuleOptions,
+  ReadResult,
 } from "./types";
 
 function checkerError(message: string): RuntimeError {
@@ -73,7 +75,11 @@ export function createCheckContext(
     ast: primary ? parse(primary) : undefined,
     parse,
 
-    async callFn(name: string, args: unknown[]): Promise<CallFnResult> {
+    async callFn(
+      name: string,
+      args: unknown[],
+      options: ModuleOptions = {},
+    ): Promise<CallFnResult> {
       try {
         const b = await ensureBase(false);
         b.state = "dirty";
@@ -81,6 +87,7 @@ export function createCheckContext(
           op: "call",
           fn: name,
           args: args.map(toSerialized),
+          ...(options.file ? { file: options.file } : {}),
         });
         if (reply.op !== "call") throw new Error(`unexpected reply "${reply.op}"`);
         return { ...reply.outcome, console: reply.console, helperCalls: reply.helperCalls };
@@ -94,12 +101,28 @@ export function createCheckContext(
       }
     },
 
+    async read(name: string, options: ModuleOptions = {}): Promise<ReadResult> {
+      try {
+        const b = await ensureBase(false);
+        const reply = await sandbox.eval(b.result.id, {
+          op: "read",
+          name,
+          ...(options.file ? { file: options.file } : {}),
+        });
+        if (reply.op !== "read") throw new Error(`unexpected reply "${reply.op}"`);
+        return reply.found && reply.value ? { found: true, value: reply.value } : { found: false };
+      } catch (error) {
+        return { found: false, error: `The checker could not read ${name}: ${errorText(error)}` };
+      }
+    },
+
     async runDomEvents(events: DomEvent[], options: DomEventsOptions = {}): Promise<DomRunResult> {
       const b = await ensureBase(true);
       b.state = "dirty";
       const op: DomEventsOperation = { op: "domEvents", events };
       if (options.styles) op.styles = options.styles;
       if (options.props) op.props = options.props;
+      if (options.settle === false) op.settle = false;
       try {
         const reply = await sandbox.eval(b.result.id, op);
         if (reply.op !== "domEvents") throw new Error(`unexpected reply "${reply.op}"`);
@@ -110,7 +133,11 @@ export function createCheckContext(
         if (options.reads?.length) {
           values = {};
           for (const name of options.reads) {
-            const read = await sandbox.eval(b.result.id, { op: "read", name });
+            const read = await sandbox.eval(b.result.id, {
+              op: "read",
+              name,
+              ...(options.file ? { file: options.file } : {}),
+            });
             if (read.op === "read" && read.found && read.value) values[name] = read.value;
           }
         }
@@ -126,6 +153,10 @@ export function createCheckContext(
           // check never mistakes the storage before the events for the storage after them.
           storage: reply.storage,
           ...(values ? { values } : {}),
+          // Content tooling pass 4: every helper call since the run started, when reported.
+          ...(reply.helperCalls
+            ? { helperCalls: reply.helperCalls, helperCallsAfterEvents: reply.helperCalls }
+            : {}),
         };
       } catch (error) {
         const errors = [

@@ -14,7 +14,7 @@ import { Preview } from "@/components/workspace/Preview";
 import { exerciseRequest, runExercise } from "@/lib/checker/exercise";
 import type { TaskResult } from "@/lib/checker/types";
 import type { ExerciseOf, RunMode } from "@/lib/content/schemas";
-import { codeLanguage, HighlightedCode } from "@/lib/mdx/highlight";
+import { codeLanguage, HighlightedCode } from "@/lib/mdx/highlight-client";
 import type { Sandbox } from "@/lib/runner";
 import { useReducedMotion } from "@/lib/settings/use-settings";
 import { usePreviewRunner } from "@/lib/workspace/use-runner";

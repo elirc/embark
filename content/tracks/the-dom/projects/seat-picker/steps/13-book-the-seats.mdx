@@ -1,0 +1,15 @@
+Let people book.
+
+Write `bookingProblem(name, email, seats)`. It checks three things in this order and returns the first problem:
+
+1. no seats in `seats`: `Pick at least one seat first.`
+2. a blank name, spaces included: `Please enter your name.`
+3. an email without an `@`: `Please enter an email address with an @ in it.`
+
+When all is well it returns `""`. Real email checks are stricter, but this one catches the most common slip.
+
+Add a `submit` listener to `form`. It stops the page from reloading, asks `bookingProblem` about `nameInput.value`, `emailInput.value` and `state.selected`, and shows the answer in `formError`. When there is a problem, it stops there.
+
+In the second task, book the seats when there is no problem. Write `bookSeats(name)`, and call it with the trimmed name. It takes a sorted copy of `state.selected`, adds those seats to `state.taken`, and shows a line such as `Booked for Ada: B2, B3. Total: $28.` in `confirmation`. Then it empties the form with `form.reset()` and releases the seats with an empty message, which also stops the hold. The text in `formError` is already empty at that point, because the listener has just shown the empty problem.
+
+Book two seats. They turn grey and can no longer be picked.

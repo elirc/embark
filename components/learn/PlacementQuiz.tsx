@@ -9,7 +9,7 @@
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { Button, buttonClasses } from "@/components/ui/Button";
-import { HighlightedCode } from "@/lib/mdx/highlight";
+import { HighlightedCode } from "@/lib/mdx/highlight-client";
 import { renderInline } from "@/lib/mdx/inline";
 import { NOT_SURE, PLACEMENT_QUESTIONS } from "@/lib/placement/questions";
 import {

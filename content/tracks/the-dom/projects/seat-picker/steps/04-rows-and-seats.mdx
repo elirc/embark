@@ -1,0 +1,34 @@
+A seat map is a grid: rows, and seats in each row. You do not write forty buttons into the HTML. You make them with two loops, one inside the other.
+
+### A loop inside a loop
+
+The outer loop goes through the rows. For each row it makes a container, and the inner loop fills it with buttons:
+
+```js
+for (const line of LINES) {
+  const row = document.createElement("div");
+  for (let cup = 1; cup <= 6; cup++) {
+    const button = document.createElement("button");
+    button.textContent = cup;
+    row.append(button);
+  }
+  box.append(row);
+}
+```
+
+### Data attributes
+
+A button only shows a number, but your code needs to know exactly which one it is. Give it a **data attribute**: any attribute whose name starts with `data-`. In JavaScript you reach it through the element's `dataset`:
+
+```js
+button.dataset.cup = "top-3"; // the HTML gets data-cup="top-3"
+console.log(button.dataset.cup); // "top-3"
+```
+
+A data attribute also gives checks and style sheets a way to find one element: `document.querySelector('[data-cup="top-3"]')`.
+
+### Buttons that do nothing
+
+Set a button's `disabled` property to `true` and it can no longer be clicked or reached with the Tab key. The browser adds the `disabled` attribute to the HTML for you.
+
+Run the example. It fills an egg box with twelve cups and disables the two that are empty.

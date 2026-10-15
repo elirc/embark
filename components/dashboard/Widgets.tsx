@@ -88,6 +88,10 @@ export function ContinueCard({ target }: { target: ContinueTarget | null }) {
   );
 }
 
+/** What makes a day count (lib/progress/local.ts `STREAK_ITEM_TYPES`), in words. */
+export const STREAK_ACTIVITIES =
+  "a task, exercise, quiz answer, challenge, review card, lesson or project";
+
 export function StreakCard({ streak }: { streak: DashboardModel["streak"] }) {
   return (
     <Card title="Streak" testId="streak-card">
@@ -98,8 +102,8 @@ export function StreakCard({ streak }: { streak: DashboardModel["streak"] }) {
         {streak.activeToday
           ? "Today counts. Come back tomorrow to keep it going."
           : streak.current > 0
-            ? "Finish a task, exercise or review today to keep it going."
-            : "Finish a task, exercise or review card to start a streak."}
+            ? `Finish ${STREAK_ACTIVITIES} today to keep it going.`
+            : `Finish ${STREAK_ACTIVITIES} to start a streak.`}
       </p>
       <p className="mt-3 flex items-center gap-2 text-sm" data-testid="streak-freezes">
         <span aria-hidden className="flex gap-1">

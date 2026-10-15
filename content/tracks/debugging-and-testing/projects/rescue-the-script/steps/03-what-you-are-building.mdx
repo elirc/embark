@@ -1,0 +1,14 @@
+Here is the rescued script. Run the example and read the console.
+
+First comes this week's report, printed by `main.js`. Then come the results of the 9 tests, each with a ✓, and the line `9 passed, 0 failed`. The messy script you start with prints exactly the same thing. That is the point.
+
+Now open the files.
+
+- `main.js` builds the report for this week's sales and runs the tests. It is locked. Its two `export` lines let Hoist's checks call the functions you write.
+- `report.test.js` holds the 9 tests. It is locked too: you change the code to suit the tests, never the other way round.
+- `report.js` is the script. In the finished version it starts with four named constants, then small functions that each do one job: `saleAmount` works out what one sale is worth, `orderSize` names the size of an order, and `categoryLine` writes the line for one part of the shop. `buildReport` at the bottom reads almost like a description of the report.
+- `format.js` holds `formatMoney`, which turns a number into text such as `$212.25`.
+
+Compare that with the starting `report.js` when you open your own copy: a single function of more than 80 lines.
+
+Try this in the example: change `BULK_DISCOUNT` to `0.2` and run it again. One number changes the discount everywhere it is used, and two tests fail because they expect 10% off.

@@ -8,6 +8,7 @@
  */
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useState, type KeyboardEvent } from "react";
+import { AccessBadge } from "@/components/catalogue/AccessBadge";
 import {
   flattenGroups,
   loadSearchIndex,
@@ -35,6 +36,8 @@ const TYPE_ICON: Record<string, string> = {
   challenge: "M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z",
   term: "M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11",
   cheatsheet: "M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6",
+  studio: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z",
+  practice: "M8 5l-6 7 6 7M16 5l6 7-6 7M14 3l-4 18",
 };
 
 export function SearchPalette({ onNavigate }: { onNavigate(): void }) {
@@ -44,6 +47,10 @@ export function SearchPalette({ onNavigate }: { onNavigate(): void }) {
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const [recent, setRecent] = useState<string[]>(() => getRecentSearches());
+  // SPEC 5.17: the root layout marks <body data-billing="on"> while billing is enabled.
+  const [billing] = useState(
+    () => typeof document !== "undefined" && document.body.dataset.billing === "on",
+  );
 
   useEffect(() => {
     let cancelled = false;
@@ -96,6 +103,8 @@ export function SearchPalette({ onNavigate }: { onNavigate(): void }) {
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    // Enter and the arrows belong to an input method while it composes (Japanese, Chinese...).
+    if (event.nativeEvent.isComposing || event.keyCode === 229) return;
     if (options.length === 0) return;
     switch (event.key) {
       case "ArrowDown":
@@ -212,6 +221,8 @@ export function SearchPalette({ onNavigate }: { onNavigate(): void }) {
                 type="button"
                 tabIndex={-1}
                 className="text-xs text-muted underline underline-offset-2 hover:text-foreground"
+                // Keep focus in the search box: the button disappears once the list is cleared.
+                onMouseDown={(event) => event.preventDefault()}
                 onClick={() => {
                   clearRecentSearches();
                   setRecent([]);
@@ -283,7 +294,12 @@ export function SearchPalette({ onNavigate }: { onNavigate(): void }) {
                         <path d={TYPE_ICON[hit.type]} />
                       </svg>
                       <span className="min-w-0">
-                        <span className="block font-medium text-foreground">{hit.title}</span>
+                        <span className="flex flex-wrap items-center gap-2 font-medium text-foreground">
+                          {hit.title}
+                          {hit.access ? (
+                            <AccessBadge access={hit.access} billing={billing} />
+                          ) : null}
+                        </span>
                         <span className="block truncate text-sm text-muted">
                           {hit.meta}
                           {hit.excerpt ? ` · ${hit.excerpt}` : ""}

@@ -1,0 +1,7 @@
+The house needs two windows, one on each side of the door, and the garden needs a fence.
+
+Windows first. A picture often looks right when its two sides match, so write a function that finds the matching cell on the other side. `mirror(x, w)` returns where a shape `w` cells wide that starts at `x` would start if you flipped the grid left to right. That is `side - x - w`. Most of what you mirror is one cell wide, so give `w` a default of 1. Write it as an arrow function.
+
+Then stamp a light yellow window one cell big at `(6, 8)`, and the other at `(mirror(6), 8)`.
+
+Now the fence. Its posts are single white cells along row 10, and you want to choose how many. Write `dots(color, y, ...xs)`: it colours the cell `(x, y)` for every `x` it is given. Plant six posts, three on each side of the house, with the call in the task.

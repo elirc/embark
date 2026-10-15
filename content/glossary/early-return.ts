@@ -16,5 +16,5 @@ export default defineTerm({
     "Putting the checks in an order where an earlier one catches values meant for a later one.",
     "Forgetting the final `return` for the case that no `if` handled, so those calls give back `undefined`.",
   ],
-  lessons: ["functions/parameters-and-return"],
+  lessons: ["functions/parameters-and-return", "debugging-and-testing/naming-and-readability"],
 });

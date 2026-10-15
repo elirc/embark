@@ -1,0 +1,17 @@
+Some problems care about the **order** in which you get things back. Two simple structures cover most of them.
+
+A **[stack](/reference/stack)** gives back the most recently added item first: last in, first out, often shortened to LIFO. Think of a pile of plates: you add to the top and take from the top. A JavaScript array is already a good stack:
+
+- `stack.push(item)` adds to the top (the end of the array);
+- `stack.pop()` removes and gives back the top item, or `undefined` when the stack is empty;
+- `stack[stack.length - 1]` peeks at the top without removing it.
+
+Both `push` and `pop` work at the end of the array, so nothing else moves: each is O(1). You have already seen one stack at work: the [call stack](/reference/call-stack), where the function called last is the first to finish.
+
+The example draws a stack on a grid. Each column is the stack after one operation, with the bottom of the stack at the bottom of the column, so you can watch it grow and shrink from the top.
+
+**Where stacks fit.** Whenever the newest unfinished thing must be dealt with first:
+
+- **Matching brackets.** Push every opening bracket. A closing bracket must match the opener on top; pop it and compare. If it does not match, or the stack is empty, the text is unbalanced. At the end, anything left on the stack was never closed.
+- **Undo.** Before each change, push the old state. Undo pops the most recent one and puts it back.
+- **Reversing.** Push every item, then pop them all: they come out in reverse order.

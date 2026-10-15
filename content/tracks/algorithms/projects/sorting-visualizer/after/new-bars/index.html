@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Sorting visualizer</title>
+    <style>
+      body { font-family: system-ui, sans-serif; margin: 0; padding: 16px; color: #1e293b; background: #f8fafc; }
+      main { max-width: 440px; margin: 0 auto; }
+      h1 { font-size: 1.3rem; margin: 0 0 12px; }
+      .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; margin-bottom: 12px; }
+      label { display: flex; flex-direction: column; gap: 2px; font-size: 0.8rem; }
+      select, button { font: inherit; padding: 6px 10px; border: 1px solid #94a3b8; border-radius: 6px; background: #ffffff; color: inherit; }
+      #sort { border-color: #2563eb; background: #2563eb; color: #ffffff; }
+      #bars { display: flex; align-items: flex-end; gap: 4px; height: 310px; padding: 8px; border-radius: 10px; background: #e2e8f0; }
+      .bar { flex: 1; border-radius: 4px 4px 0 0; background: #64748b; }
+      .bar.compare { background: #eab308; }
+      .bar.swap { background: #dc2626; }
+      .stats { display: flex; gap: 16px; margin: 10px 0 0; font-variant-numeric: tabular-nums; }
+      .legend { margin: 4px 0 0; font-size: 0.8rem; color: #475569; }
+      #status { margin: 6px 0 0; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Sorting visualizer</h1>
+      <div class="controls">
+        <label>
+          Sort with
+          <select id="algorithm">
+            <option value="bubble">Bubble sort</option>
+            <option value="selection">Selection sort</option>
+            <option value="insertion">Insertion sort</option>
+          </select>
+        </label>
+        <label>
+          Speed
+          <select id="speed">
+            <option value="400">Slow</option>
+            <option value="150" selected>Medium</option>
+            <option value="40">Fast</option>
+          </select>
+        </label>
+        <button id="new-bars" type="button">New bars</button>
+        <button id="sort" type="button">Sort</button>
+      </div>
+      <div id="bars"></div>
+      <p class="stats"><span id="comparisons"></span><span id="swaps"></span></p>
+      <p class="legend">Yellow bars are being compared. Red bars have just been swapped.</p>
+      <p id="status">Press Sort to start.</p>
+    </main>
+    <script src="main.js"></script>
+  </body>
+</html>

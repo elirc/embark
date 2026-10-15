@@ -1,0 +1,13 @@
+Plant the whole garden from the plan, and give it rules.
+
+`PLAN`, in the locked lines, has one string per row of the grid and one letter per cell: `l` for lettuce, `c` for carrot, `s` for sunflower, and `.` for bare soil.
+
+Add a static method `Plant.fromLetter(letter, x, y)`. It returns a new `Plant` for `l` (a lettuce is an ordinary plant), a new `Carrot` for `c`, a new `Sunflower` for `s`, and `null` for anything else.
+
+Then add a static method `Garden.fromPlan(plan)`. It makes a new garden, loops over every row and every letter with two `for` loops, asks `Plant.fromLetter` for a plant, adds every plant that is not `null`, and returns the garden.
+
+Now replace everything below the classes. The hand-made plants, the carrots and the sunflowers, and the bought seedling all go. Instead, make `garden` with `Garden.fromPlan(PLAN)`, let five days pass with a report after each, and draw it. The grid fills up with eleven plants.
+
+In the second task, put a fence around the garden. Keep its list in a private field `#plants`, and add a getter `plants` that returns a copy. Make `add` throw a `RangeError` with a message such as `There is already a plant at (1, 5).` when a plant already stands on that cell.
+
+Show both rules at the bottom of the file. In `try...catch`, add a new carrot at (1, 5) and log the error's message. Then push a carrot at (0, 0) onto `garden.plants`, and log `Plants in the garden: ` followed by `garden.plants.length`. It still says 11.

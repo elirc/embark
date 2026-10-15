@@ -1,0 +1,23 @@
+A test file soon grows long. `describe` gathers related tests under one name:
+
+```js
+describe("initials", () => {
+  test("takes the first letter of each word", () => {
+    expect(initials("ada quist")).toBe("AQ");
+  });
+});
+```
+
+`describe(name, fn)` runs `fn` straight away. Every test registered inside it gets the group's name in front, joined with `>`, so the console shows `initials > takes the first letter of each word`. Run the example to see two groups.
+
+Groups help in three ways:
+
+- The results read like a list of what the code does, grouped by function.
+- Test names inside a group can be shorter, because the group already says what they are about.
+- When you add a test, you know where it belongs.
+
+The tests still run one at a time, in the order they appear, and each one still arranges its own data. A group only changes the names and the layout.
+
+### Testing the parts together
+
+So far each test has checked one function. `total` is different: it combines the subtotal, the discount and shipping, in that order. A test of `total` should use a cart where getting the order wrong changes the answer. For example, if shipping were decided before the discount was taken off, a cart worth just over 50 with a discount that brings it under 50 would get free shipping by mistake.

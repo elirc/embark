@@ -1,0 +1,15 @@
+A variable can hold the result of a sum, not only a number you type. Once the sum has a name, you can use the name anywhere you would use the number:
+
+```js
+const size = 120;
+const half = size / 2;
+goto(-half, -half);
+```
+
+`half` is worked out once, from `size`, and then used again and again. A minus sign in front of a name, `-half`, gives you the same number on the other side of zero.
+
+Run the example. It draws a square centred on the middle of the picture. Every corner is `half` away from the middle, to the left or right and up or down.
+
+Now change `size` to `200` and run it again. The square grows, and it stays centred, because every corner was worked out from `size`. That is the habit this project builds: type a number once, give it a name, and work out everything else from the names.
+
+Choose names that say what a number means, like `towerTop`, rather than what it happens to be today, like `sixty`.

@@ -1,0 +1,39 @@
+So far the board shows one service. The station has four, and the board must show all their trains in one list, earliest first.
+
+### Making a class iterable
+
+`for...of`, spread and `take` all work with any **[iterable](/reference/iterable)**: an object with a method whose name is the **[well-known symbol](/reference/well-known-symbol)** `Symbol.iterator`. That method returns an **[iterator](/reference/iterator)**: an object with a `next()` method. That agreement is the iteration **[protocol](/reference/protocol)**.
+
+The easiest way to write the method is as a generator, with a `*` in front of its name. The name is a symbol, not text, so it goes in square brackets:
+
+```js
+class Countdown {
+  constructor(from) {
+    this.from = from;
+  }
+
+  *[Symbol.iterator]() {
+    for (let n = this.from; n > 0; n -= 1) {
+      yield n;
+    }
+  }
+}
+```
+
+Now `[...new Countdown(3)]` is `[3, 2, 1]`. Every loop calls the method again, so the same object can be looped over as often as you like.
+
+### Calling next() yourself
+
+Usually `for...of` calls `next()` for you. Sometimes you need to do it by hand, to look at the front item of several sequences at once. Each `next()` gives `{ value, done }`, and the iterator remembers how far it has got.
+
+### Merging sorted sequences
+
+Each service's trains already come out in time order. To merge them, keep one iterator per service and its **front item**, the next train it would give. Then, again and again:
+
+1. look at the front items that are not `done`, and pick the earliest;
+2. yield it;
+3. call `next()` on that one iterator only, to get its new front item.
+
+When every iterator is done, so is the merge. Each step only looks at one item per sequence, and nothing is sorted.
+
+Run the example. It loops over a `Countdown` twice, steps through it by hand, and merges two sorted lists of numbers.

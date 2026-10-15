@@ -1,0 +1,13 @@
+Building a new array is clear, but sometimes a problem asks you to change the array you were given, without making a second one. That is an **[in-place](/reference/in-place)** algorithm: it rearranges the items inside the original array, so it needs almost no extra memory, and every variable that refers to the array sees the change.
+
+The basic move is a **swap**. Destructuring swaps two positions in one line:
+
+```js
+[list[i], list[j]] = [list[j], list[i]];
+```
+
+The right side builds a small array of the two old values first, so neither is lost. Without it you need a temporary variable: copy one value out, then overwrite.
+
+To reverse in place, put one index at each end, swap, and move both inwards until they meet. Each item moves once, so the work is O(n). Press **Visualize** on the example and watch `i` and `j` close in on the middle.
+
+**Rotating** moves items around in a circle: rotate `[1, 2, 3, 4, 5]` right by 2 and the last two items come to the front, `[4, 5, 1, 2, 3]`. Rotating 5 items by 5 brings everything back where it started, so only `k % length` matters: a rotation by 7 is the same as a rotation by 2. The remainder also stops `k` from running past the end of the array. Check the empty array first, because `k % 0` is `NaN`.

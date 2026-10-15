@@ -1,0 +1,22 @@
+Practice is more fun when you can see yourself improve. The trainer keeps your five best runs.
+
+## Requirements
+
+- `addScore(scores, score)` returns a **new** list with `score` added, best first: more words per minute first and, for the same speed, higher accuracy first. It keeps at most 5 scores and never changes the list it is given.
+- A score is `{ wpm, accuracy }`, the two numbers on the results screen.
+- When the page opens, `state.best` holds the scores saved under `BEST_KEY` (`hoist-typing-best`), or an empty list.
+- Every finished run is added with `addScore`, and the new list is saved as JSON under `BEST_KEY`.
+- `#best` shows one `li` per score, such as `38 WPM, 97%`.
+
+## Acceptance checks
+
+For these checks, an earlier visit already saved two scores: 38 WPM at 97%, and 31 WPM at 92%.
+
+- `addScore` adds to an empty list, sorts by speed and then accuracy, and keeps the best five.
+- When the page opens, `#best` lists the two saved scores, starting with `38 WPM, 97%`.
+- A fast completed run is saved first in the list and appears at the top of `#best` at once.
+- A slow run is added at the bottom.
+
+## Scaffolding
+
+`addScore` is in `stats.js`; `BEST_KEY` and `state.best` are in `main.js`. When you press Run again, the preview keeps what your page saved.

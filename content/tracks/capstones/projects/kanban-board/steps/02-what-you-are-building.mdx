@@ -1,0 +1,29 @@
+Here is the finished board. Run the example and try everything.
+
+- **Add** a card with the form. It lands at the bottom of To do.
+- **Move** a card with its arrow buttons, or focus it with Tab and use the left and right arrow keys.
+- **Doing** holds at most three cards. A fourth is refused, with a message, and the column turns red while it is full.
+- **Delete** a card with its ✕ button or the Delete key.
+- **Double-click** a title to rename it. Enter saves, Escape cancels.
+- **Search** hides the cards that do not match. The counts still show every card.
+- **Undo** takes back your changes to the cards, one at a time.
+- **Run it again**: your cards are still there, saved in localStorage.
+
+### The plan
+
+1. Draw the board from state.
+2. Add cards with the form.
+3. Move cards with buttons.
+4. A limit on Doing.
+5. Delete cards.
+6. Keyboard control.
+7. Edit titles in place.
+8. Search.
+9. Save and restore, through one update function.
+10. Undo.
+
+### How the checks see your board
+
+Checks click buttons, type into boxes, submit the form and press keys on the page, then look at what the page shows and what your state holds. Some checks also call your pure functions directly with a list of cards they make up, such as a Doing column that is already full. That is why those functions must take the cards as an argument and return new cards, instead of reading or changing `state`.
+
+From milestone 9 on, the checks start with three cards already saved, as if from an earlier visit.

@@ -320,3 +320,38 @@ export function describeOutput(text: string, maxLength = 160): string {
   const more = lines.length - shown.length;
   return `${lines.length} lines: ${shown.join(", ")}${more > 0 ? `, and ${more} more` : ""}`;
 }
+
+/** One frame of a mapped `RuntimeError.stack` (Milestone 12, the error card's full trace). */
+export interface TraceFrame {
+  /** The frame line as written, trimmed: `at lineTotal (cart.js:2:15)` or `at main.js:15:23`. */
+  text: string;
+  fn?: string;
+  file: string;
+  line: number;
+  column: number;
+}
+
+const TRACE_FRAME = /^\s*at (?:(.+?) \()?(.+?):(\d+):(\d+)\)?\s*$/;
+
+/**
+ * The frames of a stack already mapped to learner files (`RuntimeError.stack`, built by the
+ * sandbox's `formatStack`: a `Name: message` header, then `    at fn (file:line:col)` lines).
+ * Lines that are not frames (the header, a multi-line message) are skipped.
+ */
+export function traceFrames(stack: string | undefined): TraceFrame[] {
+  if (!stack) return [];
+  const frames: TraceFrame[] = [];
+  for (const raw of stack.split("\n")) {
+    const m = TRACE_FRAME.exec(raw);
+    if (!m) continue;
+    const frame: TraceFrame = {
+      text: raw.trim(),
+      file: m[2]!,
+      line: Number(m[3]),
+      column: Number(m[4]),
+    };
+    if (m[1]) frame.fn = m[1];
+    frames.push(frame);
+  }
+  return frames;
+}

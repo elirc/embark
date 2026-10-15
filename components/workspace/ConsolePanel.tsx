@@ -1,6 +1,6 @@
 "use client";
 
-import { explainOutputHints } from "@/lib/checker/explain-error";
+import { useExplainer } from "@/lib/checker/explain-client";
 import type { Files } from "@/lib/content/schemas";
 import { renderInline } from "@/lib/mdx/inline";
 import { formatConsoleEntry } from "@/lib/runner/format";
@@ -23,6 +23,10 @@ const LEVEL_LABEL: Partial<Record<ConsoleEntry["level"], string>> = {
 /**
  * Console output and run errors. The output list is a polite live region (SPEC 5.18), so new
  * lines are announced without moving focus.
+ *
+ * Milestone 12: entries arrive with stack text already mapped by the sandbox, so
+ * `console.log(err.stack)` prints `at fn (file.js:line:col)` frames rather than blob URLs, and
+ * `console.trace()` prints its call site's frames below its arguments.
  */
 export function ConsolePanel({
   entries,
@@ -41,7 +45,12 @@ export function ConsolePanel({
   label?: string;
   emptyText?: string;
 }) {
-  const hints = status === "done" && errors.length === 0 ? explainOutputHints(entries) : [];
+  // Loaded on demand (milestone 12, performance; see lib/checker/explain-client.ts).
+  const explainer = useExplainer(status === "done");
+  const hints =
+    explainer && status === "done" && errors.length === 0
+      ? explainer.explainOutputHints(entries)
+      : [];
   return (
     <div className="flex min-h-0 flex-col gap-2" data-testid="console-panel">
       <div
@@ -78,7 +87,8 @@ export function ConsolePanel({
       {errors.length > 0 ? (
         <div className="space-y-2" aria-live="polite">
           {errors.slice(0, 3).map((error, i) => (
-            <ErrorCard key={i} error={error} files={files} />
+            // Keyed by the trace too, so a different error starts with its trace collapsed.
+            <ErrorCard key={`${i}:${error.stack ?? error.message}`} error={error} files={files} />
           ))}
         </div>
       ) : null}

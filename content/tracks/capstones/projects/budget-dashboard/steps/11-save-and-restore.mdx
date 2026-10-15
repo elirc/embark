@@ -1,0 +1,24 @@
+A budget that forgets everything when the page closes is not much use. This milestone keeps the transactions between visits.
+
+## Requirements
+
+- `saveTransactions(transactions)` stores the list as JSON in `localStorage` under the key in `STORAGE_KEY` (`hoist-budget`).
+- `loadTransactions()` returns the saved list, or `null` when nothing is saved.
+- Every add, every delete and every Undo saves the new list.
+- When the page opens, it shows the saved list, or the sample when there is none. Everything built from the list, including the month menu, follows.
+- Only the transactions are saved. A new visit starts on All months, with an empty search.
+
+## Acceptance checks
+
+For these checks, an earlier visit has already saved the sample plus one more transaction: April's salary.
+
+- `loadTransactions()` returns that saved list.
+- The page opens with 22 rows, and `April 2026` is in the month menu.
+- Adding Book club saves a list that includes it.
+- Deleting the first row (the April salary) saves the 21 sample transactions; Undo then saves all 22 again.
+
+Not checked, but worth doing: if the saved text is not valid JSON, or is not a list, return `null` so the page falls back to the sample instead of stopping with an error.
+
+## Scaffolding
+
+`storage.js` has `STORAGE_KEY` and the two empty functions. `start` in `main.js` already asks `loadTransactions()` for a list and uses the sample when it gets `null`, so once loading works, restoring does too. When you press Run again, the preview keeps what your page saved.

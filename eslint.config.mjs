@@ -29,6 +29,8 @@ const eslintConfig = defineConfig([
     "drizzle/**",
     "docs/**",
     "lib/content/registry.generated.ts",
+    // Generated service worker bundle (scripts/build-sw.ts from lib/offline/sw.ts).
+    "public/sw.js",
     // Learner-facing files (starters, solutions, broken examples) are not app code.
     "content/**/*.{js,mjs,cjs,jsx,html,css}",
     "tests/fixtures/content/**/*.{js,mjs,cjs,jsx,html,css}",

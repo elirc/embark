@@ -1,0 +1,21 @@
+The trainer reads the keyboard directly: there is no text box to type into. Every key press anywhere on the page goes through one function.
+
+## Requirements
+
+- A `keydown` listener on the whole document calls `handleKey`.
+- A key whose name is a single character (a letter, a digit, a space, punctuation) is added to the end of `state.typed`, right or wrong.
+- Backspace removes the last typed character; with nothing typed it does nothing.
+- Every other key (Shift, Enter, Tab, the arrows) changes nothing.
+- Nothing can be typed past the end of the passage.
+- Every change is followed by `render`, and typed keys do not do their usual job in the browser (Space would scroll the page).
+
+## Acceptance checks
+
+- Typing the first three characters puts them in `state.typed`; typing `xq` puts `xq` there.
+- Backspace removes the last character, and is harmless with nothing typed.
+- Shift, the arrows and Enter add nothing.
+- Typing the whole passage and then three more keys leaves exactly the passage in `state.typed`.
+
+## Scaffolding
+
+`handleKey(event)` is waiting in `main.js`. `event.key` tells you which key was pressed.

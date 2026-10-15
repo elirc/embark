@@ -5,10 +5,10 @@ export default defineTrack({
   title: "Algorithms and data structures",
   order: 10,
   summary:
-    "Learn the patterns behind interview and real-world problems, from two pointers to trees and graphs.",
+    "Solve unfamiliar problems with a method, then make the answers fast with the patterns behind them, from two pointers and hash maps to trees and graphs.",
   outcomes: [
-    "Break a problem down with a repeatable method before writing code",
-    "Apply two pointers, sliding windows and hash maps to array and string problems",
+    "Break a problem down with a repeatable method: restate it, list edge cases, start with brute force, then optimise",
+    "Replace nested loops with two pointers, sliding windows, prefix sums and hash map lookups",
     "Build and use stacks, queues, linked lists, trees and graphs",
     "Implement and compare sorting algorithms, binary search and backtracking",
   ],
@@ -24,6 +24,5 @@ export default defineTrack({
     "binary-search",
     "trees-and-graphs",
   ],
-  projects: ["sorting-visualizer", "maze-solver"],
-  draft: true,
+  projects: ["sorting-visualizer", "maze-solver", "map-colouring"],
 });

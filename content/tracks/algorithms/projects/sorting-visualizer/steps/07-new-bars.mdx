@@ -1,0 +1,11 @@
+Replace the typed-in list with random numbers.
+
+In the first task, write `randomValues(count)`. It builds an empty array, pushes `count` numbers made with the formula from the last step, and returns the array. Write it above `state`, so that the code reads from top to bottom, then start `state.values` with `randomValues(COUNT)`.
+
+Call `Math.random()` exactly once for each number. The seed hands out the same sequence every time, so one extra call would change every bar after it.
+
+In the second task, make the **New bars** button work. The button is already on the page, in the constant `newBarsButton`. When it is clicked, put a fresh set of numbers in `state.values` and render again.
+
+Notice the order: change the state, then draw it. You never touch a bar directly. That rule keeps the page and your data in step, and it makes the later steps much easier.
+
+Click **New bars** a few times in the preview. Each click gives a different set, and running the page again starts from the same first set.

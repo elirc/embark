@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { buttonClasses } from "@/components/ui/Button";
 import type { Files, RunMode } from "@/lib/content/schemas";
-import { encodeShare } from "@/lib/share/encode";
 import type { RunRequest } from "@/lib/runner/types";
 import { usePreviewRunner } from "@/lib/workspace/use-runner";
 import { ConsolePanel } from "./ConsolePanel";
@@ -52,9 +51,13 @@ export function FinishScreen({
 
   useEffect(() => {
     let cancelled = false;
-    void encodeShare({ mode, files, helpers }).then((encoded) => {
-      if (!cancelled) setShareHref(`/playground#${encoded}`);
-    });
+    // Loaded here (milestone 12, performance): the share codec validates with zod, which the
+    // workspace does not otherwise need in its first load.
+    void import("@/lib/share/encode")
+      .then(({ encodeShare }) => encodeShare({ mode, files, helpers }))
+      .then((encoded) => {
+        if (!cancelled) setShareHref(`/playground#${encoded}`);
+      });
     return () => {
       cancelled = true;
     };

@@ -1,12 +1,13 @@
 "use client";
 
-import Link from "next/link";
 import type { ReactNode } from "react";
+import { IntentLink } from "@/components/ui/IntentLink";
 import { Tooltip } from "@/components/ui/Tooltip";
 
 /**
  * A glossary term in prose: a link to `/reference/<slug>` that shows the definition on hover
- * and on keyboard focus (SPEC 5.4).
+ * and on keyboard focus (SPEC 5.4). Milestone 12 (performance round 2): prefetched on intent
+ * (hover, focus, touch), so a lesson full of terms does not prefetch them all while it loads.
  */
 export function TermLink({
   slug,
@@ -28,13 +29,13 @@ export function TermLink({
         </div>
       }
     >
-      <Link
+      <IntentLink
         href={`/reference/${slug}`}
         className="text-foreground underline decoration-accent decoration-dotted decoration-2 underline-offset-4 hover:decoration-solid"
         data-term={slug}
       >
         {children}
-      </Link>
+      </IntentLink>
     </Tooltip>
   );
 }

@@ -1,0 +1,23 @@
+{
+  "plan": {
+    "id": "pro",
+    "name": "Hoist Pro",
+    "tagline": "One plan that unlocks every lesson, project and challenge.",
+    "price": {
+      "amount": 199,
+      "currency": "USD",
+      "interval": "year"
+    },
+    "guarantee": {
+      "refundDays": 14,
+      "summary": "Full refund within 14 days of purchase, no questions asked."
+    },
+    "includes": [
+      "Every lesson in every track, from your first line of code to the capstone projects",
+      "Every guided project, with step-by-step checks and reference solutions",
+      "Every challenge, with hidden tests and a worked explanation",
+      "A certificate for every track you complete, Pro tracks included"
+    ]
+  },
+  "freeTier": "The whole first track and one project in every later track stay free, with or without an account."
+}

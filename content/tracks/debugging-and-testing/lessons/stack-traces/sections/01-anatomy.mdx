@@ -1,0 +1,24 @@
+When an error stops a program, the engine records which function calls were running at that moment. This record is a **[stack trace](/reference/stack-trace)**. Here is one that Hoist's runner produced for a two-file shop program:
+
+```
+TypeError: Cannot read properties of undefined (reading 'price')
+    at lineTotal (cart.js:2:15)
+    at orderTotal (main.js:6:14)
+    at main.js:15:23
+```
+
+The first line is the error you already know how to read: its name, a colon, and the message. Every line after it is a **[stack frame](/reference/stack-frame)**: one call on the **[call stack](/reference/call-stack)** that had started but not finished.
+
+Read `at lineTotal (cart.js:2:15)` as "inside the function `lineTotal`, in the file `cart.js`, on line 2, at **[column](/reference/column-number)** 15". The column counts characters from the start of the line, beginning at 1, so it points at the exact spot on the line.
+
+The order matters:
+
+- The **top** frame is where the error was thrown: the newest call.
+- Each frame **called the one above it**. `orderTotal` called `lineTotal` on line 6 of `main.js`.
+- The **bottom** frame is where it all started. A frame without a function name, such as `at main.js:15:23`, is the top level of a file: code that is not inside any function.
+
+So read a trace from the top down as a story told backwards: it broke here, which was called from here, which was called from here.
+
+In Hoist, the error card shows the top frame's place as "At cart.js, line 2, column 15" and highlights that line. Open **Show full trace** on the card to see every frame, newest first. Browser developer tools print the whole trace in their console, and in Hoist `console.log(err.stack)` prints the same frames as the card. In this lesson the prompts quote whole traces exactly as Hoist's runner records them.
+
+Press **Visualize** under the example and step to the `throw` line. The call stack panel shows `checkout`, `orderTotal` and `lineTotal`, newest on top: exactly the frames a trace would list. On the next step, `lineTotal` and `orderTotal` leave together, and the run carries on in the `catch` block of `checkout`.

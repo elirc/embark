@@ -1,0 +1,12 @@
+You built a complete seat picker. Along the way you:
+
+- drew forty seats from two short lists with a loop inside a loop, and gave each button its id in a `data-seat` attribute;
+- made the page easier to use with a screen reader, with `aria-label`, `aria-pressed` and disabled buttons;
+- used **event delegation**: one listener on the map, `closest(".seat")` and `dataset` handle every seat, even the buttons `render` makes again after each click;
+- kept everything that changes in `state` and drew the whole page from it in `render`;
+- worked out prices with a lookup object and `reduce`, and sorted a copy so the original order was kept;
+- counted down with `setInterval`, made sure only one interval ever runs, and stopped it with `clearInterval` in every place the hold ends;
+- checked a form in a function that returns the first problem, and kept the page from reloading with `preventDefault`;
+- saved the taken seats as JSON in `localStorage` and loaded them, with a safe fallback, when the page opens.
+
+Look at the three listeners at the bottom of your file. None of them touches a seat button. They change the state and call functions that render it, which is why adding a feature never meant hunting for the element to update.

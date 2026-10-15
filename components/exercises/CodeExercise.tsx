@@ -9,7 +9,8 @@ import { HintPanel } from "@/components/workspace/HintPanel";
 import { Preview } from "@/components/workspace/Preview";
 import { exerciseRequest, runExercise } from "@/lib/checker/exercise";
 import type { TaskResult } from "@/lib/checker/types";
-import { DEFAULT_ENTRY, type ExerciseOf, type Files } from "@/lib/content/schemas";
+import { DEFAULT_ENTRY } from "@/lib/content/constants";
+import type { ExerciseOf, Files } from "@/lib/content/schemas";
 import { EditorSkeleton, LazyCodeEditor, type CodeEditorHandle } from "@/lib/editor/LazyCodeEditor";
 import { useReducedMotion } from "@/lib/settings/use-settings";
 import { usePreviewRunner } from "@/lib/workspace/use-runner";
@@ -86,10 +87,23 @@ export function CodeExercise({
     }
   };
 
+  /**
+   * Put whole files in the editor (Reset code, Show solution). Before the editor has loaded the
+   * saved files take them directly. The preview runs once with the complete new set: each
+   * setDoc schedules one from a render-time snapshot that only holds that file's change.
+   */
+  const replaceFiles = (next: Record<string, string>) => {
+    for (const [path, text] of Object.entries(next)) {
+      if (handle.current) handle.current.setDoc(path, text);
+      else saved.setFile(path, text);
+    }
+    if (exercise.mode !== "console")
+      void runner.schedule(previewRequest({ ...saved.files, ...next }));
+  };
+
   const showSolution = async () => {
     await item.reveal();
-    for (const [path, text] of Object.entries(exercise.solution))
-      handle.current?.setDoc(path, text);
+    replaceFiles(exercise.solution);
   };
 
   const errorLine = errorLineOf(runner.state.errors, saved.files, entry);
@@ -145,10 +159,7 @@ export function CodeExercise({
         </Button>
         <Button
           variant="ghost"
-          onClick={() => {
-            for (const [path, text] of Object.entries(exercise.starter))
-              handle.current?.setDoc(path, text);
-          }}
+          onClick={() => replaceFiles(exercise.starter)}
           disabled={!saved.ready}
         >
           Reset code

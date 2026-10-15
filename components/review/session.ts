@@ -10,13 +10,23 @@ export interface SessionAnswer {
   cardId: string;
   lessonId: string;
   correct: boolean;
+  /** False when the answer could not be stored (it earns no XP; the card stays due). */
+  saved?: boolean;
 }
 
 export type SessionState =
   | { phase: "loading" }
-  | { phase: "empty"; nextDue: string | null; total: number }
+  | {
+      phase: "empty";
+      nextDue: string | null;
+      total: number;
+      /** Cards due now whose content cannot be shown (a Pro lesson, a rewritten lesson). */
+      blocked: number;
+    }
   | {
       phase: "active";
+      /** The learner's day when the session started; every answer is saved against it. */
+      day: string;
       cards: ReviewCard[];
       index: number;
       answers: SessionAnswer[];
@@ -26,8 +36,15 @@ export type SessionState =
   | { phase: "summary"; cards: ReviewCard[]; answers: SessionAnswer[] };
 
 export type SessionAction =
-  | { type: "loaded"; due: ReviewCard[]; all: ReviewCard[]; today: string }
-  | { type: "answer"; correct: boolean }
+  | {
+      type: "loaded";
+      due: ReviewCard[];
+      all: ReviewCard[];
+      today: string;
+      /** How many due cards were left out because their content is unavailable. */
+      blocked?: number;
+    }
+  | { type: "answer"; correct: boolean; saved?: boolean }
   | { type: "next" }
   | { type: "restart" };
 
@@ -50,8 +67,16 @@ export function sessionReducer(state: SessionState, action: SessionAction): Sess
             phase: "empty",
             nextDue: nextDueDate(action.all, action.today),
             total: action.all.length,
+            blocked: action.blocked ?? 0,
           }
-        : { phase: "active", cards: action.due, index: 0, answers: [], answered: false };
+        : {
+            phase: "active",
+            day: action.today,
+            cards: action.due,
+            index: 0,
+            answers: [],
+            answered: false,
+          };
     case "answer": {
       if (state.phase !== "active" || state.answered) return state;
       const card = state.cards[state.index]!;
@@ -60,7 +85,12 @@ export function sessionReducer(state: SessionState, action: SessionAction): Sess
         answered: true,
         answers: [
           ...state.answers,
-          { cardId: card.cardId, lessonId: card.lessonId, correct: action.correct },
+          {
+            cardId: card.cardId,
+            lessonId: card.lessonId,
+            correct: action.correct,
+            ...(action.saved === false ? { saved: false } : {}),
+          },
         ],
       };
     }
@@ -93,7 +123,7 @@ export function summarize(answers: readonly SessionAnswer[]): SessionSummary {
   return {
     correct,
     wrong: answers.length - correct,
-    xp: answers.length * XP.reviewCard,
+    xp: answers.filter((a) => a.saved !== false).length * XP.reviewCard,
     missedLessons,
   };
 }

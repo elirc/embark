@@ -40,7 +40,14 @@ export default defineLesson({
   minutes: 30,
   access: "pro",
   concepts: ["functions", "recursion", "base-case", "call-stack", "stack-overflow", "pen"],
-  glossary: ["recursion", "base-case", "recursive-case", "call-stack", "stack-overflow"],
+  glossary: [
+    "recursion",
+    "base-case",
+    "recursive-case",
+    "call-stack",
+    "stack-overflow",
+    "range-error",
+  ],
   sections: [
     {
       kind: "explain",
@@ -483,7 +490,7 @@ export default defineLesson({
     {
       id: "recursion-towards-base",
       prompt:
-        "`function down(n) { if (n === 0) return; down(n + 1); }` What happens when you call `down(3)`?",
+        "`function down(n) { if (n === 0) { return; } down(n + 1); }` What happens when you call `down(3)`?",
       options: [
         {
           id: "a",

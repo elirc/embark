@@ -1,0 +1,22 @@
+The top frame tells you where the program noticed a problem. It does not always tell you where the mistake is. In the shop trace, `item.price` failed because `item` was `undefined`, but `lineTotal` did nothing wrong: it was handed a missing item. Walk down the trace to find who handed it over:
+
+1. **Read the message.** What was wrong? Here, something was `undefined`.
+2. **Go to the top frame.** Which value on that line could be `undefined`? Here, `item`.
+3. **Step one frame down** and look at the line that made the call. Where did that value come from? Here, `items[i]` in `orderTotal`.
+4. **Keep going** until you reach the line that created the bad value. That is where the fix belongs.
+
+Traces from real apps are longer, because they also list code you did not write:
+
+```
+TypeError: Cannot read properties of undefined (reading 'toFixed')
+    at formatPrice (prices.js:4:22)
+    at Array.map (<anonymous>)
+    at render (chart-library.js:880:12)
+    at drawBars (chart.js:14:9)
+```
+
+`Array.map (<anonymous>)` is the built-in `map` method calling your callback, and `chart-library.js` is a library. Skip frames like these and look for the first frame in your own files. Hoist keeps only frames from your files, so its traces are short.
+
+Two more shapes are worth knowing. A callback written as an arrow function has no name, so its frame shows only a place, such as `at main.js:8:36`. And a function that calls itself forever fills the trace with the same frame over and over, ending in `RangeError: Maximum call stack size exceeded`.
+
+The example runs the shop with a guard in `lineTotal`: a missing item now throws an error whose message says what was missing. A clear message at the top of a trace saves you a walk down it.

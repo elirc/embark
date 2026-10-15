@@ -1,0 +1,24 @@
+**Goal:** food appears on a random free cell.
+
+### Requirements
+
+- `freeCells(snake)` returns every cell of the board that `snake` does not cover, as `{ x, y }` objects in **reading order** (row 0 from left to right, then row 1, ...).
+- `placeFood(snake)` picks one of those free cells at random, using exactly **one** call to `Math.random()`: the cell at index `Math.floor(Math.random() * count)`, where `count` is the number of free cells.
+- When the game starts, `state.food` is set with `placeFood` for the starting snake.
+- `render()` gives the food's cell the class `food`.
+- Food never lands on the snake.
+
+### Acceptance checks
+
+- With a snake that covers every cell but `(15, 2)` and `(3, 7)`, `freeCells` returns those two, `(15, 2)` first.
+- With only one free cell left, `placeFood` returns that cell, whether it is the last cell of the board or the first.
+- With the fixed random numbers of the checks, `state.food` starts at `(14, 10)`.
+- Exactly one cell is `.food`, at column 14, row 10.
+
+### Scaffolding
+
+The food is in the snake's path on purpose. Until milestone 5 the snake passes over it; that is fine for now.
+
+### Design notes
+
+Why so precise about the random pick? Because a rule like "guess random cells until one is free" uses a different number of random values every time, so the checks could never know where the food lands. Picking from the list of free cells is also fair (every free cell is equally likely) and always finishes at once, even on a crowded board.

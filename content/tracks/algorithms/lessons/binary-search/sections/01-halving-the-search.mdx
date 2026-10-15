@@ -1,0 +1,19 @@
+To find a value in an unsorted array you check the items one by one, so a million items can take a million checks. When the array is **sorted**, you can do far better. Look at the middle item. If it is the value you want, you are done. If it is smaller than the target, the target can only be in the right half; if it is bigger, only in the left half. Either way, one comparison throws away half of the items. Then repeat on the half that is left. This is **[binary search](/reference/binary-search)**.
+
+Two indexes mark the part of the array that could still hold the target: `lo`, the lowest index still in play, and `hi`, the highest. Each step looks at the index halfway between them:
+
+```js
+const mid = Math.floor((lo + hi) / 2);
+```
+
+`Math.floor` rounds down, so `mid` is always a whole index. Then:
+
+- `items[mid] === target`: found it, so return `mid`.
+- `items[mid] < target`: everything up to `mid` is too small, so `lo = mid + 1`.
+- `items[mid] > target`: everything from `mid` onwards is too big, so `hi = mid - 1`.
+
+The loop runs while `lo <= hi`. Once `lo` passes `hi`, no candidates are left, and the function returns `-1`, as `indexOf` does.
+
+Press **Visualize** and watch `lo`, `mid` and `hi` in the variables panel. Finding 23 among ten items takes three steps.
+
+Halving is powerful. A thousand sorted items need at most 10 comparisons, a million at most 20, a billion at most 30. The number of steps is about log₂ n: how many times you can halve `n` before one item is left. In [big-O notation](/reference/big-o-notation), binary search is O(log n), while checking every item is O(n).

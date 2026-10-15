@@ -1,0 +1,20 @@
+Inside your own program, functions pass values to each other and you know what those values are. But data also arrives from outside: text typed into a form, a file saved last week, a reply from a server, a call from someone else's code. You do not control any of it. It can be missing, the wrong type or far out of range.
+
+The place where outside data enters your code is a **[trust boundary](/reference/trust-boundary)**. **[Defensive code](/reference/defensive-code)** expects bad data there and deals with it on purpose, instead of hoping it never comes. The plan is simple:
+
+- **Validate once, at the boundary.** Check the data as it comes in, and turn it into the values your program expects.
+- **Trust it inside.** Functions deeper in the program can then assume good values. Re-checking the same thing in every function adds noise and hides the real rules.
+
+Checking types takes care, because a few classic checks do not mean what they seem to:
+
+| You want to know            | Use                                | Watch out                                              |
+| --------------------------- | ---------------------------------- | ------------------------------------------------------ |
+| Is it text?                 | `typeof value === "string"`        |                                                        |
+| Is it a real number?        | `Number.isFinite(value)`           | `typeof NaN` is `"number"`, so `typeof` lets NaN in    |
+| Is it a whole number?       | `Number.isInteger(value)`          | false for `2.5`, `NaN` and `"2"`                       |
+| Is it an array?             | `Array.isArray(value)`             | `typeof [1, 2]` is `"object"`                          |
+| Is it a plain object?       | `value !== null && typeof value === "object"` | `typeof null` is also `"object"`           |
+
+`Number.isFinite` is the workhorse for numbers. It is true only for a real number: not `NaN`, not `Infinity`, and not a string such as `"7"`. Run the example to see the checks side by side.
+
+When a check fails, throw an error that helps. Use a `TypeError` when the value is the wrong kind of thing, and a `RangeError` when it is the right kind but outside the allowed values. You met both in [Error types and custom errors](/lessons/modern-javascript/error-types). A helpful message names the parameter, says what was expected and shows what arrived instead: "scores must be an array, but got string" beats "Invalid input" every time. The person reading it, often you, should know what to fix without opening the code.

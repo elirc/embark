@@ -1,0 +1,7 @@
+Your bus board is done. Here are some ideas for taking it further in the [playground](/playground), starting from your finished code:
+
+- Cancel the slow request when the timer wins. Give `fetch` the `signal` of an `AbortController`, and call `abort()` when the time runs out, so the request stops instead of finishing unseen.
+- Retry a failed stop once, a second later, before you mark it as not available. Only the stops that failed need asking again.
+- Add a "Next bus from anywhere" line at the top: gather the departures of every board, find the one with the fewest minutes left, and show its line, stop and time.
+
+The next track, Objects in depth and classes, is about modelling the things your programs work with, such as a board or a stop, as objects with their own methods.

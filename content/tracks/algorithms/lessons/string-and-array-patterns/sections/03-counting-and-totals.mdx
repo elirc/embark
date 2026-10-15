@@ -1,0 +1,17 @@
+**Counting.** A **[frequency count](/reference/frequency-count)** records how often each value appears. Walk the input once and keep an object whose keys are the values and whose numbers are the counts:
+
+```js
+counts[ch] = (counts[ch] ?? 0) + 1;
+```
+
+The `?? 0` gives a missing key a starting count of zero. After one pass you can answer "how many of each?" without searching again. Counting is the pattern behind [anagrams](/reference/anagram) (words made of the same letters, such as "listen" and "silent"), duplicates, "most common" and "can I build this from that" questions. A later lesson in this track does the same job with a Map.
+
+**Running totals.** A **[prefix sum](/reference/prefix-sum)** array stores, at position `i`, the total of the first `i` numbers. It starts with `0`, the total of no numbers, so it is one item longer than the input. For rainfall `[3, 0, 5, 2, 6]` it is `[0, 3, 3, 8, 10, 16]`.
+
+Why bother? The total of any stretch, from index `from` to index `to` inclusive, becomes one subtraction:
+
+```js
+prefix[to + 1] - prefix[from]
+```
+
+Everything up to and including `to`, minus everything before `from`. Building the prefix array takes one pass, O(n). After that, each question about a range costs O(1): the same work however long the range is. If you need to answer many range questions about one array, that beats adding up each range with a loop.

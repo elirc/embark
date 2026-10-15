@@ -1,0 +1,38 @@
+**Goal:** pause the game, and start a new one at any time.
+
+### Requirements
+
+**Pause**
+
+- Pressing **Space** or clicking `#pause` pauses a running game: `state.status` becomes `"paused"` and the snake stops.
+- Pressing Space or clicking `#pause` again carries on: the status is `"playing"` again and the snake moves on the next tick.
+- While paused, `#status` shows `Paused. Press Space to carry on.` and the `#pause` button reads `Resume`. Otherwise it reads `Pause`.
+- Arrow keys are ignored while paused.
+- Space and `#pause` do nothing once the game is over.
+
+**Restart**
+
+- Clicking `#restart` starts a new game at any time, during a game or after it has ended:
+  - the starting snake, moving right;
+  - a score of 0 and the status `"playing"`;
+  - new food from `placeFood`;
+  - the best score kept.
+- Only one game loop ever runs: the snake always moves one cell per tick.
+
+### Acceptance checks
+
+- Space, then one second: the head is still at `(10, 10)`, `state.status` is `"paused"`, the status line shows the paused message and the button reads `Resume`.
+- Clicking `#pause` stops the snake the same way.
+- Space, one second, Space again, half a second: the head is at `(12, 10)`.
+- Space, Up, Space, one tick: the head is at `(11, 10)`, because Up came while paused.
+- After a crash, Space leaves the game-over message in place.
+- After a crash and Restart: `state.snake` is the starting snake, `state.score` is 0, the status line shows the steering message, `#best` still reads `Best: 3`, and 700 ms later the head is at `(13, 10)`.
+- Restart half a second into a game, then 700 ms: the head is at `(13, 10)`, so the old loop is gone.
+
+### Scaffolding
+
+When a button has keyboard focus, the browser presses it on Space by itself. Make sure Space on a focused button does not toggle the pause twice.
+
+### Design notes
+
+The status now has three values, so `render()` can choose the message and the button text from it. For the loop, two small functions (start and stop) beat `setInterval` calls scattered around the code: starting should always stop the old loop first.

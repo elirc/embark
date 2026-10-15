@@ -6,6 +6,7 @@ import type { CallCheck } from "@/lib/content/schemas";
 import type { RuntimeError } from "@/lib/runner/types";
 import { serializedEqual, toSerialized } from "../equal";
 import { describeCall, describeValue, fail, joinFound, pass, runProblem } from "../feedback";
+import { learnerFile } from "../parse";
 import type { Checker } from "../types";
 import { typeHint } from "./value";
 
@@ -31,8 +32,15 @@ export function isMissingFunction(error: RuntimeError, fn: string): boolean {
 export const checkCall: Checker<CallCheck> = async (check, ctx) => {
   const args = check.args.map(toSerialized);
   const callText = describeCall(check.fn, args);
-  const outcome = await ctx.callFn(check.fn, check.args);
+  // Content tooling pass 4: `file` targets another learner module's exports.
+  if (check.file !== undefined && learnerFile(ctx.files, check.file) === undefined) {
+    return fail(check.message, `there is no file called ${check.file}`);
+  }
+  const outcome = await ctx.callFn(check.fn, check.args, { file: check.file });
   const problem = runProblem(ctx.result);
+  const missing = check.file
+    ? `there is no function called \`${check.fn}\` exported from ${check.file}`
+    : `there is no function called \`${check.fn}\``;
 
   if (check.throws) {
     if (outcome.ok) {
@@ -46,7 +54,7 @@ export const checkCall: Checker<CallCheck> = async (check, ctx) => {
     const err = outcome.error;
     // A missing function also "throws"; it must never count as the expected error.
     if (isMissingFunction(err, check.fn) && name !== err.name) {
-      return fail(check.message, joinFound(`there is no function called \`${check.fn}\``, problem));
+      return fail(check.message, joinFound(missing, problem));
     }
     const nameOk = name === undefined || err.name === name;
     const messageOk = messageIncludes === undefined || err.message.includes(messageIncludes);
@@ -57,11 +65,7 @@ export const checkCall: Checker<CallCheck> = async (check, ctx) => {
   const expected = toSerialized(check.expected);
   if (!outcome.ok) {
     if (isMissingFunction(outcome.error, check.fn)) {
-      return fail(
-        check.message,
-        joinFound(`there is no function called \`${check.fn}\``, problem),
-        { expected },
-      );
+      return fail(check.message, joinFound(missing, problem), { expected });
     }
     return fail(
       check.message,

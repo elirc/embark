@@ -5,7 +5,7 @@
  * a guest and through the account; changing the password; deleting the account; axe and 360 px.
  */
 import { readFile } from "node:fs/promises";
-import { expect, test, type Page } from "@playwright/test";
+import { expect as baseExpect, test, type Page } from "@playwright/test";
 import {
   expectSignedIn,
   hasNoHorizontalScroll,
@@ -20,6 +20,12 @@ import {
 import { openLesson } from "./workspace-helpers";
 
 test.describe.configure({ timeout: 240_000 });
+
+/**
+ * Assertions after a form submit wait for an API round trip (argon2id hashing on a dev server
+ * that may also be compiling or running a validator pass): a minute, not the 5 s default.
+ */
+const expect = baseExpect.configure({ timeout: 60_000 });
 
 test.beforeEach(async ({ context }) => {
   await isolate(context);
@@ -196,7 +202,7 @@ test("settings round-trip through the account, Vim reaches the editor, and expor
         const response = await page.request.get("/api/progress");
         return ((await response.json()) as { settings: { keymap?: string } }).settings.keymap;
       },
-      { timeout: 30_000 },
+      { timeout: 60_000 },
     )
     .toBe("vim");
 
@@ -204,7 +210,7 @@ test("settings round-trip through the account, Vim reaches the editor, and expor
   await openLesson(page, "/lessons/first-steps/printing");
   await page.getByTestId("continue").click();
   await page.locator(".cm-content").first().click();
-  await expect(page.locator(".cm-fat-cursor").first()).toBeAttached({ timeout: 30_000 });
+  await expect(page.locator(".cm-fat-cursor").first()).toBeAttached({ timeout: 60_000 });
 
   // Data export.
   await page.goto("/settings");

@@ -1,0 +1,9 @@
+Turn your flood fill into a path finder.
+
+In the first task, make the search stop at the goal and remember parents. Check for the goal right after a cell leaves the queue: compare its key with the goal's key, because two different objects are never `===`, even when they hold the same numbers. Record each new neighbour's parent at the same place where you add it to `visited`.
+
+Run it. Part of the maze stays white now: the search stopped before it got there.
+
+In the second task, write `pathTo(parents, goal)` and add `path` to the object `bfs` returns. Then write `shortestPath(lines)`, a one-line function that parses rows of text, searches them and returns the path. It gives the checks a simple way to try your search on mazes of their own, and it is a handy tool for you too.
+
+Paint the path with `PATH` after the visited cells, so the gold goes on top. The gold line is the shortest way from the start to the goal: no route through this maze has fewer steps.

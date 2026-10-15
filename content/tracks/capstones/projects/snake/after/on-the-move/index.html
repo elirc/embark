@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Snake</title>
+    <style>
+      body { font-family: system-ui, sans-serif; margin: 0; padding: 16px; color: #1f2933; background: #f0f4f8; }
+      main { max-width: 360px; margin: 0 auto; }
+      h1 { font-size: 1.3rem; margin: 0 0 8px; }
+      .stats { display: flex; justify-content: space-between; margin: 0 0 8px; font-variant-numeric: tabular-nums; }
+      .stats p { margin: 0; min-height: 1.2em; }
+      #board { display: grid; grid-template-columns: repeat(20, 1fr); grid-template-rows: repeat(20, 1fr); aspect-ratio: 1; background: #d9e2ec; border: 2px solid #3e4c59; border-radius: 6px; overflow: hidden; }
+      .cell { min-width: 0; min-height: 0; }
+      .cell.food { background: #e12d39; border-radius: 50%; }
+      .cell.snake { background: #3f9142; }
+      .cell.head { background: #0e5a2c; }
+      .cell.crash { background: #8a1c1c; }
+      #status { min-height: 1.4em; margin: 8px 0; }
+      .controls { display: flex; gap: 8px; }
+      button { padding: 8px 16px; border: 0; border-radius: 6px; background: #2680c2; color: #ffffff; font: inherit; cursor: pointer; }
+      .keys { margin: 12px 0 0; color: #52606d; font-size: 0.9rem; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Snake</h1>
+      <div class="stats">
+        <p id="score"></p>
+        <p id="level"></p>
+        <p id="best"></p>
+      </div>
+      <div id="board"></div>
+      <p id="status" role="status"></p>
+      <div class="controls">
+        <button id="pause" type="button">Pause</button>
+        <button id="restart" type="button">Restart</button>
+      </div>
+      <p class="keys">Click the board first, then use the arrow keys to steer. Space pauses and resumes.</p>
+    </main>
+    <script src="main.js"></script>
+  </body>
+</html>

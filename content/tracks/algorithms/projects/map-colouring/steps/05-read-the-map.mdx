@@ -1,0 +1,18 @@
+Open `main.js`. Lines 1 to 28 are locked: the import, the colours and the map. Your code goes below them.
+
+**First task: the regions.** Write `regionsOf(lines)`. It returns every region letter once, in the order you first meet them reading row by row, left to right, and it never includes the sea, `SEA`. Then create `const regions = regionsOf(WEND);` and print:
+
+```
+Wend has 9 regions: A B C D E F G H I
+```
+
+Build the line from `regions`: its length, and its letters joined with spaces. Wend's letters happen to come in alphabetical order, because the map maker named them that way, but your function should not sort them.
+
+**Second task: draw the island.** Write two functions:
+
+- `paintRegion(lines, region, colour)` colours every cell whose letter is `region`. When `colour` is `null` or `undefined`, it uses `LAND_COLOUR` instead.
+- `drawMap(lines, colouring)` sets the grid's size from the map, colours every sea cell `SEA_COLOUR`, and then calls `paintRegion` once for each region, with the colour `colouring` gives that region.
+
+`colouring` is an object such as `{ A: "tomato", B: "gold" }`. Regions that are not in it get `undefined`, so they are painted as plain land.
+
+Call `drawMap(WEND, {})`. Run your code: the island of Wend appears in silver on a light sea. Every later step draws the map with a different `colouring`, so this function does all the drawing in the project.

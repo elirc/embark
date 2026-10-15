@@ -1,0 +1,15 @@
+Arrays can change after they are made. Two methods do most of the work:
+
+- `push(item)` adds an item to the end.
+- `splice(start, count)` removes `count` items, starting at index `start`, and closes the gap. It returns the removed items in a new array.
+
+```js
+queue.push("Eli");
+queue.splice(1, 1);
+```
+
+Both change the array itself. Every part of the program that uses that array sees the change.
+
+You can do this to an array declared with `const`. A `const` name always refers to the same array, but the array's contents can still change.
+
+Run the example and follow how the queue changes after each line.

@@ -1,0 +1,31 @@
+Every sort in this project is built from two moves: **compare** two items, and **swap** two items.
+
+### Swapping in one line
+
+To swap two places in an array, destructuring is the neatest tool:
+
+```js
+[cards[0], cards[1]] = [cards[1], cards[0]];
+```
+
+The right side builds a new two-item array from the old values. The left side then unpacks it into the two places, so each gets the other's value. Without destructuring, you would need a spare variable to hold one value while you overwrite it.
+
+### Bubble sort
+
+**Bubble sort** walks along the list and compares each pair of neighbours. When the left one is bigger, it swaps them. One walk from the start to the end is called a **pass**.
+
+After one pass, the biggest number has been carried all the way to the end, like a bubble rising to the top. It is in its final place. So the next pass can stop one place earlier, the pass after that one place earlier again, and so on until there is nothing left to compare.
+
+That gives two loops:
+
+```js
+for (let end = values.length - 1; end > 0; end--) {
+  for (let i = 0; i < end; i++) {
+    // compare values[i] with values[i + 1], swap if the left one is bigger
+  }
+}
+```
+
+The outer loop chooses where each pass ends. The inner loop does the pass.
+
+Run the example. It does one pass and prints the list after each comparison. Watch the 8 move right.

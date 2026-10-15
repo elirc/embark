@@ -1,0 +1,17 @@
+**[Insertion sort](/reference/insertion-sort)** works the way many people sort a hand of cards. The left part of the array is already sorted. Take the next item and slide it left past every bigger item until it reaches its place. Now the sorted part is one item longer.
+
+```js
+for (let i = 1; i < items.length; i++) {
+  const current = items[i];
+  let j = i - 1;
+  while (j >= 0 && items[j] > current) {
+    items[j + 1] = items[j]; // shift the bigger item right
+    j--;
+  }
+  items[j + 1] = current;
+}
+```
+
+Its speed depends on the input. On an array that is already sorted, every `while` stops at once: one comparison per item. On an array in reverse order, every item slides all the way to the front, about `n × n / 2` comparisons. The example counts both. So insertion sort is a good choice for small or nearly sorted arrays.
+
+A sort is **[stable](/reference/stable-sort)** when items that compare as equal keep the order they had. Sort people by age, and a stable sort keeps two people of the same age in their original order. Insertion sort is stable because it only shifts items that are strictly bigger, with `>`. Write `>=` and equal items jump past each other. Bubble sort is stable too; selection sort, with its long-distance swaps, is not.

@@ -9,7 +9,7 @@ import { Preview } from "@/components/workspace/Preview";
 import { exerciseRequest, fillBlanks, runExercise } from "@/lib/checker/exercise";
 import type { TaskResult } from "@/lib/checker/types";
 import type { ExerciseOf, Files } from "@/lib/content/schemas";
-import { codeLanguage, highlightNodes } from "@/lib/mdx/highlight";
+import { codeLanguage, useHighlight } from "@/lib/mdx/highlight-client";
 import { useReducedMotion } from "@/lib/settings/use-settings";
 import { usePreviewRunner } from "@/lib/workspace/use-runner";
 import { useSavedFiles } from "@/lib/workspace/use-saved-files";
@@ -59,6 +59,7 @@ export function BlanksExercise({
   onCompleted,
 }: ExerciseComponentProps<ExerciseOf<"blanks">>) {
   const item = useExerciseItem(itemId);
+  const highlightNodes = useHighlight();
   const saved = useSavedFiles("exercise", itemId, exercise.starter);
   const reduced = useReducedMotion();
   const runner = usePreviewRunner(exercise.mode);

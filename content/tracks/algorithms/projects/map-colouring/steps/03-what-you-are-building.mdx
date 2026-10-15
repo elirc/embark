@@ -1,0 +1,16 @@
+Here is the finished program. Run the example and watch the grid.
+
+The island appears in silver on a light sea. Then the search starts colouring regions one at a time, in the order you read them: A, then B, then C. Watch the middle of the island. Every so often a region turns silver again: the search has found that its choice cannot work, and it is taking it back to try another. After a few seconds the island is finished, in three colours, with no two neighbours matching.
+
+Now read the console:
+
+- the number of regions and their letters;
+- one line per region listing its neighbours: that is the graph;
+- how many colours the greedy way used: 4;
+- how many colours Wend really needs: 3;
+- how many colours the search tried in reading order, and how many it needed when the busiest regions went first;
+- how many frames the replay has.
+
+Then look at the top of `main.js`. The locked lines import `size` and `setCell` from `hoist/grid` and set up the colours: `SEA_COLOUR`, `LAND_COLOUR` for land with no colour yet, and a `PALETTE` of four colours to choose from. `DELAY` is the time between two frames of the replay. `WEND` is the map itself: thirteen strings, one per row, with a letter for each region and `~` for the sea.
+
+Everything below the line that says "Your code goes below this line" is what you will write.

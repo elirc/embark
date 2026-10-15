@@ -1,0 +1,9 @@
+The third report: "Since the pay-by-phone app started, the till stops on its tickets."
+
+Look at the stack trace under LR15 OWD's line in your report. Its top frame is `at price (parking.js:...)`, and the message says something was `undefined` when the code read `kind`. The `Takings` line fails with the same error, because `takings` calls `price` for every ticket. Its trace has one more frame: `takings` sits between `price` and `main.js`.
+
+**First task: red.** Write a test that a ticket with no permit pays the full fee. The `ticket` helper in the locked lines makes exactly that kind of ticket when you give it only two times: `ticket("10:00", "11:00")` is a one-hour stay with no `permit` field. Its price should be 2.5. Run it: the test fails, and its message shows the same TypeError as the report.
+
+**Second task: green.** In `price`, make the check for a resident permit work when there is no permit at all. A ticket with no permit is simply not a resident, so it pays the full fee. Run again: your test passes, and so does the old resident test.
+
+Now look at the report again. LR15 OWD's line no longer fails. Instead it says `NaN min, $NaN`, and the takings are `$NaN`. That is not a new bug: it was there all along, hidden behind the crash. Fixing one bug often shows you the next one. That is the fourth report, and the next step.

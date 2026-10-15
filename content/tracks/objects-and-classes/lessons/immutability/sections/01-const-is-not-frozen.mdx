@@ -1,4 +1,4 @@
-You already know that changing an object in place is called [mutation](/reference/mutation), and that every [reference](/reference/reference) to that object sees the change. Shared objects that change under your feet cause some of the hardest bugs to find. One cure is **[immutability](/reference/immutability)**: once a value is made, it never changes. When you need something different, you make a new value and leave the old one alone.
+You already know that changing an object in place is called [mutation](/reference/mutation), and that every [reference](/reference/reference) to that object sees the change. Shared objects that change while other code still relies on them cause some of the hardest bugs to find. One cure is **[immutability](/reference/immutability)**: once a value is made, it never changes. When you need something different, you make a new value and leave the old one alone.
 
 First, a common mix-up. `const` does not make an object immutable:
 

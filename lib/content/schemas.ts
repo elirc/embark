@@ -14,168 +14,27 @@
  * - This module is isomorphic: no Node APIs, safe to import from client components.
  */
 import { z } from "zod";
+import { DEFAULT_ENTRY, HELPER_MODULES } from "./constants";
+import {
+  SlugSchema,
+  LessonRefSchema,
+  AccessSchema,
+  RunModeSchema,
+  FilePathSchema,
+  FilesSchema,
+  MdxSchema,
+  HintsSchema,
+  HelperNameSchema,
+  ExampleSchema,
+  FixtureSchema,
+  DomEventSchema,
+  type Files,
+} from "./schemas-base";
 
-// ---------------------------------------------------------------------------
-// Primitives
-// ---------------------------------------------------------------------------
-
-/** kebab-case identifier used in URLs: `first-steps`, `for-loops`, `fizz-buzz-2`. */
-export const SlugSchema = z
-  .string()
-  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "must be kebab-case: lowercase letters, digits and dashes");
-export type Slug = z.output<typeof SlugSchema>;
-
-/**
- * Qualified lesson reference, `<track>/<lesson>`. Lesson slugs are unique only within their
- * track (the route is `/lessons/[track]/[lesson]`), so every cross-reference to a lesson from
- * outside its track uses this form.
- */
-export const LessonRefSchema = z
-  .string()
-  .regex(
-    /^[a-z0-9]+(?:-[a-z0-9]+)*\/[a-z0-9]+(?:-[a-z0-9]+)*$/,
-    'must be a lesson reference of the form "<track>/<lesson>"',
-  );
-export type LessonRef = z.output<typeof LessonRefSchema>;
-
-export const AccessSchema = z.enum(["free", "pro"]);
-export type Access = z.output<typeof AccessSchema>;
-
-/**
- * How code runs (SPEC section 4, "Code runner").
- * - `console`: Web Worker, output is console only.
- * - `dom`:     sandboxed iframe with a page built from the files (entry is usually index.html).
- * - `canvas`:  sandboxed iframe with a canvas stage for the helper libraries (hoist/pen, ...).
- */
-export const RunModeSchema = z.enum(["console", "dom", "canvas"]);
-export type RunMode = z.output<typeof RunModeSchema>;
-
-/** Default entry file for each mode when an exercise or project does not name one. */
-export const DEFAULT_ENTRY: Record<RunMode, string> = {
-  console: "main.js",
-  canvas: "main.js",
-  dom: "index.html",
-};
-
-/**
- * Path of a file inside a learner workspace: posix, relative, no `..`, no leading slash.
- * Examples: `main.js`, `index.html`, `lib/format.js`.
- */
-export const FilePathSchema = z
-  .string()
-  .min(1)
-  .regex(
-    /^(?!\/)(?!.*(?:^|\/)\.\.(?:\/|$))[A-Za-z0-9_.\-/]+$/,
-    "must be a relative posix path without '..'",
-  );
-
-/** A set of source files: path -> source text. */
-export const FilesSchema = z.record(FilePathSchema, z.string());
-export type Files = z.output<typeof FilesSchema>;
-
-/**
- * MDX source text. Authors may write it inline or point at a `.mdx` file with the `mdx()`
- * helper from `lib/content/define.ts`; either way the loader hands the app a plain string.
- */
-export const MdxSchema = z.string().min(1, "MDX body must not be empty");
-export type Mdx = z.output<typeof MdxSchema>;
-
-/** Three hints, revealed one at a time: a nudge, a concept reminder, a near-solution. */
-export const HintsSchema = z.tuple([
-  z.string().min(1, "hint 1 (nudge) is required"),
-  z.string().min(1, "hint 2 (concept reminder) is required"),
-  z.string().min(1, "hint 3 (near-solution) is required"),
-]);
-export type Hints = z.output<typeof HintsSchema>;
-
-/**
- * Learner-facing helper libraries, imported by bare specifier (SPEC section 4).
- * `hoist/test` is the tiny test harness used by the test-writing lessons and the `tests`
- * check (track 9); the spec implies it but does not name it. See DECISIONS.md.
- */
-export const HELPER_MODULES = [
-  "hoist/pen",
-  "hoist/grid",
-  "hoist/card",
-  "hoist/chart",
-  "hoist/api",
-  "hoist/test",
-] as const;
-export const HelperNameSchema = z.enum(HELPER_MODULES);
-export type HelperName = z.output<typeof HelperNameSchema>;
-
-/** A runnable code sample that does not touch learner files (explain sections, concept steps, glossary). */
-export const ExampleSchema = z.object({
-  files: FilesSchema,
-  mode: RunModeSchema,
-  /** File to execute first. Defaults to `DEFAULT_ENTRY[mode]`. */
-  entry: FilePathSchema.optional(),
-});
-export type Example = z.output<typeof ExampleSchema>;
-
-// ---------------------------------------------------------------------------
-// Mock fetch fixtures
-// ---------------------------------------------------------------------------
-
-export const HttpMethodSchema = z.enum(["GET", "POST", "PUT", "PATCH", "DELETE"]);
-
-/**
- * One canned response for the sandbox's mock `fetch` (SPEC 4, "Replace fetch inside the sandbox").
- *
- * Matching: the request URL is resolved against `https://api.hoist.test/` and its
- * `pathname + search` is compared with `url`. `*` in `url` matches any run of characters
- * (including `/`); everything else matches literally. Fixtures are tried in order and the
- * first match with remaining uses wins. No match -> the mock answers 404 with a JSON error.
- */
-export const FixtureSchema = z.object({
-  method: HttpMethodSchema.default("GET"),
-  /** Path pattern such as `/tides/*` or `/cities?q=*`. */
-  url: z.string().min(1).startsWith("/", "fixture url patterns start with '/'"),
-  status: z.number().int().min(100).max(599).default(200),
-  /** Response body. Strings are sent as text/plain, anything else as JSON. */
-  body: z.unknown().optional(),
-  headers: z.record(z.string(), z.string()).optional(),
-  /** Simulated latency in milliseconds (respects the fake clock when enabled). */
-  delayMs: z.number().int().min(0).max(60_000).optional(),
-  /** When true, `fetch` rejects with a TypeError as if the network failed. `status`/`body` are ignored. */
-  fail: z.boolean().optional(),
-  /** Serve this fixture at most N times, then fall through to the next match (for retry lessons). */
-  times: z.number().int().min(1).optional(),
-});
-export type Fixture = z.output<typeof FixtureSchema>;
-export type FixtureInput = z.input<typeof FixtureSchema>;
-
-// ---------------------------------------------------------------------------
-// Scripted DOM events (dom checks; also used by the runner protocol)
-// ---------------------------------------------------------------------------
-
-/**
- * A user action replayed in the sandbox before a `dom` check asserts.
- * - `click`, `dblclick`, `submit`, `focus`, `blur`: dispatched on the first match of `selector`.
- * - `input`, `change`: set the element's `value` to `value`, then dispatch the event.
- * - `keydown`, `keyup`: dispatched with `key` (e.g. "Enter", "a").
- * - `wait`: advance the (fake) clock by `ms` milliseconds; `selector` is ignored.
- */
-export const DomEventSchema = z.object({
-  type: z.enum([
-    "click",
-    "dblclick",
-    "input",
-    "change",
-    "submit",
-    "keydown",
-    "keyup",
-    "focus",
-    "blur",
-    "wait",
-  ]),
-  selector: z.string().default("body"),
-  value: z.string().optional(),
-  key: z.string().optional(),
-  ms: z.number().int().min(0).optional(),
-});
-export type DomEvent = z.output<typeof DomEventSchema>;
-export type DomEventInput = z.input<typeof DomEventSchema>;
+// Zod-free constants (lib/content/constants.ts), re-exported so existing imports keep working.
+export { DEFAULT_ENTRY, HELPER_MODULES };
+// The primitives live in schemas-base.ts (milestone 12, performance); re-exported here.
+export * from "./schemas-base";
 
 // ---------------------------------------------------------------------------
 // Checks (SPEC section 7, "Check types") — nine kinds, discriminated by `type`
@@ -214,21 +73,30 @@ export const OutputCheckSchema = z.object({
  * `value`: a named top-level binding or export deep-equals `expected`.
  * Looks in `RunResult.exports` first, then `RunResult.globals`, unless `from` says otherwise.
  */
-export const ValueCheckSchema = z.object({
-  type: z.literal("value"),
-  name: z.string().min(1),
-  expected: z.unknown(),
-  from: z.enum(["any", "export", "global"]).default("any"),
-  /** Absolute tolerance for number comparisons (e.g. 1e-9). Exact when omitted. */
-  tolerance: z.number().min(0).optional(),
-  /**
-   * Content tooling pass 3 (additive, dom mode): scripted actions replayed before the value is
-   * read, so `state.score` can be checked after clicks. Without events the value is read when
-   * the run settles, as before.
-   */
-  events: z.array(DomEventSchema).optional(),
-  message,
-});
+export const ValueCheckSchema = z
+  .object({
+    type: z.literal("value"),
+    name: z.string().min(1),
+    expected: z.unknown(),
+    from: z.enum(["any", "export", "global"]).default("any"),
+    /** Absolute tolerance for number comparisons (e.g. 1e-9). Exact when omitted. */
+    tolerance: z.number().min(0).optional(),
+    /**
+     * Content tooling pass 3 (additive, dom mode): scripted actions replayed before the value is
+     * read, so `state.score` can be checked after clicks. Without events the value is read when
+     * the run settles, as before.
+     */
+    events: z.array(DomEventSchema).optional(),
+    /**
+     * Content tooling pass 4 (additive): read an export of this learner module (`"utils.js"`)
+     * instead of the entry's exports and top-level bindings. `from` is ignored with `file`.
+     */
+    file: FilePathSchema.optional(),
+    /** Content tooling pass 4 (additive): with `events`, `false` reads the value without settling. */
+    settle: z.boolean().optional(),
+    message,
+  })
+  .superRefine(requireEventsForSettle);
 
 /** Expected error for a `call` check. Every given field must match. */
 export const ThrowsSpecSchema = z.object({
@@ -253,6 +121,11 @@ export const CallCheckSchema = z
     expected: z.unknown().optional(),
     throws: ThrowsSpecSchema.optional(),
     tolerance: z.number().min(0).optional(),
+    /**
+     * Content tooling pass 4 (additive): the learner module whose exports hold `fn`
+     * (`"utils.js"`), instead of the entry's exports and top-level names.
+     */
+    file: FilePathSchema.optional(),
     message,
   })
   .superRefine((check, ctx) => {
@@ -293,9 +166,17 @@ export const HelperCallsCheckSchema = z
     exactly: z.number().int().min(0).optional(),
     predicate: z.string().min(1).optional(),
     args: z.array(z.unknown()).optional(),
+    /**
+     * Content tooling pass 4 (additive, dom mode): scripted actions replayed first; the check
+     * then sees every helper call since the run started (the run's own, then the events').
+     */
+    events: z.array(DomEventSchema).optional(),
+    /** Content tooling pass 4 (additive): with `events`, `false` snapshots without settling. */
+    settle: z.boolean().optional(),
     message,
   })
   .superRefine((check, ctx) => {
+    requireEventsForSettle(check, ctx);
     const forms = [check.sequence, check.countOf, check.predicate].filter((f) => f !== undefined);
     if (forms.length !== 1) {
       ctx.addIssue({
@@ -314,36 +195,62 @@ export const HelperCallsCheckSchema = z
   });
 
 /**
+ * Content tooling pass 4: `settle: false` only means something after `events` (a check without
+ * events reads the base run, which has already settled).
+ */
+function requireEventsForSettle(
+  check: { settle?: boolean; events?: unknown[] },
+  ctx: { addIssue(issue: { code: "custom"; path?: PropertyKey[]; message: string }): void },
+): void {
+  if (check.settle === false && !check.events?.length) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["settle"],
+      message:
+        "`settle: false` needs `events`: without events the check reads the finished run, which has already settled",
+    });
+  }
+}
+
+/**
  * `dom`: assert on the page after the run (and after `events`, if given).
  * Every given assertion must hold for the first element matching `selector`
  * (or for the match count, with `count`).
  */
-export const DomCheckSchema = z.object({
-  type: z.literal("dom"),
-  selector: z.string().min(1),
-  /** Default true. `false` asserts that nothing matches. */
-  exists: z.boolean().default(true),
-  /** Exact number of matching elements. */
-  count: z.number().int().min(0).optional(),
-  /** Expected `textContent` (trimmed, whitespace collapsed). */
-  text: z.string().optional(),
-  textMatch: z.enum(["equals", "contains", "matches"]).default("equals"),
-  /** Attribute must be present; when `value` is given it must equal it. */
-  attribute: z.object({ name: z.string().min(1), value: z.string().optional() }).optional(),
-  /** Element must have this class. */
-  class: z.string().min(1).optional(),
-  /** Computed style property (kebab-case) must equal `value` as the browser reports it. */
-  style: z.object({ property: z.string().min(1), value: z.string() }).optional(),
-  /**
-   * Content tooling pass 3 (additive): a live DOM property of the element must deep-equal
-   * `equals`, e.g. `{ name: "value", equals: "" }` or `{ name: "checked", equals: true }`.
-   * Read from the page itself (`element[name]`), not from the HTML snapshot.
-   */
-  prop: z.object({ name: z.string().min(1), equals: z.unknown() }).optional(),
-  /** Scripted actions performed, in order, before asserting. */
-  events: z.array(DomEventSchema).optional(),
-  message,
-});
+export const DomCheckSchema = z
+  .object({
+    type: z.literal("dom"),
+    selector: z.string().min(1),
+    /** Default true. `false` asserts that nothing matches. */
+    exists: z.boolean().default(true),
+    /** Exact number of matching elements. */
+    count: z.number().int().min(0).optional(),
+    /** Expected `textContent` (trimmed, whitespace collapsed). */
+    text: z.string().optional(),
+    textMatch: z.enum(["equals", "contains", "matches"]).default("equals"),
+    /** Attribute must be present; when `value` is given it must equal it. */
+    attribute: z.object({ name: z.string().min(1), value: z.string().optional() }).optional(),
+    /** Element must have this class. */
+    class: z.string().min(1).optional(),
+    /** Computed style property (kebab-case) must equal `value` as the browser reports it. */
+    style: z.object({ property: z.string().min(1), value: z.string() }).optional(),
+    /**
+     * Content tooling pass 3 (additive): a live DOM property of the element must deep-equal
+     * `equals`, e.g. `{ name: "value", equals: "" }` or `{ name: "checked", equals: true }`.
+     * Read from the page itself (`element[name]`), not from the HTML snapshot.
+     */
+    prop: z.object({ name: z.string().min(1), equals: z.unknown() }).optional(),
+    /** Scripted actions performed, in order, before asserting. */
+    events: z.array(DomEventSchema).optional(),
+    /**
+     * Content tooling pass 4 (additive): with `events`, `false` snapshots the page right after the
+     * last event instead of settling first (pending timers do not fire, the fake clock does not
+     * advance, in-flight mock requests stay unanswered), so a "Loading…" state can be asserted.
+     */
+    settle: z.boolean().optional(),
+    message,
+  })
+  .superRefine(requireEventsForSettle);
 
 /**
  * Content tooling pass 3: `storage`: a `localStorage` key after the run (and after `events`,
@@ -364,9 +271,12 @@ export const StorageCheckSchema = z
     json: z.boolean().optional(),
     /** Scripted actions performed, in order, before reading the storage (dom mode). */
     events: z.array(DomEventSchema).optional(),
+    /** Content tooling pass 4 (additive): with `events`, `false` reads the storage without settling. */
+    settle: z.boolean().optional(),
     message,
   })
   .superRefine((check, ctx) => {
+    requireEventsForSettle(check, ctx);
     const forms = [check.equals, check.contains, check.exists].filter((f) => f !== undefined);
     if (forms.length > 1) {
       ctx.addIssue({

@@ -1,0 +1,35 @@
+The panel needs a price and a tidy list of seats. Both come from the array of picked ids.
+
+### Looking up a price
+
+Every seat's id starts with its row letter, and `PRICES` is an object with one property per row. A string's first character is `id[0]`, and square brackets read a property whose name is in a variable:
+
+```js
+const PRICES = { S: 2, M: 3, L: 5 };
+const code = "L2";
+console.log(PRICES[code[0]]); // 5
+```
+
+### Adding up with reduce
+
+`reduce` walks through an array and carries a running total. Give it a starting value of `0`, so an empty list adds up to 0 instead of causing an error:
+
+```js
+const total = lockers.reduce((sum, code) => sum + PRICES[code[0]], 0);
+```
+
+### Sorting a copy
+
+`sort` puts an array in order, but it changes the array it is called on. Here that matters: `state.selected` remembers the order in which seats were picked. Copy the array with spread first, and sort the copy:
+
+```js
+const inOrder = [...lockers].sort();
+```
+
+The default `sort` compares text, which works for ids such as `B3` because every row has fewer than ten seats.
+
+### One or many
+
+`1 seats` reads badly. The conditional operator picks the right word: `count === 1 ? "seat" : "seats"`.
+
+Run the example and compare the two lists it prints: the sorted copy, and the original, which is unchanged.

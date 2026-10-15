@@ -1,0 +1,19 @@
+Welcome to the kanban board capstone.
+
+A kanban board shows work as cards in columns. Each card is one task, and each column is a stage: **To do**, **Doing** and **Done**. As work moves on, its card moves to the right. Teams keep the Doing column short on purpose, with a **work-in-progress limit** (WIP limit): a full Doing column means "finish something before you start something new".
+
+### How a capstone works
+
+There are no step-by-step instructions here. Each **milestone** gives you:
+
+- **Requirements**: what the board must do when the milestone is finished.
+- **Acceptance checks**: what Hoist will test, in plain words. Press **Check** to run them.
+- **Scaffolding**: what is already there for you.
+
+How you meet the requirements is your choice. The hints point at ideas, never at lines to copy. A milestone is done when every acceptance check passes.
+
+### What is ready
+
+The page is finished and locked: a form for new cards, a search box, an Undo button, a message line and three empty columns with a count in each header. The top of `main.js` holds the column names, the WIP limit, the storage key and four sample cards, all locked. Below them is a sketch of the state and the names of the functions the checks will call.
+
+This capstone is about **design** as much as features. By the end, every change to the board will go through one function, every rule will live in a pure function you can test on its own, and the page will be drawn by one `render()` from one state object.

@@ -1,0 +1,34 @@
+**Goal:** the board survives a reload, and every change goes through one door.
+
+### Requirements
+
+**Restore**
+
+- `parseCards(text)` turns saved text back into a list of cards. It returns `null`, and never throws, when the text is missing, is not valid JSON, or does not hold an array.
+- `loadCards()` returns the cards saved under `STORAGE_KEY`, or `null`.
+- The board starts from the saved cards, or from `SAMPLE_CARDS` when `loadCards()` gives `null`.
+
+**Save**
+
+- After every change to the cards (add, move, delete, rename), `state.cards` is saved under `STORAGE_KEY` as JSON, through a function `saveCards(cards)`.
+- Only the cards are saved: not the message, the search text or the card being edited.
+- Every change of state goes through **one** function, `update(changes)`. It applies the changes, saves the cards and calls `render()`. The actions call `update` instead of changing `state` and rendering themselves.
+
+### Acceptance checks
+
+The checks start with three cards saved: `Write the launch notes` in To do, `Pick the colours` in Doing and `Sketch the layout` in Done (ids 7, 2 and 1).
+
+- `parseCards` gives back the list in valid JSON text, and `null` for `not json` and for JSON that is an object.
+- `loadCards()` returns the three saved cards, `state.cards` holds 3, and the cards appear in their saved columns.
+- After adding `Buy paint`, the saved cards include it with id 8, in To do.
+- After moving card 7 right, the saved card 7 is in Doing; after renaming it, it has the new title.
+- After deleting card 7, exactly cards 1 and 2 are saved.
+- `main.js` declares a function `update`, calls `render()` in at most two places (in `update` and once at the start), and calls `saveCards` in one place.
+
+### Scaffolding
+
+Your preview starts with the same three saved cards. After that, Hoist keeps what the page saved between runs, so pressing Run again shows your board as you left it.
+
+### Design notes
+
+Saving "after every change" by adding a line to every action is how bugs creep in: the next action someone writes forgets it. One `update` function makes the rule impossible to forget, and it is where Undo will hook in next.

@@ -1,0 +1,12 @@
+Colour Wend the greedy way.
+
+**The task.**
+
+1. Write `canUse(borders, colouring, region, colour)`. It returns `true` when no neighbour of `region` has `colour` in `colouring`, and `false` otherwise.
+2. Write `greedyColouring(borders, order, palette)`. Start with an empty colouring. For each region in `order`, set its colour to the first colour of `palette` that it can use. Return the colouring.
+3. Create `const greedy = greedyColouring(borders, regions, PALETTE);` and print `Greedy colouring used 4 colours`, working the number out from `greedy`.
+4. Change the drawing at the bottom to `drawMap(WEND, greedy)`.
+
+Run it. Wend is coloured, and no two neighbours match, but it took four colours: region I, in the south, is the one that ends up in the fourth colour, blue. Look at its neighbours B, E, F and G. Between them they had already taken the other three colours before I's turn came.
+
+Could Wend be coloured with three? Greedy cannot tell you. It made each choice once and never looked back, so all it knows is that this particular order of choices needed four. To know the real answer, you need a search that is allowed to change its mind. That is the next step.

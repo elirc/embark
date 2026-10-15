@@ -1,0 +1,7 @@
+The plans have changed. A walker in the village said the falls past the lake hut are worth the extra climb, and the path through Pine wood is closed for tree work.
+
+Make both changes under the comment `Changes to the stops go here`. That section runs before the map is drawn, so the map shows the new plan.
+
+First, `push` a new stop for the falls onto the end of `stops`. The task gives you the object to add. It needs the same properties as every other stop, so the map code can use it like the others.
+
+Then remove Pine wood with `splice`. It is the third stop in the list. Once it is gone, the path goes straight from the old bridge to Grey Tor, and its orchid marker disappears.

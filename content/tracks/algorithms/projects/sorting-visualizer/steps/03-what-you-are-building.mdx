@@ -1,0 +1,12 @@
+Here is the finished visualizer. Run the example and try it:
+
+- Press **Sort** and watch bubble sort work. The two bars being compared turn yellow; when they swap, they turn red.
+- Watch the counters under the bars. When the sort finishes, the status line names the algorithm, gives the number of steps and says whether it is stable.
+- Choose another algorithm and press **Sort** again on the sorted bars. Then press **New bars** and try each sort on the same fresh bars.
+- Change the speed while a sort is running.
+
+Look at the shape of the code rather than every line. Near the top, one `state` object holds the numbers, the recorded steps, the counters and the timer. Below it are three sort functions that only work on arrays. `recordSteps` runs a sort on a copy and collects its steps. `showNextStep` plays one recorded step, and a few listeners connect the buttons.
+
+The locked lines at the top of `main.js` hold the settings and the page elements, and `index.html` is given whole. By the last step you will have written everything else.
+
+In your own project the bars come out the same on every run. Hoist fixes the random numbers so that the checks and your preview agree. The example here is not fixed, so its bars change each time you run it.

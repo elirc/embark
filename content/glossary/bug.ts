@@ -16,5 +16,9 @@ export default defineTerm({
     "Assuming that a program with no error message has no bugs. Wrong output is a bug too.",
     "Changing many things at once while fixing a bug. Change one thing, run the code, and look at the result.",
   ],
-  lessons: ["first-steps/what-is-a-program", "first-steps/reading-errors"],
+  lessons: [
+    "first-steps/what-is-a-program",
+    "first-steps/reading-errors",
+    "debugging-and-testing/debugging-method",
+  ],
 });

@@ -24,5 +24,5 @@ export default defineTrack({
     "local-storage",
     "rendering-from-state",
   ],
-  projects: ["colour-mixer", "todo-list", "flashcard-quiz", "memory-match"],
+  projects: ["colour-mixer", "todo-list", "flashcard-quiz", "memory-match", "seat-picker"],
 });

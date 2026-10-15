@@ -15,5 +15,5 @@ export default defineTerm({
   mistakes: [
     "Only checking the reported line. A missing bracket or quote on the line before can be reported on the next one.",
   ],
-  lessons: ["first-steps/reading-errors"],
+  lessons: ["first-steps/reading-errors", "debugging-and-testing/stack-traces"],
 });

@@ -1,0 +1,20 @@
+A `switch` compares one value with several cases and jumps to the one that matches:
+
+```js
+switch (day % 3) {
+  case 0:
+    job = "water the plants";
+    break;
+  case 1:
+    job = "sweep the yard";
+    break;
+  default:
+    job = "rest";
+}
+```
+
+`day % 3` is always 0, 1 or 2, so the jobs repeat every three days. `default` catches every value that no case matches, here 2.
+
+Each case ends with `break`. Without it, the program falls through into the next case and runs that too. A `break` inside a `switch` only leaves the `switch`, not the loop around it, so the loop carries on with the next day.
+
+Run the example. Then delete the first `break` and run it again: days 0, 3 and 6 now print the job from case 1, because case 0 falls through and its job is replaced.

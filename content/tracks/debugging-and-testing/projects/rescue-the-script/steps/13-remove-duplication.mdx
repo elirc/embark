@@ -1,0 +1,18 @@
+`buildReport` still has three blocks that are nearly the same, one each for kitchen, garden and books. Each one counts the sales of its category, adds up their amounts, and adds a line such as `Kitchen: 3 sales, $212.25` to the report. Only two things differ: the category (`"kitchen"`) and the label (`"Kitchen"`).
+
+### categoryLine
+
+Write and export `categoryLine(sales, category, label)`. It returns the line for one category, without the line break:
+
+- `filter` the sales of that category;
+- `reduce` their amounts, with `saleAmount`, starting from 0;
+- write `sale` for exactly one sale and `sales` otherwise;
+- return the label, a colon, the count, the word, a comma and the sum with a dollar sign and two decimals.
+
+### Use it
+
+Then replace the three blocks in `buildReport` with three calls to `categoryLine`, each followed by a line break.
+
+The blocks also added each category's sum to `grandTotal`. Now the sums live inside `categoryLine`, so work the grand total out another way: add up `saleAmount` of every sale with `reduce`. The comment at the top of `report.js` promises that every sale is in one of the three categories, so the total comes out the same.
+
+The variables `n1` to `n3` and `s1` to `s3` disappear with their blocks. Run the tests after each block you replace.

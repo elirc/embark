@@ -1,0 +1,32 @@
+Carrots and sunflowers are plants, with a few differences. You do not copy the whole `Plant` class for them. You **extend** it.
+
+### extends
+
+```js
+class WarningLight extends Light {
+  get colour() {
+    return this.on ? "red" : super.colour;
+  }
+}
+```
+
+A `WarningLight` has everything a `Light` has: the constructor, the getters and `draw`. It is a **subclass** of `Light`. Anything it writes itself, such as `colour` here, **overrides** the version from `Light`, and `draw` will use the new one, because `draw` reads `this.colour`.
+
+### super
+
+Inside a subclass, `super` reaches the parent's version. `super.colour` reads the parent's getter, and `super.draw()` runs the parent's method, so you can add to it instead of rewriting it.
+
+A subclass constructor must call `super(...)` before it uses `this`. That runs the parent's constructor, which is also how a subclass passes its own settings up:
+
+```js
+constructor(x, y) {
+  super(x, y);
+  this.glow = "orange";
+}
+```
+
+### Down the chain
+
+When you read `beacon.colour`, JavaScript looks on the object, then on `Beacon.prototype`, then on `Light.prototype`, and uses the first one it finds. This is the **prototype chain**, and `extends` is what links the two prototypes.
+
+Run the example. Three lights share one `draw` from `Light`, yet each looks different.

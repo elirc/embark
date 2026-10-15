@@ -1,0 +1,17 @@
+Open `cart.js` first and read it from top to bottom. A cart is an object with a `lines` array and a `discount`. Each line is one product and how many of it:
+
+```js
+{ id: "tea", name: "Green tea", price: 4.5, quantity: 2 }
+```
+
+The file is locked, so nothing you do can change it. Now open `cart.test.js`. Its locked lines import `test`, `describe` and `expect` and every function of the cart, and define four products: `TEA`, `MUG`, `HONEY` and `LAMP`. Your tests go below them. The console says `0 passed, 0 failed`, because there are no tests yet.
+
+### addItem
+
+The comment above `addItem` states two rules. It puts the quantity you ask for in the cart, and adding a product that is already there makes its line bigger instead of adding a second line. Write one test for each rule. In each test, make a fresh cart with `createCart()`, so the tests cannot affect each other.
+
+When you press **Check**, Hoist also runs your tests against copies of `cart.js` with bugs planted in `addItem`. If your tests all pass on one of those copies, the check tells you which bug got through.
+
+### subtotal
+
+`subtotal` adds up price times quantity for every line. Before you write the test, work out the expected answer by hand. Then think about which bug your test could miss: if every quantity in your cart is 1, a subtotal that forgot to multiply would still be right.

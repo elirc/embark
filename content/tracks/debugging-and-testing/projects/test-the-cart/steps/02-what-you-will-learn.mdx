@@ -1,0 +1,12 @@
+This project practises the testing half of the track:
+
+1. **Writing tests with `hoist/test`.** You will register tests with `test(name, fn)` and check values with `expect(value).toBe(...)`, `toEqual`, `toHaveLength` and `toBeCloseTo`.
+2. **Arrange, act, assert.** Every test sets up the data it needs, does one thing, and then checks the result. Tests written in this shape are easy to read and easy to fix.
+3. **One behaviour per test.** Each test checks one rule and says which rule in its name, so a failing test points straight at the problem.
+4. **Edge cases.** Bugs gather at the edges: a quantity of 0, an empty cart, an amount of exactly 50 dollars. You will learn to test right on the line where a rule changes.
+5. **Testing money.** Decimal sums in JavaScript carry tiny errors. You will compare amounts to the cent with `toBeCloseTo`.
+6. **Grouping tests.** At the end, `describe` gathers the tests for each part of the cart under one name.
+
+Above all, you will learn to ask of every test: "Which bug would make this fail?" A test that no bug can fail does not protect anything.
+
+It helps to have finished the lessons on [a method for debugging](/lessons/debugging-and-testing/debugging-method) and [writing first tests](/lessons/debugging-and-testing/first-tests). Every idea is explained again when you need it.

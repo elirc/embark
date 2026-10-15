@@ -1,0 +1,9 @@
+The fourth report: "My receipt from the phone app says NaN."
+
+Follow the `NaN` back through your report. LR15 OWD came in at `9:05`. The stay is `NaN` minutes, and the price is worked out from the stay, so it is `NaN` too, and so are the takings. `stayMinutes` subtracts two results of `toMinutes`, so that is where to look. If you like, add a probe to `toMinutes`, such as `console.log("toMinutes", clock, hours, minutes);` just before its `return`, run the code and read the values. Remove the probe when you are done.
+
+**First task: red.** Write a test for the smallest piece that goes wrong: `toMinutes("9:05")` should be 545, which is 9 × 60 + 5. Testing `toMinutes` directly is a **[minimal reproduction](/reference/minimal-reproduction)**: no ticket, no fee, just the one function and the one input that breaks it. Run it: it fails with `Expected NaN to be 545.`
+
+**Second task: green.** Rewrite the start of `toMinutes` so it cuts the text at the `:` instead of at fixed positions. `split(":")` gives two pieces, `map(Number)` turns both into numbers, and array destructuring names them in one line. Times with a leading zero, such as `"09:05"`, must still work.
+
+Run again. LR15 OWD stayed 135 minutes and paid $7.50, and the takings are a real amount of money again. But add up the prices in the report yourself before you move on. Do they come to the takings?

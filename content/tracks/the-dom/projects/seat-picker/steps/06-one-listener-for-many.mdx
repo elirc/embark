@@ -1,0 +1,25 @@
+Forty seats could have forty click listeners. There is a simpler way.
+
+### Clicks bubble up
+
+When you click a button, the click event first reaches the button, then its parent, then the parent's parent, all the way up to the document. This is **event bubbling**. So a listener on the seat map hears a click on any seat inside it.
+
+Handling the events of many elements with one listener on their container is called **event delegation**. It has a second benefit here: `render` throws the buttons away and makes new ones after every click. A listener on an old button would be lost with it, but the map itself stays.
+
+### Which element was clicked?
+
+`event.target` is the element the click started on. `closest(selector)` walks up from there and returns the first element that matches, or `null` when there is none, for example when someone clicks the gap between two buttons:
+
+```js
+const button = event.target.closest("button");
+if (button === null) {
+  return;
+}
+console.log(button.dataset.day);
+```
+
+### Adding to a list, or taking out
+
+To toggle an item in an array, check with `includes`. `filter` makes a new array without the item, and `push` adds it.
+
+Run the example and click a few days. One listener handles them all, and the list in the console follows your clicks.

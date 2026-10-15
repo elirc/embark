@@ -1,8 +1,12 @@
 /**
  * Client side of global search (SPEC 5.14): load the prebuilt index lazily (first open of the
  * palette), query it, and group results by type in a fixed order.
+ *
+ * Milestone 12 (performance): MiniSearch itself is loaded with `import()` together with the
+ * index, so the header's search button does not put it in every page's first load.
  */
-import MiniSearch, { type SearchResult } from "minisearch";
+import type MiniSearch from "minisearch";
+import type { SearchResult } from "minisearch";
 import {
   SEARCH_GROUPS,
   SEARCH_INDEX_URL,
@@ -30,9 +34,12 @@ let loading: Promise<SearchIndex> | null = null;
 /** Fetch and parse the index once per page; a failed load can be retried. */
 export function loadSearchIndex(fetcher: typeof fetch = fetch): Promise<SearchIndex> {
   loading ??= (async () => {
+    const library = import("minisearch");
+    library.catch(() => {}); // awaited below; never an unhandled rejection if the fetch fails first
     const response = await fetcher(SEARCH_INDEX_URL);
     if (!response.ok) throw new Error(`The search index could not be loaded (${response.status}).`);
-    return MiniSearch.loadJSON<SearchDoc>(await response.text(), SEARCH_OPTIONS);
+    const { default: MiniSearchClass } = await library;
+    return MiniSearchClass.loadJSON<SearchDoc>(await response.text(), SEARCH_OPTIONS);
   })().catch((error: unknown) => {
     loading = null;
     throw error;
@@ -60,6 +67,7 @@ export function groupResults(results: readonly SearchResult[], perGroup = 6): Se
       excerpt: String(r.excerpt ?? ""),
       meta: String(r.meta ?? ""),
       href: String(r.href),
+      ...(r.access === "pro" || r.access === "free" ? { access: r.access } : {}),
     });
     byType.set(type, hits);
   }

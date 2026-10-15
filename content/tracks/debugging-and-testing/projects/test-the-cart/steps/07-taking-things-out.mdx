@@ -1,0 +1,20 @@
+Your tests so far guard adding. Now guard taking things out.
+
+### removeItem
+
+`removeItem(cart, id)` takes one product's line out of the cart, and the other lines stay. A test that puts one product in, removes it and checks the cart is empty passes on the real code. But it would also pass on code that empties the whole cart every time.
+
+So arrange a cart with three products and remove the one in the middle. Then check exactly which lines are left, in order. `map` turns the lines into a short array of ids that `toEqual` can compare:
+
+```js
+cart.lines.map((line) => line.id)
+```
+
+### updateQuantity
+
+`updateQuantity(cart, id, quantity)` has two rules, so write two tests:
+
+1. A new quantity replaces the old one. Start the line at 2 and change it to 5. If you start at 1 or 0, a bug that adds instead of replacing could give the same answer.
+2. A quantity of 0 (or less) removes the line. This is an **edge case**: a value at the edge of what the function accepts, where its rule changes. Check that the line is gone, not that its quantity is 0.
+
+Name each test after the rule it checks.

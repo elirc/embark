@@ -1,0 +1,25 @@
+**Goal:** the arrow keys steer the snake, and it can never reverse into itself.
+
+### Requirements
+
+- `isOpposite(a, b)` returns `true` when the directions `a` and `b` point exactly opposite ways, and `false` otherwise (including when they are the same).
+- Pressing an arrow key (`ArrowUp`, `ArrowDown`, `ArrowLeft`, `ArrowRight`) anywhere on the page sets the direction of the **next** move. The snake does not move on the key press itself; it turns on the next tick.
+- A key that points opposite to the way the snake **last moved** is ignored.
+- Two keys within one tick must not fold the snake back. Moving right, a quick Up then Left must not turn it left on the next move, because left is opposite to its last move.
+- Arrow keys should not scroll the page while you play.
+
+### Acceptance checks
+
+- `isOpposite` says yes for right and left, and for up and down; no for right and down; no for a direction and itself.
+- Up, then a tick: the head is at `(10, 9)`.
+- Down, a tick, then Left, a tick: the head is at `(9, 11)`.
+- Left while moving right: ignored, so after one tick the head is at `(11, 10)`.
+- Up and Left before the same tick: after one tick the head is at `(10, 9)`.
+
+### Scaffolding
+
+Checks press keys on the page's `body`; the event bubbles up to `document`, so a listener there hears it. In your preview, click the board first so the frame has keyboard focus.
+
+### Design notes
+
+The quick double key is the classic snake bug. It happens when a key replaces the direction straight away: Up makes the direction up, and then Left is no longer opposite to it. The fix is a design decision, not a trick: keep the direction of the last move apart from the direction you want next.

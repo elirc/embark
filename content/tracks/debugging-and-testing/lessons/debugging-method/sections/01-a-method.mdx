@@ -1,0 +1,14 @@
+A **[bug](/reference/bug)** is any gap between what a program does and what you meant it to do. Sometimes the program stops with an error. More often it runs and prints something wrong, which is harder, because nothing points at a line. **[Debugging](/reference/debugging)** is the work of closing that gap. Changing code at random can work in a tiny program, but not in a real one. A method works every time:
+
+1. **Reproduce.** Find an input that shows the bug on every run. Then shrink it: the shortest program and the smallest data that still go wrong. That is a **[minimal reproduction](/reference/minimal-reproduction)**.
+2. **Isolate.** Find where the first wrong value appears.
+3. **Form a hypothesis.** Say in one sentence what you think is wrong, such as "the price is text, not a number".
+4. **Test it.** Run an experiment whose result you can predict if the hypothesis is true.
+5. **Fix** one thing, then **confirm**: run the reproduction again, and the cases that worked before.
+6. **Keep a check**, so the same bug cannot come back unnoticed. Two lessons from now you will write it as a test.
+
+The quickest experiment is **[print debugging](/reference/print-debugging)**: add a `console.log` that shows a value at one point in the program. Give each one a label, so you know which line printed what, and add `typeof` when the type might be wrong. These temporary lines are called probes. Delete them once the bug is fixed.
+
+The example adds three prices and gets `345` instead of `12`. The probe inside the loop prints the running total after each price. The first line is right. The second already shows `34`, a string. So the bug enters with the second price, `"4"`, which is text. The mistake always sits between the last right value and the first wrong one.
+
+In a long program, probe the middle first. If the value there is right, the bug is in the second half; if not, it is in the first half. Each probe halves the search, so ten steps take about three probes. This is called **[bisecting](/reference/bisection)** the program.

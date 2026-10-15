@@ -1,0 +1,7 @@
+The last part of the picture is the sun in the top-right corner.
+
+A cell belongs to the sun when it is close enough to the sun's centre. Write the pure function `inCircle(x, y, cx, cy, r)` that answers that question with `true` or `false`. Distances across a diagonal need a square root, but you can skip it: compare the square of the distance across, plus the square of the distance down, with `r * r`.
+
+Then write the stamp that does the drawing. `disc(cx, cy, r, color)` loops over every row and column of the grid and colours a cell only when `inCircle` says it is inside.
+
+Draw the sun with `disc(13, 2, 2, "gold")`. Since `disc` asks about every cell, it is the last call in the picture, and the sun covers whatever sky was there before.

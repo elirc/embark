@@ -1,0 +1,33 @@
+// Trail map: a day's walk in the hills, drawn from data.
+// Each stop has a name, a position on the map (x, y), a kind and its altitude in metres.
+import { penUp, penDown, goto, circle, color, width } from "hoist/pen";
+
+const stops = [
+  { name: "Car park", x: -170, y: -150, kind: "start", altitude: 120 },
+  { name: "Old bridge", x: -120, y: -95, kind: "water", altitude: 180 },
+  { name: "Pine wood", x: -60, y: -130, kind: "view", altitude: 260 },
+  { name: "Grey Tor", x: -20, y: -40, kind: "peak", altitude: 540 },
+  { name: "Spring", x: 50, y: -70, kind: "water", altitude: 410 },
+  { name: "High ridge", x: 80, y: 40, kind: "peak", altitude: 610 },
+  { name: "Lake hut", x: 140, y: 100, kind: "camp", altitude: 380 },
+];
+
+// The colour of each kind of stop on the map.
+const kindColors = { start: "black", water: "dodgerblue", view: "orchid", peak: "sienna", camp: "seagreen" };
+
+// A message from a friend who walked here last week.
+const friendStops = '[{"name":"Lookout","x":100,"y":175,"kind":"view","altitude":520}]';
+
+// Changes to the stops go here.
+
+// The map goes here.
+color("saddlebrown");
+width(3);
+penUp();
+goto(stops[0].x, stops[0].y);
+penDown();
+for (const stop of stops) {
+  goto(stop.x, stop.y);
+}
+
+// The guide goes here.

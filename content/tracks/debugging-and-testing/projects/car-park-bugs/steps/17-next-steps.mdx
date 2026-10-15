@@ -1,0 +1,7 @@
+The car park works. Here are some ideas for taking it further in the [playground](/playground), starting from your finished files:
+
+- **Out before in.** A ticket whose `out` time is earlier than its `in` time gives a negative stay. Write a test that `stayMinutes` throws a `RangeError` for it, watch it fail, then add the guard.
+- **Night stays.** If the car park stayed open past midnight, a car in at 22:30 and out at 01:15 would have stayed 165 minutes. Write that as a failing test first, then change `stayMinutes` to add a day's worth of minutes when `out` is earlier than `in`. Then think about what the guard from the first idea should do now.
+- **Plant your own bugs.** Copy `parking.js` and change one character at a time: a `<` for a `<=`, a `+` for a `-`, a `/ 2` for a `/ 4`. Run your tests after each change. Every change that no test catches is a test you have not written yet.
+
+Next you can practise refactoring messy code with a test suite as a safety net in the [rescue the script](/projects/rescue-the-script) project, or move on to the algorithms track, where tests like these help you check every function you write.

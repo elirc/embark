@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { LockScreen } from "@/components/access/LockScreen";
 import { ChallengeSolver } from "@/components/challenges/ChallengeSolver";
-import { plainText } from "@/lib/challenges/filters";
+import { checkAccess } from "@/lib/access/server";
+import { conceptLabel, DIFFICULTY_LABELS, plainText } from "@/lib/challenges/filters";
 import { getChallenge, getChallenges, getTerm, getTrack } from "@/lib/content/loader";
 import type { GlossaryTerm } from "@/lib/content/schemas";
 import { createMdxRenderer } from "@/lib/mdx/render";
@@ -48,6 +50,26 @@ export default async function Page({ params }: { params: Promise<Params> }) {
   const challenge = getChallenge(id);
   if (!challenge) notFound();
   const track = getTrack(challenge.track);
+
+  // SPEC 5.17: a locked Pro challenge sends no statement, tests or solution to the browser.
+  const access = await checkAccess(challenge);
+  if (!access.allowed) {
+    return (
+      <LockScreen
+        kind="challenge"
+        title={challenge.title}
+        details={[
+          track ? `Track ${track.order}: ${track.title}` : challenge.track,
+          DIFFICULTY_LABELS[challenge.difficulty],
+          ...challenge.concepts.map(conceptLabel),
+        ]}
+        back={{ href: "/challenges", label: "All challenges" }}
+        path={`/challenges/${challenge.id}`}
+        user={access.user}
+      />
+    );
+  }
+
   const mdx = await createMdxRenderer({
     glossary: linkedTerms(challenge.statement, challenge.explanation),
   });

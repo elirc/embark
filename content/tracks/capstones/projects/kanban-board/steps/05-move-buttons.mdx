@@ -1,0 +1,25 @@
+**Goal:** cards move between columns.
+
+### Requirements
+
+- `moveCard(cards, id, direction)` returns a new array in which the card with that `id` has moved one column: `direction` is -1 for left and 1 for right, following the order of `COLUMNS`.
+  - The moved card is a **copy** with its new column, and it goes to the **end** of the array, so it is drawn at the bottom of its new column.
+  - When the card cannot move that way (To do has nothing on its left, Done nothing on its right), or no card has that id, the cards come back unchanged.
+- Every card gets a `.left` button and a `.right` button, except where it cannot go: no `.left` in To do, no `.right` in Done.
+- Clicking them moves the card. One click listener on the board handles every card's buttons.
+- The counts follow every move.
+
+### Acceptance checks
+
+- `moveCard` with the samples: card 1 to the right ends up last, in Doing; card 3 to the left ends up last, in To do; card 1 to the left and card 4 to the right change nothing.
+- To do's cards have no `.left` and two `.right` buttons; Doing's card has a `.left`; Done's card has no `.right`.
+- Clicking `.right` on the first card in To do: Doing shows 2 cards, `Sketch the layout` at the bottom, and its count reads `2 / 3`.
+- Clicking `.left` on the card in Doing: it appears third in To do.
+
+### Scaffolding
+
+The CSS already styles `.left`, `.right` and an `.actions` row of buttons, if you want one.
+
+### Design notes
+
+`render()` replaces every card element each time, so a listener attached to a card element would be thrown away with it. A listener on the board stays. The card's `data-id` connects the element the user clicked to the data in your state.

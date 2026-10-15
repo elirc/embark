@@ -16,5 +16,5 @@ export default defineTerm({
     "Spelling it `console.Log` or `console.lg`. The name must match exactly.",
     'Joining text and a number with a missing comma, as in `console.log("Total:" 5)`. Separate arguments with commas.',
   ],
-  lessons: ["first-steps/printing"],
+  lessons: ["first-steps/what-is-a-program", "first-steps/printing"],
 });

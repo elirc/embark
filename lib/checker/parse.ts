@@ -75,6 +75,16 @@ export function primaryScript(files: Files, entry: string): string | undefined {
   return Object.keys(files).sort().find(isScriptFile);
 }
 
+/**
+ * Content tooling pass 4: the key in `files` that a check's `file` names (`./utils.js` and
+ * `utils.js` both name `utils.js`), or undefined when there is no such file.
+ */
+export function learnerFile(files: Files, file: string): string | undefined {
+  const wanted = file.replace(/^(?:\.\/)+/, "");
+  if (Object.prototype.hasOwnProperty.call(files, file)) return file;
+  return Object.keys(files).find((key) => key.replace(/^(?:\.\/)+/, "") === wanted);
+}
+
 /** Visit every node below (and including) `root`. Stops early when `visit` returns true. */
 export function walkAll(root: Node, visit: (node: AnyNode) => boolean | void): boolean {
   const stack: unknown[] = [root];

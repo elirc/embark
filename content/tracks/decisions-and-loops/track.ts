@@ -24,5 +24,5 @@ export default defineTrack({
     "nested-loops",
     "tracing-loops",
   ],
-  projects: ["pixel-quilt", "crossing-signal", "dice-race"],
+  projects: ["pixel-quilt", "crossing-signal", "dice-race", "skyline-at-dusk"],
 });

@@ -1,0 +1,11 @@
+A **template literal** is text written between backticks. Inside it, `${...}` is replaced by the value of whatever is between the curly brackets. That can be a variable, but it can also be a sum:
+
+```js
+console.log(`The kite flies ${kiteY - floor} px up.`);
+```
+
+JavaScript works out `kiteY - floor` first and puts the result into the text.
+
+Run the example. The first two lines work out their numbers. The third line uses ordinary double quotes, so `${...}` is printed exactly as written: only backticks fill in values.
+
+Round brackets inside `${...}` work as they do anywhere else. In `${(kiteY - floor) / 2}`, the subtraction happens before the division.

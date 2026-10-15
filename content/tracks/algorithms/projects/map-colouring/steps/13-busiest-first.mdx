@@ -1,0 +1,24 @@
+Measure the search, then make it faster.
+
+**First task: count the tries.** Give `colourMap` a fourth parameter, `stats = { tries: 0 }`. Inside the loop over the palette, as the very first line, add 1 to `stats.tries`, before the `canUse` test. Then, at the bottom of the program:
+
+```js
+const readingStats = { tries: 0 };
+colourMap(borders, regions, PALETTE.slice(0, 3), readingStats);
+```
+
+Print `Reading order: 105 tries`, with the number from `readingStats`. Wend has only nine regions and three colours, and yet the search tried a colour 105 times.
+
+**Second task: busiest first.** Write `busiestFirst(borders)`. It returns the regions sorted by how many neighbours they have, most first. When two regions have the same number, put them in alphabetical order, so the result is always the same: `a.localeCompare(b)` compares two letters.
+
+Then colour Wend again with three colours, this time in the order `busiestFirst(borders)` gives, with a second stats object, `busiestStats`. Keep the colouring it returns in `busiestColouring`, print the order and the count:
+
+```
+Busiest first (B F I A E G C D H): 17 tries
+```
+
+and draw `busiestColouring`.
+
+Run it. The search now tries 17 colours instead of 105, and finds a different colouring: still three colours, still no matching neighbours. B, with five neighbours, is coloured first, while every colour is still free.
+
+On a nine-region island, 105 tries take no time at all. But the work of backtracking can grow very fast with the size of the problem, and on a map with a few hundred regions, a good order can be the difference between an instant answer and a program that never finishes.

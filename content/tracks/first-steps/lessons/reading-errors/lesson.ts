@@ -49,6 +49,18 @@ export default defineLesson({
       },
     },
     {
+      kind: "explain",
+      body: mdx("sections/02-three-common-errors.mdx"),
+      example: {
+        files: {
+          "main.js":
+            'const city = "Quito";\nconsole.log(city.toUpperCase());\n// Try these one at a time. Run, then read each error:\n// 1. Change city on line 2 to City.\n// 2. Change toUpperCase to toUppercase.\n// 3. Delete the last ) on line 2.\n',
+        },
+        mode: "console",
+        visualize: true,
+      },
+    },
+    {
       kind: "exercise",
       exercise: {
         id: "slices-each",
@@ -122,18 +134,6 @@ export default defineLesson({
           "A string needs a closing quote, names are case-sensitive, and a variable that is reassigned must be declared with `let`. See the section on three common errors and [type error](/reference/type-error).",
           'console.log("Packing list_);\nc______.log("Tent");\nl__ items = 1;',
         ],
-      },
-    },
-    {
-      kind: "explain",
-      body: mdx("sections/02-three-common-errors.mdx"),
-      example: {
-        files: {
-          "main.js":
-            'const city = "Quito";\nconsole.log(city.toUpperCase());\n// Try these one at a time. Run, then read each error:\n// 1. Change city on line 2 to City.\n// 2. Change toUpperCase to toUppercase.\n// 3. Delete the last ) on line 2.\n',
-        },
-        mode: "console",
-        visualize: true,
       },
     },
     {

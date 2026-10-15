@@ -1,0 +1,14 @@
+Make your solver honest about mazes it cannot solve, and make it report what it found.
+
+In `bfs`, only call `pathTo` when `found` is true; otherwise the path is `null`. Your `shortestPath` function then returns `null` for a sealed maze without any change of its own.
+
+`animate` must cope with a missing path too. Use `result.path ?? []` where it reads the path, so a `null` path adds no frames.
+
+Then write `summary(result)`. It returns one line of text:
+
+- `Shortest path: 18 steps. 52 cells reached.` when there is a path;
+- `No path. 3 cells reached.` when there is none.
+
+"Cells reached" is the size of `visited`: every cell the search found, whether it was explored or still waiting in the queue. Print the summary after you start the animation.
+
+To see the other line for yourself, make a copy of `FIRST_MAZE` in your own code with a wall that blocks the goal, and solve that instead. Put `FIRST_MAZE` back before you press Check.

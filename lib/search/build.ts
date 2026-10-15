@@ -1,7 +1,8 @@
 /**
  * Search documents from content (SPEC 5.14): lessons (title, summary, concepts, section
- * headings), projects (title, pitch, concepts), challenges (title, statement, concepts,
- * difficulty), glossary terms (title, definition) and cheat sheets (title, headings).
+ * headings), projects (title, pitch, concepts), challenges (title, first paragraph of the
+ * statement, concepts, difficulty), glossary terms (title, definition) and cheat sheets (title,
+ * headings).
  *
  * Pure: used by scripts/build-search-index.ts and by the unit tests on fixture content.
  */
@@ -21,6 +22,22 @@ export function markdownHeadings(markdown: string): string[] {
     if (m) headings.push(plainText(m[1]!));
   }
   return headings;
+}
+
+/**
+ * The first prose paragraph of a Markdown/MDX body, as plain text (headings, code fences and
+ * tables skipped). Challenge statements are indexed by this alone (milestone 12 size budget:
+ * the full statements, with their examples and rules, were a third of the index).
+ */
+export function firstParagraph(markdown: string): string {
+  const blocks = markdown.replace(/```[\s\S]*?```/g, "\n\n").split(/\n\s*\n/);
+  for (const block of blocks) {
+    const trimmed = block.trim();
+    if (!trimmed || /^(#|\||<|[-*]\s|\d+\.\s)/.test(trimmed)) continue;
+    const text = plainText(trimmed);
+    if (text) return text;
+  }
+  return plainText(markdown).split(". ")[0] ?? "";
 }
 
 export function excerpt(text: string, max = EXCERPT_LENGTH): string {
@@ -53,6 +70,7 @@ export function buildSearchDocs(content: Content): SearchDoc[] {
       excerpt: excerpt(lesson.summary),
       meta: `${titleOf(lesson.track)} · lesson`,
       href: `/lessons/${lesson.track}/${lesson.slug}`,
+      access: lesson.access,
     });
   }
 
@@ -66,6 +84,7 @@ export function buildSearchDocs(content: Content): SearchDoc[] {
       excerpt: excerpt(project.pitch),
       meta: `${titleOf(project.track)} · project`,
       href: `/projects/${project.slug}`,
+      access: project.access,
     });
   }
 
@@ -74,13 +93,14 @@ export function buildSearchDocs(content: Content): SearchDoc[] {
       id: `challenge:${challenge.id}`,
       type: "challenge",
       title: challenge.title,
-      text: plainText(challenge.statement),
+      text: firstParagraph(challenge.statement),
       keywords: [words(challenge.concepts), challenge.difficulty, titleOf(challenge.track)].join(
         " ",
       ),
       excerpt: excerpt(challenge.statement),
       meta: `${titleOf(challenge.track)} · ${DIFFICULTY[challenge.difficulty]}`,
       href: `/challenges/${challenge.id}`,
+      access: challenge.access,
     });
   }
 

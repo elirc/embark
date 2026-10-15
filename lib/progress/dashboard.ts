@@ -9,6 +9,7 @@ import { todaysGoal, type GoalProgress } from "./goals";
 import { levelFor, type LevelInfo } from "./levels";
 import { streakFromActivity, type StreakInfo } from "./streaks";
 import type { ProgressData } from "./types";
+import { isPracticeId, nextPracticeVariant, practiceOf, PRACTICE_VARIANTS } from "./practice-ids";
 
 export const GRID_WEEKS = 12;
 
@@ -58,7 +59,8 @@ export interface DashboardModel {
 
 export const lessonHref = (id: string) => `/lessons/${id}`;
 export const projectHref = (slug: string) => `/projects/${slug}/build`;
-export const challengeHref = (id: string) => `/challenges/${id}`;
+export const challengeHref = (id: string) =>
+  isPracticeId(id) ? `/practice/${id}` : `/challenges/${id}`;
 
 function cellLevel(minutes: number, xp: number, items: number): number {
   if (minutes <= 0 && xp <= 0 && items <= 0) return 0;
@@ -180,10 +182,13 @@ function targetFor(
       index.tracks.flatMap((t) => t.projects).find((p) => p.slug === id)?.title ?? "Your project";
     return { kind, id, title, href: projectHref(id), action };
   }
+  const practice = practiceOf(index, id);
   return {
     kind,
     id,
-    title: index.challenges[id]?.title ?? "Your challenge",
+    title:
+      index.challenges[id]?.title ??
+      (practice ? `${practice.family.title} · variant ${practice.variant}` : "Your challenge"),
     href: challengeHref(id),
     action,
   };
@@ -217,6 +222,16 @@ export function continueTarget(data: ProgressData, index: ContentIndex): Continu
     (c) => c.itemType === touched.kind && c.itemId === touched.id,
   );
   if (!finished) return targetFor(index, touched.kind, touched.id, "Continue");
+  if (touched.kind === "challenge" && practiceOf(index, touched.id)) {
+    const solved = new Set(
+      data.completions.filter((item) => item.itemType === "challenge").map((item) => item.itemId),
+    );
+    let candidate = touched.id;
+    for (let offset = 0; offset < PRACTICE_VARIANTS; offset++) {
+      candidate = nextPracticeVariant(index, candidate)!;
+      if (!solved.has(candidate)) return targetFor(index, "challenge", candidate, "Start");
+    }
+  }
   const track = trackOf(index, touched.kind, touched.id);
   const next = track ? nextInTrack(data, index, track) : null;
   if (next) return next;

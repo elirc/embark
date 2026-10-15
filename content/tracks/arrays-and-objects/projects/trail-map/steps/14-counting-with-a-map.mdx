@@ -1,0 +1,13 @@
+A **Map** stores values under keys, like an object, with methods to use it:
+
+- `map.set(key, value)` stores a value.
+- `map.get(key)` reads it, or gives `undefined` when the key is not there.
+- `map.size` is how many keys it holds.
+
+That makes it a good tool for counting. For each item, read the count so far, add one and store it back. `counts.get(drink) || 0` gives 0 the first time a drink is seen, because `undefined` is falsy.
+
+A `for...of` loop over a Map gives `[key, value]` pairs, in the order the keys were first added. Destructure them into two names: `for (const [drink, count] of counts)`.
+
+Do not confuse a Map with the `map` method of arrays: they share a name, but the method makes a new array and the Map stores keys and values.
+
+Run the example and count the votes yourself to check it.

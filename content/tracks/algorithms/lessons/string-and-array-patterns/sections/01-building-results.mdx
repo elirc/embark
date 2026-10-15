@@ -1,0 +1,14 @@
+Most array and string problems are built from a handful of small patterns. Once you can spot them, a new problem often turns out to be two familiar patterns stuck together. This lesson covers four: building results, swapping in place, counting, and running totals.
+
+**Building a result.** When a function gives back a new array or string, start with an empty array, `push` one piece at a time, and finish with `join`. The pieces stay separate until the end, so you can add a separator in one place (`join(", ")`) and never fight with stray commas or spaces. To reverse a string, for example, walk from the last index down to 0 and push each character.
+
+**Arrays of a given size.** **[`Array.from`](/reference/array-from)** builds an array from anything with a `length`. Give it `{ length: 5 }` and a function, and it calls the function once per position with `(item, index)`, keeping whatever the function gives back:
+
+```js
+Array.from({ length: 5 }, (_, i) => i * i); // [0, 1, 4, 9, 16]
+Array.from({ length: 3 }, () => "-");       // ["-", "-", "-"]
+```
+
+The object `{ length: 5 }` has no items, so `item` is always `undefined`. Naming that parameter `_` is a common way to say "I do not use this one". Use `Array.from` for a row of starting values, a list of positions, or a board of empty cells.
+
+Run the example to see both patterns.

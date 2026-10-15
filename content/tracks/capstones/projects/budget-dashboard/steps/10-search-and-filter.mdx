@@ -1,0 +1,21 @@
+With months of transactions, finding one by eye gets slow. This milestone narrows the table to what a person is looking for.
+
+## Requirements
+
+- Typing in `#search` stores the text in `state.search`. Choosing in `#type-filter` stores `"all"`, `"income"` or `"expense"` in `state.typeFilter`.
+- `filterTransactions(transactions, search, typeFilter)` keeps the transactions whose description **contains** the search text, ignoring capitals and any spaces at the ends of the search, and whose type matches the filter (`"all"` matches both).
+- The table shows the month in view, narrowed by the search and the filter, newest first.
+- When no row matches, `#empty` shows (remove its `hidden` attribute); otherwise it stays hidden.
+- Search and filter narrow **only the table**. The totals, the savings rate, the budgets and the chart keep covering the whole month in view.
+
+## Acceptance checks
+
+- `filterTransactions` matches `"  GROC "` with every Groceries row, keeps only income for `"income"`, and needs both the search and the type to match.
+- Typing `groc` stores it in `state.search` and shows 5 rows.
+- February with the Income filter shows 2 rows.
+- `#empty` is hidden while rows show, and shows after searching for `zzz`.
+- While searching for `groc`, `#spending` still shows the spending of the whole month in view.
+
+## Scaffolding
+
+`filterTransactions` is in `state.js`. `#search` fires an `input` event on every key; `#type-filter` fires `change`.

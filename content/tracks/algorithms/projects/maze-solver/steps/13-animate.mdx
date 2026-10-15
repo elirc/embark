@@ -1,0 +1,14 @@
+Animate your search.
+
+In `bfs`, add a `frames` array and two `frames.push` lines:
+
+- when a cell leaves the queue, push a frame that colours it `VISITED`;
+- when a neighbour joins the queue, push a frame that colours it `FRONTIER`.
+
+Return `frames` with the rest of the result.
+
+Then write `animate(maze, result)`. It builds one list: the search frames, followed by a `PATH` frame for every cell of the path. Then it schedules each frame with `setTimeout`, `index * DELAY` milliseconds from now, to `paint` the frame's cell. Using `paint` means the start and the goal are never coloured over.
+
+Finally, replace your two painting lines with one call: `animate(maze, result)`.
+
+Run it and watch. Khaki cells are the edge of the search, called the **frontier**: found, but not explored yet. Each one turns light blue when its turn in the queue comes. When the goal is reached, the search stops, so a few khaki cells stay khaki. Then the path is drawn in gold, from the start to the goal.

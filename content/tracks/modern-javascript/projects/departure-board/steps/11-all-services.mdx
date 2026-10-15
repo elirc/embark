@@ -1,0 +1,19 @@
+Time to put all four services on the board.
+
+Open `timetable.js`. Lines 1 and 2 are locked: the title, and an import of `departures` from `times.js`.
+
+**First task: the Timetable.** Export a class `Timetable`.
+
+1. Its constructor keeps the list of services it is given, in `this.services`.
+2. Give it a generator method `*[Symbol.iterator]()`. Inside, make one iterator per service with `departures(service)`, and an array of their front items, each from one call to `next()`.
+3. While any front item is not `done`: find the earliest front item that is not done, yield its `value`, and replace that front item with the next item of the same iterator.
+
+When two trains leave in the same minute, the service listed first in `SERVICES` must come first. Compare the times with `<`, not `<=`, and the first one found keeps its place.
+
+Then in `main.js`, import `Timetable`, create `const timetable = new Timetable(SERVICES);` above `shownDepartures`, and use `timetable` where `departures(SERVICES[0])` was. `startingAt` and `take` need no change at all: a `Timetable` is iterable, and that is all they ask for.
+
+Run it. The board shows R1 at 09:00, R4 at 09:10, R3 at 09:20 and R2 at 09:25, all mixed together in time order. Press Show more twice and find 11:00, where R1 and R3 leave together.
+
+**Second task: one destination.** In `sequences.js`, export a generator `goingTo(destination, departures)`. It yields the departures whose `to` is `destination`, or all of them when `destination` is `"all"`. In `main.js`, put it into the chain between `startingAt` and `take`, with `destinationSelect.value` as the destination, and call `draw` when the destination menu fires `change`.
+
+Choose Lake Shore and press Show more: the board shows six trains and stops, because that is all R4 has left today. `take` asks for ten, and the chain simply runs out.

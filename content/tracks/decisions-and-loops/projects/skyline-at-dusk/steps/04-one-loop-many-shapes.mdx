@@ -1,0 +1,14 @@
+A `for` loop repeats its block once for each value of its counter. When the shapes it draws should not all land in the same place, work out each shape's position from the counter:
+
+```js
+for (let i = 0; i < 5; i++) {
+  const x = -150 + i * 60;
+  // ... draw a square whose left edge is at x
+}
+```
+
+On the first pass `i` is 0, so `x` is -150. On the next pass `i` is 1 and `x` is -90, then -30, and so on. Each square starts 60 further right than the one before it.
+
+Run the example. Five teal squares appear in a row, and the console shows where each one starts.
+
+Notice `const x` inside the loop. A `const` declared in the loop's block is made fresh on every pass, so it can have a new value each time. It is only the same `const` while one pass lasts.

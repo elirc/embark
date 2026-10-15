@@ -1,0 +1,15 @@
+The board shows the whole day of R1, from 07:00. A real board shows the next few trains from now.
+
+Open `sequences.js`. It holds only its locked title comment. Both tools you write here take any iterable, so they know nothing about the board.
+
+**First task: the next five.**
+
+1. Export a generator `startingAt(time, departures)`. It loops over `departures` and yields each one whose `time` is `time` or later.
+2. Export a function `take(count, items)`. It returns the first `count` items of `items` as an array, and stops looping as soon as it has them. With fewer items than `count`, it returns them all; with a `count` of 0, an empty array.
+3. In `main.js`, import both from `"./sequences.js"`. Below `now`, add `let count = 5;`. Make `shownDepartures()` return `take(count, startingAt(now, departures(SERVICES[0])))`.
+
+Run it. The board shows five trains, starting with the one at 09:00, the board's time.
+
+Read that chain from the inside out. `departures` makes R1's trains from 07:00. `startingAt` skips the early ones. `take` asks for five and stops. The trains after 11:40 are never made at all.
+
+**Second task: Show more.** In `main.js`, listen for clicks on `moreButton`. Add 5 to `count` and call `draw()`. Each click shows five more trains, and only those five more are ever worked out.

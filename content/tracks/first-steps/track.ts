@@ -22,6 +22,7 @@ export default defineTrack({
     "calling-functions",
     "reading-errors",
   ],
-  projects: ["constellation-map", "recipe-card"],
-  // Milestone 5 adds the other seven lessons, the recipe card project and 15 challenges.
+  projects: ["constellation-map", "recipe-card", "harbour-lighthouse"],
+  // Milestone 5 added the other seven lessons, the recipe card project and 15 challenges; the
+  // 2026-10-15 curriculum expansion added the harbour lighthouse project and 15 more challenges.
 });

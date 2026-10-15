@@ -2,997 +2,1587 @@
 // Regenerate with `npm run content:index` (dev, build and validate:content also run it).
 import type { RegistryEntry } from "./core";
 import * as m0 from "../../content/tracks/algorithms/track";
-import * as m1 from "../../content/tracks/arrays-and-objects/track";
-import * as m2 from "../../content/tracks/arrays-and-objects/lessons/changing-arrays/lesson";
-import * as m3 from "../../content/tracks/arrays-and-objects/lessons/creating-arrays/lesson";
-import * as m4 from "../../content/tracks/arrays-and-objects/lessons/destructuring-and-spread/lesson";
-import * as m5 from "../../content/tracks/arrays-and-objects/lessons/for-of/lesson";
-import * as m6 from "../../content/tracks/arrays-and-objects/lessons/json/lesson";
-import * as m7 from "../../content/tracks/arrays-and-objects/lessons/map-and-set/lesson";
-import * as m8 from "../../content/tracks/arrays-and-objects/lessons/map-filter-find/lesson";
-import * as m9 from "../../content/tracks/arrays-and-objects/lessons/nested-data/lesson";
-import * as m10 from "../../content/tracks/arrays-and-objects/lessons/objects/lesson";
-import * as m11 from "../../content/tracks/arrays-and-objects/lessons/reduce/lesson";
-import * as m12 from "../../content/tracks/arrays-and-objects/lessons/sorting-and-searching/lesson";
-import * as m13 from "../../content/tracks/arrays-and-objects/projects/playlist-manager/project";
-import * as m14 from "../../content/tracks/arrays-and-objects/projects/rainfall-chart/project";
-import * as m15 from "../../content/tracks/arrays-and-objects/projects/stock-room-report/project";
-import * as m16 from "../../content/tracks/arrays-and-objects/challenges/cart-total";
-import * as m17 from "../../content/tracks/arrays-and-objects/challenges/chunk-list";
-import * as m18 from "../../content/tracks/arrays-and-objects/challenges/common-items";
-import * as m19 from "../../content/tracks/arrays-and-objects/challenges/drop-falsy";
-import * as m20 from "../../content/tracks/arrays-and-objects/challenges/first-of-each";
-import * as m21 from "../../content/tracks/arrays-and-objects/challenges/group-by-field";
-import * as m22 from "../../content/tracks/arrays-and-objects/challenges/path-lookup";
-import * as m23 from "../../content/tracks/arrays-and-objects/challenges/settings-from-json";
-import * as m24 from "../../content/tracks/arrays-and-objects/challenges/sum-of-evens";
-import * as m25 from "../../content/tracks/arrays-and-objects/challenges/swap-keys-values";
-import * as m26 from "../../content/tracks/arrays-and-objects/challenges/tag-a-note";
-import * as m27 from "../../content/tracks/arrays-and-objects/challenges/tally-items";
-import * as m28 from "../../content/tracks/arrays-and-objects/challenges/top-scorers";
-import * as m29 from "../../content/tracks/arrays-and-objects/challenges/top-words";
-import * as m30 from "../../content/tracks/arrays-and-objects/challenges/zip-pairs";
-import * as m31 from "../../content/tracks/async/track";
-import * as m32 from "../../content/tracks/async/lessons/async-await/lesson";
-import * as m33 from "../../content/tracks/async/lessons/call-stack-and-event-loop/lesson";
-import * as m34 from "../../content/tracks/async/lessons/chaining-and-errors/lesson";
-import * as m35 from "../../content/tracks/async/lessons/fetching-data/lesson";
-import * as m36 from "../../content/tracks/async/lessons/loading-retries-cancellation/lesson";
-import * as m37 from "../../content/tracks/async/lessons/promise-combinators/lesson";
-import * as m38 from "../../content/tracks/async/lessons/promises/lesson";
-import * as m39 from "../../content/tracks/async/lessons/timers-and-callbacks/lesson";
-import * as m40 from "../../content/tracks/async/projects/city-type-ahead/project";
-import * as m41 from "../../content/tracks/async/projects/tide-table/project";
-import * as m42 from "../../content/tracks/async/challenges/cache-async";
-import * as m43 from "../../content/tracks/async/challenges/cancel-stale-search";
-import * as m44 from "../../content/tracks/async/challenges/event-loop-order";
-import * as m45 from "../../content/tracks/async/challenges/first-settled";
-import * as m46 from "../../content/tracks/async/challenges/load-all-names";
-import * as m47 from "../../content/tracks/async/challenges/map-limit";
-import * as m48 from "../../content/tracks/async/challenges/price-label";
-import * as m49 from "../../content/tracks/async/challenges/promise-from-outcome";
-import * as m50 from "../../content/tracks/async/challenges/promisify";
-import * as m51 from "../../content/tracks/async/challenges/retry-flaky";
-import * as m52 from "../../content/tracks/async/challenges/run-in-order";
-import * as m53 from "../../content/tracks/async/challenges/run-order";
-import * as m54 from "../../content/tracks/async/challenges/safe-json-fetch";
-import * as m55 from "../../content/tracks/async/challenges/settled-summary";
-import * as m56 from "../../content/tracks/async/challenges/with-timeout";
-import * as m57 from "../../content/tracks/debugging-and-testing/track";
-import * as m58 from "../../content/tracks/decisions-and-loops/track";
-import * as m59 from "../../content/tracks/decisions-and-loops/lessons/booleans-and-comparisons/lesson";
-import * as m60 from "../../content/tracks/decisions-and-loops/lessons/break-and-continue/lesson";
-import * as m61 from "../../content/tracks/decisions-and-loops/lessons/for-loops/lesson";
-import * as m62 from "../../content/tracks/decisions-and-loops/lessons/if-else/lesson";
-import * as m63 from "../../content/tracks/decisions-and-loops/lessons/logical-operators/lesson";
-import * as m64 from "../../content/tracks/decisions-and-loops/lessons/nested-loops/lesson";
-import * as m65 from "../../content/tracks/decisions-and-loops/lessons/switch-and-conditional/lesson";
-import * as m66 from "../../content/tracks/decisions-and-loops/lessons/tracing-loops/lesson";
-import * as m67 from "../../content/tracks/decisions-and-loops/lessons/truthy-and-falsy/lesson";
-import * as m68 from "../../content/tracks/decisions-and-loops/lessons/while-loops/lesson";
-import * as m69 from "../../content/tracks/decisions-and-loops/projects/crossing-signal/project";
-import * as m70 from "../../content/tracks/decisions-and-loops/projects/dice-race/project";
-import * as m71 from "../../content/tracks/decisions-and-loops/projects/pixel-quilt/project";
-import * as m72 from "../../content/tracks/decisions-and-loops/challenges/count-label";
-import * as m73 from "../../content/tracks/decisions-and-loops/challenges/day-kind";
-import * as m74 from "../../content/tracks/decisions-and-loops/challenges/digit-count";
-import * as m75 from "../../content/tracks/decisions-and-loops/challenges/digital-root";
-import * as m76 from "../../content/tracks/decisions-and-loops/challenges/in-range";
-import * as m77 from "../../content/tracks/decisions-and-loops/challenges/leap-year";
-import * as m78 from "../../content/tracks/decisions-and-loops/challenges/multiples-sum";
-import * as m79 from "../../content/tracks/decisions-and-loops/challenges/prime-check";
-import * as m80 from "../../content/tracks/decisions-and-loops/challenges/reverse-text";
-import * as m81 from "../../content/tracks/decisions-and-loops/challenges/sign-word";
-import * as m82 from "../../content/tracks/decisions-and-loops/challenges/squeeze-runs";
-import * as m83 from "../../content/tracks/decisions-and-loops/challenges/step-badge";
-import * as m84 from "../../content/tracks/decisions-and-loops/challenges/tick-tock";
-import * as m85 from "../../content/tracks/decisions-and-loops/challenges/times-grid";
-import * as m86 from "../../content/tracks/decisions-and-loops/challenges/vowel-count";
-import * as m87 from "../../content/tracks/first-steps/track";
-import * as m88 from "../../content/tracks/first-steps/lessons/calling-functions/lesson";
-import * as m89 from "../../content/tracks/first-steps/lessons/numbers/lesson";
-import * as m90 from "../../content/tracks/first-steps/lessons/printing/lesson";
-import * as m91 from "../../content/tracks/first-steps/lessons/reading-errors/lesson";
-import * as m92 from "../../content/tracks/first-steps/lessons/strings/lesson";
-import * as m93 from "../../content/tracks/first-steps/lessons/values-and-types/lesson";
-import * as m94 from "../../content/tracks/first-steps/lessons/variables/lesson";
-import * as m95 from "../../content/tracks/first-steps/lessons/what-is-a-program/lesson";
-import * as m96 from "../../content/tracks/first-steps/projects/constellation-map/project";
-import * as m97 from "../../content/tracks/first-steps/projects/recipe-card/project";
-import * as m98 from "../../content/tracks/first-steps/challenges/capitalize-word";
-import * as m99 from "../../content/tracks/first-steps/challenges/celsius-to-fahrenheit";
-import * as m100 from "../../content/tracks/first-steps/challenges/center-title";
-import * as m101 from "../../content/tracks/first-steps/challenges/file-extension";
-import * as m102 from "../../content/tracks/first-steps/challenges/format-duration";
-import * as m103 from "../../content/tracks/first-steps/challenges/greet-name";
-import * as m104 from "../../content/tracks/first-steps/challenges/initials";
-import * as m105 from "../../content/tracks/first-steps/challenges/last-character";
-import * as m106 from "../../content/tracks/first-steps/challenges/make-slug";
-import * as m107 from "../../content/tracks/first-steps/challenges/mask-code";
-import * as m108 from "../../content/tracks/first-steps/challenges/rectangle-area";
-import * as m109 from "../../content/tracks/first-steps/challenges/round-to-tenth";
-import * as m110 from "../../content/tracks/first-steps/challenges/shout";
-import * as m111 from "../../content/tracks/first-steps/challenges/ticket-number";
-import * as m112 from "../../content/tracks/first-steps/challenges/tip-and-total";
-import * as m113 from "../../content/tracks/functions/track";
-import * as m114 from "../../content/tracks/functions/lessons/callbacks/lesson";
-import * as m115 from "../../content/tracks/functions/lessons/closures/lesson";
-import * as m116 from "../../content/tracks/functions/lessons/declaring-and-calling/lesson";
-import * as m117 from "../../content/tracks/functions/lessons/default-and-rest-parameters/lesson";
-import * as m118 from "../../content/tracks/functions/lessons/function-expressions-and-arrows/lesson";
-import * as m119 from "../../content/tracks/functions/lessons/parameters-and-return/lesson";
-import * as m120 from "../../content/tracks/functions/lessons/pure-functions/lesson";
-import * as m121 from "../../content/tracks/functions/lessons/recursion/lesson";
-import * as m122 from "../../content/tracks/functions/lessons/scope/lesson";
-import * as m123 from "../../content/tracks/functions/projects/bill-splitter/project";
-import * as m124 from "../../content/tracks/functions/projects/fractal-tree/project";
-import * as m125 from "../../content/tracks/functions/projects/password-strength/project";
-import * as m126 from "../../content/tracks/functions/challenges/apply-times";
-import * as m127 from "../../content/tracks/functions/challenges/branching-sentences";
-import * as m128 from "../../content/tracks/functions/challenges/count-down-text";
-import * as m129 from "../../content/tracks/functions/challenges/counter-factory";
-import * as m130 from "../../content/tracks/functions/challenges/digit-sum";
-import * as m131 from "../../content/tracks/functions/challenges/fast-fibonacci";
-import * as m132 from "../../content/tracks/functions/challenges/letter-palindrome";
-import * as m133 from "../../content/tracks/functions/challenges/multiplier-factory";
-import * as m134 from "../../content/tracks/functions/challenges/nesting-depth";
-import * as m135 from "../../content/tracks/functions/challenges/power-by-recursion";
-import * as m136 from "../../content/tracks/functions/challenges/pure-spend";
-import * as m137 from "../../content/tracks/functions/challenges/sum-all";
-import * as m138 from "../../content/tracks/functions/challenges/tidy-name";
-import * as m139 from "../../content/tracks/functions/challenges/welcome-default";
-import * as m140 from "../../content/tracks/functions/challenges/widest-gap";
-import * as m141 from "../../content/tracks/modern-javascript/track";
-import * as m142 from "../../content/tracks/modern-javascript/lessons/dates-numbers-intl/lesson";
-import * as m143 from "../../content/tracks/modern-javascript/lessons/error-types/lesson";
-import * as m144 from "../../content/tracks/modern-javascript/lessons/import-and-export/lesson";
-import * as m145 from "../../content/tracks/modern-javascript/lessons/iterators-and-generators/lesson";
-import * as m146 from "../../content/tracks/modern-javascript/lessons/optional-chaining-and-nullish/lesson";
-import * as m147 from "../../content/tracks/modern-javascript/lessons/regular-expressions/lesson";
-import * as m148 from "../../content/tracks/modern-javascript/lessons/structuring-programs/lesson";
-import * as m149 from "../../content/tracks/modern-javascript/lessons/symbols-and-protocols/lesson";
-import * as m150 from "../../content/tracks/modern-javascript/lessons/tagged-templates/lesson";
-import * as m151 from "../../content/tracks/modern-javascript/projects/expense-tracker/project";
-import * as m152 from "../../content/tracks/modern-javascript/projects/markdown-renderer/project";
-import * as m153 from "../../content/tracks/modern-javascript/challenges/fibonacci-generator";
-import * as m154 from "../../content/tracks/modern-javascript/challenges/format-money";
-import * as m155 from "../../content/tracks/modern-javascript/challenges/import-order";
-import * as m156 from "../../content/tracks/modern-javascript/challenges/is-weekend";
-import * as m157 from "../../content/tracks/modern-javascript/challenges/iterable-playlist";
-import * as m158 from "../../content/tracks/modern-javascript/challenges/money-primitive";
-import * as m159 from "../../content/tracks/modern-javascript/challenges/parse-config";
-import * as m160 from "../../content/tracks/modern-javascript/challenges/safe-city";
-import * as m161 from "../../content/tracks/modern-javascript/challenges/settings-lines";
-import * as m162 from "../../content/tracks/modern-javascript/challenges/sql-placeholders";
-import * as m163 from "../../content/tracks/modern-javascript/challenges/take-lazily";
-import * as m164 from "../../content/tracks/modern-javascript/challenges/title-case";
-import * as m165 from "../../content/tracks/modern-javascript/challenges/unicode-word-counts";
-import * as m166 from "../../content/tracks/modern-javascript/challenges/upper-tag";
-import * as m167 from "../../content/tracks/modern-javascript/challenges/zip-iterables";
-import * as m168 from "../../content/tracks/objects-and-classes/track";
-import * as m169 from "../../content/tracks/objects-and-classes/lessons/classes/lesson";
-import * as m170 from "../../content/tracks/objects-and-classes/lessons/composition/lesson";
-import * as m171 from "../../content/tracks/objects-and-classes/lessons/immutability/lesson";
-import * as m172 from "../../content/tracks/objects-and-classes/lessons/inheritance/lesson";
-import * as m173 from "../../content/tracks/objects-and-classes/lessons/methods-getters-setters/lesson";
-import * as m174 from "../../content/tracks/objects-and-classes/lessons/private-and-static/lesson";
-import * as m175 from "../../content/tracks/objects-and-classes/lessons/prototypes/lesson";
-import * as m176 from "../../content/tracks/objects-and-classes/lessons/this/lesson";
-import * as m177 from "../../content/tracks/objects-and-classes/projects/library-desk/project";
-import * as m178 from "../../content/tracks/objects-and-classes/projects/particle-fountain/project";
-import * as m179 from "../../content/tracks/objects-and-classes/challenges/bank-account";
-import * as m180 from "../../content/tracks/objects-and-classes/challenges/bound-tally";
-import * as m181 from "../../content/tracks/objects-and-classes/challenges/call-logger";
-import * as m182 from "../../content/tracks/objects-and-classes/challenges/chain-length";
-import * as m183 from "../../content/tracks/objects-and-classes/challenges/click-counter";
-import * as m184 from "../../content/tracks/objects-and-classes/challenges/deep-freeze";
-import * as m185 from "../../content/tracks/objects-and-classes/challenges/event-emitter";
-import * as m186 from "../../content/tracks/objects-and-classes/challenges/mixin-abilities";
-import * as m187 from "../../content/tracks/objects-and-classes/challenges/prototype-lookup";
-import * as m188 from "../../content/tracks/objects-and-classes/challenges/rectangle-measure";
-import * as m189 from "../../content/tracks/objects-and-classes/challenges/shape-descriptions";
-import * as m190 from "../../content/tracks/objects-and-classes/challenges/stack-class";
-import * as m191 from "../../content/tracks/objects-and-classes/challenges/temperature-units";
-import * as m192 from "../../content/tracks/objects-and-classes/challenges/ticket-numbers";
-import * as m193 from "../../content/tracks/objects-and-classes/challenges/update-in";
-import * as m194 from "../../content/tracks/the-dom/track";
-import * as m195 from "../../content/tracks/the-dom/lessons/bubbling-and-delegation/lesson";
-import * as m196 from "../../content/tracks/the-dom/lessons/creating-and-removing/lesson";
-import * as m197 from "../../content/tracks/the-dom/lessons/events/lesson";
-import * as m198 from "../../content/tracks/the-dom/lessons/forms-and-validation/lesson";
-import * as m199 from "../../content/tracks/the-dom/lessons/local-storage/lesson";
-import * as m200 from "../../content/tracks/the-dom/lessons/page-as-a-tree/lesson";
-import * as m201 from "../../content/tracks/the-dom/lessons/rendering-from-state/lesson";
-import * as m202 from "../../content/tracks/the-dom/lessons/selecting-elements/lesson";
-import * as m203 from "../../content/tracks/the-dom/lessons/text-attributes-classes/lesson";
-import * as m204 from "../../content/tracks/the-dom/lessons/timers-and-animation/lesson";
-import * as m205 from "../../content/tracks/the-dom/projects/colour-mixer/project";
-import * as m206 from "../../content/tracks/the-dom/projects/flashcard-quiz/project";
-import * as m207 from "../../content/tracks/the-dom/projects/memory-match/project";
-import * as m208 from "../../content/tracks/the-dom/projects/todo-list/project";
-import * as m209 from "../../content/tracks/the-dom/challenges/class-names";
-import * as m210 from "../../content/tracks/the-dom/challenges/countdown-text";
-import * as m211 from "../../content/tracks/the-dom/challenges/debounce-runs";
-import * as m212 from "../../content/tracks/the-dom/challenges/dispatch-order";
-import * as m213 from "../../content/tracks/the-dom/challenges/escape-html";
-import * as m214 from "../../content/tracks/the-dom/challenges/hex-to-rgb";
-import * as m215 from "../../content/tracks/the-dom/challenges/list-html";
-import * as m216 from "../../content/tracks/the-dom/challenges/parse-pairs";
-import * as m217 from "../../content/tracks/the-dom/challenges/readable-text";
-import * as m218 from "../../content/tracks/the-dom/challenges/rgb-to-hex";
-import * as m219 from "../../content/tracks/the-dom/challenges/select-all";
-import * as m220 from "../../content/tracks/the-dom/challenges/selector-path";
-import * as m221 from "../../content/tracks/the-dom/challenges/signup-errors";
-import * as m222 from "../../content/tracks/the-dom/challenges/todo-reducer";
-import * as m223 from "../../content/tracks/the-dom/challenges/toggle-class";
-import * as m224 from "../../content/glossary/abort-controller";
-import * as m225 from "../../content/glossary/accumulator";
-import * as m226 from "../../content/glossary/animation-frame";
-import * as m227 from "../../content/glossary/append";
-import * as m228 from "../../content/glossary/argument";
-import * as m229 from "../../content/glossary/arithmetic-operator";
-import * as m230 from "../../content/glossary/array-filter";
-import * as m231 from "../../content/glossary/array-find";
-import * as m232 from "../../content/glossary/array-literal";
-import * as m233 from "../../content/glossary/array-map";
-import * as m234 from "../../content/glossary/array-reduce";
-import * as m235 from "../../content/glossary/array-sort";
-import * as m236 from "../../content/glossary/array";
-import * as m237 from "../../content/glossary/arrow-function";
-import * as m238 from "../../content/glossary/assignment";
-import * as m239 from "../../content/glossary/async-function";
-import * as m240 from "../../content/glossary/asynchronous";
-import * as m241 from "../../content/glossary/attribute";
-import * as m242 from "../../content/glossary/await";
-import * as m243 from "../../content/glossary/barrel-file";
-import * as m244 from "../../content/glossary/base-case";
-import * as m245 from "../../content/glossary/block-scope";
-import * as m246 from "../../content/glossary/block";
-import * as m247 from "../../content/glossary/boolean";
-import * as m248 from "../../content/glossary/bracket-notation";
-import * as m249 from "../../content/glossary/branch";
-import * as m250 from "../../content/glossary/break";
-import * as m251 from "../../content/glossary/bug";
-import * as m252 from "../../content/glossary/built-in-function";
-import * as m253 from "../../content/glossary/call-apply-bind";
-import * as m254 from "../../content/glossary/call-stack";
-import * as m255 from "../../content/glossary/callback";
-import * as m256 from "../../content/glossary/camel-case";
-import * as m257 from "../../content/glossary/capture-group";
-import * as m258 from "../../content/glossary/capture-phase";
-import * as m259 from "../../content/glossary/character-class";
-import * as m260 from "../../content/glossary/circular-import";
-import * as m261 from "../../content/glossary/class-field";
-import * as m262 from "../../content/glossary/class-list";
-import * as m263 from "../../content/glossary/class";
-import * as m264 from "../../content/glossary/closure";
-import * as m265 from "../../content/glossary/comment";
-import * as m266 from "../../content/glossary/compare-function";
-import * as m267 from "../../content/glossary/comparison-operator";
-import * as m268 from "../../content/glossary/composition";
-import * as m269 from "../../content/glossary/compound-assignment";
-import * as m270 from "../../content/glossary/concatenation";
-import * as m271 from "../../content/glossary/condition";
-import * as m272 from "../../content/glossary/conditional-operator";
-import * as m273 from "../../content/glossary/console-log";
-import * as m274 from "../../content/glossary/console";
-import * as m275 from "../../content/glossary/const";
-import * as m276 from "../../content/glossary/constructor";
-import * as m277 from "../../content/glossary/continue";
-import * as m278 from "../../content/glossary/create-element";
-import * as m279 from "../../content/glossary/css-selector";
-import * as m280 from "../../content/glossary/custom-error";
-import * as m281 from "../../content/glossary/dataset";
-import * as m282 from "../../content/glossary/date-object";
-import * as m283 from "../../content/glossary/debugging";
-import * as m284 from "../../content/glossary/declaration";
-import * as m285 from "../../content/glossary/decrement";
-import * as m286 from "../../content/glossary/deep-copy";
-import * as m287 from "../../content/glossary/default-export";
-import * as m288 from "../../content/glossary/default-parameter";
-import * as m289 from "../../content/glossary/delegation";
-import * as m290 from "../../content/glossary/destructuring";
-import * as m291 from "../../content/glossary/document";
-import * as m292 from "../../content/glossary/dom-node";
-import * as m293 from "../../content/glossary/dom";
-import * as m294 from "../../content/glossary/dot-notation";
-import * as m295 from "../../content/glossary/early-return";
-import * as m296 from "../../content/glossary/endpoint";
-import * as m297 from "../../content/glossary/error-cause";
-import * as m298 from "../../content/glossary/error";
-import * as m299 from "../../content/glossary/escape-sequence";
-import * as m300 from "../../content/glossary/event-bubbling";
-import * as m301 from "../../content/glossary/event-delegation";
-import * as m302 from "../../content/glossary/event-listener";
-import * as m303 from "../../content/glossary/event-loop";
-import * as m304 from "../../content/glossary/event-object";
-import * as m305 from "../../content/glossary/event";
-import * as m306 from "../../content/glossary/exponential-backoff";
-import * as m307 from "../../content/glossary/export";
-import * as m308 from "../../content/glossary/expression";
-import * as m309 from "../../content/glossary/factory-method";
-import * as m310 from "../../content/glossary/fall-through";
-import * as m311 from "../../content/glossary/falsy";
-import * as m312 from "../../content/glossary/fetch";
-import * as m313 from "../../content/glossary/finally-block";
-import * as m314 from "../../content/glossary/for-loop";
-import * as m315 from "../../content/glossary/for-of-loop";
-import * as m316 from "../../content/glossary/form";
-import * as m317 from "../../content/glossary/function-body";
-import * as m318 from "../../content/glossary/function-call";
-import * as m319 from "../../content/glossary/function-declaration";
-import * as m320 from "../../content/glossary/function-expression";
-import * as m321 from "../../content/glossary/function";
-import * as m322 from "../../content/glossary/generator";
-import * as m323 from "../../content/glossary/getter";
-import * as m324 from "../../content/glossary/global-scope";
-import * as m325 from "../../content/glossary/higher-order-function";
-import * as m326 from "../../content/glossary/hoisting";
-import * as m327 from "../../content/glossary/html-element";
-import * as m328 from "../../content/glossary/html-escaping";
-import * as m329 from "../../content/glossary/html";
-import * as m330 from "../../content/glossary/http-request";
-import * as m331 from "../../content/glossary/http-status";
-import * as m332 from "../../content/glossary/if-statement";
-import * as m333 from "../../content/glossary/immutability";
-import * as m334 from "../../content/glossary/import";
-import * as m335 from "../../content/glossary/increment";
-import * as m336 from "../../content/glossary/index";
-import * as m337 from "../../content/glossary/infinite-loop";
-import * as m338 from "../../content/glossary/inheritance";
-import * as m339 from "../../content/glossary/inline-style";
-import * as m340 from "../../content/glossary/inner-html";
-import * as m341 from "../../content/glossary/instance";
-import * as m342 from "../../content/glossary/instanceof";
-import * as m343 from "../../content/glossary/interpolation";
-import * as m344 from "../../content/glossary/interval";
-import * as m345 from "../../content/glossary/intl";
-import * as m346 from "../../content/glossary/iterable";
-import * as m347 from "../../content/glossary/iteration";
-import * as m348 from "../../content/glossary/iterator";
-import * as m349 from "../../content/glossary/javascript-engine";
-import * as m350 from "../../content/glossary/javascript";
-import * as m351 from "../../content/glossary/json";
-import * as m352 from "../../content/glossary/key";
-import * as m353 from "../../content/glossary/keyword";
-import * as m354 from "../../content/glossary/lazy-evaluation";
-import * as m355 from "../../content/glossary/length";
-import * as m356 from "../../content/glossary/let";
-import * as m357 from "../../content/glossary/library";
-import * as m358 from "../../content/glossary/line-number";
-import * as m359 from "../../content/glossary/live-binding";
-import * as m360 from "../../content/glossary/loading-state";
-import * as m361 from "../../content/glossary/local-storage";
-import * as m362 from "../../content/glossary/local-variable";
-import * as m363 from "../../content/glossary/locale";
-import * as m364 from "../../content/glossary/logical-operator";
-import * as m365 from "../../content/glossary/loop";
-import * as m366 from "../../content/glossary/map-collection";
-import * as m367 from "../../content/glossary/math";
-import * as m368 from "../../content/glossary/method-chaining";
-import * as m369 from "../../content/glossary/method-overriding";
-import * as m370 from "../../content/glossary/method";
-import * as m371 from "../../content/glossary/microtask-queue";
-import * as m372 from "../../content/glossary/mixin";
-import * as m373 from "../../content/glossary/module-scope";
-import * as m374 from "../../content/glossary/module";
-import * as m375 from "../../content/glossary/mutation";
-import * as m376 from "../../content/glossary/named-export";
-import * as m377 from "../../content/glossary/nan";
-import * as m378 from "../../content/glossary/nested-callbacks";
-import * as m379 from "../../content/glossary/nested-data";
-import * as m380 from "../../content/glossary/nested-loop";
-import * as m381 from "../../content/glossary/new-operator";
-import * as m382 from "../../content/glossary/node-list";
-import * as m383 from "../../content/glossary/null";
-import * as m384 from "../../content/glossary/nullish-assignment";
-import * as m385 from "../../content/glossary/nullish-coalescing";
-import * as m386 from "../../content/glossary/number";
-import * as m387 from "../../content/glossary/object-freeze";
-import * as m388 from "../../content/glossary/object";
-import * as m389 from "../../content/glossary/off-by-one-error";
-import * as m390 from "../../content/glossary/operator-precedence";
-import * as m391 from "../../content/glossary/operator";
-import * as m392 from "../../content/glossary/optional-chaining";
-import * as m393 from "../../content/glossary/output";
-import * as m394 from "../../content/glossary/own-property";
-import * as m395 from "../../content/glossary/parameter";
-import * as m396 from "../../content/glossary/persistence";
-import * as m397 from "../../content/glossary/prevent-default";
-import * as m398 from "../../content/glossary/private-field";
-import * as m399 from "../../content/glossary/program";
-import * as m400 from "../../content/glossary/promise-all-settled";
-import * as m401 from "../../content/glossary/promise-all";
-import * as m402 from "../../content/glossary/promise-any";
-import * as m403 from "../../content/glossary/promise-catch";
-import * as m404 from "../../content/glossary/promise-chain";
-import * as m405 from "../../content/glossary/promise-finally";
-import * as m406 from "../../content/glossary/promise-race";
-import * as m407 from "../../content/glossary/promise-state";
-import * as m408 from "../../content/glossary/promise-then";
-import * as m409 from "../../content/glossary/promise";
-import * as m410 from "../../content/glossary/property";
-import * as m411 from "../../content/glossary/protocol";
-import * as m412 from "../../content/glossary/prototype-chain";
-import * as m413 from "../../content/glossary/prototype";
-import * as m414 from "../../content/glossary/pure-function";
-import * as m415 from "../../content/glossary/quantifier";
-import * as m416 from "../../content/glossary/query-selector";
-import * as m417 from "../../content/glossary/race-condition";
-import * as m418 from "../../content/glossary/range-error";
-import * as m419 from "../../content/glossary/reassignment";
-import * as m420 from "../../content/glossary/recursion";
-import * as m421 from "../../content/glossary/recursive-case";
-import * as m422 from "../../content/glossary/reference-error";
-import * as m423 from "../../content/glossary/reference";
-import * as m424 from "../../content/glossary/regex-anchor";
-import * as m425 from "../../content/glossary/regex-flag";
-import * as m426 from "../../content/glossary/regular-expression";
-import * as m427 from "../../content/glossary/remainder";
-import * as m428 from "../../content/glossary/render";
-import * as m429 from "../../content/glossary/response-object";
-import * as m430 from "../../content/glossary/rest-parameter";
-import * as m431 from "../../content/glossary/retry";
-import * as m432 from "../../content/glossary/return-statement";
-import * as m433 from "../../content/glossary/return-value";
-import * as m434 from "../../content/glossary/scope-chain";
-import * as m435 from "../../content/glossary/scope";
-import * as m436 from "../../content/glossary/separation-of-concerns";
-import * as m437 from "../../content/glossary/serialization";
-import * as m438 from "../../content/glossary/set-collection";
-import * as m439 from "../../content/glossary/setter";
-import * as m440 from "../../content/glossary/shadowing";
-import * as m441 from "../../content/glossary/shallow-copy";
-import * as m442 from "../../content/glossary/short-circuit-evaluation";
-import * as m443 from "../../content/glossary/side-effect";
-import * as m444 from "../../content/glossary/single-source-of-truth";
-import * as m445 from "../../content/glossary/spread-syntax";
-import * as m446 from "../../content/glossary/stack-overflow";
-import * as m447 from "../../content/glossary/state";
-import * as m448 from "../../content/glossary/statement";
-import * as m449 from "../../content/glossary/static-method";
-import * as m450 from "../../content/glossary/strategy-object";
-import * as m451 from "../../content/glossary/strict-equality";
-import * as m452 from "../../content/glossary/strict-mode";
-import * as m453 from "../../content/glossary/string-literal";
-import * as m454 from "../../content/glossary/string";
-import * as m455 from "../../content/glossary/subclass";
-import * as m456 from "../../content/glossary/super-keyword";
-import * as m457 from "../../content/glossary/switch-statement";
-import * as m458 from "../../content/glossary/symbol";
-import * as m459 from "../../content/glossary/synchronous";
-import * as m460 from "../../content/glossary/syntax-error";
-import * as m461 from "../../content/glossary/syntax";
-import * as m462 from "../../content/glossary/tag-function";
-import * as m463 from "../../content/glossary/tagged-template";
-import * as m464 from "../../content/glossary/task-queue";
-import * as m465 from "../../content/glossary/template-literal";
-import * as m466 from "../../content/glossary/text-content";
-import * as m467 from "../../content/glossary/this";
-import * as m468 from "../../content/glossary/throw-statement";
-import * as m469 from "../../content/glossary/timer";
-import * as m470 from "../../content/glossary/timestamp";
-import * as m471 from "../../content/glossary/trace-table";
-import * as m472 from "../../content/glossary/tracing";
-import * as m473 from "../../content/glossary/truthy";
-import * as m474 from "../../content/glossary/try-catch";
-import * as m475 from "../../content/glossary/type-conversion";
-import * as m476 from "../../content/glossary/type-error";
-import * as m477 from "../../content/glossary/type";
-import * as m478 from "../../content/glossary/typeof";
-import * as m479 from "../../content/glossary/undefined";
-import * as m480 from "../../content/glossary/unhandled-rejection";
-import * as m481 from "../../content/glossary/utc";
-import * as m482 from "../../content/glossary/validation";
-import * as m483 from "../../content/glossary/value";
-import * as m484 from "../../content/glossary/variable";
-import * as m485 from "../../content/glossary/well-known-symbol";
-import * as m486 from "../../content/glossary/while-loop";
-import * as m487 from "../../content/glossary/yield";
-import * as m488 from "../../content/cheatsheets/arrays-and-objects";
-import * as m489 from "../../content/cheatsheets/async";
-import * as m490 from "../../content/cheatsheets/decisions-and-loops";
-import * as m491 from "../../content/cheatsheets/first-steps";
-import * as m492 from "../../content/cheatsheets/functions";
-import * as m493 from "../../content/cheatsheets/modern-javascript";
-import * as m494 from "../../content/cheatsheets/objects-and-classes";
-import * as m495 from "../../content/cheatsheets/the-dom";
+import * as m1 from "../../content/tracks/algorithms/lessons/backtracking/lesson";
+import * as m2 from "../../content/tracks/algorithms/lessons/binary-search/lesson";
+import * as m3 from "../../content/tracks/algorithms/lessons/hash-maps/lesson";
+import * as m4 from "../../content/tracks/algorithms/lessons/linked-lists/lesson";
+import * as m5 from "../../content/tracks/algorithms/lessons/problem-solving-method/lesson";
+import * as m6 from "../../content/tracks/algorithms/lessons/sorting-algorithms/lesson";
+import * as m7 from "../../content/tracks/algorithms/lessons/stacks-and-queues/lesson";
+import * as m8 from "../../content/tracks/algorithms/lessons/string-and-array-patterns/lesson";
+import * as m9 from "../../content/tracks/algorithms/lessons/trees-and-graphs/lesson";
+import * as m10 from "../../content/tracks/algorithms/lessons/two-pointers-and-sliding-windows/lesson";
+import * as m11 from "../../content/tracks/algorithms/projects/map-colouring/project";
+import * as m12 from "../../content/tracks/algorithms/projects/maze-solver/project";
+import * as m13 from "../../content/tracks/algorithms/projects/sorting-visualizer/project";
+import * as m14 from "../../content/tracks/algorithms/challenges/balanced-brackets";
+import * as m15 from "../../content/tracks/algorithms/challenges/bracket-patterns";
+import * as m16 from "../../content/tracks/algorithms/challenges/busiest-stretch";
+import * as m17 from "../../content/tracks/algorithms/challenges/cheapest-route";
+import * as m18 from "../../content/tracks/algorithms/challenges/coin-combinations";
+import * as m19 from "../../content/tracks/algorithms/challenges/count-islands";
+import * as m20 from "../../content/tracks/algorithms/challenges/edit-steps";
+import * as m21 from "../../content/tracks/algorithms/challenges/first-position";
+import * as m22 from "../../content/tracks/algorithms/challenges/first-unique-letter";
+import * as m23 from "../../content/tracks/algorithms/challenges/list-has-loop";
+import * as m24 from "../../content/tracks/algorithms/challenges/longest-rising-subsequence";
+import * as m25 from "../../content/tracks/algorithms/challenges/longest-unique-run";
+import * as m26 from "../../content/tracks/algorithms/challenges/lru-cache";
+import * as m27 from "../../content/tracks/algorithms/challenges/majority-vote";
+import * as m28 from "../../content/tracks/algorithms/challenges/merge-bookings";
+import * as m29 from "../../content/tracks/algorithms/challenges/missing-ticket";
+import * as m30 from "../../content/tracks/algorithms/challenges/pair-for-target";
+import * as m31 from "../../content/tracks/algorithms/challenges/place-queens";
+import * as m32 from "../../content/tracks/algorithms/challenges/reverse-words";
+import * as m33 from "../../content/tracks/algorithms/challenges/rooms-needed";
+import * as m34 from "../../content/tracks/algorithms/challenges/rotate-grid";
+import * as m35 from "../../content/tracks/algorithms/challenges/same-pattern";
+import * as m36 from "../../content/tracks/algorithms/challenges/search-rotated";
+import * as m37 from "../../content/tracks/algorithms/challenges/shortest-cover-window";
+import * as m38 from "../../content/tracks/algorithms/challenges/shortest-grid-path";
+import * as m39 from "../../content/tracks/algorithms/challenges/sorted-squares";
+import * as m40 from "../../content/tracks/algorithms/challenges/tree-levels";
+import * as m41 from "../../content/tracks/algorithms/challenges/two-stack-queue";
+import * as m42 from "../../content/tracks/algorithms/challenges/wait-for-warmer";
+import * as m43 from "../../content/tracks/algorithms/challenges/zeros-to-end";
+import * as m44 from "../../content/tracks/arrays-and-objects/track";
+import * as m45 from "../../content/tracks/arrays-and-objects/lessons/changing-arrays/lesson";
+import * as m46 from "../../content/tracks/arrays-and-objects/lessons/creating-arrays/lesson";
+import * as m47 from "../../content/tracks/arrays-and-objects/lessons/destructuring-and-spread/lesson";
+import * as m48 from "../../content/tracks/arrays-and-objects/lessons/for-of/lesson";
+import * as m49 from "../../content/tracks/arrays-and-objects/lessons/json/lesson";
+import * as m50 from "../../content/tracks/arrays-and-objects/lessons/map-and-set/lesson";
+import * as m51 from "../../content/tracks/arrays-and-objects/lessons/map-filter-find/lesson";
+import * as m52 from "../../content/tracks/arrays-and-objects/lessons/nested-data/lesson";
+import * as m53 from "../../content/tracks/arrays-and-objects/lessons/objects/lesson";
+import * as m54 from "../../content/tracks/arrays-and-objects/lessons/reduce/lesson";
+import * as m55 from "../../content/tracks/arrays-and-objects/lessons/sorting-and-searching/lesson";
+import * as m56 from "../../content/tracks/arrays-and-objects/projects/playlist-manager/project";
+import * as m57 from "../../content/tracks/arrays-and-objects/projects/rainfall-chart/project";
+import * as m58 from "../../content/tracks/arrays-and-objects/projects/stock-room-report/project";
+import * as m59 from "../../content/tracks/arrays-and-objects/projects/trail-map/project";
+import * as m60 from "../../content/tracks/arrays-and-objects/challenges/book-index";
+import * as m61 from "../../content/tracks/arrays-and-objects/challenges/cart-total";
+import * as m62 from "../../content/tracks/arrays-and-objects/challenges/chunk-list";
+import * as m63 from "../../content/tracks/arrays-and-objects/challenges/common-items";
+import * as m64 from "../../content/tracks/arrays-and-objects/challenges/csv-to-objects";
+import * as m65 from "../../content/tracks/arrays-and-objects/challenges/deep-flatten";
+import * as m66 from "../../content/tracks/arrays-and-objects/challenges/deep-merge";
+import * as m67 from "../../content/tracks/arrays-and-objects/challenges/drop-falsy";
+import * as m68 from "../../content/tracks/arrays-and-objects/challenges/first-of-each";
+import * as m69 from "../../content/tracks/arrays-and-objects/challenges/from-pairs";
+import * as m70 from "../../content/tracks/arrays-and-objects/challenges/group-by-field";
+import * as m71 from "../../content/tracks/arrays-and-objects/challenges/last-items";
+import * as m72 from "../../content/tracks/arrays-and-objects/challenges/leaf-paths";
+import * as m73 from "../../content/tracks/arrays-and-objects/challenges/list-changes";
+import * as m74 from "../../content/tracks/arrays-and-objects/challenges/min-and-max";
+import * as m75 from "../../content/tracks/arrays-and-objects/challenges/object-changes";
+import * as m76 from "../../content/tracks/arrays-and-objects/challenges/path-lookup";
+import * as m77 from "../../content/tracks/arrays-and-objects/challenges/pivot-totals";
+import * as m78 from "../../content/tracks/arrays-and-objects/challenges/pluck-values";
+import * as m79 from "../../content/tracks/arrays-and-objects/challenges/rank-with-ties";
+import * as m80 from "../../content/tracks/arrays-and-objects/challenges/remove-at";
+import * as m81 from "../../content/tracks/arrays-and-objects/challenges/running-totals";
+import * as m82 from "../../content/tracks/arrays-and-objects/challenges/settings-from-json";
+import * as m83 from "../../content/tracks/arrays-and-objects/challenges/sum-of-evens";
+import * as m84 from "../../content/tracks/arrays-and-objects/challenges/swap-keys-values";
+import * as m85 from "../../content/tracks/arrays-and-objects/challenges/tag-a-note";
+import * as m86 from "../../content/tracks/arrays-and-objects/challenges/tally-items";
+import * as m87 from "../../content/tracks/arrays-and-objects/challenges/top-scorers";
+import * as m88 from "../../content/tracks/arrays-and-objects/challenges/top-words";
+import * as m89 from "../../content/tracks/arrays-and-objects/challenges/zip-pairs";
+import * as m90 from "../../content/tracks/async/track";
+import * as m91 from "../../content/tracks/async/lessons/async-await/lesson";
+import * as m92 from "../../content/tracks/async/lessons/call-stack-and-event-loop/lesson";
+import * as m93 from "../../content/tracks/async/lessons/chaining-and-errors/lesson";
+import * as m94 from "../../content/tracks/async/lessons/fetching-data/lesson";
+import * as m95 from "../../content/tracks/async/lessons/loading-retries-cancellation/lesson";
+import * as m96 from "../../content/tracks/async/lessons/promise-combinators/lesson";
+import * as m97 from "../../content/tracks/async/lessons/promises/lesson";
+import * as m98 from "../../content/tracks/async/lessons/timers-and-callbacks/lesson";
+import * as m99 from "../../content/tracks/async/projects/city-type-ahead/project";
+import * as m100 from "../../content/tracks/async/projects/live-bus-board/project";
+import * as m101 from "../../content/tracks/async/projects/tide-table/project";
+import * as m102 from "../../content/tracks/async/challenges/any-mirror";
+import * as m103 from "../../content/tracks/async/challenges/arrival-order";
+import * as m104 from "../../content/tracks/async/challenges/async-filter";
+import * as m105 from "../../content/tracks/async/challenges/batch-loads";
+import * as m106 from "../../content/tracks/async/challenges/cache-async";
+import * as m107 from "../../content/tracks/async/challenges/cancel-stale-search";
+import * as m108 from "../../content/tracks/async/challenges/debounce-times";
+import * as m109 from "../../content/tracks/async/challenges/error-value-pair";
+import * as m110 from "../../content/tracks/async/challenges/event-loop-order";
+import * as m111 from "../../content/tracks/async/challenges/fake-clock";
+import * as m112 from "../../content/tracks/async/challenges/first-settled";
+import * as m113 from "../../content/tracks/async/challenges/follow-pages";
+import * as m114 from "../../content/tracks/async/challenges/hedged-request";
+import * as m115 from "../../content/tracks/async/challenges/load-all-names";
+import * as m116 from "../../content/tracks/async/challenges/map-limit";
+import * as m117 from "../../content/tracks/async/challenges/pet-owner-chain";
+import * as m118 from "../../content/tracks/async/challenges/poll-job-status";
+import * as m119 from "../../content/tracks/async/challenges/price-label";
+import * as m120 from "../../content/tracks/async/challenges/promise-from-outcome";
+import * as m121 from "../../content/tracks/async/challenges/promise-state-probe";
+import * as m122 from "../../content/tracks/async/challenges/promisify";
+import * as m123 from "../../content/tracks/async/challenges/retry-flaky";
+import * as m124 from "../../content/tracks/async/challenges/run-in-order";
+import * as m125 from "../../content/tracks/async/challenges/run-order";
+import * as m126 from "../../content/tracks/async/challenges/safe-json-fetch";
+import * as m127 from "../../content/tracks/async/challenges/save-queue";
+import * as m128 from "../../content/tracks/async/challenges/settled-summary";
+import * as m129 from "../../content/tracks/async/challenges/show-in-order";
+import * as m130 from "../../content/tracks/async/challenges/stale-while-revalidate";
+import * as m131 from "../../content/tracks/async/challenges/with-timeout";
+import * as m132 from "../../content/tracks/capstones/track";
+import * as m133 from "../../content/tracks/capstones/projects/budget-dashboard/project";
+import * as m134 from "../../content/tracks/capstones/projects/kanban-board/project";
+import * as m135 from "../../content/tracks/capstones/projects/snake/project";
+import * as m136 from "../../content/tracks/capstones/projects/typing-trainer/project";
+import * as m137 from "../../content/tracks/debugging-and-testing/track";
+import * as m138 from "../../content/tracks/debugging-and-testing/lessons/debugging-method/lesson";
+import * as m139 from "../../content/tracks/debugging-and-testing/lessons/first-tests/lesson";
+import * as m140 from "../../content/tracks/debugging-and-testing/lessons/naming-and-readability/lesson";
+import * as m141 from "../../content/tracks/debugging-and-testing/lessons/performance-and-big-o/lesson";
+import * as m142 from "../../content/tracks/debugging-and-testing/lessons/refactoring/lesson";
+import * as m143 from "../../content/tracks/debugging-and-testing/lessons/stack-traces/lesson";
+import * as m144 from "../../content/tracks/debugging-and-testing/lessons/test-driven-development/lesson";
+import * as m145 from "../../content/tracks/debugging-and-testing/lessons/validation-and-defensive-code/lesson";
+import * as m146 from "../../content/tracks/debugging-and-testing/projects/car-park-bugs/project";
+import * as m147 from "../../content/tracks/debugging-and-testing/projects/rescue-the-script/project";
+import * as m148 from "../../content/tracks/debugging-and-testing/projects/test-the-cart/project";
+import * as m149 from "../../content/tracks/debugging-and-testing/challenges/admin-check";
+import * as m150 from "../../content/tracks/debugging-and-testing/challenges/assert-throws";
+import * as m151 from "../../content/tracks/debugging-and-testing/challenges/assert-unique";
+import * as m152 from "../../content/tracks/debugging-and-testing/challenges/button-handlers";
+import * as m153 from "../../content/tracks/debugging-and-testing/challenges/classify-complexity";
+import * as m154 from "../../content/tracks/debugging-and-testing/challenges/close-enough";
+import * as m155 from "../../content/tracks/debugging-and-testing/challenges/common-items-fast";
+import * as m156 from "../../content/tracks/debugging-and-testing/challenges/coverage-gaps";
+import * as m157 from "../../content/tracks/debugging-and-testing/challenges/deep-equal";
+import * as m158 from "../../content/tracks/debugging-and-testing/challenges/describe-results";
+import * as m159 from "../../content/tracks/debugging-and-testing/challenges/diff-lines";
+import * as m160 from "../../content/tracks/debugging-and-testing/challenges/exact-matches";
+import * as m161 from "../../content/tracks/debugging-and-testing/challenges/keep-input-intact";
+import * as m162 from "../../content/tracks/debugging-and-testing/challenges/leaderboard-sort";
+import * as m163 from "../../content/tracks/debugging-and-testing/challenges/map-parseint";
+import * as m164 from "../../content/tracks/debugging-and-testing/challenges/memo-key-collision";
+import * as m165 from "../../content/tracks/debugging-and-testing/challenges/menu-lines";
+import * as m166 from "../../content/tracks/debugging-and-testing/challenges/nested-loop-index";
+import * as m167 from "../../content/tracks/debugging-and-testing/challenges/only-and-skip";
+import * as m168 from "../../content/tracks/debugging-and-testing/challenges/parse-age-strictly";
+import * as m169 from "../../content/tracks/debugging-and-testing/challenges/parse-stack-trace";
+import * as m170 from "../../content/tracks/debugging-and-testing/challenges/receipt-cents";
+import * as m171 from "../../content/tracks/debugging-and-testing/challenges/schema-check";
+import * as m172 from "../../content/tracks/debugging-and-testing/challenges/self-time-profile";
+import * as m173 from "../../content/tracks/debugging-and-testing/challenges/shrink-failing-input";
+import * as m174 from "../../content/tracks/debugging-and-testing/challenges/spy-function";
+import * as m175 from "../../content/tracks/debugging-and-testing/challenges/sum-between";
+import * as m176 from "../../content/tracks/debugging-and-testing/challenges/surviving-mutants";
+import * as m177 from "../../content/tracks/debugging-and-testing/challenges/switch-fall-through";
+import * as m178 from "../../content/tracks/debugging-and-testing/challenges/validate-order";
+import * as m179 from "../../content/tracks/decisions-and-loops/track";
+import * as m180 from "../../content/tracks/decisions-and-loops/lessons/booleans-and-comparisons/lesson";
+import * as m181 from "../../content/tracks/decisions-and-loops/lessons/break-and-continue/lesson";
+import * as m182 from "../../content/tracks/decisions-and-loops/lessons/for-loops/lesson";
+import * as m183 from "../../content/tracks/decisions-and-loops/lessons/if-else/lesson";
+import * as m184 from "../../content/tracks/decisions-and-loops/lessons/logical-operators/lesson";
+import * as m185 from "../../content/tracks/decisions-and-loops/lessons/nested-loops/lesson";
+import * as m186 from "../../content/tracks/decisions-and-loops/lessons/switch-and-conditional/lesson";
+import * as m187 from "../../content/tracks/decisions-and-loops/lessons/tracing-loops/lesson";
+import * as m188 from "../../content/tracks/decisions-and-loops/lessons/truthy-and-falsy/lesson";
+import * as m189 from "../../content/tracks/decisions-and-loops/lessons/while-loops/lesson";
+import * as m190 from "../../content/tracks/decisions-and-loops/projects/crossing-signal/project";
+import * as m191 from "../../content/tracks/decisions-and-loops/projects/dice-race/project";
+import * as m192 from "../../content/tracks/decisions-and-loops/projects/pixel-quilt/project";
+import * as m193 from "../../content/tracks/decisions-and-loops/projects/skyline-at-dusk/project";
+import * as m194 from "../../content/tracks/decisions-and-loops/challenges/alternate-caps";
+import * as m195 from "../../content/tracks/decisions-and-loops/challenges/caesar-shift";
+import * as m196 from "../../content/tracks/decisions-and-loops/challenges/coin-count";
+import * as m197 from "../../content/tracks/decisions-and-loops/challenges/collatz-steps";
+import * as m198 from "../../content/tracks/decisions-and-loops/challenges/count-label";
+import * as m199 from "../../content/tracks/decisions-and-loops/challenges/count-words";
+import * as m200 from "../../content/tracks/decisions-and-loops/challenges/day-kind";
+import * as m201 from "../../content/tracks/decisions-and-loops/challenges/digit-count";
+import * as m202 from "../../content/tracks/decisions-and-loops/challenges/digital-root";
+import * as m203 from "../../content/tracks/decisions-and-loops/challenges/exactly-one";
+import * as m204 from "../../content/tracks/decisions-and-loops/challenges/greatest-common-divisor";
+import * as m205 from "../../content/tracks/decisions-and-loops/challenges/in-range";
+import * as m206 from "../../content/tracks/decisions-and-loops/challenges/join-copies";
+import * as m207 from "../../content/tracks/decisions-and-loops/challenges/leap-year";
+import * as m208 from "../../content/tracks/decisions-and-loops/challenges/longer-word";
+import * as m209 from "../../content/tracks/decisions-and-loops/challenges/luhn-check";
+import * as m210 from "../../content/tracks/decisions-and-loops/challenges/multiples-sum";
+import * as m211 from "../../content/tracks/decisions-and-loops/challenges/prime-check";
+import * as m212 from "../../content/tracks/decisions-and-loops/challenges/reverse-text";
+import * as m213 from "../../content/tracks/decisions-and-loops/challenges/roman-numeral";
+import * as m214 from "../../content/tracks/decisions-and-loops/challenges/sign-word";
+import * as m215 from "../../content/tracks/decisions-and-loops/challenges/squeeze-runs";
+import * as m216 from "../../content/tracks/decisions-and-loops/challenges/step-badge";
+import * as m217 from "../../content/tracks/decisions-and-loops/challenges/tick-tock";
+import * as m218 from "../../content/tracks/decisions-and-loops/challenges/times-grid";
+import * as m219 from "../../content/tracks/decisions-and-loops/challenges/title-or-default";
+import * as m220 from "../../content/tracks/decisions-and-loops/challenges/to-binary";
+import * as m221 from "../../content/tracks/decisions-and-loops/challenges/triangle-kind";
+import * as m222 from "../../content/tracks/decisions-and-loops/challenges/vowel-count";
+import * as m223 from "../../content/tracks/decisions-and-loops/challenges/wrap-lines";
+import * as m224 from "../../content/tracks/first-steps/track";
+import * as m225 from "../../content/tracks/first-steps/lessons/calling-functions/lesson";
+import * as m226 from "../../content/tracks/first-steps/lessons/numbers/lesson";
+import * as m227 from "../../content/tracks/first-steps/lessons/printing/lesson";
+import * as m228 from "../../content/tracks/first-steps/lessons/reading-errors/lesson";
+import * as m229 from "../../content/tracks/first-steps/lessons/strings/lesson";
+import * as m230 from "../../content/tracks/first-steps/lessons/values-and-types/lesson";
+import * as m231 from "../../content/tracks/first-steps/lessons/variables/lesson";
+import * as m232 from "../../content/tracks/first-steps/lessons/what-is-a-program/lesson";
+import * as m233 from "../../content/tracks/first-steps/projects/constellation-map/project";
+import * as m234 from "../../content/tracks/first-steps/projects/harbour-lighthouse/project";
+import * as m235 from "../../content/tracks/first-steps/projects/recipe-card/project";
+import * as m236 from "../../content/tracks/first-steps/challenges/average-of-three";
+import * as m237 from "../../content/tracks/first-steps/challenges/boxes-needed";
+import * as m238 from "../../content/tracks/first-steps/challenges/capitalize-word";
+import * as m239 from "../../content/tracks/first-steps/challenges/celsius-to-fahrenheit";
+import * as m240 from "../../content/tracks/first-steps/challenges/censor-word";
+import * as m241 from "../../content/tracks/first-steps/challenges/center-title";
+import * as m242 from "../../content/tracks/first-steps/challenges/cents-to-price";
+import * as m243 from "../../content/tracks/first-steps/challenges/clamp-number";
+import * as m244 from "../../content/tracks/first-steps/challenges/count-letter";
+import * as m245 from "../../content/tracks/first-steps/challenges/digit-in-place";
+import * as m246 from "../../content/tracks/first-steps/challenges/distance-apart";
+import * as m247 from "../../content/tracks/first-steps/challenges/file-extension";
+import * as m248 from "../../content/tracks/first-steps/challenges/first-word";
+import * as m249 from "../../content/tracks/first-steps/challenges/format-duration";
+import * as m250 from "../../content/tracks/first-steps/challenges/greet-name";
+import * as m251 from "../../content/tracks/first-steps/challenges/initials";
+import * as m252 from "../../content/tracks/first-steps/challenges/last-character";
+import * as m253 from "../../content/tracks/first-steps/challenges/make-slug";
+import * as m254 from "../../content/tracks/first-steps/challenges/mask-code";
+import * as m255 from "../../content/tracks/first-steps/challenges/middle-character";
+import * as m256 from "../../content/tracks/first-steps/challenges/percent-change";
+import * as m257 from "../../content/tracks/first-steps/challenges/rectangle-area";
+import * as m258 from "../../content/tracks/first-steps/challenges/round-to-step";
+import * as m259 from "../../content/tracks/first-steps/challenges/round-to-tenth";
+import * as m260 from "../../content/tracks/first-steps/challenges/shout";
+import * as m261 from "../../content/tracks/first-steps/challenges/surname-first";
+import * as m262 from "../../content/tracks/first-steps/challenges/swap-halves";
+import * as m263 from "../../content/tracks/first-steps/challenges/ticket-number";
+import * as m264 from "../../content/tracks/first-steps/challenges/tip-and-total";
+import * as m265 from "../../content/tracks/first-steps/challenges/wrap-index";
+import * as m266 from "../../content/tracks/functions/track";
+import * as m267 from "../../content/tracks/functions/lessons/callbacks/lesson";
+import * as m268 from "../../content/tracks/functions/lessons/closures/lesson";
+import * as m269 from "../../content/tracks/functions/lessons/declaring-and-calling/lesson";
+import * as m270 from "../../content/tracks/functions/lessons/default-and-rest-parameters/lesson";
+import * as m271 from "../../content/tracks/functions/lessons/function-expressions-and-arrows/lesson";
+import * as m272 from "../../content/tracks/functions/lessons/parameters-and-return/lesson";
+import * as m273 from "../../content/tracks/functions/lessons/pure-functions/lesson";
+import * as m274 from "../../content/tracks/functions/lessons/recursion/lesson";
+import * as m275 from "../../content/tracks/functions/lessons/scope/lesson";
+import * as m276 from "../../content/tracks/functions/projects/bill-splitter/project";
+import * as m277 from "../../content/tracks/functions/projects/fractal-tree/project";
+import * as m278 from "../../content/tracks/functions/projects/password-strength/project";
+import * as m279 from "../../content/tracks/functions/projects/stamp-pad/project";
+import * as m280 from "../../content/tracks/functions/challenges/all-rules";
+import * as m281 from "../../content/tracks/functions/challenges/apply-times";
+import * as m282 from "../../content/tracks/functions/challenges/branching-sentences";
+import * as m283 from "../../content/tracks/functions/challenges/count-by";
+import * as m284 from "../../content/tracks/functions/challenges/count-down-text";
+import * as m285 from "../../content/tracks/functions/challenges/counter-factory";
+import * as m286 from "../../content/tracks/functions/challenges/digit-sum";
+import * as m287 from "../../content/tracks/functions/challenges/fast-fibonacci";
+import * as m288 from "../../content/tracks/functions/challenges/first-true";
+import * as m289 from "../../content/tracks/functions/challenges/format-amount";
+import * as m290 from "../../content/tracks/functions/challenges/grid-routes";
+import * as m291 from "../../content/tracks/functions/challenges/join-parts";
+import * as m292 from "../../content/tracks/functions/challenges/letter-palindrome";
+import * as m293 from "../../content/tracks/functions/challenges/make-the-total";
+import * as m294 from "../../content/tracks/functions/challenges/map-text";
+import * as m295 from "../../content/tracks/functions/challenges/multiplier-factory";
+import * as m296 from "../../content/tracks/functions/challenges/nesting-depth";
+import * as m297 from "../../content/tracks/functions/challenges/once-only";
+import * as m298 from "../../content/tracks/functions/challenges/permutations-text";
+import * as m299 from "../../content/tracks/functions/challenges/pipe-steps";
+import * as m300 from "../../content/tracks/functions/challenges/power-by-recursion";
+import * as m301 from "../../content/tracks/functions/challenges/pure-spend";
+import * as m302 from "../../content/tracks/functions/challenges/ruler-pattern";
+import * as m303 from "../../content/tracks/functions/challenges/safe-divide";
+import * as m304 from "../../content/tracks/functions/challenges/sum-all";
+import * as m305 from "../../content/tracks/functions/challenges/tidy-name";
+import * as m306 from "../../content/tracks/functions/challenges/tower-moves";
+import * as m307 from "../../content/tracks/functions/challenges/triangle-number";
+import * as m308 from "../../content/tracks/functions/challenges/welcome-default";
+import * as m309 from "../../content/tracks/functions/challenges/widest-gap";
+import * as m310 from "../../content/tracks/modern-javascript/track";
+import * as m311 from "../../content/tracks/modern-javascript/lessons/dates-numbers-intl/lesson";
+import * as m312 from "../../content/tracks/modern-javascript/lessons/error-types/lesson";
+import * as m313 from "../../content/tracks/modern-javascript/lessons/import-and-export/lesson";
+import * as m314 from "../../content/tracks/modern-javascript/lessons/iterators-and-generators/lesson";
+import * as m315 from "../../content/tracks/modern-javascript/lessons/optional-chaining-and-nullish/lesson";
+import * as m316 from "../../content/tracks/modern-javascript/lessons/regular-expressions/lesson";
+import * as m317 from "../../content/tracks/modern-javascript/lessons/structuring-programs/lesson";
+import * as m318 from "../../content/tracks/modern-javascript/lessons/symbols-and-protocols/lesson";
+import * as m319 from "../../content/tracks/modern-javascript/lessons/tagged-templates/lesson";
+import * as m320 from "../../content/tracks/modern-javascript/projects/departure-board/project";
+import * as m321 from "../../content/tracks/modern-javascript/projects/expense-tracker/project";
+import * as m322 from "../../content/tracks/modern-javascript/projects/markdown-renderer/project";
+import * as m323 from "../../content/tracks/modern-javascript/challenges/cause-chain";
+import * as m324 from "../../content/tracks/modern-javascript/challenges/chunk-lazily";
+import * as m325 from "../../content/tracks/modern-javascript/challenges/dedent-tag";
+import * as m326 from "../../content/tracks/modern-javascript/challenges/fibonacci-generator";
+import * as m327 from "../../content/tracks/modern-javascript/challenges/find-hashtags";
+import * as m328 from "../../content/tracks/modern-javascript/challenges/format-money";
+import * as m329 from "../../content/tracks/modern-javascript/challenges/import-order";
+import * as m330 from "../../content/tracks/modern-javascript/challenges/is-weekend";
+import * as m331 from "../../content/tracks/modern-javascript/challenges/iterable-playlist";
+import * as m332 from "../../content/tracks/modern-javascript/challenges/lazy-pipeline";
+import * as m333 from "../../content/tracks/modern-javascript/challenges/mini-template";
+import * as m334 from "../../content/tracks/modern-javascript/challenges/money-primitive";
+import * as m335 from "../../content/tracks/modern-javascript/challenges/next-weekly-slot";
+import * as m336 from "../../content/tracks/modern-javascript/challenges/parse-config";
+import * as m337 from "../../content/tracks/modern-javascript/challenges/parse-csv";
+import * as m338 from "../../content/tracks/modern-javascript/challenges/parse-duration";
+import * as m339 from "../../content/tracks/modern-javascript/challenges/path-get";
+import * as m340 from "../../content/tracks/modern-javascript/challenges/percent-or-error";
+import * as m341 from "../../content/tracks/modern-javascript/challenges/plural-label";
+import * as m342 from "../../content/tracks/modern-javascript/challenges/range-generator";
+import * as m343 from "../../content/tracks/modern-javascript/challenges/relative-days";
+import * as m344 from "../../content/tracks/modern-javascript/challenges/safe-city";
+import * as m345 from "../../content/tracks/modern-javascript/challenges/settings-lines";
+import * as m346 from "../../content/tracks/modern-javascript/challenges/sort-versions";
+import * as m347 from "../../content/tracks/modern-javascript/challenges/sql-placeholders";
+import * as m348 from "../../content/tracks/modern-javascript/challenges/take-lazily";
+import * as m349 from "../../content/tracks/modern-javascript/challenges/title-case";
+import * as m350 from "../../content/tracks/modern-javascript/challenges/unicode-word-counts";
+import * as m351 from "../../content/tracks/modern-javascript/challenges/upper-tag";
+import * as m352 from "../../content/tracks/modern-javascript/challenges/zip-iterables";
+import * as m353 from "../../content/tracks/objects-and-classes/track";
+import * as m354 from "../../content/tracks/objects-and-classes/lessons/classes/lesson";
+import * as m355 from "../../content/tracks/objects-and-classes/lessons/composition/lesson";
+import * as m356 from "../../content/tracks/objects-and-classes/lessons/immutability/lesson";
+import * as m357 from "../../content/tracks/objects-and-classes/lessons/inheritance/lesson";
+import * as m358 from "../../content/tracks/objects-and-classes/lessons/methods-getters-setters/lesson";
+import * as m359 from "../../content/tracks/objects-and-classes/lessons/private-and-static/lesson";
+import * as m360 from "../../content/tracks/objects-and-classes/lessons/prototypes/lesson";
+import * as m361 from "../../content/tracks/objects-and-classes/lessons/this/lesson";
+import * as m362 from "../../content/tracks/objects-and-classes/projects/garden-plot/project";
+import * as m363 from "../../content/tracks/objects-and-classes/projects/library-desk/project";
+import * as m364 from "../../content/tracks/objects-and-classes/projects/particle-fountain/project";
+import * as m365 from "../../content/tracks/objects-and-classes/challenges/arrow-this-trap";
+import * as m366 from "../../content/tracks/objects-and-classes/challenges/bank-account";
+import * as m367 from "../../content/tracks/objects-and-classes/challenges/bound-tally";
+import * as m368 from "../../content/tracks/objects-and-classes/challenges/cached-getter";
+import * as m369 from "../../content/tracks/objects-and-classes/challenges/call-logger";
+import * as m370 from "../../content/tracks/objects-and-classes/challenges/chain-length";
+import * as m371 from "../../content/tracks/objects-and-classes/challenges/changed-paths";
+import * as m372 from "../../content/tracks/objects-and-classes/challenges/classes-without-class";
+import * as m373 from "../../content/tracks/objects-and-classes/challenges/click-counter";
+import * as m374 from "../../content/tracks/objects-and-classes/challenges/color-from-hex";
+import * as m375 from "../../content/tracks/objects-and-classes/challenges/deep-clone";
+import * as m376 from "../../content/tracks/objects-and-classes/challenges/deep-freeze";
+import * as m377 from "../../content/tracks/objects-and-classes/challenges/event-emitter";
+import * as m378 from "../../content/tracks/objects-and-classes/challenges/fraction-class";
+import * as m379 from "../../content/tracks/objects-and-classes/challenges/full-name-accessors";
+import * as m380 from "../../content/tracks/objects-and-classes/challenges/mixin-abilities";
+import * as m381 from "../../content/tracks/objects-and-classes/challenges/private-brand-check";
+import * as m382 from "../../content/tracks/objects-and-classes/challenges/prototype-lookup";
+import * as m383 from "../../content/tracks/objects-and-classes/challenges/rectangle-measure";
+import * as m384 from "../../content/tracks/objects-and-classes/challenges/report-template";
+import * as m385 from "../../content/tracks/objects-and-classes/challenges/safe-to-json";
+import * as m386 from "../../content/tracks/objects-and-classes/challenges/shape-descriptions";
+import * as m387 from "../../content/tracks/objects-and-classes/challenges/shipping-strategies";
+import * as m388 from "../../content/tracks/objects-and-classes/challenges/stack-class";
+import * as m389 from "../../content/tracks/objects-and-classes/challenges/state-machine";
+import * as m390 from "../../content/tracks/objects-and-classes/challenges/temperature-units";
+import * as m391 from "../../content/tracks/objects-and-classes/challenges/ticket-numbers";
+import * as m392 from "../../content/tracks/objects-and-classes/challenges/undo-redo-editor";
+import * as m393 from "../../content/tracks/objects-and-classes/challenges/update-in";
+import * as m394 from "../../content/tracks/objects-and-classes/challenges/vector-math";
+import * as m395 from "../../content/tracks/the-dom/track";
+import * as m396 from "../../content/tracks/the-dom/lessons/bubbling-and-delegation/lesson";
+import * as m397 from "../../content/tracks/the-dom/lessons/creating-and-removing/lesson";
+import * as m398 from "../../content/tracks/the-dom/lessons/events/lesson";
+import * as m399 from "../../content/tracks/the-dom/lessons/forms-and-validation/lesson";
+import * as m400 from "../../content/tracks/the-dom/lessons/local-storage/lesson";
+import * as m401 from "../../content/tracks/the-dom/lessons/page-as-a-tree/lesson";
+import * as m402 from "../../content/tracks/the-dom/lessons/rendering-from-state/lesson";
+import * as m403 from "../../content/tracks/the-dom/lessons/selecting-elements/lesson";
+import * as m404 from "../../content/tracks/the-dom/lessons/text-attributes-classes/lesson";
+import * as m405 from "../../content/tracks/the-dom/lessons/timers-and-animation/lesson";
+import * as m406 from "../../content/tracks/the-dom/projects/colour-mixer/project";
+import * as m407 from "../../content/tracks/the-dom/projects/flashcard-quiz/project";
+import * as m408 from "../../content/tracks/the-dom/projects/memory-match/project";
+import * as m409 from "../../content/tracks/the-dom/projects/seat-picker/project";
+import * as m410 from "../../content/tracks/the-dom/projects/todo-list/project";
+import * as m411 from "../../content/tracks/the-dom/challenges/arrow-key-direction";
+import * as m412 from "../../content/tracks/the-dom/challenges/class-names";
+import * as m413 from "../../content/tracks/the-dom/challenges/countdown-text";
+import * as m414 from "../../content/tracks/the-dom/challenges/css-specificity";
+import * as m415 from "../../content/tracks/the-dom/challenges/css-text";
+import * as m416 from "../../content/tracks/the-dom/challenges/dataset-key";
+import * as m417 from "../../content/tracks/the-dom/challenges/debounce-runs";
+import * as m418 from "../../content/tracks/the-dom/challenges/dispatch-order";
+import * as m419 from "../../content/tracks/the-dom/challenges/escape-html";
+import * as m420 from "../../content/tracks/the-dom/challenges/form-data";
+import * as m421 from "../../content/tracks/the-dom/challenges/gather-text";
+import * as m422 from "../../content/tracks/the-dom/challenges/hex-to-rgb";
+import * as m423 from "../../content/tracks/the-dom/challenges/highlight-matches";
+import * as m424 from "../../content/tracks/the-dom/challenges/list-html";
+import * as m425 from "../../content/tracks/the-dom/challenges/live-search";
+import * as m426 from "../../content/tracks/the-dom/challenges/next-focus";
+import * as m427 from "../../content/tracks/the-dom/challenges/page-of-items";
+import * as m428 from "../../content/tracks/the-dom/challenges/parse-pairs";
+import * as m429 from "../../content/tracks/the-dom/challenges/progress-width";
+import * as m430 from "../../content/tracks/the-dom/challenges/readable-text";
+import * as m431 from "../../content/tracks/the-dom/challenges/render-tree";
+import * as m432 from "../../content/tracks/the-dom/challenges/rgb-to-hex";
+import * as m433 from "../../content/tracks/the-dom/challenges/select-all";
+import * as m434 from "../../content/tracks/the-dom/challenges/selector-path";
+import * as m435 from "../../content/tracks/the-dom/challenges/shortcut-match";
+import * as m436 from "../../content/tracks/the-dom/challenges/signup-errors";
+import * as m437 from "../../content/tracks/the-dom/challenges/sort-table-rows";
+import * as m438 from "../../content/tracks/the-dom/challenges/todo-reducer";
+import * as m439 from "../../content/tracks/the-dom/challenges/toggle-class";
+import * as m440 from "../../content/tracks/the-dom/challenges/undo-redo-history";
+import * as m441 from "../../content/glossary/abort-controller";
+import * as m442 from "../../content/glossary/accumulator";
+import * as m443 from "../../content/glossary/adjacency-list";
+import * as m444 from "../../content/glossary/algorithm";
+import * as m445 from "../../content/glossary/anagram";
+import * as m446 from "../../content/glossary/animation-frame";
+import * as m447 from "../../content/glossary/append";
+import * as m448 from "../../content/glossary/argument";
+import * as m449 from "../../content/glossary/arithmetic-operator";
+import * as m450 from "../../content/glossary/arrange-act-assert";
+import * as m451 from "../../content/glossary/array-filter";
+import * as m452 from "../../content/glossary/array-find";
+import * as m453 from "../../content/glossary/array-from";
+import * as m454 from "../../content/glossary/array-join";
+import * as m455 from "../../content/glossary/array-literal";
+import * as m456 from "../../content/glossary/array-map";
+import * as m457 from "../../content/glossary/array-reduce";
+import * as m458 from "../../content/glossary/array-sort";
+import * as m459 from "../../content/glossary/array";
+import * as m460 from "../../content/glossary/arrow-function";
+import * as m461 from "../../content/glossary/assertion";
+import * as m462 from "../../content/glossary/assignment";
+import * as m463 from "../../content/glossary/async-function";
+import * as m464 from "../../content/glossary/asynchronous";
+import * as m465 from "../../content/glossary/attribute";
+import * as m466 from "../../content/glossary/await";
+import * as m467 from "../../content/glossary/backtracking";
+import * as m468 from "../../content/glossary/barrel-file";
+import * as m469 from "../../content/glossary/base-case";
+import * as m470 from "../../content/glossary/big-o-notation";
+import * as m471 from "../../content/glossary/binary-search";
+import * as m472 from "../../content/glossary/binary-tree";
+import * as m473 from "../../content/glossary/bisection";
+import * as m474 from "../../content/glossary/block-scope";
+import * as m475 from "../../content/glossary/block";
+import * as m476 from "../../content/glossary/boolean";
+import * as m477 from "../../content/glossary/bracket-notation";
+import * as m478 from "../../content/glossary/branch";
+import * as m479 from "../../content/glossary/breadth-first-search";
+import * as m480 from "../../content/glossary/break";
+import * as m481 from "../../content/glossary/breakpoint";
+import * as m482 from "../../content/glossary/brute-force";
+import * as m483 from "../../content/glossary/bubble-sort";
+import * as m484 from "../../content/glossary/bug";
+import * as m485 from "../../content/glossary/built-in-function";
+import * as m486 from "../../content/glossary/call-apply-bind";
+import * as m487 from "../../content/glossary/call-stack";
+import * as m488 from "../../content/glossary/callback";
+import * as m489 from "../../content/glossary/camel-case";
+import * as m490 from "../../content/glossary/capture-group";
+import * as m491 from "../../content/glossary/capture-phase";
+import * as m492 from "../../content/glossary/character-class";
+import * as m493 from "../../content/glossary/circular-import";
+import * as m494 from "../../content/glossary/class-field";
+import * as m495 from "../../content/glossary/class-list";
+import * as m496 from "../../content/glossary/class";
+import * as m497 from "../../content/glossary/closure";
+import * as m498 from "../../content/glossary/code-kata";
+import * as m499 from "../../content/glossary/column-number";
+import * as m500 from "../../content/glossary/comment";
+import * as m501 from "../../content/glossary/compare-function";
+import * as m502 from "../../content/glossary/comparison-operator";
+import * as m503 from "../../content/glossary/composition";
+import * as m504 from "../../content/glossary/compound-assignment";
+import * as m505 from "../../content/glossary/concatenation";
+import * as m506 from "../../content/glossary/condition";
+import * as m507 from "../../content/glossary/conditional-operator";
+import * as m508 from "../../content/glossary/console-log";
+import * as m509 from "../../content/glossary/console-table";
+import * as m510 from "../../content/glossary/console";
+import * as m511 from "../../content/glossary/const";
+import * as m512 from "../../content/glossary/constructor";
+import * as m513 from "../../content/glossary/continue";
+import * as m514 from "../../content/glossary/create-element";
+import * as m515 from "../../content/glossary/css-selector";
+import * as m516 from "../../content/glossary/custom-error";
+import * as m517 from "../../content/glossary/dataset";
+import * as m518 from "../../content/glossary/date-object";
+import * as m519 from "../../content/glossary/debounce";
+import * as m520 from "../../content/glossary/debugging";
+import * as m521 from "../../content/glossary/declaration";
+import * as m522 from "../../content/glossary/decrement";
+import * as m523 from "../../content/glossary/deep-copy";
+import * as m524 from "../../content/glossary/deep-equality";
+import * as m525 from "../../content/glossary/default-export";
+import * as m526 from "../../content/glossary/default-parameter";
+import * as m527 from "../../content/glossary/defensive-code";
+import * as m528 from "../../content/glossary/delegation";
+import * as m529 from "../../content/glossary/depth-first-search";
+import * as m530 from "../../content/glossary/destructuring";
+import * as m531 from "../../content/glossary/document";
+import * as m532 from "../../content/glossary/dom-node";
+import * as m533 from "../../content/glossary/dom";
+import * as m534 from "../../content/glossary/dot-notation";
+import * as m535 from "../../content/glossary/dynamic-programming";
+import * as m536 from "../../content/glossary/early-return";
+import * as m537 from "../../content/glossary/edge-case";
+import * as m538 from "../../content/glossary/endpoint";
+import * as m539 from "../../content/glossary/error-cause";
+import * as m540 from "../../content/glossary/error";
+import * as m541 from "../../content/glossary/escape-sequence";
+import * as m542 from "../../content/glossary/event-bubbling";
+import * as m543 from "../../content/glossary/event-delegation";
+import * as m544 from "../../content/glossary/event-listener";
+import * as m545 from "../../content/glossary/event-loop";
+import * as m546 from "../../content/glossary/event-object";
+import * as m547 from "../../content/glossary/event";
+import * as m548 from "../../content/glossary/exponential-backoff";
+import * as m549 from "../../content/glossary/export";
+import * as m550 from "../../content/glossary/expression";
+import * as m551 from "../../content/glossary/extract-function";
+import * as m552 from "../../content/glossary/factory-method";
+import * as m553 from "../../content/glossary/fail-fast";
+import * as m554 from "../../content/glossary/fall-through";
+import * as m555 from "../../content/glossary/falsy";
+import * as m556 from "../../content/glossary/fetch";
+import * as m557 from "../../content/glossary/finally-block";
+import * as m558 from "../../content/glossary/for-loop";
+import * as m559 from "../../content/glossary/for-of-loop";
+import * as m560 from "../../content/glossary/form";
+import * as m561 from "../../content/glossary/frequency-count";
+import * as m562 from "../../content/glossary/function-body";
+import * as m563 from "../../content/glossary/function-call";
+import * as m564 from "../../content/glossary/function-declaration";
+import * as m565 from "../../content/glossary/function-expression";
+import * as m566 from "../../content/glossary/function";
+import * as m567 from "../../content/glossary/generator";
+import * as m568 from "../../content/glossary/getter";
+import * as m569 from "../../content/glossary/global-scope";
+import * as m570 from "../../content/glossary/graph-data-structure";
+import * as m571 from "../../content/glossary/greedy-algorithm";
+import * as m572 from "../../content/glossary/guard-clause";
+import * as m573 from "../../content/glossary/hash-map";
+import * as m574 from "../../content/glossary/helper-function";
+import * as m575 from "../../content/glossary/higher-order-function";
+import * as m576 from "../../content/glossary/hoisting";
+import * as m577 from "../../content/glossary/html-element";
+import * as m578 from "../../content/glossary/html-escaping";
+import * as m579 from "../../content/glossary/html";
+import * as m580 from "../../content/glossary/http-request";
+import * as m581 from "../../content/glossary/http-status";
+import * as m582 from "../../content/glossary/if-statement";
+import * as m583 from "../../content/glossary/immutability";
+import * as m584 from "../../content/glossary/import";
+import * as m585 from "../../content/glossary/in-place";
+import * as m586 from "../../content/glossary/increment";
+import * as m587 from "../../content/glossary/index";
+import * as m588 from "../../content/glossary/infinite-loop";
+import * as m589 from "../../content/glossary/inheritance";
+import * as m590 from "../../content/glossary/inline-style";
+import * as m591 from "../../content/glossary/inner-html";
+import * as m592 from "../../content/glossary/insertion-sort";
+import * as m593 from "../../content/glossary/instance";
+import * as m594 from "../../content/glossary/instanceof";
+import * as m595 from "../../content/glossary/interpolation";
+import * as m596 from "../../content/glossary/interval";
+import * as m597 from "../../content/glossary/intl";
+import * as m598 from "../../content/glossary/iterable";
+import * as m599 from "../../content/glossary/iteration";
+import * as m600 from "../../content/glossary/iterator";
+import * as m601 from "../../content/glossary/javascript-engine";
+import * as m602 from "../../content/glossary/javascript";
+import * as m603 from "../../content/glossary/json";
+import * as m604 from "../../content/glossary/key";
+import * as m605 from "../../content/glossary/keyword";
+import * as m606 from "../../content/glossary/lazy-evaluation";
+import * as m607 from "../../content/glossary/length";
+import * as m608 from "../../content/glossary/let";
+import * as m609 from "../../content/glossary/library";
+import * as m610 from "../../content/glossary/line-number";
+import * as m611 from "../../content/glossary/linked-list";
+import * as m612 from "../../content/glossary/list-node";
+import * as m613 from "../../content/glossary/live-binding";
+import * as m614 from "../../content/glossary/loading-state";
+import * as m615 from "../../content/glossary/local-storage";
+import * as m616 from "../../content/glossary/local-variable";
+import * as m617 from "../../content/glossary/locale";
+import * as m618 from "../../content/glossary/logical-operator";
+import * as m619 from "../../content/glossary/lookup-object";
+import * as m620 from "../../content/glossary/loop";
+import * as m621 from "../../content/glossary/magic-number";
+import * as m622 from "../../content/glossary/map-collection";
+import * as m623 from "../../content/glossary/matcher";
+import * as m624 from "../../content/glossary/math";
+import * as m625 from "../../content/glossary/merge-sort";
+import * as m626 from "../../content/glossary/method-chaining";
+import * as m627 from "../../content/glossary/method-overriding";
+import * as m628 from "../../content/glossary/method";
+import * as m629 from "../../content/glossary/microtask-queue";
+import * as m630 from "../../content/glossary/minimal-reproduction";
+import * as m631 from "../../content/glossary/mixin";
+import * as m632 from "../../content/glossary/module-scope";
+import * as m633 from "../../content/glossary/module";
+import * as m634 from "../../content/glossary/mutation-testing";
+import * as m635 from "../../content/glossary/mutation";
+import * as m636 from "../../content/glossary/named-constant";
+import * as m637 from "../../content/glossary/named-export";
+import * as m638 from "../../content/glossary/nan";
+import * as m639 from "../../content/glossary/nested-callbacks";
+import * as m640 from "../../content/glossary/nested-data";
+import * as m641 from "../../content/glossary/nested-loop";
+import * as m642 from "../../content/glossary/new-operator";
+import * as m643 from "../../content/glossary/node-list";
+import * as m644 from "../../content/glossary/null";
+import * as m645 from "../../content/glossary/nullish-assignment";
+import * as m646 from "../../content/glossary/nullish-coalescing";
+import * as m647 from "../../content/glossary/number";
+import * as m648 from "../../content/glossary/object-freeze";
+import * as m649 from "../../content/glossary/object";
+import * as m650 from "../../content/glossary/off-by-one-error";
+import * as m651 from "../../content/glossary/operator-precedence";
+import * as m652 from "../../content/glossary/operator";
+import * as m653 from "../../content/glossary/optional-chaining";
+import * as m654 from "../../content/glossary/output";
+import * as m655 from "../../content/glossary/own-property";
+import * as m656 from "../../content/glossary/palindrome";
+import * as m657 from "../../content/glossary/parameter";
+import * as m658 from "../../content/glossary/permutation";
+import * as m659 from "../../content/glossary/persistence";
+import * as m660 from "../../content/glossary/prefix-sum";
+import * as m661 from "../../content/glossary/premature-optimisation";
+import * as m662 from "../../content/glossary/prevent-default";
+import * as m663 from "../../content/glossary/print-debugging";
+import * as m664 from "../../content/glossary/private-field";
+import * as m665 from "../../content/glossary/program";
+import * as m666 from "../../content/glossary/promise-all-settled";
+import * as m667 from "../../content/glossary/promise-all";
+import * as m668 from "../../content/glossary/promise-any";
+import * as m669 from "../../content/glossary/promise-catch";
+import * as m670 from "../../content/glossary/promise-chain";
+import * as m671 from "../../content/glossary/promise-finally";
+import * as m672 from "../../content/glossary/promise-race";
+import * as m673 from "../../content/glossary/promise-state";
+import * as m674 from "../../content/glossary/promise-then";
+import * as m675 from "../../content/glossary/promise";
+import * as m676 from "../../content/glossary/property";
+import * as m677 from "../../content/glossary/protocol";
+import * as m678 from "../../content/glossary/prototype-chain";
+import * as m679 from "../../content/glossary/prototype";
+import * as m680 from "../../content/glossary/pruning";
+import * as m681 from "../../content/glossary/pure-function";
+import * as m682 from "../../content/glossary/quantifier";
+import * as m683 from "../../content/glossary/query-selector";
+import * as m684 from "../../content/glossary/queue";
+import * as m685 from "../../content/glossary/quicksort";
+import * as m686 from "../../content/glossary/race-condition";
+import * as m687 from "../../content/glossary/range-error";
+import * as m688 from "../../content/glossary/reassignment";
+import * as m689 from "../../content/glossary/recursion";
+import * as m690 from "../../content/glossary/recursive-case";
+import * as m691 from "../../content/glossary/red-green-refactor";
+import * as m692 from "../../content/glossary/refactoring";
+import * as m693 from "../../content/glossary/reference-error";
+import * as m694 from "../../content/glossary/reference";
+import * as m695 from "../../content/glossary/regex-anchor";
+import * as m696 from "../../content/glossary/regex-flag";
+import * as m697 from "../../content/glossary/regression";
+import * as m698 from "../../content/glossary/regular-expression";
+import * as m699 from "../../content/glossary/remainder";
+import * as m700 from "../../content/glossary/render";
+import * as m701 from "../../content/glossary/response-object";
+import * as m702 from "../../content/glossary/rest-parameter";
+import * as m703 from "../../content/glossary/retry";
+import * as m704 from "../../content/glossary/return-statement";
+import * as m705 from "../../content/glossary/return-value";
+import * as m706 from "../../content/glossary/rubber-duck-debugging";
+import * as m707 from "../../content/glossary/scope-chain";
+import * as m708 from "../../content/glossary/scope";
+import * as m709 from "../../content/glossary/selection-sort";
+import * as m710 from "../../content/glossary/separation-of-concerns";
+import * as m711 from "../../content/glossary/serialization";
+import * as m712 from "../../content/glossary/set-collection";
+import * as m713 from "../../content/glossary/setter";
+import * as m714 from "../../content/glossary/shadowing";
+import * as m715 from "../../content/glossary/shallow-copy";
+import * as m716 from "../../content/glossary/short-circuit-evaluation";
+import * as m717 from "../../content/glossary/side-effect";
+import * as m718 from "../../content/glossary/single-source-of-truth";
+import * as m719 from "../../content/glossary/sliding-window";
+import * as m720 from "../../content/glossary/specificity";
+import * as m721 from "../../content/glossary/spread-syntax";
+import * as m722 from "../../content/glossary/stable-sort";
+import * as m723 from "../../content/glossary/stack-frame";
+import * as m724 from "../../content/glossary/stack-overflow";
+import * as m725 from "../../content/glossary/stack-trace";
+import * as m726 from "../../content/glossary/stack";
+import * as m727 from "../../content/glossary/state";
+import * as m728 from "../../content/glossary/statement";
+import * as m729 from "../../content/glossary/static-method";
+import * as m730 from "../../content/glossary/strategy-object";
+import * as m731 from "../../content/glossary/strict-equality";
+import * as m732 from "../../content/glossary/strict-mode";
+import * as m733 from "../../content/glossary/string-ends-with";
+import * as m734 from "../../content/glossary/string-literal";
+import * as m735 from "../../content/glossary/string-pad-start";
+import * as m736 from "../../content/glossary/string-repeat";
+import * as m737 from "../../content/glossary/string-split";
+import * as m738 from "../../content/glossary/string-starts-with";
+import * as m739 from "../../content/glossary/string";
+import * as m740 from "../../content/glossary/subclass";
+import * as m741 from "../../content/glossary/super-keyword";
+import * as m742 from "../../content/glossary/switch-statement";
+import * as m743 from "../../content/glossary/symbol";
+import * as m744 from "../../content/glossary/synchronous";
+import * as m745 from "../../content/glossary/syntax-error";
+import * as m746 from "../../content/glossary/syntax";
+import * as m747 from "../../content/glossary/tag-function";
+import * as m748 from "../../content/glossary/tagged-template";
+import * as m749 from "../../content/glossary/task-queue";
+import * as m750 from "../../content/glossary/template-literal";
+import * as m751 from "../../content/glossary/test-driven-development";
+import * as m752 from "../../content/glossary/test-runner";
+import * as m753 from "../../content/glossary/text-content";
+import * as m754 from "../../content/glossary/this";
+import * as m755 from "../../content/glossary/throw-statement";
+import * as m756 from "../../content/glossary/time-complexity";
+import * as m757 from "../../content/glossary/timer";
+import * as m758 from "../../content/glossary/timestamp";
+import * as m759 from "../../content/glossary/trace-table";
+import * as m760 from "../../content/glossary/tracing";
+import * as m761 from "../../content/glossary/tree-data-structure";
+import * as m762 from "../../content/glossary/triangulation";
+import * as m763 from "../../content/glossary/trust-boundary";
+import * as m764 from "../../content/glossary/truthy";
+import * as m765 from "../../content/glossary/try-catch";
+import * as m766 from "../../content/glossary/two-pointers";
+import * as m767 from "../../content/glossary/type-conversion";
+import * as m768 from "../../content/glossary/type-error";
+import * as m769 from "../../content/glossary/type";
+import * as m770 from "../../content/glossary/typeof";
+import * as m771 from "../../content/glossary/undefined";
+import * as m772 from "../../content/glossary/unhandled-rejection";
+import * as m773 from "../../content/glossary/unit-test";
+import * as m774 from "../../content/glossary/utc";
+import * as m775 from "../../content/glossary/validation";
+import * as m776 from "../../content/glossary/value";
+import * as m777 from "../../content/glossary/variable";
+import * as m778 from "../../content/glossary/well-known-symbol";
+import * as m779 from "../../content/glossary/while-loop";
+import * as m780 from "../../content/glossary/yield";
+import * as m781 from "../../content/cheatsheets/algorithms";
+import * as m782 from "../../content/cheatsheets/arrays-and-objects";
+import * as m783 from "../../content/cheatsheets/async";
+import * as m784 from "../../content/cheatsheets/debugging-and-testing";
+import * as m785 from "../../content/cheatsheets/decisions-and-loops";
+import * as m786 from "../../content/cheatsheets/first-steps";
+import * as m787 from "../../content/cheatsheets/functions";
+import * as m788 from "../../content/cheatsheets/modern-javascript";
+import * as m789 from "../../content/cheatsheets/objects-and-classes";
+import * as m790 from "../../content/cheatsheets/the-dom";
 
 export const registry: readonly RegistryEntry[] = [
   { kind: "track", file: "tracks/algorithms/track.ts", module: m0 },
-  { kind: "track", file: "tracks/arrays-and-objects/track.ts", module: m1 },
-  { kind: "lesson", file: "tracks/arrays-and-objects/lessons/changing-arrays/lesson.ts", module: m2 },
-  { kind: "lesson", file: "tracks/arrays-and-objects/lessons/creating-arrays/lesson.ts", module: m3 },
-  { kind: "lesson", file: "tracks/arrays-and-objects/lessons/destructuring-and-spread/lesson.ts", module: m4 },
-  { kind: "lesson", file: "tracks/arrays-and-objects/lessons/for-of/lesson.ts", module: m5 },
-  { kind: "lesson", file: "tracks/arrays-and-objects/lessons/json/lesson.ts", module: m6 },
-  { kind: "lesson", file: "tracks/arrays-and-objects/lessons/map-and-set/lesson.ts", module: m7 },
-  { kind: "lesson", file: "tracks/arrays-and-objects/lessons/map-filter-find/lesson.ts", module: m8 },
-  { kind: "lesson", file: "tracks/arrays-and-objects/lessons/nested-data/lesson.ts", module: m9 },
-  { kind: "lesson", file: "tracks/arrays-and-objects/lessons/objects/lesson.ts", module: m10 },
-  { kind: "lesson", file: "tracks/arrays-and-objects/lessons/reduce/lesson.ts", module: m11 },
-  { kind: "lesson", file: "tracks/arrays-and-objects/lessons/sorting-and-searching/lesson.ts", module: m12 },
-  { kind: "project", file: "tracks/arrays-and-objects/projects/playlist-manager/project.ts", module: m13 },
-  { kind: "project", file: "tracks/arrays-and-objects/projects/rainfall-chart/project.ts", module: m14 },
-  { kind: "project", file: "tracks/arrays-and-objects/projects/stock-room-report/project.ts", module: m15 },
-  { kind: "challenge", file: "tracks/arrays-and-objects/challenges/cart-total.ts", module: m16 },
-  { kind: "challenge", file: "tracks/arrays-and-objects/challenges/chunk-list.ts", module: m17 },
-  { kind: "challenge", file: "tracks/arrays-and-objects/challenges/common-items.ts", module: m18 },
-  { kind: "challenge", file: "tracks/arrays-and-objects/challenges/drop-falsy.ts", module: m19 },
-  { kind: "challenge", file: "tracks/arrays-and-objects/challenges/first-of-each.ts", module: m20 },
-  { kind: "challenge", file: "tracks/arrays-and-objects/challenges/group-by-field.ts", module: m21 },
-  { kind: "challenge", file: "tracks/arrays-and-objects/challenges/path-lookup.ts", module: m22 },
-  { kind: "challenge", file: "tracks/arrays-and-objects/challenges/settings-from-json.ts", module: m23 },
-  { kind: "challenge", file: "tracks/arrays-and-objects/challenges/sum-of-evens.ts", module: m24 },
-  { kind: "challenge", file: "tracks/arrays-and-objects/challenges/swap-keys-values.ts", module: m25 },
-  { kind: "challenge", file: "tracks/arrays-and-objects/challenges/tag-a-note.ts", module: m26 },
-  { kind: "challenge", file: "tracks/arrays-and-objects/challenges/tally-items.ts", module: m27 },
-  { kind: "challenge", file: "tracks/arrays-and-objects/challenges/top-scorers.ts", module: m28 },
-  { kind: "challenge", file: "tracks/arrays-and-objects/challenges/top-words.ts", module: m29 },
-  { kind: "challenge", file: "tracks/arrays-and-objects/challenges/zip-pairs.ts", module: m30 },
-  { kind: "track", file: "tracks/async/track.ts", module: m31 },
-  { kind: "lesson", file: "tracks/async/lessons/async-await/lesson.ts", module: m32 },
-  { kind: "lesson", file: "tracks/async/lessons/call-stack-and-event-loop/lesson.ts", module: m33 },
-  { kind: "lesson", file: "tracks/async/lessons/chaining-and-errors/lesson.ts", module: m34 },
-  { kind: "lesson", file: "tracks/async/lessons/fetching-data/lesson.ts", module: m35 },
-  { kind: "lesson", file: "tracks/async/lessons/loading-retries-cancellation/lesson.ts", module: m36 },
-  { kind: "lesson", file: "tracks/async/lessons/promise-combinators/lesson.ts", module: m37 },
-  { kind: "lesson", file: "tracks/async/lessons/promises/lesson.ts", module: m38 },
-  { kind: "lesson", file: "tracks/async/lessons/timers-and-callbacks/lesson.ts", module: m39 },
-  { kind: "project", file: "tracks/async/projects/city-type-ahead/project.ts", module: m40 },
-  { kind: "project", file: "tracks/async/projects/tide-table/project.ts", module: m41 },
-  { kind: "challenge", file: "tracks/async/challenges/cache-async.ts", module: m42 },
-  { kind: "challenge", file: "tracks/async/challenges/cancel-stale-search.ts", module: m43 },
-  { kind: "challenge", file: "tracks/async/challenges/event-loop-order.ts", module: m44 },
-  { kind: "challenge", file: "tracks/async/challenges/first-settled.ts", module: m45 },
-  { kind: "challenge", file: "tracks/async/challenges/load-all-names.ts", module: m46 },
-  { kind: "challenge", file: "tracks/async/challenges/map-limit.ts", module: m47 },
-  { kind: "challenge", file: "tracks/async/challenges/price-label.ts", module: m48 },
-  { kind: "challenge", file: "tracks/async/challenges/promise-from-outcome.ts", module: m49 },
-  { kind: "challenge", file: "tracks/async/challenges/promisify.ts", module: m50 },
-  { kind: "challenge", file: "tracks/async/challenges/retry-flaky.ts", module: m51 },
-  { kind: "challenge", file: "tracks/async/challenges/run-in-order.ts", module: m52 },
-  { kind: "challenge", file: "tracks/async/challenges/run-order.ts", module: m53 },
-  { kind: "challenge", file: "tracks/async/challenges/safe-json-fetch.ts", module: m54 },
-  { kind: "challenge", file: "tracks/async/challenges/settled-summary.ts", module: m55 },
-  { kind: "challenge", file: "tracks/async/challenges/with-timeout.ts", module: m56 },
-  { kind: "track", file: "tracks/debugging-and-testing/track.ts", module: m57 },
-  { kind: "track", file: "tracks/decisions-and-loops/track.ts", module: m58 },
-  { kind: "lesson", file: "tracks/decisions-and-loops/lessons/booleans-and-comparisons/lesson.ts", module: m59 },
-  { kind: "lesson", file: "tracks/decisions-and-loops/lessons/break-and-continue/lesson.ts", module: m60 },
-  { kind: "lesson", file: "tracks/decisions-and-loops/lessons/for-loops/lesson.ts", module: m61 },
-  { kind: "lesson", file: "tracks/decisions-and-loops/lessons/if-else/lesson.ts", module: m62 },
-  { kind: "lesson", file: "tracks/decisions-and-loops/lessons/logical-operators/lesson.ts", module: m63 },
-  { kind: "lesson", file: "tracks/decisions-and-loops/lessons/nested-loops/lesson.ts", module: m64 },
-  { kind: "lesson", file: "tracks/decisions-and-loops/lessons/switch-and-conditional/lesson.ts", module: m65 },
-  { kind: "lesson", file: "tracks/decisions-and-loops/lessons/tracing-loops/lesson.ts", module: m66 },
-  { kind: "lesson", file: "tracks/decisions-and-loops/lessons/truthy-and-falsy/lesson.ts", module: m67 },
-  { kind: "lesson", file: "tracks/decisions-and-loops/lessons/while-loops/lesson.ts", module: m68 },
-  { kind: "project", file: "tracks/decisions-and-loops/projects/crossing-signal/project.ts", module: m69 },
-  { kind: "project", file: "tracks/decisions-and-loops/projects/dice-race/project.ts", module: m70 },
-  { kind: "project", file: "tracks/decisions-and-loops/projects/pixel-quilt/project.ts", module: m71 },
-  { kind: "challenge", file: "tracks/decisions-and-loops/challenges/count-label.ts", module: m72 },
-  { kind: "challenge", file: "tracks/decisions-and-loops/challenges/day-kind.ts", module: m73 },
-  { kind: "challenge", file: "tracks/decisions-and-loops/challenges/digit-count.ts", module: m74 },
-  { kind: "challenge", file: "tracks/decisions-and-loops/challenges/digital-root.ts", module: m75 },
-  { kind: "challenge", file: "tracks/decisions-and-loops/challenges/in-range.ts", module: m76 },
-  { kind: "challenge", file: "tracks/decisions-and-loops/challenges/leap-year.ts", module: m77 },
-  { kind: "challenge", file: "tracks/decisions-and-loops/challenges/multiples-sum.ts", module: m78 },
-  { kind: "challenge", file: "tracks/decisions-and-loops/challenges/prime-check.ts", module: m79 },
-  { kind: "challenge", file: "tracks/decisions-and-loops/challenges/reverse-text.ts", module: m80 },
-  { kind: "challenge", file: "tracks/decisions-and-loops/challenges/sign-word.ts", module: m81 },
-  { kind: "challenge", file: "tracks/decisions-and-loops/challenges/squeeze-runs.ts", module: m82 },
-  { kind: "challenge", file: "tracks/decisions-and-loops/challenges/step-badge.ts", module: m83 },
-  { kind: "challenge", file: "tracks/decisions-and-loops/challenges/tick-tock.ts", module: m84 },
-  { kind: "challenge", file: "tracks/decisions-and-loops/challenges/times-grid.ts", module: m85 },
-  { kind: "challenge", file: "tracks/decisions-and-loops/challenges/vowel-count.ts", module: m86 },
-  { kind: "track", file: "tracks/first-steps/track.ts", module: m87 },
-  { kind: "lesson", file: "tracks/first-steps/lessons/calling-functions/lesson.ts", module: m88 },
-  { kind: "lesson", file: "tracks/first-steps/lessons/numbers/lesson.ts", module: m89 },
-  { kind: "lesson", file: "tracks/first-steps/lessons/printing/lesson.ts", module: m90 },
-  { kind: "lesson", file: "tracks/first-steps/lessons/reading-errors/lesson.ts", module: m91 },
-  { kind: "lesson", file: "tracks/first-steps/lessons/strings/lesson.ts", module: m92 },
-  { kind: "lesson", file: "tracks/first-steps/lessons/values-and-types/lesson.ts", module: m93 },
-  { kind: "lesson", file: "tracks/first-steps/lessons/variables/lesson.ts", module: m94 },
-  { kind: "lesson", file: "tracks/first-steps/lessons/what-is-a-program/lesson.ts", module: m95 },
-  { kind: "project", file: "tracks/first-steps/projects/constellation-map/project.ts", module: m96 },
-  { kind: "project", file: "tracks/first-steps/projects/recipe-card/project.ts", module: m97 },
-  { kind: "challenge", file: "tracks/first-steps/challenges/capitalize-word.ts", module: m98 },
-  { kind: "challenge", file: "tracks/first-steps/challenges/celsius-to-fahrenheit.ts", module: m99 },
-  { kind: "challenge", file: "tracks/first-steps/challenges/center-title.ts", module: m100 },
-  { kind: "challenge", file: "tracks/first-steps/challenges/file-extension.ts", module: m101 },
-  { kind: "challenge", file: "tracks/first-steps/challenges/format-duration.ts", module: m102 },
-  { kind: "challenge", file: "tracks/first-steps/challenges/greet-name.ts", module: m103 },
-  { kind: "challenge", file: "tracks/first-steps/challenges/initials.ts", module: m104 },
-  { kind: "challenge", file: "tracks/first-steps/challenges/last-character.ts", module: m105 },
-  { kind: "challenge", file: "tracks/first-steps/challenges/make-slug.ts", module: m106 },
-  { kind: "challenge", file: "tracks/first-steps/challenges/mask-code.ts", module: m107 },
-  { kind: "challenge", file: "tracks/first-steps/challenges/rectangle-area.ts", module: m108 },
-  { kind: "challenge", file: "tracks/first-steps/challenges/round-to-tenth.ts", module: m109 },
-  { kind: "challenge", file: "tracks/first-steps/challenges/shout.ts", module: m110 },
-  { kind: "challenge", file: "tracks/first-steps/challenges/ticket-number.ts", module: m111 },
-  { kind: "challenge", file: "tracks/first-steps/challenges/tip-and-total.ts", module: m112 },
-  { kind: "track", file: "tracks/functions/track.ts", module: m113 },
-  { kind: "lesson", file: "tracks/functions/lessons/callbacks/lesson.ts", module: m114 },
-  { kind: "lesson", file: "tracks/functions/lessons/closures/lesson.ts", module: m115 },
-  { kind: "lesson", file: "tracks/functions/lessons/declaring-and-calling/lesson.ts", module: m116 },
-  { kind: "lesson", file: "tracks/functions/lessons/default-and-rest-parameters/lesson.ts", module: m117 },
-  { kind: "lesson", file: "tracks/functions/lessons/function-expressions-and-arrows/lesson.ts", module: m118 },
-  { kind: "lesson", file: "tracks/functions/lessons/parameters-and-return/lesson.ts", module: m119 },
-  { kind: "lesson", file: "tracks/functions/lessons/pure-functions/lesson.ts", module: m120 },
-  { kind: "lesson", file: "tracks/functions/lessons/recursion/lesson.ts", module: m121 },
-  { kind: "lesson", file: "tracks/functions/lessons/scope/lesson.ts", module: m122 },
-  { kind: "project", file: "tracks/functions/projects/bill-splitter/project.ts", module: m123 },
-  { kind: "project", file: "tracks/functions/projects/fractal-tree/project.ts", module: m124 },
-  { kind: "project", file: "tracks/functions/projects/password-strength/project.ts", module: m125 },
-  { kind: "challenge", file: "tracks/functions/challenges/apply-times.ts", module: m126 },
-  { kind: "challenge", file: "tracks/functions/challenges/branching-sentences.ts", module: m127 },
-  { kind: "challenge", file: "tracks/functions/challenges/count-down-text.ts", module: m128 },
-  { kind: "challenge", file: "tracks/functions/challenges/counter-factory.ts", module: m129 },
-  { kind: "challenge", file: "tracks/functions/challenges/digit-sum.ts", module: m130 },
-  { kind: "challenge", file: "tracks/functions/challenges/fast-fibonacci.ts", module: m131 },
-  { kind: "challenge", file: "tracks/functions/challenges/letter-palindrome.ts", module: m132 },
-  { kind: "challenge", file: "tracks/functions/challenges/multiplier-factory.ts", module: m133 },
-  { kind: "challenge", file: "tracks/functions/challenges/nesting-depth.ts", module: m134 },
-  { kind: "challenge", file: "tracks/functions/challenges/power-by-recursion.ts", module: m135 },
-  { kind: "challenge", file: "tracks/functions/challenges/pure-spend.ts", module: m136 },
-  { kind: "challenge", file: "tracks/functions/challenges/sum-all.ts", module: m137 },
-  { kind: "challenge", file: "tracks/functions/challenges/tidy-name.ts", module: m138 },
-  { kind: "challenge", file: "tracks/functions/challenges/welcome-default.ts", module: m139 },
-  { kind: "challenge", file: "tracks/functions/challenges/widest-gap.ts", module: m140 },
-  { kind: "track", file: "tracks/modern-javascript/track.ts", module: m141 },
-  { kind: "lesson", file: "tracks/modern-javascript/lessons/dates-numbers-intl/lesson.ts", module: m142 },
-  { kind: "lesson", file: "tracks/modern-javascript/lessons/error-types/lesson.ts", module: m143 },
-  { kind: "lesson", file: "tracks/modern-javascript/lessons/import-and-export/lesson.ts", module: m144 },
-  { kind: "lesson", file: "tracks/modern-javascript/lessons/iterators-and-generators/lesson.ts", module: m145 },
-  { kind: "lesson", file: "tracks/modern-javascript/lessons/optional-chaining-and-nullish/lesson.ts", module: m146 },
-  { kind: "lesson", file: "tracks/modern-javascript/lessons/regular-expressions/lesson.ts", module: m147 },
-  { kind: "lesson", file: "tracks/modern-javascript/lessons/structuring-programs/lesson.ts", module: m148 },
-  { kind: "lesson", file: "tracks/modern-javascript/lessons/symbols-and-protocols/lesson.ts", module: m149 },
-  { kind: "lesson", file: "tracks/modern-javascript/lessons/tagged-templates/lesson.ts", module: m150 },
-  { kind: "project", file: "tracks/modern-javascript/projects/expense-tracker/project.ts", module: m151 },
-  { kind: "project", file: "tracks/modern-javascript/projects/markdown-renderer/project.ts", module: m152 },
-  { kind: "challenge", file: "tracks/modern-javascript/challenges/fibonacci-generator.ts", module: m153 },
-  { kind: "challenge", file: "tracks/modern-javascript/challenges/format-money.ts", module: m154 },
-  { kind: "challenge", file: "tracks/modern-javascript/challenges/import-order.ts", module: m155 },
-  { kind: "challenge", file: "tracks/modern-javascript/challenges/is-weekend.ts", module: m156 },
-  { kind: "challenge", file: "tracks/modern-javascript/challenges/iterable-playlist.ts", module: m157 },
-  { kind: "challenge", file: "tracks/modern-javascript/challenges/money-primitive.ts", module: m158 },
-  { kind: "challenge", file: "tracks/modern-javascript/challenges/parse-config.ts", module: m159 },
-  { kind: "challenge", file: "tracks/modern-javascript/challenges/safe-city.ts", module: m160 },
-  { kind: "challenge", file: "tracks/modern-javascript/challenges/settings-lines.ts", module: m161 },
-  { kind: "challenge", file: "tracks/modern-javascript/challenges/sql-placeholders.ts", module: m162 },
-  { kind: "challenge", file: "tracks/modern-javascript/challenges/take-lazily.ts", module: m163 },
-  { kind: "challenge", file: "tracks/modern-javascript/challenges/title-case.ts", module: m164 },
-  { kind: "challenge", file: "tracks/modern-javascript/challenges/unicode-word-counts.ts", module: m165 },
-  { kind: "challenge", file: "tracks/modern-javascript/challenges/upper-tag.ts", module: m166 },
-  { kind: "challenge", file: "tracks/modern-javascript/challenges/zip-iterables.ts", module: m167 },
-  { kind: "track", file: "tracks/objects-and-classes/track.ts", module: m168 },
-  { kind: "lesson", file: "tracks/objects-and-classes/lessons/classes/lesson.ts", module: m169 },
-  { kind: "lesson", file: "tracks/objects-and-classes/lessons/composition/lesson.ts", module: m170 },
-  { kind: "lesson", file: "tracks/objects-and-classes/lessons/immutability/lesson.ts", module: m171 },
-  { kind: "lesson", file: "tracks/objects-and-classes/lessons/inheritance/lesson.ts", module: m172 },
-  { kind: "lesson", file: "tracks/objects-and-classes/lessons/methods-getters-setters/lesson.ts", module: m173 },
-  { kind: "lesson", file: "tracks/objects-and-classes/lessons/private-and-static/lesson.ts", module: m174 },
-  { kind: "lesson", file: "tracks/objects-and-classes/lessons/prototypes/lesson.ts", module: m175 },
-  { kind: "lesson", file: "tracks/objects-and-classes/lessons/this/lesson.ts", module: m176 },
-  { kind: "project", file: "tracks/objects-and-classes/projects/library-desk/project.ts", module: m177 },
-  { kind: "project", file: "tracks/objects-and-classes/projects/particle-fountain/project.ts", module: m178 },
-  { kind: "challenge", file: "tracks/objects-and-classes/challenges/bank-account.ts", module: m179 },
-  { kind: "challenge", file: "tracks/objects-and-classes/challenges/bound-tally.ts", module: m180 },
-  { kind: "challenge", file: "tracks/objects-and-classes/challenges/call-logger.ts", module: m181 },
-  { kind: "challenge", file: "tracks/objects-and-classes/challenges/chain-length.ts", module: m182 },
-  { kind: "challenge", file: "tracks/objects-and-classes/challenges/click-counter.ts", module: m183 },
-  { kind: "challenge", file: "tracks/objects-and-classes/challenges/deep-freeze.ts", module: m184 },
-  { kind: "challenge", file: "tracks/objects-and-classes/challenges/event-emitter.ts", module: m185 },
-  { kind: "challenge", file: "tracks/objects-and-classes/challenges/mixin-abilities.ts", module: m186 },
-  { kind: "challenge", file: "tracks/objects-and-classes/challenges/prototype-lookup.ts", module: m187 },
-  { kind: "challenge", file: "tracks/objects-and-classes/challenges/rectangle-measure.ts", module: m188 },
-  { kind: "challenge", file: "tracks/objects-and-classes/challenges/shape-descriptions.ts", module: m189 },
-  { kind: "challenge", file: "tracks/objects-and-classes/challenges/stack-class.ts", module: m190 },
-  { kind: "challenge", file: "tracks/objects-and-classes/challenges/temperature-units.ts", module: m191 },
-  { kind: "challenge", file: "tracks/objects-and-classes/challenges/ticket-numbers.ts", module: m192 },
-  { kind: "challenge", file: "tracks/objects-and-classes/challenges/update-in.ts", module: m193 },
-  { kind: "track", file: "tracks/the-dom/track.ts", module: m194 },
-  { kind: "lesson", file: "tracks/the-dom/lessons/bubbling-and-delegation/lesson.ts", module: m195 },
-  { kind: "lesson", file: "tracks/the-dom/lessons/creating-and-removing/lesson.ts", module: m196 },
-  { kind: "lesson", file: "tracks/the-dom/lessons/events/lesson.ts", module: m197 },
-  { kind: "lesson", file: "tracks/the-dom/lessons/forms-and-validation/lesson.ts", module: m198 },
-  { kind: "lesson", file: "tracks/the-dom/lessons/local-storage/lesson.ts", module: m199 },
-  { kind: "lesson", file: "tracks/the-dom/lessons/page-as-a-tree/lesson.ts", module: m200 },
-  { kind: "lesson", file: "tracks/the-dom/lessons/rendering-from-state/lesson.ts", module: m201 },
-  { kind: "lesson", file: "tracks/the-dom/lessons/selecting-elements/lesson.ts", module: m202 },
-  { kind: "lesson", file: "tracks/the-dom/lessons/text-attributes-classes/lesson.ts", module: m203 },
-  { kind: "lesson", file: "tracks/the-dom/lessons/timers-and-animation/lesson.ts", module: m204 },
-  { kind: "project", file: "tracks/the-dom/projects/colour-mixer/project.ts", module: m205 },
-  { kind: "project", file: "tracks/the-dom/projects/flashcard-quiz/project.ts", module: m206 },
-  { kind: "project", file: "tracks/the-dom/projects/memory-match/project.ts", module: m207 },
-  { kind: "project", file: "tracks/the-dom/projects/todo-list/project.ts", module: m208 },
-  { kind: "challenge", file: "tracks/the-dom/challenges/class-names.ts", module: m209 },
-  { kind: "challenge", file: "tracks/the-dom/challenges/countdown-text.ts", module: m210 },
-  { kind: "challenge", file: "tracks/the-dom/challenges/debounce-runs.ts", module: m211 },
-  { kind: "challenge", file: "tracks/the-dom/challenges/dispatch-order.ts", module: m212 },
-  { kind: "challenge", file: "tracks/the-dom/challenges/escape-html.ts", module: m213 },
-  { kind: "challenge", file: "tracks/the-dom/challenges/hex-to-rgb.ts", module: m214 },
-  { kind: "challenge", file: "tracks/the-dom/challenges/list-html.ts", module: m215 },
-  { kind: "challenge", file: "tracks/the-dom/challenges/parse-pairs.ts", module: m216 },
-  { kind: "challenge", file: "tracks/the-dom/challenges/readable-text.ts", module: m217 },
-  { kind: "challenge", file: "tracks/the-dom/challenges/rgb-to-hex.ts", module: m218 },
-  { kind: "challenge", file: "tracks/the-dom/challenges/select-all.ts", module: m219 },
-  { kind: "challenge", file: "tracks/the-dom/challenges/selector-path.ts", module: m220 },
-  { kind: "challenge", file: "tracks/the-dom/challenges/signup-errors.ts", module: m221 },
-  { kind: "challenge", file: "tracks/the-dom/challenges/todo-reducer.ts", module: m222 },
-  { kind: "challenge", file: "tracks/the-dom/challenges/toggle-class.ts", module: m223 },
-  { kind: "term", file: "glossary/abort-controller.ts", module: m224 },
-  { kind: "term", file: "glossary/accumulator.ts", module: m225 },
-  { kind: "term", file: "glossary/animation-frame.ts", module: m226 },
-  { kind: "term", file: "glossary/append.ts", module: m227 },
-  { kind: "term", file: "glossary/argument.ts", module: m228 },
-  { kind: "term", file: "glossary/arithmetic-operator.ts", module: m229 },
-  { kind: "term", file: "glossary/array-filter.ts", module: m230 },
-  { kind: "term", file: "glossary/array-find.ts", module: m231 },
-  { kind: "term", file: "glossary/array-literal.ts", module: m232 },
-  { kind: "term", file: "glossary/array-map.ts", module: m233 },
-  { kind: "term", file: "glossary/array-reduce.ts", module: m234 },
-  { kind: "term", file: "glossary/array-sort.ts", module: m235 },
-  { kind: "term", file: "glossary/array.ts", module: m236 },
-  { kind: "term", file: "glossary/arrow-function.ts", module: m237 },
-  { kind: "term", file: "glossary/assignment.ts", module: m238 },
-  { kind: "term", file: "glossary/async-function.ts", module: m239 },
-  { kind: "term", file: "glossary/asynchronous.ts", module: m240 },
-  { kind: "term", file: "glossary/attribute.ts", module: m241 },
-  { kind: "term", file: "glossary/await.ts", module: m242 },
-  { kind: "term", file: "glossary/barrel-file.ts", module: m243 },
-  { kind: "term", file: "glossary/base-case.ts", module: m244 },
-  { kind: "term", file: "glossary/block-scope.ts", module: m245 },
-  { kind: "term", file: "glossary/block.ts", module: m246 },
-  { kind: "term", file: "glossary/boolean.ts", module: m247 },
-  { kind: "term", file: "glossary/bracket-notation.ts", module: m248 },
-  { kind: "term", file: "glossary/branch.ts", module: m249 },
-  { kind: "term", file: "glossary/break.ts", module: m250 },
-  { kind: "term", file: "glossary/bug.ts", module: m251 },
-  { kind: "term", file: "glossary/built-in-function.ts", module: m252 },
-  { kind: "term", file: "glossary/call-apply-bind.ts", module: m253 },
-  { kind: "term", file: "glossary/call-stack.ts", module: m254 },
-  { kind: "term", file: "glossary/callback.ts", module: m255 },
-  { kind: "term", file: "glossary/camel-case.ts", module: m256 },
-  { kind: "term", file: "glossary/capture-group.ts", module: m257 },
-  { kind: "term", file: "glossary/capture-phase.ts", module: m258 },
-  { kind: "term", file: "glossary/character-class.ts", module: m259 },
-  { kind: "term", file: "glossary/circular-import.ts", module: m260 },
-  { kind: "term", file: "glossary/class-field.ts", module: m261 },
-  { kind: "term", file: "glossary/class-list.ts", module: m262 },
-  { kind: "term", file: "glossary/class.ts", module: m263 },
-  { kind: "term", file: "glossary/closure.ts", module: m264 },
-  { kind: "term", file: "glossary/comment.ts", module: m265 },
-  { kind: "term", file: "glossary/compare-function.ts", module: m266 },
-  { kind: "term", file: "glossary/comparison-operator.ts", module: m267 },
-  { kind: "term", file: "glossary/composition.ts", module: m268 },
-  { kind: "term", file: "glossary/compound-assignment.ts", module: m269 },
-  { kind: "term", file: "glossary/concatenation.ts", module: m270 },
-  { kind: "term", file: "glossary/condition.ts", module: m271 },
-  { kind: "term", file: "glossary/conditional-operator.ts", module: m272 },
-  { kind: "term", file: "glossary/console-log.ts", module: m273 },
-  { kind: "term", file: "glossary/console.ts", module: m274 },
-  { kind: "term", file: "glossary/const.ts", module: m275 },
-  { kind: "term", file: "glossary/constructor.ts", module: m276 },
-  { kind: "term", file: "glossary/continue.ts", module: m277 },
-  { kind: "term", file: "glossary/create-element.ts", module: m278 },
-  { kind: "term", file: "glossary/css-selector.ts", module: m279 },
-  { kind: "term", file: "glossary/custom-error.ts", module: m280 },
-  { kind: "term", file: "glossary/dataset.ts", module: m281 },
-  { kind: "term", file: "glossary/date-object.ts", module: m282 },
-  { kind: "term", file: "glossary/debugging.ts", module: m283 },
-  { kind: "term", file: "glossary/declaration.ts", module: m284 },
-  { kind: "term", file: "glossary/decrement.ts", module: m285 },
-  { kind: "term", file: "glossary/deep-copy.ts", module: m286 },
-  { kind: "term", file: "glossary/default-export.ts", module: m287 },
-  { kind: "term", file: "glossary/default-parameter.ts", module: m288 },
-  { kind: "term", file: "glossary/delegation.ts", module: m289 },
-  { kind: "term", file: "glossary/destructuring.ts", module: m290 },
-  { kind: "term", file: "glossary/document.ts", module: m291 },
-  { kind: "term", file: "glossary/dom-node.ts", module: m292 },
-  { kind: "term", file: "glossary/dom.ts", module: m293 },
-  { kind: "term", file: "glossary/dot-notation.ts", module: m294 },
-  { kind: "term", file: "glossary/early-return.ts", module: m295 },
-  { kind: "term", file: "glossary/endpoint.ts", module: m296 },
-  { kind: "term", file: "glossary/error-cause.ts", module: m297 },
-  { kind: "term", file: "glossary/error.ts", module: m298 },
-  { kind: "term", file: "glossary/escape-sequence.ts", module: m299 },
-  { kind: "term", file: "glossary/event-bubbling.ts", module: m300 },
-  { kind: "term", file: "glossary/event-delegation.ts", module: m301 },
-  { kind: "term", file: "glossary/event-listener.ts", module: m302 },
-  { kind: "term", file: "glossary/event-loop.ts", module: m303 },
-  { kind: "term", file: "glossary/event-object.ts", module: m304 },
-  { kind: "term", file: "glossary/event.ts", module: m305 },
-  { kind: "term", file: "glossary/exponential-backoff.ts", module: m306 },
-  { kind: "term", file: "glossary/export.ts", module: m307 },
-  { kind: "term", file: "glossary/expression.ts", module: m308 },
-  { kind: "term", file: "glossary/factory-method.ts", module: m309 },
-  { kind: "term", file: "glossary/fall-through.ts", module: m310 },
-  { kind: "term", file: "glossary/falsy.ts", module: m311 },
-  { kind: "term", file: "glossary/fetch.ts", module: m312 },
-  { kind: "term", file: "glossary/finally-block.ts", module: m313 },
-  { kind: "term", file: "glossary/for-loop.ts", module: m314 },
-  { kind: "term", file: "glossary/for-of-loop.ts", module: m315 },
-  { kind: "term", file: "glossary/form.ts", module: m316 },
-  { kind: "term", file: "glossary/function-body.ts", module: m317 },
-  { kind: "term", file: "glossary/function-call.ts", module: m318 },
-  { kind: "term", file: "glossary/function-declaration.ts", module: m319 },
-  { kind: "term", file: "glossary/function-expression.ts", module: m320 },
-  { kind: "term", file: "glossary/function.ts", module: m321 },
-  { kind: "term", file: "glossary/generator.ts", module: m322 },
-  { kind: "term", file: "glossary/getter.ts", module: m323 },
-  { kind: "term", file: "glossary/global-scope.ts", module: m324 },
-  { kind: "term", file: "glossary/higher-order-function.ts", module: m325 },
-  { kind: "term", file: "glossary/hoisting.ts", module: m326 },
-  { kind: "term", file: "glossary/html-element.ts", module: m327 },
-  { kind: "term", file: "glossary/html-escaping.ts", module: m328 },
-  { kind: "term", file: "glossary/html.ts", module: m329 },
-  { kind: "term", file: "glossary/http-request.ts", module: m330 },
-  { kind: "term", file: "glossary/http-status.ts", module: m331 },
-  { kind: "term", file: "glossary/if-statement.ts", module: m332 },
-  { kind: "term", file: "glossary/immutability.ts", module: m333 },
-  { kind: "term", file: "glossary/import.ts", module: m334 },
-  { kind: "term", file: "glossary/increment.ts", module: m335 },
-  { kind: "term", file: "glossary/index.ts", module: m336 },
-  { kind: "term", file: "glossary/infinite-loop.ts", module: m337 },
-  { kind: "term", file: "glossary/inheritance.ts", module: m338 },
-  { kind: "term", file: "glossary/inline-style.ts", module: m339 },
-  { kind: "term", file: "glossary/inner-html.ts", module: m340 },
-  { kind: "term", file: "glossary/instance.ts", module: m341 },
-  { kind: "term", file: "glossary/instanceof.ts", module: m342 },
-  { kind: "term", file: "glossary/interpolation.ts", module: m343 },
-  { kind: "term", file: "glossary/interval.ts", module: m344 },
-  { kind: "term", file: "glossary/intl.ts", module: m345 },
-  { kind: "term", file: "glossary/iterable.ts", module: m346 },
-  { kind: "term", file: "glossary/iteration.ts", module: m347 },
-  { kind: "term", file: "glossary/iterator.ts", module: m348 },
-  { kind: "term", file: "glossary/javascript-engine.ts", module: m349 },
-  { kind: "term", file: "glossary/javascript.ts", module: m350 },
-  { kind: "term", file: "glossary/json.ts", module: m351 },
-  { kind: "term", file: "glossary/key.ts", module: m352 },
-  { kind: "term", file: "glossary/keyword.ts", module: m353 },
-  { kind: "term", file: "glossary/lazy-evaluation.ts", module: m354 },
-  { kind: "term", file: "glossary/length.ts", module: m355 },
-  { kind: "term", file: "glossary/let.ts", module: m356 },
-  { kind: "term", file: "glossary/library.ts", module: m357 },
-  { kind: "term", file: "glossary/line-number.ts", module: m358 },
-  { kind: "term", file: "glossary/live-binding.ts", module: m359 },
-  { kind: "term", file: "glossary/loading-state.ts", module: m360 },
-  { kind: "term", file: "glossary/local-storage.ts", module: m361 },
-  { kind: "term", file: "glossary/local-variable.ts", module: m362 },
-  { kind: "term", file: "glossary/locale.ts", module: m363 },
-  { kind: "term", file: "glossary/logical-operator.ts", module: m364 },
-  { kind: "term", file: "glossary/loop.ts", module: m365 },
-  { kind: "term", file: "glossary/map-collection.ts", module: m366 },
-  { kind: "term", file: "glossary/math.ts", module: m367 },
-  { kind: "term", file: "glossary/method-chaining.ts", module: m368 },
-  { kind: "term", file: "glossary/method-overriding.ts", module: m369 },
-  { kind: "term", file: "glossary/method.ts", module: m370 },
-  { kind: "term", file: "glossary/microtask-queue.ts", module: m371 },
-  { kind: "term", file: "glossary/mixin.ts", module: m372 },
-  { kind: "term", file: "glossary/module-scope.ts", module: m373 },
-  { kind: "term", file: "glossary/module.ts", module: m374 },
-  { kind: "term", file: "glossary/mutation.ts", module: m375 },
-  { kind: "term", file: "glossary/named-export.ts", module: m376 },
-  { kind: "term", file: "glossary/nan.ts", module: m377 },
-  { kind: "term", file: "glossary/nested-callbacks.ts", module: m378 },
-  { kind: "term", file: "glossary/nested-data.ts", module: m379 },
-  { kind: "term", file: "glossary/nested-loop.ts", module: m380 },
-  { kind: "term", file: "glossary/new-operator.ts", module: m381 },
-  { kind: "term", file: "glossary/node-list.ts", module: m382 },
-  { kind: "term", file: "glossary/null.ts", module: m383 },
-  { kind: "term", file: "glossary/nullish-assignment.ts", module: m384 },
-  { kind: "term", file: "glossary/nullish-coalescing.ts", module: m385 },
-  { kind: "term", file: "glossary/number.ts", module: m386 },
-  { kind: "term", file: "glossary/object-freeze.ts", module: m387 },
-  { kind: "term", file: "glossary/object.ts", module: m388 },
-  { kind: "term", file: "glossary/off-by-one-error.ts", module: m389 },
-  { kind: "term", file: "glossary/operator-precedence.ts", module: m390 },
-  { kind: "term", file: "glossary/operator.ts", module: m391 },
-  { kind: "term", file: "glossary/optional-chaining.ts", module: m392 },
-  { kind: "term", file: "glossary/output.ts", module: m393 },
-  { kind: "term", file: "glossary/own-property.ts", module: m394 },
-  { kind: "term", file: "glossary/parameter.ts", module: m395 },
-  { kind: "term", file: "glossary/persistence.ts", module: m396 },
-  { kind: "term", file: "glossary/prevent-default.ts", module: m397 },
-  { kind: "term", file: "glossary/private-field.ts", module: m398 },
-  { kind: "term", file: "glossary/program.ts", module: m399 },
-  { kind: "term", file: "glossary/promise-all-settled.ts", module: m400 },
-  { kind: "term", file: "glossary/promise-all.ts", module: m401 },
-  { kind: "term", file: "glossary/promise-any.ts", module: m402 },
-  { kind: "term", file: "glossary/promise-catch.ts", module: m403 },
-  { kind: "term", file: "glossary/promise-chain.ts", module: m404 },
-  { kind: "term", file: "glossary/promise-finally.ts", module: m405 },
-  { kind: "term", file: "glossary/promise-race.ts", module: m406 },
-  { kind: "term", file: "glossary/promise-state.ts", module: m407 },
-  { kind: "term", file: "glossary/promise-then.ts", module: m408 },
-  { kind: "term", file: "glossary/promise.ts", module: m409 },
-  { kind: "term", file: "glossary/property.ts", module: m410 },
-  { kind: "term", file: "glossary/protocol.ts", module: m411 },
-  { kind: "term", file: "glossary/prototype-chain.ts", module: m412 },
-  { kind: "term", file: "glossary/prototype.ts", module: m413 },
-  { kind: "term", file: "glossary/pure-function.ts", module: m414 },
-  { kind: "term", file: "glossary/quantifier.ts", module: m415 },
-  { kind: "term", file: "glossary/query-selector.ts", module: m416 },
-  { kind: "term", file: "glossary/race-condition.ts", module: m417 },
-  { kind: "term", file: "glossary/range-error.ts", module: m418 },
-  { kind: "term", file: "glossary/reassignment.ts", module: m419 },
-  { kind: "term", file: "glossary/recursion.ts", module: m420 },
-  { kind: "term", file: "glossary/recursive-case.ts", module: m421 },
-  { kind: "term", file: "glossary/reference-error.ts", module: m422 },
-  { kind: "term", file: "glossary/reference.ts", module: m423 },
-  { kind: "term", file: "glossary/regex-anchor.ts", module: m424 },
-  { kind: "term", file: "glossary/regex-flag.ts", module: m425 },
-  { kind: "term", file: "glossary/regular-expression.ts", module: m426 },
-  { kind: "term", file: "glossary/remainder.ts", module: m427 },
-  { kind: "term", file: "glossary/render.ts", module: m428 },
-  { kind: "term", file: "glossary/response-object.ts", module: m429 },
-  { kind: "term", file: "glossary/rest-parameter.ts", module: m430 },
-  { kind: "term", file: "glossary/retry.ts", module: m431 },
-  { kind: "term", file: "glossary/return-statement.ts", module: m432 },
-  { kind: "term", file: "glossary/return-value.ts", module: m433 },
-  { kind: "term", file: "glossary/scope-chain.ts", module: m434 },
-  { kind: "term", file: "glossary/scope.ts", module: m435 },
-  { kind: "term", file: "glossary/separation-of-concerns.ts", module: m436 },
-  { kind: "term", file: "glossary/serialization.ts", module: m437 },
-  { kind: "term", file: "glossary/set-collection.ts", module: m438 },
-  { kind: "term", file: "glossary/setter.ts", module: m439 },
-  { kind: "term", file: "glossary/shadowing.ts", module: m440 },
-  { kind: "term", file: "glossary/shallow-copy.ts", module: m441 },
-  { kind: "term", file: "glossary/short-circuit-evaluation.ts", module: m442 },
-  { kind: "term", file: "glossary/side-effect.ts", module: m443 },
-  { kind: "term", file: "glossary/single-source-of-truth.ts", module: m444 },
-  { kind: "term", file: "glossary/spread-syntax.ts", module: m445 },
-  { kind: "term", file: "glossary/stack-overflow.ts", module: m446 },
-  { kind: "term", file: "glossary/state.ts", module: m447 },
-  { kind: "term", file: "glossary/statement.ts", module: m448 },
-  { kind: "term", file: "glossary/static-method.ts", module: m449 },
-  { kind: "term", file: "glossary/strategy-object.ts", module: m450 },
-  { kind: "term", file: "glossary/strict-equality.ts", module: m451 },
-  { kind: "term", file: "glossary/strict-mode.ts", module: m452 },
-  { kind: "term", file: "glossary/string-literal.ts", module: m453 },
-  { kind: "term", file: "glossary/string.ts", module: m454 },
-  { kind: "term", file: "glossary/subclass.ts", module: m455 },
-  { kind: "term", file: "glossary/super-keyword.ts", module: m456 },
-  { kind: "term", file: "glossary/switch-statement.ts", module: m457 },
-  { kind: "term", file: "glossary/symbol.ts", module: m458 },
-  { kind: "term", file: "glossary/synchronous.ts", module: m459 },
-  { kind: "term", file: "glossary/syntax-error.ts", module: m460 },
-  { kind: "term", file: "glossary/syntax.ts", module: m461 },
-  { kind: "term", file: "glossary/tag-function.ts", module: m462 },
-  { kind: "term", file: "glossary/tagged-template.ts", module: m463 },
-  { kind: "term", file: "glossary/task-queue.ts", module: m464 },
-  { kind: "term", file: "glossary/template-literal.ts", module: m465 },
-  { kind: "term", file: "glossary/text-content.ts", module: m466 },
-  { kind: "term", file: "glossary/this.ts", module: m467 },
-  { kind: "term", file: "glossary/throw-statement.ts", module: m468 },
-  { kind: "term", file: "glossary/timer.ts", module: m469 },
-  { kind: "term", file: "glossary/timestamp.ts", module: m470 },
-  { kind: "term", file: "glossary/trace-table.ts", module: m471 },
-  { kind: "term", file: "glossary/tracing.ts", module: m472 },
-  { kind: "term", file: "glossary/truthy.ts", module: m473 },
-  { kind: "term", file: "glossary/try-catch.ts", module: m474 },
-  { kind: "term", file: "glossary/type-conversion.ts", module: m475 },
-  { kind: "term", file: "glossary/type-error.ts", module: m476 },
-  { kind: "term", file: "glossary/type.ts", module: m477 },
-  { kind: "term", file: "glossary/typeof.ts", module: m478 },
-  { kind: "term", file: "glossary/undefined.ts", module: m479 },
-  { kind: "term", file: "glossary/unhandled-rejection.ts", module: m480 },
-  { kind: "term", file: "glossary/utc.ts", module: m481 },
-  { kind: "term", file: "glossary/validation.ts", module: m482 },
-  { kind: "term", file: "glossary/value.ts", module: m483 },
-  { kind: "term", file: "glossary/variable.ts", module: m484 },
-  { kind: "term", file: "glossary/well-known-symbol.ts", module: m485 },
-  { kind: "term", file: "glossary/while-loop.ts", module: m486 },
-  { kind: "term", file: "glossary/yield.ts", module: m487 },
-  { kind: "cheatsheet", file: "cheatsheets/arrays-and-objects.ts", module: m488 },
-  { kind: "cheatsheet", file: "cheatsheets/async.ts", module: m489 },
-  { kind: "cheatsheet", file: "cheatsheets/decisions-and-loops.ts", module: m490 },
-  { kind: "cheatsheet", file: "cheatsheets/first-steps.ts", module: m491 },
-  { kind: "cheatsheet", file: "cheatsheets/functions.ts", module: m492 },
-  { kind: "cheatsheet", file: "cheatsheets/modern-javascript.ts", module: m493 },
-  { kind: "cheatsheet", file: "cheatsheets/objects-and-classes.ts", module: m494 },
-  { kind: "cheatsheet", file: "cheatsheets/the-dom.ts", module: m495 },
+  { kind: "lesson", file: "tracks/algorithms/lessons/backtracking/lesson.ts", module: m1 },
+  { kind: "lesson", file: "tracks/algorithms/lessons/binary-search/lesson.ts", module: m2 },
+  { kind: "lesson", file: "tracks/algorithms/lessons/hash-maps/lesson.ts", module: m3 },
+  { kind: "lesson", file: "tracks/algorithms/lessons/linked-lists/lesson.ts", module: m4 },
+  { kind: "lesson", file: "tracks/algorithms/lessons/problem-solving-method/lesson.ts", module: m5 },
+  { kind: "lesson", file: "tracks/algorithms/lessons/sorting-algorithms/lesson.ts", module: m6 },
+  { kind: "lesson", file: "tracks/algorithms/lessons/stacks-and-queues/lesson.ts", module: m7 },
+  { kind: "lesson", file: "tracks/algorithms/lessons/string-and-array-patterns/lesson.ts", module: m8 },
+  { kind: "lesson", file: "tracks/algorithms/lessons/trees-and-graphs/lesson.ts", module: m9 },
+  { kind: "lesson", file: "tracks/algorithms/lessons/two-pointers-and-sliding-windows/lesson.ts", module: m10 },
+  { kind: "project", file: "tracks/algorithms/projects/map-colouring/project.ts", module: m11 },
+  { kind: "project", file: "tracks/algorithms/projects/maze-solver/project.ts", module: m12 },
+  { kind: "project", file: "tracks/algorithms/projects/sorting-visualizer/project.ts", module: m13 },
+  { kind: "challenge", file: "tracks/algorithms/challenges/balanced-brackets.ts", module: m14 },
+  { kind: "challenge", file: "tracks/algorithms/challenges/bracket-patterns.ts", module: m15 },
+  { kind: "challenge", file: "tracks/algorithms/challenges/busiest-stretch.ts", module: m16 },
+  { kind: "challenge", file: "tracks/algorithms/challenges/cheapest-route.ts", module: m17 },
+  { kind: "challenge", file: "tracks/algorithms/challenges/coin-combinations.ts", module: m18 },
+  { kind: "challenge", file: "tracks/algorithms/challenges/count-islands.ts", module: m19 },
+  { kind: "challenge", file: "tracks/algorithms/challenges/edit-steps.ts", module: m20 },
+  { kind: "challenge", file: "tracks/algorithms/challenges/first-position.ts", module: m21 },
+  { kind: "challenge", file: "tracks/algorithms/challenges/first-unique-letter.ts", module: m22 },
+  { kind: "challenge", file: "tracks/algorithms/challenges/list-has-loop.ts", module: m23 },
+  { kind: "challenge", file: "tracks/algorithms/challenges/longest-rising-subsequence.ts", module: m24 },
+  { kind: "challenge", file: "tracks/algorithms/challenges/longest-unique-run.ts", module: m25 },
+  { kind: "challenge", file: "tracks/algorithms/challenges/lru-cache.ts", module: m26 },
+  { kind: "challenge", file: "tracks/algorithms/challenges/majority-vote.ts", module: m27 },
+  { kind: "challenge", file: "tracks/algorithms/challenges/merge-bookings.ts", module: m28 },
+  { kind: "challenge", file: "tracks/algorithms/challenges/missing-ticket.ts", module: m29 },
+  { kind: "challenge", file: "tracks/algorithms/challenges/pair-for-target.ts", module: m30 },
+  { kind: "challenge", file: "tracks/algorithms/challenges/place-queens.ts", module: m31 },
+  { kind: "challenge", file: "tracks/algorithms/challenges/reverse-words.ts", module: m32 },
+  { kind: "challenge", file: "tracks/algorithms/challenges/rooms-needed.ts", module: m33 },
+  { kind: "challenge", file: "tracks/algorithms/challenges/rotate-grid.ts", module: m34 },
+  { kind: "challenge", file: "tracks/algorithms/challenges/same-pattern.ts", module: m35 },
+  { kind: "challenge", file: "tracks/algorithms/challenges/search-rotated.ts", module: m36 },
+  { kind: "challenge", file: "tracks/algorithms/challenges/shortest-cover-window.ts", module: m37 },
+  { kind: "challenge", file: "tracks/algorithms/challenges/shortest-grid-path.ts", module: m38 },
+  { kind: "challenge", file: "tracks/algorithms/challenges/sorted-squares.ts", module: m39 },
+  { kind: "challenge", file: "tracks/algorithms/challenges/tree-levels.ts", module: m40 },
+  { kind: "challenge", file: "tracks/algorithms/challenges/two-stack-queue.ts", module: m41 },
+  { kind: "challenge", file: "tracks/algorithms/challenges/wait-for-warmer.ts", module: m42 },
+  { kind: "challenge", file: "tracks/algorithms/challenges/zeros-to-end.ts", module: m43 },
+  { kind: "track", file: "tracks/arrays-and-objects/track.ts", module: m44 },
+  { kind: "lesson", file: "tracks/arrays-and-objects/lessons/changing-arrays/lesson.ts", module: m45 },
+  { kind: "lesson", file: "tracks/arrays-and-objects/lessons/creating-arrays/lesson.ts", module: m46 },
+  { kind: "lesson", file: "tracks/arrays-and-objects/lessons/destructuring-and-spread/lesson.ts", module: m47 },
+  { kind: "lesson", file: "tracks/arrays-and-objects/lessons/for-of/lesson.ts", module: m48 },
+  { kind: "lesson", file: "tracks/arrays-and-objects/lessons/json/lesson.ts", module: m49 },
+  { kind: "lesson", file: "tracks/arrays-and-objects/lessons/map-and-set/lesson.ts", module: m50 },
+  { kind: "lesson", file: "tracks/arrays-and-objects/lessons/map-filter-find/lesson.ts", module: m51 },
+  { kind: "lesson", file: "tracks/arrays-and-objects/lessons/nested-data/lesson.ts", module: m52 },
+  { kind: "lesson", file: "tracks/arrays-and-objects/lessons/objects/lesson.ts", module: m53 },
+  { kind: "lesson", file: "tracks/arrays-and-objects/lessons/reduce/lesson.ts", module: m54 },
+  { kind: "lesson", file: "tracks/arrays-and-objects/lessons/sorting-and-searching/lesson.ts", module: m55 },
+  { kind: "project", file: "tracks/arrays-and-objects/projects/playlist-manager/project.ts", module: m56 },
+  { kind: "project", file: "tracks/arrays-and-objects/projects/rainfall-chart/project.ts", module: m57 },
+  { kind: "project", file: "tracks/arrays-and-objects/projects/stock-room-report/project.ts", module: m58 },
+  { kind: "project", file: "tracks/arrays-and-objects/projects/trail-map/project.ts", module: m59 },
+  { kind: "challenge", file: "tracks/arrays-and-objects/challenges/book-index.ts", module: m60 },
+  { kind: "challenge", file: "tracks/arrays-and-objects/challenges/cart-total.ts", module: m61 },
+  { kind: "challenge", file: "tracks/arrays-and-objects/challenges/chunk-list.ts", module: m62 },
+  { kind: "challenge", file: "tracks/arrays-and-objects/challenges/common-items.ts", module: m63 },
+  { kind: "challenge", file: "tracks/arrays-and-objects/challenges/csv-to-objects.ts", module: m64 },
+  { kind: "challenge", file: "tracks/arrays-and-objects/challenges/deep-flatten.ts", module: m65 },
+  { kind: "challenge", file: "tracks/arrays-and-objects/challenges/deep-merge.ts", module: m66 },
+  { kind: "challenge", file: "tracks/arrays-and-objects/challenges/drop-falsy.ts", module: m67 },
+  { kind: "challenge", file: "tracks/arrays-and-objects/challenges/first-of-each.ts", module: m68 },
+  { kind: "challenge", file: "tracks/arrays-and-objects/challenges/from-pairs.ts", module: m69 },
+  { kind: "challenge", file: "tracks/arrays-and-objects/challenges/group-by-field.ts", module: m70 },
+  { kind: "challenge", file: "tracks/arrays-and-objects/challenges/last-items.ts", module: m71 },
+  { kind: "challenge", file: "tracks/arrays-and-objects/challenges/leaf-paths.ts", module: m72 },
+  { kind: "challenge", file: "tracks/arrays-and-objects/challenges/list-changes.ts", module: m73 },
+  { kind: "challenge", file: "tracks/arrays-and-objects/challenges/min-and-max.ts", module: m74 },
+  { kind: "challenge", file: "tracks/arrays-and-objects/challenges/object-changes.ts", module: m75 },
+  { kind: "challenge", file: "tracks/arrays-and-objects/challenges/path-lookup.ts", module: m76 },
+  { kind: "challenge", file: "tracks/arrays-and-objects/challenges/pivot-totals.ts", module: m77 },
+  { kind: "challenge", file: "tracks/arrays-and-objects/challenges/pluck-values.ts", module: m78 },
+  { kind: "challenge", file: "tracks/arrays-and-objects/challenges/rank-with-ties.ts", module: m79 },
+  { kind: "challenge", file: "tracks/arrays-and-objects/challenges/remove-at.ts", module: m80 },
+  { kind: "challenge", file: "tracks/arrays-and-objects/challenges/running-totals.ts", module: m81 },
+  { kind: "challenge", file: "tracks/arrays-and-objects/challenges/settings-from-json.ts", module: m82 },
+  { kind: "challenge", file: "tracks/arrays-and-objects/challenges/sum-of-evens.ts", module: m83 },
+  { kind: "challenge", file: "tracks/arrays-and-objects/challenges/swap-keys-values.ts", module: m84 },
+  { kind: "challenge", file: "tracks/arrays-and-objects/challenges/tag-a-note.ts", module: m85 },
+  { kind: "challenge", file: "tracks/arrays-and-objects/challenges/tally-items.ts", module: m86 },
+  { kind: "challenge", file: "tracks/arrays-and-objects/challenges/top-scorers.ts", module: m87 },
+  { kind: "challenge", file: "tracks/arrays-and-objects/challenges/top-words.ts", module: m88 },
+  { kind: "challenge", file: "tracks/arrays-and-objects/challenges/zip-pairs.ts", module: m89 },
+  { kind: "track", file: "tracks/async/track.ts", module: m90 },
+  { kind: "lesson", file: "tracks/async/lessons/async-await/lesson.ts", module: m91 },
+  { kind: "lesson", file: "tracks/async/lessons/call-stack-and-event-loop/lesson.ts", module: m92 },
+  { kind: "lesson", file: "tracks/async/lessons/chaining-and-errors/lesson.ts", module: m93 },
+  { kind: "lesson", file: "tracks/async/lessons/fetching-data/lesson.ts", module: m94 },
+  { kind: "lesson", file: "tracks/async/lessons/loading-retries-cancellation/lesson.ts", module: m95 },
+  { kind: "lesson", file: "tracks/async/lessons/promise-combinators/lesson.ts", module: m96 },
+  { kind: "lesson", file: "tracks/async/lessons/promises/lesson.ts", module: m97 },
+  { kind: "lesson", file: "tracks/async/lessons/timers-and-callbacks/lesson.ts", module: m98 },
+  { kind: "project", file: "tracks/async/projects/city-type-ahead/project.ts", module: m99 },
+  { kind: "project", file: "tracks/async/projects/live-bus-board/project.ts", module: m100 },
+  { kind: "project", file: "tracks/async/projects/tide-table/project.ts", module: m101 },
+  { kind: "challenge", file: "tracks/async/challenges/any-mirror.ts", module: m102 },
+  { kind: "challenge", file: "tracks/async/challenges/arrival-order.ts", module: m103 },
+  { kind: "challenge", file: "tracks/async/challenges/async-filter.ts", module: m104 },
+  { kind: "challenge", file: "tracks/async/challenges/batch-loads.ts", module: m105 },
+  { kind: "challenge", file: "tracks/async/challenges/cache-async.ts", module: m106 },
+  { kind: "challenge", file: "tracks/async/challenges/cancel-stale-search.ts", module: m107 },
+  { kind: "challenge", file: "tracks/async/challenges/debounce-times.ts", module: m108 },
+  { kind: "challenge", file: "tracks/async/challenges/error-value-pair.ts", module: m109 },
+  { kind: "challenge", file: "tracks/async/challenges/event-loop-order.ts", module: m110 },
+  { kind: "challenge", file: "tracks/async/challenges/fake-clock.ts", module: m111 },
+  { kind: "challenge", file: "tracks/async/challenges/first-settled.ts", module: m112 },
+  { kind: "challenge", file: "tracks/async/challenges/follow-pages.ts", module: m113 },
+  { kind: "challenge", file: "tracks/async/challenges/hedged-request.ts", module: m114 },
+  { kind: "challenge", file: "tracks/async/challenges/load-all-names.ts", module: m115 },
+  { kind: "challenge", file: "tracks/async/challenges/map-limit.ts", module: m116 },
+  { kind: "challenge", file: "tracks/async/challenges/pet-owner-chain.ts", module: m117 },
+  { kind: "challenge", file: "tracks/async/challenges/poll-job-status.ts", module: m118 },
+  { kind: "challenge", file: "tracks/async/challenges/price-label.ts", module: m119 },
+  { kind: "challenge", file: "tracks/async/challenges/promise-from-outcome.ts", module: m120 },
+  { kind: "challenge", file: "tracks/async/challenges/promise-state-probe.ts", module: m121 },
+  { kind: "challenge", file: "tracks/async/challenges/promisify.ts", module: m122 },
+  { kind: "challenge", file: "tracks/async/challenges/retry-flaky.ts", module: m123 },
+  { kind: "challenge", file: "tracks/async/challenges/run-in-order.ts", module: m124 },
+  { kind: "challenge", file: "tracks/async/challenges/run-order.ts", module: m125 },
+  { kind: "challenge", file: "tracks/async/challenges/safe-json-fetch.ts", module: m126 },
+  { kind: "challenge", file: "tracks/async/challenges/save-queue.ts", module: m127 },
+  { kind: "challenge", file: "tracks/async/challenges/settled-summary.ts", module: m128 },
+  { kind: "challenge", file: "tracks/async/challenges/show-in-order.ts", module: m129 },
+  { kind: "challenge", file: "tracks/async/challenges/stale-while-revalidate.ts", module: m130 },
+  { kind: "challenge", file: "tracks/async/challenges/with-timeout.ts", module: m131 },
+  { kind: "track", file: "tracks/capstones/track.ts", module: m132 },
+  { kind: "project", file: "tracks/capstones/projects/budget-dashboard/project.ts", module: m133 },
+  { kind: "project", file: "tracks/capstones/projects/kanban-board/project.ts", module: m134 },
+  { kind: "project", file: "tracks/capstones/projects/snake/project.ts", module: m135 },
+  { kind: "project", file: "tracks/capstones/projects/typing-trainer/project.ts", module: m136 },
+  { kind: "track", file: "tracks/debugging-and-testing/track.ts", module: m137 },
+  { kind: "lesson", file: "tracks/debugging-and-testing/lessons/debugging-method/lesson.ts", module: m138 },
+  { kind: "lesson", file: "tracks/debugging-and-testing/lessons/first-tests/lesson.ts", module: m139 },
+  { kind: "lesson", file: "tracks/debugging-and-testing/lessons/naming-and-readability/lesson.ts", module: m140 },
+  { kind: "lesson", file: "tracks/debugging-and-testing/lessons/performance-and-big-o/lesson.ts", module: m141 },
+  { kind: "lesson", file: "tracks/debugging-and-testing/lessons/refactoring/lesson.ts", module: m142 },
+  { kind: "lesson", file: "tracks/debugging-and-testing/lessons/stack-traces/lesson.ts", module: m143 },
+  { kind: "lesson", file: "tracks/debugging-and-testing/lessons/test-driven-development/lesson.ts", module: m144 },
+  { kind: "lesson", file: "tracks/debugging-and-testing/lessons/validation-and-defensive-code/lesson.ts", module: m145 },
+  { kind: "project", file: "tracks/debugging-and-testing/projects/car-park-bugs/project.ts", module: m146 },
+  { kind: "project", file: "tracks/debugging-and-testing/projects/rescue-the-script/project.ts", module: m147 },
+  { kind: "project", file: "tracks/debugging-and-testing/projects/test-the-cart/project.ts", module: m148 },
+  { kind: "challenge", file: "tracks/debugging-and-testing/challenges/admin-check.ts", module: m149 },
+  { kind: "challenge", file: "tracks/debugging-and-testing/challenges/assert-throws.ts", module: m150 },
+  { kind: "challenge", file: "tracks/debugging-and-testing/challenges/assert-unique.ts", module: m151 },
+  { kind: "challenge", file: "tracks/debugging-and-testing/challenges/button-handlers.ts", module: m152 },
+  { kind: "challenge", file: "tracks/debugging-and-testing/challenges/classify-complexity.ts", module: m153 },
+  { kind: "challenge", file: "tracks/debugging-and-testing/challenges/close-enough.ts", module: m154 },
+  { kind: "challenge", file: "tracks/debugging-and-testing/challenges/common-items-fast.ts", module: m155 },
+  { kind: "challenge", file: "tracks/debugging-and-testing/challenges/coverage-gaps.ts", module: m156 },
+  { kind: "challenge", file: "tracks/debugging-and-testing/challenges/deep-equal.ts", module: m157 },
+  { kind: "challenge", file: "tracks/debugging-and-testing/challenges/describe-results.ts", module: m158 },
+  { kind: "challenge", file: "tracks/debugging-and-testing/challenges/diff-lines.ts", module: m159 },
+  { kind: "challenge", file: "tracks/debugging-and-testing/challenges/exact-matches.ts", module: m160 },
+  { kind: "challenge", file: "tracks/debugging-and-testing/challenges/keep-input-intact.ts", module: m161 },
+  { kind: "challenge", file: "tracks/debugging-and-testing/challenges/leaderboard-sort.ts", module: m162 },
+  { kind: "challenge", file: "tracks/debugging-and-testing/challenges/map-parseint.ts", module: m163 },
+  { kind: "challenge", file: "tracks/debugging-and-testing/challenges/memo-key-collision.ts", module: m164 },
+  { kind: "challenge", file: "tracks/debugging-and-testing/challenges/menu-lines.ts", module: m165 },
+  { kind: "challenge", file: "tracks/debugging-and-testing/challenges/nested-loop-index.ts", module: m166 },
+  { kind: "challenge", file: "tracks/debugging-and-testing/challenges/only-and-skip.ts", module: m167 },
+  { kind: "challenge", file: "tracks/debugging-and-testing/challenges/parse-age-strictly.ts", module: m168 },
+  { kind: "challenge", file: "tracks/debugging-and-testing/challenges/parse-stack-trace.ts", module: m169 },
+  { kind: "challenge", file: "tracks/debugging-and-testing/challenges/receipt-cents.ts", module: m170 },
+  { kind: "challenge", file: "tracks/debugging-and-testing/challenges/schema-check.ts", module: m171 },
+  { kind: "challenge", file: "tracks/debugging-and-testing/challenges/self-time-profile.ts", module: m172 },
+  { kind: "challenge", file: "tracks/debugging-and-testing/challenges/shrink-failing-input.ts", module: m173 },
+  { kind: "challenge", file: "tracks/debugging-and-testing/challenges/spy-function.ts", module: m174 },
+  { kind: "challenge", file: "tracks/debugging-and-testing/challenges/sum-between.ts", module: m175 },
+  { kind: "challenge", file: "tracks/debugging-and-testing/challenges/surviving-mutants.ts", module: m176 },
+  { kind: "challenge", file: "tracks/debugging-and-testing/challenges/switch-fall-through.ts", module: m177 },
+  { kind: "challenge", file: "tracks/debugging-and-testing/challenges/validate-order.ts", module: m178 },
+  { kind: "track", file: "tracks/decisions-and-loops/track.ts", module: m179 },
+  { kind: "lesson", file: "tracks/decisions-and-loops/lessons/booleans-and-comparisons/lesson.ts", module: m180 },
+  { kind: "lesson", file: "tracks/decisions-and-loops/lessons/break-and-continue/lesson.ts", module: m181 },
+  { kind: "lesson", file: "tracks/decisions-and-loops/lessons/for-loops/lesson.ts", module: m182 },
+  { kind: "lesson", file: "tracks/decisions-and-loops/lessons/if-else/lesson.ts", module: m183 },
+  { kind: "lesson", file: "tracks/decisions-and-loops/lessons/logical-operators/lesson.ts", module: m184 },
+  { kind: "lesson", file: "tracks/decisions-and-loops/lessons/nested-loops/lesson.ts", module: m185 },
+  { kind: "lesson", file: "tracks/decisions-and-loops/lessons/switch-and-conditional/lesson.ts", module: m186 },
+  { kind: "lesson", file: "tracks/decisions-and-loops/lessons/tracing-loops/lesson.ts", module: m187 },
+  { kind: "lesson", file: "tracks/decisions-and-loops/lessons/truthy-and-falsy/lesson.ts", module: m188 },
+  { kind: "lesson", file: "tracks/decisions-and-loops/lessons/while-loops/lesson.ts", module: m189 },
+  { kind: "project", file: "tracks/decisions-and-loops/projects/crossing-signal/project.ts", module: m190 },
+  { kind: "project", file: "tracks/decisions-and-loops/projects/dice-race/project.ts", module: m191 },
+  { kind: "project", file: "tracks/decisions-and-loops/projects/pixel-quilt/project.ts", module: m192 },
+  { kind: "project", file: "tracks/decisions-and-loops/projects/skyline-at-dusk/project.ts", module: m193 },
+  { kind: "challenge", file: "tracks/decisions-and-loops/challenges/alternate-caps.ts", module: m194 },
+  { kind: "challenge", file: "tracks/decisions-and-loops/challenges/caesar-shift.ts", module: m195 },
+  { kind: "challenge", file: "tracks/decisions-and-loops/challenges/coin-count.ts", module: m196 },
+  { kind: "challenge", file: "tracks/decisions-and-loops/challenges/collatz-steps.ts", module: m197 },
+  { kind: "challenge", file: "tracks/decisions-and-loops/challenges/count-label.ts", module: m198 },
+  { kind: "challenge", file: "tracks/decisions-and-loops/challenges/count-words.ts", module: m199 },
+  { kind: "challenge", file: "tracks/decisions-and-loops/challenges/day-kind.ts", module: m200 },
+  { kind: "challenge", file: "tracks/decisions-and-loops/challenges/digit-count.ts", module: m201 },
+  { kind: "challenge", file: "tracks/decisions-and-loops/challenges/digital-root.ts", module: m202 },
+  { kind: "challenge", file: "tracks/decisions-and-loops/challenges/exactly-one.ts", module: m203 },
+  { kind: "challenge", file: "tracks/decisions-and-loops/challenges/greatest-common-divisor.ts", module: m204 },
+  { kind: "challenge", file: "tracks/decisions-and-loops/challenges/in-range.ts", module: m205 },
+  { kind: "challenge", file: "tracks/decisions-and-loops/challenges/join-copies.ts", module: m206 },
+  { kind: "challenge", file: "tracks/decisions-and-loops/challenges/leap-year.ts", module: m207 },
+  { kind: "challenge", file: "tracks/decisions-and-loops/challenges/longer-word.ts", module: m208 },
+  { kind: "challenge", file: "tracks/decisions-and-loops/challenges/luhn-check.ts", module: m209 },
+  { kind: "challenge", file: "tracks/decisions-and-loops/challenges/multiples-sum.ts", module: m210 },
+  { kind: "challenge", file: "tracks/decisions-and-loops/challenges/prime-check.ts", module: m211 },
+  { kind: "challenge", file: "tracks/decisions-and-loops/challenges/reverse-text.ts", module: m212 },
+  { kind: "challenge", file: "tracks/decisions-and-loops/challenges/roman-numeral.ts", module: m213 },
+  { kind: "challenge", file: "tracks/decisions-and-loops/challenges/sign-word.ts", module: m214 },
+  { kind: "challenge", file: "tracks/decisions-and-loops/challenges/squeeze-runs.ts", module: m215 },
+  { kind: "challenge", file: "tracks/decisions-and-loops/challenges/step-badge.ts", module: m216 },
+  { kind: "challenge", file: "tracks/decisions-and-loops/challenges/tick-tock.ts", module: m217 },
+  { kind: "challenge", file: "tracks/decisions-and-loops/challenges/times-grid.ts", module: m218 },
+  { kind: "challenge", file: "tracks/decisions-and-loops/challenges/title-or-default.ts", module: m219 },
+  { kind: "challenge", file: "tracks/decisions-and-loops/challenges/to-binary.ts", module: m220 },
+  { kind: "challenge", file: "tracks/decisions-and-loops/challenges/triangle-kind.ts", module: m221 },
+  { kind: "challenge", file: "tracks/decisions-and-loops/challenges/vowel-count.ts", module: m222 },
+  { kind: "challenge", file: "tracks/decisions-and-loops/challenges/wrap-lines.ts", module: m223 },
+  { kind: "track", file: "tracks/first-steps/track.ts", module: m224 },
+  { kind: "lesson", file: "tracks/first-steps/lessons/calling-functions/lesson.ts", module: m225 },
+  { kind: "lesson", file: "tracks/first-steps/lessons/numbers/lesson.ts", module: m226 },
+  { kind: "lesson", file: "tracks/first-steps/lessons/printing/lesson.ts", module: m227 },
+  { kind: "lesson", file: "tracks/first-steps/lessons/reading-errors/lesson.ts", module: m228 },
+  { kind: "lesson", file: "tracks/first-steps/lessons/strings/lesson.ts", module: m229 },
+  { kind: "lesson", file: "tracks/first-steps/lessons/values-and-types/lesson.ts", module: m230 },
+  { kind: "lesson", file: "tracks/first-steps/lessons/variables/lesson.ts", module: m231 },
+  { kind: "lesson", file: "tracks/first-steps/lessons/what-is-a-program/lesson.ts", module: m232 },
+  { kind: "project", file: "tracks/first-steps/projects/constellation-map/project.ts", module: m233 },
+  { kind: "project", file: "tracks/first-steps/projects/harbour-lighthouse/project.ts", module: m234 },
+  { kind: "project", file: "tracks/first-steps/projects/recipe-card/project.ts", module: m235 },
+  { kind: "challenge", file: "tracks/first-steps/challenges/average-of-three.ts", module: m236 },
+  { kind: "challenge", file: "tracks/first-steps/challenges/boxes-needed.ts", module: m237 },
+  { kind: "challenge", file: "tracks/first-steps/challenges/capitalize-word.ts", module: m238 },
+  { kind: "challenge", file: "tracks/first-steps/challenges/celsius-to-fahrenheit.ts", module: m239 },
+  { kind: "challenge", file: "tracks/first-steps/challenges/censor-word.ts", module: m240 },
+  { kind: "challenge", file: "tracks/first-steps/challenges/center-title.ts", module: m241 },
+  { kind: "challenge", file: "tracks/first-steps/challenges/cents-to-price.ts", module: m242 },
+  { kind: "challenge", file: "tracks/first-steps/challenges/clamp-number.ts", module: m243 },
+  { kind: "challenge", file: "tracks/first-steps/challenges/count-letter.ts", module: m244 },
+  { kind: "challenge", file: "tracks/first-steps/challenges/digit-in-place.ts", module: m245 },
+  { kind: "challenge", file: "tracks/first-steps/challenges/distance-apart.ts", module: m246 },
+  { kind: "challenge", file: "tracks/first-steps/challenges/file-extension.ts", module: m247 },
+  { kind: "challenge", file: "tracks/first-steps/challenges/first-word.ts", module: m248 },
+  { kind: "challenge", file: "tracks/first-steps/challenges/format-duration.ts", module: m249 },
+  { kind: "challenge", file: "tracks/first-steps/challenges/greet-name.ts", module: m250 },
+  { kind: "challenge", file: "tracks/first-steps/challenges/initials.ts", module: m251 },
+  { kind: "challenge", file: "tracks/first-steps/challenges/last-character.ts", module: m252 },
+  { kind: "challenge", file: "tracks/first-steps/challenges/make-slug.ts", module: m253 },
+  { kind: "challenge", file: "tracks/first-steps/challenges/mask-code.ts", module: m254 },
+  { kind: "challenge", file: "tracks/first-steps/challenges/middle-character.ts", module: m255 },
+  { kind: "challenge", file: "tracks/first-steps/challenges/percent-change.ts", module: m256 },
+  { kind: "challenge", file: "tracks/first-steps/challenges/rectangle-area.ts", module: m257 },
+  { kind: "challenge", file: "tracks/first-steps/challenges/round-to-step.ts", module: m258 },
+  { kind: "challenge", file: "tracks/first-steps/challenges/round-to-tenth.ts", module: m259 },
+  { kind: "challenge", file: "tracks/first-steps/challenges/shout.ts", module: m260 },
+  { kind: "challenge", file: "tracks/first-steps/challenges/surname-first.ts", module: m261 },
+  { kind: "challenge", file: "tracks/first-steps/challenges/swap-halves.ts", module: m262 },
+  { kind: "challenge", file: "tracks/first-steps/challenges/ticket-number.ts", module: m263 },
+  { kind: "challenge", file: "tracks/first-steps/challenges/tip-and-total.ts", module: m264 },
+  { kind: "challenge", file: "tracks/first-steps/challenges/wrap-index.ts", module: m265 },
+  { kind: "track", file: "tracks/functions/track.ts", module: m266 },
+  { kind: "lesson", file: "tracks/functions/lessons/callbacks/lesson.ts", module: m267 },
+  { kind: "lesson", file: "tracks/functions/lessons/closures/lesson.ts", module: m268 },
+  { kind: "lesson", file: "tracks/functions/lessons/declaring-and-calling/lesson.ts", module: m269 },
+  { kind: "lesson", file: "tracks/functions/lessons/default-and-rest-parameters/lesson.ts", module: m270 },
+  { kind: "lesson", file: "tracks/functions/lessons/function-expressions-and-arrows/lesson.ts", module: m271 },
+  { kind: "lesson", file: "tracks/functions/lessons/parameters-and-return/lesson.ts", module: m272 },
+  { kind: "lesson", file: "tracks/functions/lessons/pure-functions/lesson.ts", module: m273 },
+  { kind: "lesson", file: "tracks/functions/lessons/recursion/lesson.ts", module: m274 },
+  { kind: "lesson", file: "tracks/functions/lessons/scope/lesson.ts", module: m275 },
+  { kind: "project", file: "tracks/functions/projects/bill-splitter/project.ts", module: m276 },
+  { kind: "project", file: "tracks/functions/projects/fractal-tree/project.ts", module: m277 },
+  { kind: "project", file: "tracks/functions/projects/password-strength/project.ts", module: m278 },
+  { kind: "project", file: "tracks/functions/projects/stamp-pad/project.ts", module: m279 },
+  { kind: "challenge", file: "tracks/functions/challenges/all-rules.ts", module: m280 },
+  { kind: "challenge", file: "tracks/functions/challenges/apply-times.ts", module: m281 },
+  { kind: "challenge", file: "tracks/functions/challenges/branching-sentences.ts", module: m282 },
+  { kind: "challenge", file: "tracks/functions/challenges/count-by.ts", module: m283 },
+  { kind: "challenge", file: "tracks/functions/challenges/count-down-text.ts", module: m284 },
+  { kind: "challenge", file: "tracks/functions/challenges/counter-factory.ts", module: m285 },
+  { kind: "challenge", file: "tracks/functions/challenges/digit-sum.ts", module: m286 },
+  { kind: "challenge", file: "tracks/functions/challenges/fast-fibonacci.ts", module: m287 },
+  { kind: "challenge", file: "tracks/functions/challenges/first-true.ts", module: m288 },
+  { kind: "challenge", file: "tracks/functions/challenges/format-amount.ts", module: m289 },
+  { kind: "challenge", file: "tracks/functions/challenges/grid-routes.ts", module: m290 },
+  { kind: "challenge", file: "tracks/functions/challenges/join-parts.ts", module: m291 },
+  { kind: "challenge", file: "tracks/functions/challenges/letter-palindrome.ts", module: m292 },
+  { kind: "challenge", file: "tracks/functions/challenges/make-the-total.ts", module: m293 },
+  { kind: "challenge", file: "tracks/functions/challenges/map-text.ts", module: m294 },
+  { kind: "challenge", file: "tracks/functions/challenges/multiplier-factory.ts", module: m295 },
+  { kind: "challenge", file: "tracks/functions/challenges/nesting-depth.ts", module: m296 },
+  { kind: "challenge", file: "tracks/functions/challenges/once-only.ts", module: m297 },
+  { kind: "challenge", file: "tracks/functions/challenges/permutations-text.ts", module: m298 },
+  { kind: "challenge", file: "tracks/functions/challenges/pipe-steps.ts", module: m299 },
+  { kind: "challenge", file: "tracks/functions/challenges/power-by-recursion.ts", module: m300 },
+  { kind: "challenge", file: "tracks/functions/challenges/pure-spend.ts", module: m301 },
+  { kind: "challenge", file: "tracks/functions/challenges/ruler-pattern.ts", module: m302 },
+  { kind: "challenge", file: "tracks/functions/challenges/safe-divide.ts", module: m303 },
+  { kind: "challenge", file: "tracks/functions/challenges/sum-all.ts", module: m304 },
+  { kind: "challenge", file: "tracks/functions/challenges/tidy-name.ts", module: m305 },
+  { kind: "challenge", file: "tracks/functions/challenges/tower-moves.ts", module: m306 },
+  { kind: "challenge", file: "tracks/functions/challenges/triangle-number.ts", module: m307 },
+  { kind: "challenge", file: "tracks/functions/challenges/welcome-default.ts", module: m308 },
+  { kind: "challenge", file: "tracks/functions/challenges/widest-gap.ts", module: m309 },
+  { kind: "track", file: "tracks/modern-javascript/track.ts", module: m310 },
+  { kind: "lesson", file: "tracks/modern-javascript/lessons/dates-numbers-intl/lesson.ts", module: m311 },
+  { kind: "lesson", file: "tracks/modern-javascript/lessons/error-types/lesson.ts", module: m312 },
+  { kind: "lesson", file: "tracks/modern-javascript/lessons/import-and-export/lesson.ts", module: m313 },
+  { kind: "lesson", file: "tracks/modern-javascript/lessons/iterators-and-generators/lesson.ts", module: m314 },
+  { kind: "lesson", file: "tracks/modern-javascript/lessons/optional-chaining-and-nullish/lesson.ts", module: m315 },
+  { kind: "lesson", file: "tracks/modern-javascript/lessons/regular-expressions/lesson.ts", module: m316 },
+  { kind: "lesson", file: "tracks/modern-javascript/lessons/structuring-programs/lesson.ts", module: m317 },
+  { kind: "lesson", file: "tracks/modern-javascript/lessons/symbols-and-protocols/lesson.ts", module: m318 },
+  { kind: "lesson", file: "tracks/modern-javascript/lessons/tagged-templates/lesson.ts", module: m319 },
+  { kind: "project", file: "tracks/modern-javascript/projects/departure-board/project.ts", module: m320 },
+  { kind: "project", file: "tracks/modern-javascript/projects/expense-tracker/project.ts", module: m321 },
+  { kind: "project", file: "tracks/modern-javascript/projects/markdown-renderer/project.ts", module: m322 },
+  { kind: "challenge", file: "tracks/modern-javascript/challenges/cause-chain.ts", module: m323 },
+  { kind: "challenge", file: "tracks/modern-javascript/challenges/chunk-lazily.ts", module: m324 },
+  { kind: "challenge", file: "tracks/modern-javascript/challenges/dedent-tag.ts", module: m325 },
+  { kind: "challenge", file: "tracks/modern-javascript/challenges/fibonacci-generator.ts", module: m326 },
+  { kind: "challenge", file: "tracks/modern-javascript/challenges/find-hashtags.ts", module: m327 },
+  { kind: "challenge", file: "tracks/modern-javascript/challenges/format-money.ts", module: m328 },
+  { kind: "challenge", file: "tracks/modern-javascript/challenges/import-order.ts", module: m329 },
+  { kind: "challenge", file: "tracks/modern-javascript/challenges/is-weekend.ts", module: m330 },
+  { kind: "challenge", file: "tracks/modern-javascript/challenges/iterable-playlist.ts", module: m331 },
+  { kind: "challenge", file: "tracks/modern-javascript/challenges/lazy-pipeline.ts", module: m332 },
+  { kind: "challenge", file: "tracks/modern-javascript/challenges/mini-template.ts", module: m333 },
+  { kind: "challenge", file: "tracks/modern-javascript/challenges/money-primitive.ts", module: m334 },
+  { kind: "challenge", file: "tracks/modern-javascript/challenges/next-weekly-slot.ts", module: m335 },
+  { kind: "challenge", file: "tracks/modern-javascript/challenges/parse-config.ts", module: m336 },
+  { kind: "challenge", file: "tracks/modern-javascript/challenges/parse-csv.ts", module: m337 },
+  { kind: "challenge", file: "tracks/modern-javascript/challenges/parse-duration.ts", module: m338 },
+  { kind: "challenge", file: "tracks/modern-javascript/challenges/path-get.ts", module: m339 },
+  { kind: "challenge", file: "tracks/modern-javascript/challenges/percent-or-error.ts", module: m340 },
+  { kind: "challenge", file: "tracks/modern-javascript/challenges/plural-label.ts", module: m341 },
+  { kind: "challenge", file: "tracks/modern-javascript/challenges/range-generator.ts", module: m342 },
+  { kind: "challenge", file: "tracks/modern-javascript/challenges/relative-days.ts", module: m343 },
+  { kind: "challenge", file: "tracks/modern-javascript/challenges/safe-city.ts", module: m344 },
+  { kind: "challenge", file: "tracks/modern-javascript/challenges/settings-lines.ts", module: m345 },
+  { kind: "challenge", file: "tracks/modern-javascript/challenges/sort-versions.ts", module: m346 },
+  { kind: "challenge", file: "tracks/modern-javascript/challenges/sql-placeholders.ts", module: m347 },
+  { kind: "challenge", file: "tracks/modern-javascript/challenges/take-lazily.ts", module: m348 },
+  { kind: "challenge", file: "tracks/modern-javascript/challenges/title-case.ts", module: m349 },
+  { kind: "challenge", file: "tracks/modern-javascript/challenges/unicode-word-counts.ts", module: m350 },
+  { kind: "challenge", file: "tracks/modern-javascript/challenges/upper-tag.ts", module: m351 },
+  { kind: "challenge", file: "tracks/modern-javascript/challenges/zip-iterables.ts", module: m352 },
+  { kind: "track", file: "tracks/objects-and-classes/track.ts", module: m353 },
+  { kind: "lesson", file: "tracks/objects-and-classes/lessons/classes/lesson.ts", module: m354 },
+  { kind: "lesson", file: "tracks/objects-and-classes/lessons/composition/lesson.ts", module: m355 },
+  { kind: "lesson", file: "tracks/objects-and-classes/lessons/immutability/lesson.ts", module: m356 },
+  { kind: "lesson", file: "tracks/objects-and-classes/lessons/inheritance/lesson.ts", module: m357 },
+  { kind: "lesson", file: "tracks/objects-and-classes/lessons/methods-getters-setters/lesson.ts", module: m358 },
+  { kind: "lesson", file: "tracks/objects-and-classes/lessons/private-and-static/lesson.ts", module: m359 },
+  { kind: "lesson", file: "tracks/objects-and-classes/lessons/prototypes/lesson.ts", module: m360 },
+  { kind: "lesson", file: "tracks/objects-and-classes/lessons/this/lesson.ts", module: m361 },
+  { kind: "project", file: "tracks/objects-and-classes/projects/garden-plot/project.ts", module: m362 },
+  { kind: "project", file: "tracks/objects-and-classes/projects/library-desk/project.ts", module: m363 },
+  { kind: "project", file: "tracks/objects-and-classes/projects/particle-fountain/project.ts", module: m364 },
+  { kind: "challenge", file: "tracks/objects-and-classes/challenges/arrow-this-trap.ts", module: m365 },
+  { kind: "challenge", file: "tracks/objects-and-classes/challenges/bank-account.ts", module: m366 },
+  { kind: "challenge", file: "tracks/objects-and-classes/challenges/bound-tally.ts", module: m367 },
+  { kind: "challenge", file: "tracks/objects-and-classes/challenges/cached-getter.ts", module: m368 },
+  { kind: "challenge", file: "tracks/objects-and-classes/challenges/call-logger.ts", module: m369 },
+  { kind: "challenge", file: "tracks/objects-and-classes/challenges/chain-length.ts", module: m370 },
+  { kind: "challenge", file: "tracks/objects-and-classes/challenges/changed-paths.ts", module: m371 },
+  { kind: "challenge", file: "tracks/objects-and-classes/challenges/classes-without-class.ts", module: m372 },
+  { kind: "challenge", file: "tracks/objects-and-classes/challenges/click-counter.ts", module: m373 },
+  { kind: "challenge", file: "tracks/objects-and-classes/challenges/color-from-hex.ts", module: m374 },
+  { kind: "challenge", file: "tracks/objects-and-classes/challenges/deep-clone.ts", module: m375 },
+  { kind: "challenge", file: "tracks/objects-and-classes/challenges/deep-freeze.ts", module: m376 },
+  { kind: "challenge", file: "tracks/objects-and-classes/challenges/event-emitter.ts", module: m377 },
+  { kind: "challenge", file: "tracks/objects-and-classes/challenges/fraction-class.ts", module: m378 },
+  { kind: "challenge", file: "tracks/objects-and-classes/challenges/full-name-accessors.ts", module: m379 },
+  { kind: "challenge", file: "tracks/objects-and-classes/challenges/mixin-abilities.ts", module: m380 },
+  { kind: "challenge", file: "tracks/objects-and-classes/challenges/private-brand-check.ts", module: m381 },
+  { kind: "challenge", file: "tracks/objects-and-classes/challenges/prototype-lookup.ts", module: m382 },
+  { kind: "challenge", file: "tracks/objects-and-classes/challenges/rectangle-measure.ts", module: m383 },
+  { kind: "challenge", file: "tracks/objects-and-classes/challenges/report-template.ts", module: m384 },
+  { kind: "challenge", file: "tracks/objects-and-classes/challenges/safe-to-json.ts", module: m385 },
+  { kind: "challenge", file: "tracks/objects-and-classes/challenges/shape-descriptions.ts", module: m386 },
+  { kind: "challenge", file: "tracks/objects-and-classes/challenges/shipping-strategies.ts", module: m387 },
+  { kind: "challenge", file: "tracks/objects-and-classes/challenges/stack-class.ts", module: m388 },
+  { kind: "challenge", file: "tracks/objects-and-classes/challenges/state-machine.ts", module: m389 },
+  { kind: "challenge", file: "tracks/objects-and-classes/challenges/temperature-units.ts", module: m390 },
+  { kind: "challenge", file: "tracks/objects-and-classes/challenges/ticket-numbers.ts", module: m391 },
+  { kind: "challenge", file: "tracks/objects-and-classes/challenges/undo-redo-editor.ts", module: m392 },
+  { kind: "challenge", file: "tracks/objects-and-classes/challenges/update-in.ts", module: m393 },
+  { kind: "challenge", file: "tracks/objects-and-classes/challenges/vector-math.ts", module: m394 },
+  { kind: "track", file: "tracks/the-dom/track.ts", module: m395 },
+  { kind: "lesson", file: "tracks/the-dom/lessons/bubbling-and-delegation/lesson.ts", module: m396 },
+  { kind: "lesson", file: "tracks/the-dom/lessons/creating-and-removing/lesson.ts", module: m397 },
+  { kind: "lesson", file: "tracks/the-dom/lessons/events/lesson.ts", module: m398 },
+  { kind: "lesson", file: "tracks/the-dom/lessons/forms-and-validation/lesson.ts", module: m399 },
+  { kind: "lesson", file: "tracks/the-dom/lessons/local-storage/lesson.ts", module: m400 },
+  { kind: "lesson", file: "tracks/the-dom/lessons/page-as-a-tree/lesson.ts", module: m401 },
+  { kind: "lesson", file: "tracks/the-dom/lessons/rendering-from-state/lesson.ts", module: m402 },
+  { kind: "lesson", file: "tracks/the-dom/lessons/selecting-elements/lesson.ts", module: m403 },
+  { kind: "lesson", file: "tracks/the-dom/lessons/text-attributes-classes/lesson.ts", module: m404 },
+  { kind: "lesson", file: "tracks/the-dom/lessons/timers-and-animation/lesson.ts", module: m405 },
+  { kind: "project", file: "tracks/the-dom/projects/colour-mixer/project.ts", module: m406 },
+  { kind: "project", file: "tracks/the-dom/projects/flashcard-quiz/project.ts", module: m407 },
+  { kind: "project", file: "tracks/the-dom/projects/memory-match/project.ts", module: m408 },
+  { kind: "project", file: "tracks/the-dom/projects/seat-picker/project.ts", module: m409 },
+  { kind: "project", file: "tracks/the-dom/projects/todo-list/project.ts", module: m410 },
+  { kind: "challenge", file: "tracks/the-dom/challenges/arrow-key-direction.ts", module: m411 },
+  { kind: "challenge", file: "tracks/the-dom/challenges/class-names.ts", module: m412 },
+  { kind: "challenge", file: "tracks/the-dom/challenges/countdown-text.ts", module: m413 },
+  { kind: "challenge", file: "tracks/the-dom/challenges/css-specificity.ts", module: m414 },
+  { kind: "challenge", file: "tracks/the-dom/challenges/css-text.ts", module: m415 },
+  { kind: "challenge", file: "tracks/the-dom/challenges/dataset-key.ts", module: m416 },
+  { kind: "challenge", file: "tracks/the-dom/challenges/debounce-runs.ts", module: m417 },
+  { kind: "challenge", file: "tracks/the-dom/challenges/dispatch-order.ts", module: m418 },
+  { kind: "challenge", file: "tracks/the-dom/challenges/escape-html.ts", module: m419 },
+  { kind: "challenge", file: "tracks/the-dom/challenges/form-data.ts", module: m420 },
+  { kind: "challenge", file: "tracks/the-dom/challenges/gather-text.ts", module: m421 },
+  { kind: "challenge", file: "tracks/the-dom/challenges/hex-to-rgb.ts", module: m422 },
+  { kind: "challenge", file: "tracks/the-dom/challenges/highlight-matches.ts", module: m423 },
+  { kind: "challenge", file: "tracks/the-dom/challenges/list-html.ts", module: m424 },
+  { kind: "challenge", file: "tracks/the-dom/challenges/live-search.ts", module: m425 },
+  { kind: "challenge", file: "tracks/the-dom/challenges/next-focus.ts", module: m426 },
+  { kind: "challenge", file: "tracks/the-dom/challenges/page-of-items.ts", module: m427 },
+  { kind: "challenge", file: "tracks/the-dom/challenges/parse-pairs.ts", module: m428 },
+  { kind: "challenge", file: "tracks/the-dom/challenges/progress-width.ts", module: m429 },
+  { kind: "challenge", file: "tracks/the-dom/challenges/readable-text.ts", module: m430 },
+  { kind: "challenge", file: "tracks/the-dom/challenges/render-tree.ts", module: m431 },
+  { kind: "challenge", file: "tracks/the-dom/challenges/rgb-to-hex.ts", module: m432 },
+  { kind: "challenge", file: "tracks/the-dom/challenges/select-all.ts", module: m433 },
+  { kind: "challenge", file: "tracks/the-dom/challenges/selector-path.ts", module: m434 },
+  { kind: "challenge", file: "tracks/the-dom/challenges/shortcut-match.ts", module: m435 },
+  { kind: "challenge", file: "tracks/the-dom/challenges/signup-errors.ts", module: m436 },
+  { kind: "challenge", file: "tracks/the-dom/challenges/sort-table-rows.ts", module: m437 },
+  { kind: "challenge", file: "tracks/the-dom/challenges/todo-reducer.ts", module: m438 },
+  { kind: "challenge", file: "tracks/the-dom/challenges/toggle-class.ts", module: m439 },
+  { kind: "challenge", file: "tracks/the-dom/challenges/undo-redo-history.ts", module: m440 },
+  { kind: "term", file: "glossary/abort-controller.ts", module: m441 },
+  { kind: "term", file: "glossary/accumulator.ts", module: m442 },
+  { kind: "term", file: "glossary/adjacency-list.ts", module: m443 },
+  { kind: "term", file: "glossary/algorithm.ts", module: m444 },
+  { kind: "term", file: "glossary/anagram.ts", module: m445 },
+  { kind: "term", file: "glossary/animation-frame.ts", module: m446 },
+  { kind: "term", file: "glossary/append.ts", module: m447 },
+  { kind: "term", file: "glossary/argument.ts", module: m448 },
+  { kind: "term", file: "glossary/arithmetic-operator.ts", module: m449 },
+  { kind: "term", file: "glossary/arrange-act-assert.ts", module: m450 },
+  { kind: "term", file: "glossary/array-filter.ts", module: m451 },
+  { kind: "term", file: "glossary/array-find.ts", module: m452 },
+  { kind: "term", file: "glossary/array-from.ts", module: m453 },
+  { kind: "term", file: "glossary/array-join.ts", module: m454 },
+  { kind: "term", file: "glossary/array-literal.ts", module: m455 },
+  { kind: "term", file: "glossary/array-map.ts", module: m456 },
+  { kind: "term", file: "glossary/array-reduce.ts", module: m457 },
+  { kind: "term", file: "glossary/array-sort.ts", module: m458 },
+  { kind: "term", file: "glossary/array.ts", module: m459 },
+  { kind: "term", file: "glossary/arrow-function.ts", module: m460 },
+  { kind: "term", file: "glossary/assertion.ts", module: m461 },
+  { kind: "term", file: "glossary/assignment.ts", module: m462 },
+  { kind: "term", file: "glossary/async-function.ts", module: m463 },
+  { kind: "term", file: "glossary/asynchronous.ts", module: m464 },
+  { kind: "term", file: "glossary/attribute.ts", module: m465 },
+  { kind: "term", file: "glossary/await.ts", module: m466 },
+  { kind: "term", file: "glossary/backtracking.ts", module: m467 },
+  { kind: "term", file: "glossary/barrel-file.ts", module: m468 },
+  { kind: "term", file: "glossary/base-case.ts", module: m469 },
+  { kind: "term", file: "glossary/big-o-notation.ts", module: m470 },
+  { kind: "term", file: "glossary/binary-search.ts", module: m471 },
+  { kind: "term", file: "glossary/binary-tree.ts", module: m472 },
+  { kind: "term", file: "glossary/bisection.ts", module: m473 },
+  { kind: "term", file: "glossary/block-scope.ts", module: m474 },
+  { kind: "term", file: "glossary/block.ts", module: m475 },
+  { kind: "term", file: "glossary/boolean.ts", module: m476 },
+  { kind: "term", file: "glossary/bracket-notation.ts", module: m477 },
+  { kind: "term", file: "glossary/branch.ts", module: m478 },
+  { kind: "term", file: "glossary/breadth-first-search.ts", module: m479 },
+  { kind: "term", file: "glossary/break.ts", module: m480 },
+  { kind: "term", file: "glossary/breakpoint.ts", module: m481 },
+  { kind: "term", file: "glossary/brute-force.ts", module: m482 },
+  { kind: "term", file: "glossary/bubble-sort.ts", module: m483 },
+  { kind: "term", file: "glossary/bug.ts", module: m484 },
+  { kind: "term", file: "glossary/built-in-function.ts", module: m485 },
+  { kind: "term", file: "glossary/call-apply-bind.ts", module: m486 },
+  { kind: "term", file: "glossary/call-stack.ts", module: m487 },
+  { kind: "term", file: "glossary/callback.ts", module: m488 },
+  { kind: "term", file: "glossary/camel-case.ts", module: m489 },
+  { kind: "term", file: "glossary/capture-group.ts", module: m490 },
+  { kind: "term", file: "glossary/capture-phase.ts", module: m491 },
+  { kind: "term", file: "glossary/character-class.ts", module: m492 },
+  { kind: "term", file: "glossary/circular-import.ts", module: m493 },
+  { kind: "term", file: "glossary/class-field.ts", module: m494 },
+  { kind: "term", file: "glossary/class-list.ts", module: m495 },
+  { kind: "term", file: "glossary/class.ts", module: m496 },
+  { kind: "term", file: "glossary/closure.ts", module: m497 },
+  { kind: "term", file: "glossary/code-kata.ts", module: m498 },
+  { kind: "term", file: "glossary/column-number.ts", module: m499 },
+  { kind: "term", file: "glossary/comment.ts", module: m500 },
+  { kind: "term", file: "glossary/compare-function.ts", module: m501 },
+  { kind: "term", file: "glossary/comparison-operator.ts", module: m502 },
+  { kind: "term", file: "glossary/composition.ts", module: m503 },
+  { kind: "term", file: "glossary/compound-assignment.ts", module: m504 },
+  { kind: "term", file: "glossary/concatenation.ts", module: m505 },
+  { kind: "term", file: "glossary/condition.ts", module: m506 },
+  { kind: "term", file: "glossary/conditional-operator.ts", module: m507 },
+  { kind: "term", file: "glossary/console-log.ts", module: m508 },
+  { kind: "term", file: "glossary/console-table.ts", module: m509 },
+  { kind: "term", file: "glossary/console.ts", module: m510 },
+  { kind: "term", file: "glossary/const.ts", module: m511 },
+  { kind: "term", file: "glossary/constructor.ts", module: m512 },
+  { kind: "term", file: "glossary/continue.ts", module: m513 },
+  { kind: "term", file: "glossary/create-element.ts", module: m514 },
+  { kind: "term", file: "glossary/css-selector.ts", module: m515 },
+  { kind: "term", file: "glossary/custom-error.ts", module: m516 },
+  { kind: "term", file: "glossary/dataset.ts", module: m517 },
+  { kind: "term", file: "glossary/date-object.ts", module: m518 },
+  { kind: "term", file: "glossary/debounce.ts", module: m519 },
+  { kind: "term", file: "glossary/debugging.ts", module: m520 },
+  { kind: "term", file: "glossary/declaration.ts", module: m521 },
+  { kind: "term", file: "glossary/decrement.ts", module: m522 },
+  { kind: "term", file: "glossary/deep-copy.ts", module: m523 },
+  { kind: "term", file: "glossary/deep-equality.ts", module: m524 },
+  { kind: "term", file: "glossary/default-export.ts", module: m525 },
+  { kind: "term", file: "glossary/default-parameter.ts", module: m526 },
+  { kind: "term", file: "glossary/defensive-code.ts", module: m527 },
+  { kind: "term", file: "glossary/delegation.ts", module: m528 },
+  { kind: "term", file: "glossary/depth-first-search.ts", module: m529 },
+  { kind: "term", file: "glossary/destructuring.ts", module: m530 },
+  { kind: "term", file: "glossary/document.ts", module: m531 },
+  { kind: "term", file: "glossary/dom-node.ts", module: m532 },
+  { kind: "term", file: "glossary/dom.ts", module: m533 },
+  { kind: "term", file: "glossary/dot-notation.ts", module: m534 },
+  { kind: "term", file: "glossary/dynamic-programming.ts", module: m535 },
+  { kind: "term", file: "glossary/early-return.ts", module: m536 },
+  { kind: "term", file: "glossary/edge-case.ts", module: m537 },
+  { kind: "term", file: "glossary/endpoint.ts", module: m538 },
+  { kind: "term", file: "glossary/error-cause.ts", module: m539 },
+  { kind: "term", file: "glossary/error.ts", module: m540 },
+  { kind: "term", file: "glossary/escape-sequence.ts", module: m541 },
+  { kind: "term", file: "glossary/event-bubbling.ts", module: m542 },
+  { kind: "term", file: "glossary/event-delegation.ts", module: m543 },
+  { kind: "term", file: "glossary/event-listener.ts", module: m544 },
+  { kind: "term", file: "glossary/event-loop.ts", module: m545 },
+  { kind: "term", file: "glossary/event-object.ts", module: m546 },
+  { kind: "term", file: "glossary/event.ts", module: m547 },
+  { kind: "term", file: "glossary/exponential-backoff.ts", module: m548 },
+  { kind: "term", file: "glossary/export.ts", module: m549 },
+  { kind: "term", file: "glossary/expression.ts", module: m550 },
+  { kind: "term", file: "glossary/extract-function.ts", module: m551 },
+  { kind: "term", file: "glossary/factory-method.ts", module: m552 },
+  { kind: "term", file: "glossary/fail-fast.ts", module: m553 },
+  { kind: "term", file: "glossary/fall-through.ts", module: m554 },
+  { kind: "term", file: "glossary/falsy.ts", module: m555 },
+  { kind: "term", file: "glossary/fetch.ts", module: m556 },
+  { kind: "term", file: "glossary/finally-block.ts", module: m557 },
+  { kind: "term", file: "glossary/for-loop.ts", module: m558 },
+  { kind: "term", file: "glossary/for-of-loop.ts", module: m559 },
+  { kind: "term", file: "glossary/form.ts", module: m560 },
+  { kind: "term", file: "glossary/frequency-count.ts", module: m561 },
+  { kind: "term", file: "glossary/function-body.ts", module: m562 },
+  { kind: "term", file: "glossary/function-call.ts", module: m563 },
+  { kind: "term", file: "glossary/function-declaration.ts", module: m564 },
+  { kind: "term", file: "glossary/function-expression.ts", module: m565 },
+  { kind: "term", file: "glossary/function.ts", module: m566 },
+  { kind: "term", file: "glossary/generator.ts", module: m567 },
+  { kind: "term", file: "glossary/getter.ts", module: m568 },
+  { kind: "term", file: "glossary/global-scope.ts", module: m569 },
+  { kind: "term", file: "glossary/graph-data-structure.ts", module: m570 },
+  { kind: "term", file: "glossary/greedy-algorithm.ts", module: m571 },
+  { kind: "term", file: "glossary/guard-clause.ts", module: m572 },
+  { kind: "term", file: "glossary/hash-map.ts", module: m573 },
+  { kind: "term", file: "glossary/helper-function.ts", module: m574 },
+  { kind: "term", file: "glossary/higher-order-function.ts", module: m575 },
+  { kind: "term", file: "glossary/hoisting.ts", module: m576 },
+  { kind: "term", file: "glossary/html-element.ts", module: m577 },
+  { kind: "term", file: "glossary/html-escaping.ts", module: m578 },
+  { kind: "term", file: "glossary/html.ts", module: m579 },
+  { kind: "term", file: "glossary/http-request.ts", module: m580 },
+  { kind: "term", file: "glossary/http-status.ts", module: m581 },
+  { kind: "term", file: "glossary/if-statement.ts", module: m582 },
+  { kind: "term", file: "glossary/immutability.ts", module: m583 },
+  { kind: "term", file: "glossary/import.ts", module: m584 },
+  { kind: "term", file: "glossary/in-place.ts", module: m585 },
+  { kind: "term", file: "glossary/increment.ts", module: m586 },
+  { kind: "term", file: "glossary/index.ts", module: m587 },
+  { kind: "term", file: "glossary/infinite-loop.ts", module: m588 },
+  { kind: "term", file: "glossary/inheritance.ts", module: m589 },
+  { kind: "term", file: "glossary/inline-style.ts", module: m590 },
+  { kind: "term", file: "glossary/inner-html.ts", module: m591 },
+  { kind: "term", file: "glossary/insertion-sort.ts", module: m592 },
+  { kind: "term", file: "glossary/instance.ts", module: m593 },
+  { kind: "term", file: "glossary/instanceof.ts", module: m594 },
+  { kind: "term", file: "glossary/interpolation.ts", module: m595 },
+  { kind: "term", file: "glossary/interval.ts", module: m596 },
+  { kind: "term", file: "glossary/intl.ts", module: m597 },
+  { kind: "term", file: "glossary/iterable.ts", module: m598 },
+  { kind: "term", file: "glossary/iteration.ts", module: m599 },
+  { kind: "term", file: "glossary/iterator.ts", module: m600 },
+  { kind: "term", file: "glossary/javascript-engine.ts", module: m601 },
+  { kind: "term", file: "glossary/javascript.ts", module: m602 },
+  { kind: "term", file: "glossary/json.ts", module: m603 },
+  { kind: "term", file: "glossary/key.ts", module: m604 },
+  { kind: "term", file: "glossary/keyword.ts", module: m605 },
+  { kind: "term", file: "glossary/lazy-evaluation.ts", module: m606 },
+  { kind: "term", file: "glossary/length.ts", module: m607 },
+  { kind: "term", file: "glossary/let.ts", module: m608 },
+  { kind: "term", file: "glossary/library.ts", module: m609 },
+  { kind: "term", file: "glossary/line-number.ts", module: m610 },
+  { kind: "term", file: "glossary/linked-list.ts", module: m611 },
+  { kind: "term", file: "glossary/list-node.ts", module: m612 },
+  { kind: "term", file: "glossary/live-binding.ts", module: m613 },
+  { kind: "term", file: "glossary/loading-state.ts", module: m614 },
+  { kind: "term", file: "glossary/local-storage.ts", module: m615 },
+  { kind: "term", file: "glossary/local-variable.ts", module: m616 },
+  { kind: "term", file: "glossary/locale.ts", module: m617 },
+  { kind: "term", file: "glossary/logical-operator.ts", module: m618 },
+  { kind: "term", file: "glossary/lookup-object.ts", module: m619 },
+  { kind: "term", file: "glossary/loop.ts", module: m620 },
+  { kind: "term", file: "glossary/magic-number.ts", module: m621 },
+  { kind: "term", file: "glossary/map-collection.ts", module: m622 },
+  { kind: "term", file: "glossary/matcher.ts", module: m623 },
+  { kind: "term", file: "glossary/math.ts", module: m624 },
+  { kind: "term", file: "glossary/merge-sort.ts", module: m625 },
+  { kind: "term", file: "glossary/method-chaining.ts", module: m626 },
+  { kind: "term", file: "glossary/method-overriding.ts", module: m627 },
+  { kind: "term", file: "glossary/method.ts", module: m628 },
+  { kind: "term", file: "glossary/microtask-queue.ts", module: m629 },
+  { kind: "term", file: "glossary/minimal-reproduction.ts", module: m630 },
+  { kind: "term", file: "glossary/mixin.ts", module: m631 },
+  { kind: "term", file: "glossary/module-scope.ts", module: m632 },
+  { kind: "term", file: "glossary/module.ts", module: m633 },
+  { kind: "term", file: "glossary/mutation-testing.ts", module: m634 },
+  { kind: "term", file: "glossary/mutation.ts", module: m635 },
+  { kind: "term", file: "glossary/named-constant.ts", module: m636 },
+  { kind: "term", file: "glossary/named-export.ts", module: m637 },
+  { kind: "term", file: "glossary/nan.ts", module: m638 },
+  { kind: "term", file: "glossary/nested-callbacks.ts", module: m639 },
+  { kind: "term", file: "glossary/nested-data.ts", module: m640 },
+  { kind: "term", file: "glossary/nested-loop.ts", module: m641 },
+  { kind: "term", file: "glossary/new-operator.ts", module: m642 },
+  { kind: "term", file: "glossary/node-list.ts", module: m643 },
+  { kind: "term", file: "glossary/null.ts", module: m644 },
+  { kind: "term", file: "glossary/nullish-assignment.ts", module: m645 },
+  { kind: "term", file: "glossary/nullish-coalescing.ts", module: m646 },
+  { kind: "term", file: "glossary/number.ts", module: m647 },
+  { kind: "term", file: "glossary/object-freeze.ts", module: m648 },
+  { kind: "term", file: "glossary/object.ts", module: m649 },
+  { kind: "term", file: "glossary/off-by-one-error.ts", module: m650 },
+  { kind: "term", file: "glossary/operator-precedence.ts", module: m651 },
+  { kind: "term", file: "glossary/operator.ts", module: m652 },
+  { kind: "term", file: "glossary/optional-chaining.ts", module: m653 },
+  { kind: "term", file: "glossary/output.ts", module: m654 },
+  { kind: "term", file: "glossary/own-property.ts", module: m655 },
+  { kind: "term", file: "glossary/palindrome.ts", module: m656 },
+  { kind: "term", file: "glossary/parameter.ts", module: m657 },
+  { kind: "term", file: "glossary/permutation.ts", module: m658 },
+  { kind: "term", file: "glossary/persistence.ts", module: m659 },
+  { kind: "term", file: "glossary/prefix-sum.ts", module: m660 },
+  { kind: "term", file: "glossary/premature-optimisation.ts", module: m661 },
+  { kind: "term", file: "glossary/prevent-default.ts", module: m662 },
+  { kind: "term", file: "glossary/print-debugging.ts", module: m663 },
+  { kind: "term", file: "glossary/private-field.ts", module: m664 },
+  { kind: "term", file: "glossary/program.ts", module: m665 },
+  { kind: "term", file: "glossary/promise-all-settled.ts", module: m666 },
+  { kind: "term", file: "glossary/promise-all.ts", module: m667 },
+  { kind: "term", file: "glossary/promise-any.ts", module: m668 },
+  { kind: "term", file: "glossary/promise-catch.ts", module: m669 },
+  { kind: "term", file: "glossary/promise-chain.ts", module: m670 },
+  { kind: "term", file: "glossary/promise-finally.ts", module: m671 },
+  { kind: "term", file: "glossary/promise-race.ts", module: m672 },
+  { kind: "term", file: "glossary/promise-state.ts", module: m673 },
+  { kind: "term", file: "glossary/promise-then.ts", module: m674 },
+  { kind: "term", file: "glossary/promise.ts", module: m675 },
+  { kind: "term", file: "glossary/property.ts", module: m676 },
+  { kind: "term", file: "glossary/protocol.ts", module: m677 },
+  { kind: "term", file: "glossary/prototype-chain.ts", module: m678 },
+  { kind: "term", file: "glossary/prototype.ts", module: m679 },
+  { kind: "term", file: "glossary/pruning.ts", module: m680 },
+  { kind: "term", file: "glossary/pure-function.ts", module: m681 },
+  { kind: "term", file: "glossary/quantifier.ts", module: m682 },
+  { kind: "term", file: "glossary/query-selector.ts", module: m683 },
+  { kind: "term", file: "glossary/queue.ts", module: m684 },
+  { kind: "term", file: "glossary/quicksort.ts", module: m685 },
+  { kind: "term", file: "glossary/race-condition.ts", module: m686 },
+  { kind: "term", file: "glossary/range-error.ts", module: m687 },
+  { kind: "term", file: "glossary/reassignment.ts", module: m688 },
+  { kind: "term", file: "glossary/recursion.ts", module: m689 },
+  { kind: "term", file: "glossary/recursive-case.ts", module: m690 },
+  { kind: "term", file: "glossary/red-green-refactor.ts", module: m691 },
+  { kind: "term", file: "glossary/refactoring.ts", module: m692 },
+  { kind: "term", file: "glossary/reference-error.ts", module: m693 },
+  { kind: "term", file: "glossary/reference.ts", module: m694 },
+  { kind: "term", file: "glossary/regex-anchor.ts", module: m695 },
+  { kind: "term", file: "glossary/regex-flag.ts", module: m696 },
+  { kind: "term", file: "glossary/regression.ts", module: m697 },
+  { kind: "term", file: "glossary/regular-expression.ts", module: m698 },
+  { kind: "term", file: "glossary/remainder.ts", module: m699 },
+  { kind: "term", file: "glossary/render.ts", module: m700 },
+  { kind: "term", file: "glossary/response-object.ts", module: m701 },
+  { kind: "term", file: "glossary/rest-parameter.ts", module: m702 },
+  { kind: "term", file: "glossary/retry.ts", module: m703 },
+  { kind: "term", file: "glossary/return-statement.ts", module: m704 },
+  { kind: "term", file: "glossary/return-value.ts", module: m705 },
+  { kind: "term", file: "glossary/rubber-duck-debugging.ts", module: m706 },
+  { kind: "term", file: "glossary/scope-chain.ts", module: m707 },
+  { kind: "term", file: "glossary/scope.ts", module: m708 },
+  { kind: "term", file: "glossary/selection-sort.ts", module: m709 },
+  { kind: "term", file: "glossary/separation-of-concerns.ts", module: m710 },
+  { kind: "term", file: "glossary/serialization.ts", module: m711 },
+  { kind: "term", file: "glossary/set-collection.ts", module: m712 },
+  { kind: "term", file: "glossary/setter.ts", module: m713 },
+  { kind: "term", file: "glossary/shadowing.ts", module: m714 },
+  { kind: "term", file: "glossary/shallow-copy.ts", module: m715 },
+  { kind: "term", file: "glossary/short-circuit-evaluation.ts", module: m716 },
+  { kind: "term", file: "glossary/side-effect.ts", module: m717 },
+  { kind: "term", file: "glossary/single-source-of-truth.ts", module: m718 },
+  { kind: "term", file: "glossary/sliding-window.ts", module: m719 },
+  { kind: "term", file: "glossary/specificity.ts", module: m720 },
+  { kind: "term", file: "glossary/spread-syntax.ts", module: m721 },
+  { kind: "term", file: "glossary/stable-sort.ts", module: m722 },
+  { kind: "term", file: "glossary/stack-frame.ts", module: m723 },
+  { kind: "term", file: "glossary/stack-overflow.ts", module: m724 },
+  { kind: "term", file: "glossary/stack-trace.ts", module: m725 },
+  { kind: "term", file: "glossary/stack.ts", module: m726 },
+  { kind: "term", file: "glossary/state.ts", module: m727 },
+  { kind: "term", file: "glossary/statement.ts", module: m728 },
+  { kind: "term", file: "glossary/static-method.ts", module: m729 },
+  { kind: "term", file: "glossary/strategy-object.ts", module: m730 },
+  { kind: "term", file: "glossary/strict-equality.ts", module: m731 },
+  { kind: "term", file: "glossary/strict-mode.ts", module: m732 },
+  { kind: "term", file: "glossary/string-ends-with.ts", module: m733 },
+  { kind: "term", file: "glossary/string-literal.ts", module: m734 },
+  { kind: "term", file: "glossary/string-pad-start.ts", module: m735 },
+  { kind: "term", file: "glossary/string-repeat.ts", module: m736 },
+  { kind: "term", file: "glossary/string-split.ts", module: m737 },
+  { kind: "term", file: "glossary/string-starts-with.ts", module: m738 },
+  { kind: "term", file: "glossary/string.ts", module: m739 },
+  { kind: "term", file: "glossary/subclass.ts", module: m740 },
+  { kind: "term", file: "glossary/super-keyword.ts", module: m741 },
+  { kind: "term", file: "glossary/switch-statement.ts", module: m742 },
+  { kind: "term", file: "glossary/symbol.ts", module: m743 },
+  { kind: "term", file: "glossary/synchronous.ts", module: m744 },
+  { kind: "term", file: "glossary/syntax-error.ts", module: m745 },
+  { kind: "term", file: "glossary/syntax.ts", module: m746 },
+  { kind: "term", file: "glossary/tag-function.ts", module: m747 },
+  { kind: "term", file: "glossary/tagged-template.ts", module: m748 },
+  { kind: "term", file: "glossary/task-queue.ts", module: m749 },
+  { kind: "term", file: "glossary/template-literal.ts", module: m750 },
+  { kind: "term", file: "glossary/test-driven-development.ts", module: m751 },
+  { kind: "term", file: "glossary/test-runner.ts", module: m752 },
+  { kind: "term", file: "glossary/text-content.ts", module: m753 },
+  { kind: "term", file: "glossary/this.ts", module: m754 },
+  { kind: "term", file: "glossary/throw-statement.ts", module: m755 },
+  { kind: "term", file: "glossary/time-complexity.ts", module: m756 },
+  { kind: "term", file: "glossary/timer.ts", module: m757 },
+  { kind: "term", file: "glossary/timestamp.ts", module: m758 },
+  { kind: "term", file: "glossary/trace-table.ts", module: m759 },
+  { kind: "term", file: "glossary/tracing.ts", module: m760 },
+  { kind: "term", file: "glossary/tree-data-structure.ts", module: m761 },
+  { kind: "term", file: "glossary/triangulation.ts", module: m762 },
+  { kind: "term", file: "glossary/trust-boundary.ts", module: m763 },
+  { kind: "term", file: "glossary/truthy.ts", module: m764 },
+  { kind: "term", file: "glossary/try-catch.ts", module: m765 },
+  { kind: "term", file: "glossary/two-pointers.ts", module: m766 },
+  { kind: "term", file: "glossary/type-conversion.ts", module: m767 },
+  { kind: "term", file: "glossary/type-error.ts", module: m768 },
+  { kind: "term", file: "glossary/type.ts", module: m769 },
+  { kind: "term", file: "glossary/typeof.ts", module: m770 },
+  { kind: "term", file: "glossary/undefined.ts", module: m771 },
+  { kind: "term", file: "glossary/unhandled-rejection.ts", module: m772 },
+  { kind: "term", file: "glossary/unit-test.ts", module: m773 },
+  { kind: "term", file: "glossary/utc.ts", module: m774 },
+  { kind: "term", file: "glossary/validation.ts", module: m775 },
+  { kind: "term", file: "glossary/value.ts", module: m776 },
+  { kind: "term", file: "glossary/variable.ts", module: m777 },
+  { kind: "term", file: "glossary/well-known-symbol.ts", module: m778 },
+  { kind: "term", file: "glossary/while-loop.ts", module: m779 },
+  { kind: "term", file: "glossary/yield.ts", module: m780 },
+  { kind: "cheatsheet", file: "cheatsheets/algorithms.ts", module: m781 },
+  { kind: "cheatsheet", file: "cheatsheets/arrays-and-objects.ts", module: m782 },
+  { kind: "cheatsheet", file: "cheatsheets/async.ts", module: m783 },
+  { kind: "cheatsheet", file: "cheatsheets/debugging-and-testing.ts", module: m784 },
+  { kind: "cheatsheet", file: "cheatsheets/decisions-and-loops.ts", module: m785 },
+  { kind: "cheatsheet", file: "cheatsheets/first-steps.ts", module: m786 },
+  { kind: "cheatsheet", file: "cheatsheets/functions.ts", module: m787 },
+  { kind: "cheatsheet", file: "cheatsheets/modern-javascript.ts", module: m788 },
+  { kind: "cheatsheet", file: "cheatsheets/objects-and-classes.ts", module: m789 },
+  { kind: "cheatsheet", file: "cheatsheets/the-dom.ts", module: m790 },
 ];

@@ -1,0 +1,19 @@
+Most good tests have the same three parts, called **[arrange, act, assert](/reference/arrange-act-assert)**:
+
+1. **Arrange**: set up the input, such as a cart with two items.
+2. **Act**: call the function once and keep the result.
+3. **Assert**: check the result with `expect`.
+
+Keep **one behaviour per test**, and name the test after it: "adds a new item to the cart", "ignores an empty name". When a test with that name fails, you know what broke before you read any code.
+
+Choose the matcher for the kind of value:
+
+- `toBe` compares with `Object.is`, which works like `===` for most values. Use it for numbers, strings and booleans.
+- `toEqual` checks **[deep equality](/reference/deep-equality)**: the same items in an array, or the same keys and values in an object. Two arrays with the same items are still two different arrays, so `toBe` fails on them, with a message that tells you to use `toEqual`.
+- `toBeCloseTo(n)` compares decimals that may carry rounding noise.
+- `toContain(item)` checks that an array holds an item or a string holds some text.
+- `toThrow()` checks that a function throws. Pass a function, `expect(() => parse("")).toThrow()`, so the runner can call it and catch the error.
+
+`describe(name, fn)` groups related tests; the names inside become `group > test`.
+
+Which inputs should you test? The ordinary case, then the **[edge cases](/reference/edge-case)**: inputs at the limits, where code breaks most often. Think of empty text and empty arrays, zero and negative numbers, one item, and values exactly on a limit and just past it. If a rule says "up to 2 kg", test 2 and something just over 2.

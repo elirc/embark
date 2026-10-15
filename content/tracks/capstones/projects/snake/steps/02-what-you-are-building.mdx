@@ -1,0 +1,30 @@
+Here is the finished game. Run the example, click the board so it hears your keys, and play a round.
+
+- The snake starts three cells long in the middle of the board and moves right on its own.
+- **Arrow keys** turn it. It can never turn straight back into itself.
+- **Red food** sits on a free cell. Eating it adds a point and a cell, and new food appears.
+- Every 3 points the snake gets **faster**, and the level goes up.
+- Running into a **wall** or into the **body** ends the game and marks the crash.
+- The **best score** is saved, so it is still there next time.
+- **Space** or the Pause button pauses; **Restart** starts a new game at any time.
+
+### The plan
+
+You will build it in ten milestones:
+
+1. The board and the snake, drawn from state.
+2. A game loop that moves the snake.
+3. Steering with the arrow keys.
+4. Food on a random free cell.
+5. Eating, growing and scoring.
+6. Crashing into walls and into itself.
+7. A high score saved in localStorage.
+8. Pause and restart.
+9. Speeding up.
+10. Polish: faster drawing and a visible crash.
+
+### Testing a game that moves
+
+A game is full of time and chance, and checks need repeatable results. While Hoist checks your work it uses a **fake clock**: a check says "wait 700 milliseconds" and that time passes at once. It also **fixes the random numbers**, so food lands in the same places in every check. Your live preview uses the real clock and the same fixed random numbers.
+
+Two consequences shape your design. Drive the game with `setInterval`, so the checks can step it tick by tick. And use `Math.random` only where a milestone asks for it, so the fixed numbers land where the checks expect.

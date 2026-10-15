@@ -1,0 +1,13 @@
+Some problems ask for every possible answer: every order of three letters, every team you could pick, every way to fill a puzzle. **[Backtracking](/reference/backtracking)** finds them by building an answer one choice at a time. When an answer is complete, it records it. Then it takes back its last choice and tries the next option.
+
+Every step makes the same three moves:
+
+1. **Choose**: add one option to the answer you are building, called the path.
+2. **Explore**: call the function again to make the remaining choices.
+3. **Unchoose**: remove that option again, so the path is back as it was and the next option can be tried.
+
+The example uses this pattern to list every **[permutation](/reference/permutation)** of three letters, that is, every order they can be put in. `path` holds the letters chosen so far and `used` remembers which ones are taken. When the path is as long as the input, one permutation is complete, so the function prints it. Otherwise it tries each unused letter in turn: choose it, explore everything that can follow it, then unchoose it.
+
+Press **Visualize** and step through. Watch the call stack grow to four frames as the path fills up with `a`, `b` and `c`, then shrink again as letters are taken back out. There is only one `path` array, shared by every call, and only the unchoose step keeps it correct. Without `path.pop()` the path would only ever grow.
+
+Three letters have 3 × 2 × 1 = 6 permutations: three choices for the first letter, two for the second, and one for the last.

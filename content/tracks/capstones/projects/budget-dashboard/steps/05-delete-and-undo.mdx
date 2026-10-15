@@ -1,0 +1,27 @@
+Mistakes happen, so the dashboard needs Delete, and a way to take a change back. Undo is also a test of your design: it only works if no function ever changes an old state.
+
+## Requirements
+
+- Every row has a button with the class `delete`. Clicking it removes **that** transaction, found by its id, not by its position in the table.
+- `removeTransaction(state, id)` returns a new state without the transaction that has `id`. An id that is not in the list changes nothing. Every other field of the state is kept.
+- `#undo` takes back the most recent add or delete. Pressing it again takes back the change before that, and so on.
+- `#undo` is disabled when there is nothing to undo, including when the page opens.
+- Undo covers changes to the transactions only. Choosing a month or typing a search later in this project is not undone.
+- **No mutation in `state.js`**: nothing in the file calls `push` or `splice`. New arrays come from spread, `filter` and `map`.
+
+## Acceptance checks
+
+- `removeTransaction` returns what is described.
+- Deleting the first row leaves 20 rows with Groceries (March 24) on top; deleting the third row removes the transaction whose `data-id` is 19.
+- Undo after a delete brings that transaction back; Undo after an add leaves the original 21 rows.
+- After an add and two deletes, one Undo brings back the second deleted row and a second Undo the first.
+- `#undo` is disabled at first, enabled after a change, and disabled again once every change is undone.
+- `state.js` contains no `push` or `splice` call.
+
+## Why Undo needs immutability
+
+If you remember the old list of transactions and then `push` into that same array, the "old" list changes too, and Undo has nothing left to go back to. The Undo checks catch that without reading your code.
+
+## Scaffolding
+
+`removeTransaction` is waiting in `state.js`. Where you keep the earlier lists is up to you; `main.js` is a natural home.

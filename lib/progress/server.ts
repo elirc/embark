@@ -8,11 +8,12 @@
  * the future; snapshot days may not be later than tomorrow (UTC). Anything else is dropped.
  */
 import "server-only";
-import { and, eq } from "drizzle-orm";
+import { and, eq, lt } from "drizzle-orm";
 import type { Db } from "@/lib/db/client";
 import {
   achievements,
   activityDays,
+  codeDeletions,
   completions,
   reveals,
   reviewCards,
@@ -36,6 +37,7 @@ import {
 import type { SettingsPayload, SyncEvent, SyncRequest } from "./sync-schema";
 import type {
   ActivityDay,
+  CodeDeletion,
   Completion,
   EarnedAchievement,
   ProgressData,
@@ -258,7 +260,10 @@ export function eventsToProgress(events: readonly SyncEvent[], now: number): Pro
         data.savedCode.push(event.code);
         break;
       case "activity":
-        if (event.at <= now + FUTURE_SLACK_MS && isPlausibleLocalDay(event.day, event.at)) {
+        // A device clock running fast is clamped to the server's, not ignored: the event is
+        // acknowledged either way, so dropping it would lose the learner's minutes and streak
+        // day for good. The day itself must still be plausible for that (clamped) instant.
+        if (isPlausibleLocalDay(event.day, Math.min(event.at, now + FUTURE_SLACK_MS))) {
           data.activity.push(activityFromSources(event.day, { [event.source]: event.counts }));
         }
         break;
@@ -305,6 +310,11 @@ export interface SyncResult {
   earned: EarnedAchievement[];
   /** Present when the request asked for it (or sent a snapshot). */
   data?: ProgressData;
+  /**
+   * With `data`: saved code deleted in the last `CODE_DELETION_TTL_MS`. A device drops its
+   * copy unless it is newer than the deletion. Optional: older clients ignore it.
+   */
+  codeDeletes?: CodeDeletion[];
   settings: UserSettings;
 }
 
@@ -334,7 +344,32 @@ export function applySync(
     const row = after.savedCode.find((c) => codeKey(c) === key);
     if (row && row.updatedAt > event.at) continue;
     after = { ...after, savedCode: after.savedCode.filter((c) => codeKey(c) !== key) };
-    deleteCodeRow(db, userId, event.scope, event.scopeId);
+    deleteCodeRow(
+      db,
+      userId,
+      event.scope,
+      event.scopeId,
+      Math.min(event.at, now + FUTURE_SLACK_MS),
+    );
+  }
+
+  // Code deleted earlier (maybe on another device) and sent back by a device that still had
+  // it: keep it deleted unless this copy is newer than the deletion (then the deletion is void).
+  const deletions: CodeDeletion[] = [];
+  for (const deletion of listCodeDeletions(db, userId, now)) {
+    const key = `${deletion.scope}:${deletion.scopeId}`;
+    const row = after.savedCode.find((c) => codeKey(c) === key);
+    if (row && row.updatedAt > deletion.at) {
+      dropCodeDeletion(db, userId, deletion.scope, deletion.scopeId);
+      continue;
+    }
+    if (row) {
+      after = { ...after, savedCode: after.savedCode.filter((c) => codeKey(c) !== key) };
+      if (before.savedCode.some((c) => codeKey(c) === key)) {
+        deleteCodeRow(db, userId, deletion.scope, deletion.scopeId, deletion.at);
+      }
+    }
+    deletions.push(deletion);
   }
 
   let settings = getStoredSettings(db, userId);
@@ -357,8 +392,88 @@ export function applySync(
     applied: request.events.map((e) => e.id),
     earned,
     settings,
-    ...(full ? { data: after } : {}),
+    ...(full ? { data: after, codeDeletes: deletions } : {}),
   };
+}
+
+// ---------------------------------------------------------------------------
+// Code deletions (tombstones)
+// ---------------------------------------------------------------------------
+
+/** How long a deletion is remembered: a device offline for longer may bring the row back. */
+export const CODE_DELETION_TTL_MS = 90 * 86_400_000;
+
+/** Remember a deletion (the later time wins when it is deleted again). */
+export function recordCodeDeletion(
+  db: Db,
+  userId: string,
+  scope: SavedCodeScope,
+  scopeId: string,
+  at: number,
+): void {
+  const existing = getCodeDeletion(db, userId, scope, scopeId);
+  if (existing && existing.at >= at) return;
+  db.insert(codeDeletions)
+    .values({ userId, scope, scopeId, deletedAt: new Date(at) })
+    .onConflictDoUpdate({
+      target: [codeDeletions.userId, codeDeletions.scope, codeDeletions.scopeId],
+      set: { deletedAt: new Date(at) },
+    })
+    .run();
+}
+
+export function getCodeDeletion(
+  db: Db,
+  userId: string,
+  scope: SavedCodeScope,
+  scopeId: string,
+): CodeDeletion | null {
+  const row = db
+    .select()
+    .from(codeDeletions)
+    .where(
+      and(
+        eq(codeDeletions.userId, userId),
+        eq(codeDeletions.scope, scope),
+        eq(codeDeletions.scopeId, scopeId),
+      ),
+    )
+    .get();
+  return row ? { scope: row.scope, scopeId: row.scopeId, at: row.deletedAt.getTime() } : null;
+}
+
+function dropCodeDeletion(db: Db, userId: string, scope: SavedCodeScope, scopeId: string): void {
+  db.delete(codeDeletions)
+    .where(
+      and(
+        eq(codeDeletions.userId, userId),
+        eq(codeDeletions.scope, scope),
+        eq(codeDeletions.scopeId, scopeId),
+      ),
+    )
+    .run();
+}
+
+/** The account's deletions from the last `CODE_DELETION_TTL_MS`; older ones are pruned here. */
+export function listCodeDeletions(
+  db: Db,
+  userId: string,
+  now: number = Date.now(),
+): CodeDeletion[] {
+  db.delete(codeDeletions)
+    .where(
+      and(
+        eq(codeDeletions.userId, userId),
+        lt(codeDeletions.deletedAt, new Date(now - CODE_DELETION_TTL_MS)),
+      ),
+    )
+    .run();
+  return db
+    .select()
+    .from(codeDeletions)
+    .where(eq(codeDeletions.userId, userId))
+    .all()
+    .map((row) => ({ scope: row.scope, scopeId: row.scopeId, at: row.deletedAt.getTime() }));
 }
 
 // ---------------------------------------------------------------------------
@@ -405,16 +520,31 @@ export function putCode(
     ...(name !== undefined ? { name } : {}),
   };
   const merged = existing ? mergeSavedCode(existing, incoming) : mergeSavedCode(incoming, incoming);
+  // Deleted since this copy was saved (on another device): do not bring it back. A save after
+  // the deletion is new work, and ends the deletion.
+  const deletion = getCodeDeletion(db, userId, input.scope, input.scopeId);
+  if (deletion) {
+    if (merged.updatedAt <= deletion.at) return merged;
+    dropCodeDeletion(db, userId, input.scope, input.scopeId);
+  }
   writeCode(db, userId, merged);
   return merged;
 }
 
-export function deleteCodeRow(db: Db, userId: string, scope: SavedCodeScope, scopeId: string) {
+/** Delete saved code and remember the deletion (at `at`, default now) for other devices. */
+export function deleteCodeRow(
+  db: Db,
+  userId: string,
+  scope: SavedCodeScope,
+  scopeId: string,
+  at: number = Date.now(),
+) {
   db.delete(savedCode)
     .where(
       and(eq(savedCode.userId, userId), eq(savedCode.scope, scope), eq(savedCode.scopeId, scopeId)),
     )
     .run();
+  recordCodeDeletion(db, userId, scope, scopeId, at);
 }
 
 export type { ActivityDay };

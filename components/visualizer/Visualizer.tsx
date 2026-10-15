@@ -23,7 +23,8 @@ import {
 } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/Tabs";
 import { ErrorCard } from "@/components/workspace/ErrorCard";
-import { DEFAULT_ENTRY, type Files, type RunMode } from "@/lib/content/schemas";
+import { DEFAULT_ENTRY } from "@/lib/content/constants";
+import type { Files, RunMode } from "@/lib/content/schemas";
 import { LazyCodeEditor } from "@/lib/editor/LazyCodeEditor";
 import type { RunResult } from "@/lib/runner/types";
 import { useReducedMotion } from "@/lib/settings/use-settings";

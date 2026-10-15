@@ -1,0 +1,33 @@
+The sizes loop at the bottom of `buildReport` decides each order's size with a staircase:
+
+```js
+if (amount >= MEDIUM_ORDER) {
+  if (amount >= LARGE_ORDER) {
+    big = big + 1;
+  } else {
+    mid = mid + 1;
+  }
+} else {
+  small = small + 1;
+}
+```
+
+It mixes two jobs: deciding the size, and counting. Split them.
+
+### orderSize
+
+Write and export `orderSize(amount)`, which returns `"large"`, `"medium"` or `"small"`. Check the biggest size first and return early, so the function has no `else`. Use your constants, not the numbers.
+
+Look carefully at the edges: an amount of exactly 100 is large, and exactly 50 is medium. The tests check both, and so does Hoist.
+
+### Count with a lookup
+
+Then replace the staircase in `buildReport`. Instead of three counters `big`, `mid` and `small`, keep one object:
+
+```js
+const sizes = { large: 0, medium: 0, small: 0 };
+```
+
+For each sale, `orderSize` names the size, and that name picks the counter to add 1 to. Build the "Order sizes" line from `sizes.large`, `sizes.medium` and `sizes.small`.
+
+When you are done, `buildReport` should have no `else` anywhere.

@@ -1,0 +1,13 @@
+Two classic linked-list jobs show how to work with arrows.
+
+**Reversing** a list turns every arrow around, so `1 → 2 → 3 → null` becomes `3 → 2 → 1 → null`. One walk with three variables does it: `prev` (the part already reversed, which starts as `null`), `node` (the node you are working on, which starts at the head) and `next`. For each node:
+
+1. Save `node.next` in `next`, because you are about to overwrite it.
+2. Point `node.next` back at `prev`.
+3. Move both along: `prev` becomes `node`, and `node` becomes `next`.
+
+When `node` reaches `null`, `prev` holds the old tail, which is the new head. Leaving out step 1 is the classic mistake: once the arrow is turned, the rest of the list can no longer be reached.
+
+**Finding the middle** without counting the nodes first uses two pointers that walk at different speeds. `slow` moves one node per step and `fast` moves two. When `fast` runs off the end, `slow` has gone half as far, so it sits in the middle. This is the [two-pointer technique](/reference/two-pointers) from [two pointers and sliding windows](/lessons/algorithms/two-pointers-and-sliding-windows), applied to arrows instead of indexes.
+
+The loop must stop as soon as `fast` is `null` or `fast.next` is `null`. Otherwise `fast.next.next` would read a property of `null` and crash. Check the order inside the condition too: `fast !== null` comes first, so `fast.next` is only read when `fast` is a real node.

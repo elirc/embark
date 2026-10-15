@@ -5,8 +5,15 @@
  * The transport is injected so the orchestration is unit-tested without a browser; `index.ts`
  * wires the real frame transport.
  */
-import { DEFAULT_TIMEOUT_MS, PROTOCOL_VERSION, SETTLE_CAP_MS } from "./constants";
+import {
+  DEFAULT_TIMEOUT_MS,
+  MAX_CONSOLE_ENTRIES,
+  MAX_HELPER_CALLS,
+  PROTOCOL_VERSION,
+  SETTLE_CAP_MS,
+} from "./constants";
 import { describeCanvas } from "./describe";
+import { RunCancelledError } from "./errors";
 import type { Transport } from "./frame-transport";
 import { prepareRun } from "./prepare";
 import type {
@@ -23,18 +30,10 @@ import type { EvalReply, RunHandlers, Sandbox } from "./index";
 import { appendBatch, emptyRecording } from "@/lib/tracer/recording";
 import type { TraceRecording } from "@/lib/tracer/types";
 
-/** A run was replaced by a newer `run()` or the sandbox was disposed before it finished. */
 /** Extra time for the sandbox's own `done` (sent before the deadline) to arrive. */
 export const HOST_GRACE_MS = 250;
 
-export class RunCancelledError extends Error {
-  constructor(
-    message = "The run was cancelled because a newer run started or the sandbox was closed.",
-  ) {
-    super(message);
-    this.name = "RunCancelledError";
-  }
-}
+export { RunCancelledError };
 
 export interface TransportRequest {
   mode: RunMode;
@@ -81,6 +80,24 @@ interface RunState {
   started: number;
   /** Milestone 7 (additive): `trace` batches received so far (runs with `trace: true`). */
   trace?: TraceRecording;
+  /**
+   * Milestone 12 (security): console entries and helper calls streamed for this run. The runtime
+   * already stops at the caps; the host enforces them again so a misbehaving frame cannot grow
+   * the page's memory or flood the UI.
+   */
+  streamed: { console: number; helperCalls: number };
+}
+
+/** Milestone 12 (security): the host does not trust the frame to have applied the caps. */
+function capResult(result: RunResult): void {
+  if (Array.isArray(result.console) && result.console.length > MAX_CONSOLE_ENTRIES) {
+    result.console = result.console.slice(0, MAX_CONSOLE_ENTRIES);
+    result.truncated = true;
+  }
+  if (Array.isArray(result.helperCalls) && result.helperCalls.length > MAX_HELPER_CALLS) {
+    result.helperCalls = result.helperCalls.slice(0, MAX_HELPER_CALLS);
+    result.truncated = true;
+  }
 }
 
 let counter = 0;
@@ -105,6 +122,7 @@ export function createHostSandbox(mode: RunMode, deps: HostDeps): Sandbox & { re
     clearT(state.timer);
     if (mode === "canvas") result.canvasDescription = describeCanvas(result.helperCalls);
     if (state.request.trace) result.trace = state.trace ?? emptyRecording();
+    capResult(result);
     state.resolve(result);
   };
 
@@ -149,6 +167,7 @@ export function createHostSandbox(mode: RunMode, deps: HostDeps): Sandbox & { re
     if ("runId" in message && message.runId !== state.request.id) return;
     switch (message.type) {
       case "console":
+        if (++state.streamed.console > MAX_CONSOLE_ENTRIES) return;
         if (!state.done) state.console.push(message.entry);
         state.handlers.onConsole?.(message.entry);
         return;
@@ -157,6 +176,7 @@ export function createHostSandbox(mode: RunMode, deps: HostDeps): Sandbox & { re
         state.handlers.onError?.(message.error);
         return;
       case "helperCall":
+        if (++state.streamed.helperCalls > MAX_HELPER_CALLS) return;
         if (!state.done) state.helperCalls.push(message.call);
         state.handlers.onHelperCall?.(message.call);
         return;
@@ -204,6 +224,7 @@ export function createHostSandbox(mode: RunMode, deps: HostDeps): Sandbox & { re
             ...(message.styles ? { styles: message.styles } : {}),
             ...(message.props ? { props: message.props } : {}),
             ...(message.storage ? { storage: message.storage } : {}),
+            ...(message.helperCalls ? { helperCalls: message.helperCalls } : {}),
           });
         } else {
           pending.reject(new Error(`The sandbox answered "${pending.op}" with "${message.type}".`));
@@ -248,6 +269,7 @@ export function createHostSandbox(mode: RunMode, deps: HostDeps): Sandbox & { re
         reject,
         timer: undefined,
         started: now(),
+        streamed: { console: 0, helperCalls: 0 },
       };
       current = state;
 

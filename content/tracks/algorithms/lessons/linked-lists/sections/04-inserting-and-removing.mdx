@@ -1,0 +1,18 @@
+Changing a linked list means changing arrows. Nothing has to shuffle along, as it does in an array.
+
+**Insert at the front.** Make a new node whose `next` is the old head, and keep it as the new head: `head = { value: "Depot", next: head };`. That is one step, however long the list is. An array's `unshift` has to move every item one slot to the right to make room.
+
+**Insert after a node.** To put a new node after `node`, first point the new node at whatever came next, then point `node` at the new node:
+
+```js
+const added = { value: "Bridge", next: node.next };
+node.next = added;
+```
+
+The order matters. Run the second line first and `node.next` already holds the new node, so the rest of the list is lost: nothing refers to it any more.
+
+**Remove the node after `node`.** Skip over it with `node.next = node.next.next;`. The skipped node can no longer be reached, and JavaScript frees its memory. Removing the head is a special case, because no node points at it: the new head is simply `head.next`.
+
+Press **Visualize** on the example and open the memory view. Each node is a box and each `next` is an arrow. Watch a single arrow move when a node goes in, and a box drop out of the chain when one is removed.
+
+So which is better? An array reaches item 500 in one step, `items[500]`, while a linked list has to follow 500 arrows to get there. A linked list inserts or removes next to a node you already hold in one step, while an array shifts everything after that point. In everyday JavaScript an array is usually the right choice. Linked lists matter for queues and undo histories, and many other structures, such as the trees later in this track, are built from the same idea of nodes and links.

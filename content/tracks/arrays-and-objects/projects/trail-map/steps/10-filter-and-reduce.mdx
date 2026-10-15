@@ -1,0 +1,15 @@
+Two array methods take a function and run it on every item for you.
+
+**filter** keeps the items you want. Your function gets one item and returns `true` to keep it or `false` to leave it out. The result is a new array, and the original is not changed:
+
+```js
+const purple = fruit.filter((f) => f.colour === "purple");
+```
+
+**reduce** boils a whole list down to one value. Your function gets the value so far and the next item, and returns the new value so far. Without a starting value, the first item is the value so far, and the function runs on each item after it. That makes it a good way to pick one winner:
+
+```js
+const heaviest = fruit.reduce((best, f) => (f.grams > best.grams ? f : best));
+```
+
+Each time round, the heavier of the two carries on. Run the example to see both.

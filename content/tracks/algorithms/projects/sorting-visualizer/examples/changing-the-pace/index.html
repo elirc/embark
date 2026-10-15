@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Changing the pace</title>
+    <style>
+      body { font-family: system-ui, sans-serif; margin: 0; padding: 16px; color: #1e293b; background: #f8fafc; }
+      select { font: inherit; padding: 4px 8px; }
+      #count { font-size: 1.4rem; font-variant-numeric: tabular-nums; }
+    </style>
+  </head>
+  <body>
+    <label>
+      Pace
+      <select id="speed">
+        <option value="1000">One tick a second</option>
+        <option value="250" selected>Four ticks a second</option>
+        <option value="50">Twenty ticks a second</option>
+      </select>
+    </label>
+    <p id="count">Ticks: 0</p>
+    <script src="main.js"></script>
+  </body>
+</html>

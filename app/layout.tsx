@@ -1,18 +1,17 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-// Self-hosted fonts (SPEC 4: no runtime calls to third-party hosts).
-import "@fontsource/space-grotesk/500.css";
-import "@fontsource/space-grotesk/700.css";
-import "@fontsource/ibm-plex-sans/400.css";
-import "@fontsource/ibm-plex-sans/400-italic.css";
-import "@fontsource/ibm-plex-sans/500.css";
-import "@fontsource/ibm-plex-sans/600.css";
-import "@fontsource/jetbrains-mono/400.css";
-import "@fontsource/jetbrains-mono/700.css";
+// Self-hosted fonts (SPEC 4: no runtime calls to third-party hosts). Milestone 12 (performance):
+// the Latin subset only (the 42 unicode-range faces of the default files made the first layout of
+// every page markedly slower; characters outside Latin fall back to the system font). Round 2:
+// declared with next/font/local so the two above-the-fold faces are preloaded and every face uses
+// `font-display: optional` (app/fonts.ts).
+import { FONT_CLASSES } from "./fonts";
 import "./globals.css";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SkipLink } from "@/components/layout/SkipLink";
+import { OfflineUi } from "@/components/offline/OfflineUi";
+import { billingEnabled } from "@/lib/access/server";
 import { THEME_INIT_SCRIPT } from "@/lib/theme/theme";
 
 export const metadata: Metadata = {
@@ -34,16 +33,20 @@ export const viewport: Viewport = {
   ],
 };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  // Client islands outside the page tree (the search palette) read the billing flag here.
+  const billing = await billingEnabled();
   return (
     // The head script may set data-theme before hydration, hence suppressHydrationWarning.
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className={FONT_CLASSES} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
-      <body className="flex min-h-dvh flex-col">
+      <body className="flex min-h-dvh flex-col" data-billing={billing ? "on" : undefined}>
         <SkipLink />
         <SiteHeader />
+        {/* Milestone 12: service worker registration, offline banner, update notice. */}
+        <OfflineUi />
         <main id="main" tabIndex={-1} className="flex-1 focus:outline-none">
           {children}
         </main>

@@ -1,0 +1,20 @@
+Thanks to `saleAmount`, the discount rule now lives in one place. But it still says `qty >= 10` and `amount * 0.9`. Four numbers in `report.js` are rules of the shop:
+
+| Number | What it means | Constant |
+| --- | --- | --- |
+| `10` | the quantity from which a sale gets a discount | `BULK_QUANTITY` |
+| `0.9` | what is left after 10% off | `BULK_DISCOUNT = 0.1` |
+| `100` | the amount from which an order is large | `LARGE_ORDER` |
+| `50` | the amount from which an order is medium | `MEDIUM_ORDER` |
+
+Declare the constants with `const` just under the title comment of `report.js`, above every function.
+
+### The discount
+
+Notice that the constant is the discount itself, 0.1, not 0.9. People talk about "10% off", so the constant says that. The sum then becomes `amount * (1 - BULK_DISCOUNT)`. `1 - 0.1` is exactly 0.9, so the report does not change by a single cent.
+
+### The sizes
+
+The sizes loop still has its nested `if` statements. Leave their shape alone for now, and only replace the two numbers. One refactoring at a time: the next step deals with the shape.
+
+Run the tests after each constant. They should stay green the whole way.

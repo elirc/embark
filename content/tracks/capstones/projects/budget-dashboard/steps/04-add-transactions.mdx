@@ -1,0 +1,25 @@
+Now the form comes to life. A person types a description, an amount, a date, a type and a category, and the transaction joins the table. Bad input never reaches the state.
+
+## Requirements
+
+- `validateTransaction(transaction)` returns `""` when the transaction can be added. Otherwise it returns the **first** problem, checked in this order:
+  1. the description is empty or only spaces: `Enter a description.`
+  2. the amount is not a number above 0: `Enter an amount above 0.`
+  3. the date is empty: `Choose a date.`
+  4. the category does not match the type (income must use a category in `INCOME_CATEGORIES`, and an expense must not): `Choose a category that matches the type.`
+- Submitting the form must not reload the page. A transaction with a problem is not added, and its message shows in `#message`.
+- A good transaction is added and the message is cleared. The description is stored trimmed, and the amount in **whole cents**: `18.00` becomes `1800`.
+- `nextId(transactions)` returns one more than the largest id (1 for an empty list).
+- `addTransaction(state, transaction)` returns a **new** state whose `transactions` is a new array: the old transactions, then the new one with its id. Every other field of the state is kept.
+
+## Acceptance checks
+
+- `validateTransaction` gives each message for its problem, only the first of several, and `""` for a good transaction.
+- Submitting `abc` as the amount, or income in the food category, shows the right message and adds nothing.
+- `nextId` and `addTransaction` return what is described, without changing their inputs.
+- Submitting Book club, 18.00, March 30, an expense in fun, adds a 22nd row at the top showing `-$18.00`. Income shows with a plus sign.
+- After a bad submission, a good one clears `#message`.
+
+## Scaffolding
+
+The form fields are `#description`, `#amount`, `#date`, `#type` and `#category`, inside `#transaction-form`. `update(next)` in `main.js` replaces the state and draws again.

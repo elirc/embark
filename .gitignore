@@ -38,3 +38,9 @@ npm-debug.log*
 
 # sandbox runtime bundle (scripts/build-sandbox.ts)
 /public/sandbox/
+
+# Lighthouse reports (scripts/lighthouse.ts, npm run perf)
+/.lighthouse/
+
+# service worker bundle (scripts/build-sw.ts)
+/public/sw.js

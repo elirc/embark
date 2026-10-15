@@ -1,0 +1,21 @@
+The third report is a crash. Look at your report: one line says `LR15 OWD, 9:05 to 11:20: failed`, and under it is an error followed by lines that start with `at`.
+
+### The stack trace
+
+That list is a **[stack trace](/reference/stack-trace)**: the calls that were running when the error was thrown, newest first. Each line after the first is a **[stack frame](/reference/stack-frame)**, with a file name, a line and a column. Read it from the top:
+
+1. The first line is the error itself: its name, `TypeError`, and its message, `Cannot read properties of undefined (reading 'kind')`.
+2. The first `at` line is where it happened: inside `price`, in `parking.js`, with the line number.
+3. Each line below it called the one above. `price` was called from an arrow function in `main.js`, which was called by `line`, which was called from the top level of `main.js`.
+
+Your own code is almost always near the top. Start there.
+
+### What the message means
+
+`Cannot read properties of undefined (reading 'kind')` means the code asked for `.kind` on something that is `undefined`. On that line of `price`, the only `.kind` is in `ticket.permit.kind`. So `ticket.permit` must be `undefined`. The comment above `price` says why: tickets from the pay-by-phone app have no `permit` field at all.
+
+### Reading missing data safely
+
+**[Optional chaining](/reference/optional-chaining)**, written `?.`, stops at a missing value. `ticket.permit?.kind` gives `undefined` when `ticket.permit` is `undefined` or `null`, instead of throwing. Add `??` when you want a fallback value in place of `undefined`.
+
+Run the example. The second toy order has no `gift`, so `label` fails, and its trace shows `wrapColour` on top, called by `label`. The version with `?.` and `??` handles both orders.

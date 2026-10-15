@@ -1,0 +1,11 @@
+This project puts the whole debugging method into practice, one bug at a time:
+
+1. **Red, then green.** For every report you write a test that fails first, then make it pass. A test you have watched fail is a test you know can catch the bug.
+2. **Testing on the line.** Bugs gather where a rule changes. You will test exactly 30 minutes, and stays just past a whole hour.
+3. **Rounding.** `Math.round`, `Math.floor` and `Math.ceil` give different answers, and a rule such as "every started hour" asks for one of them.
+4. **Stack traces.** When the till stops, its error comes with a list of the calls that were running. You will read it from the top to find the line that broke, and fix a missing field with optional chaining.
+5. **NaN.** Text that does not become a number turns into `NaN`, and `NaN` spreads through every sum it touches. You will follow it back to where it started.
+6. **Probes in a loop.** A `console.log` inside a loop shows which items it really visits, and finds an off-by-one error.
+7. **Failing fast.** At the end you add a rule the test-first way: tests that say bad times must throw a `RangeError`, then guard clauses that make them pass.
+
+It helps to have finished the lessons on [a method for debugging](/lessons/debugging-and-testing/debugging-method), [reading stack traces](/lessons/debugging-and-testing/stack-traces) and [validation and defensive code](/lessons/debugging-and-testing/validation-and-defensive-code). Every idea is explained again when you need it.

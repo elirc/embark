@@ -1,0 +1,13 @@
+The brute force for "find two numbers that add up to a target" checks every pair: O(n²). When the array is **sorted**, you can do far better with the **[two-pointer technique](/reference/two-pointers)**: two index variables that walk through the same array, each move chosen by a rule. A "pointer" here is just a variable that holds an index.
+
+Put `left` at the first item and `right` at the last, and look at their sum:
+
+- **Equal to the target:** done.
+- **Too small:** move `left` one step right. Every number to the right of `left` is bigger, and `right` already points at the biggest number still in play, so the left number cannot be part of any answer.
+- **Too big:** move `right` one step left, for the mirror reason.
+
+Each step rules out one number for good, so the pointers meet after at most `n` steps: O(n) instead of O(n²). The array being sorted is what makes the rule safe. On an unsorted array, moving a pointer could skip the answer.
+
+Press **Visualize** on the example and watch `left`, `right` and `sum` change. Searching for 13 in `[1, 3, 4, 6, 9, 11]`, the pointers start at 1 and 11, then close in until they land on 4 and 9.
+
+The same idea checks whether text is a **[palindrome](/reference/palindrome)**, a word or phrase that reads the same from both ends, such as "level". Compare the first and last characters, then step both pointers inwards. One mismatch means the answer is no; if the pointers meet without a mismatch, it is yes. No reversed copy is needed.

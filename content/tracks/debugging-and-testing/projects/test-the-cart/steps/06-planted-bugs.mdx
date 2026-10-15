@@ -1,0 +1,20 @@
+How does anyone know a test is good? Passing on working code is only half of it. A good test must also **fail** when the code is wrong.
+
+The example plants a bug on purpose. `canHireReal` lets you hire a bike from the age of 16. `canHireBroken` is a copy with one character changed: `>` instead of `>=`. The same two tests run against both versions. Run it and read the results.
+
+- `a 30-year-old can hire a bike` passes on both. It cannot tell the real code from the broken one, so it protects nothing against this bug.
+- `a 16-year-old can hire a bike` passes on the real code and fails on the broken one. It catches the bug.
+
+Hoist checks your tests in the same way, with planted bugs in copies of `cart.js`. Professional testers do this too, and call it **mutation testing**: make small changes to working code, and check that some test fails for each one.
+
+### One behaviour per test
+
+Write each rule as its own test. When a test called `a quantity of 0 removes the line` fails, you know where to look before you read any code. A single test that checks five rules only tells you that something, somewhere, is wrong.
+
+### Names that describe
+
+A test name should say what should be true, in plain words: `removing a product keeps every other line`. Names such as `test 3` or `removeItem works` say nothing when they fail.
+
+### Ask which bug it catches
+
+Before you write a test, ask: "What would the code have to get wrong for this test to fail?" If the answer is "nothing likely", choose different data.

@@ -23,10 +23,17 @@ export type ReviewCardContent =
   | { kind: "predict"; lessonId: string; exercise: ExerciseOf<"predict">; prompt: ReactNode };
 
 export interface ReviewSessionProps {
-  cards: Record<string, ReviewCardContent>;
+  /**
+   * Fetches the content of the given card ids (a server function; milestone 12). Ids whose
+   * content no longer exists are left out of the result.
+   */
+  loadCards: (cardIds: string[]) => Promise<Record<string, ReviewCardContent>>;
   lessons: Record<string, { title: string; href: string }>;
   allowTodayOverride: boolean;
 }
+
+/** Due cards asked for beyond the session size, in case some no longer have content. */
+const SPARE_CARDS = 15;
 
 const formatDay = (day: string) => {
   const [y, m, d] = day.split("-").map(Number) as [number, number, number];
@@ -37,36 +44,60 @@ const formatDay = (day: string) => {
   });
 };
 
-export function ReviewSession({ cards, lessons, allowTodayOverride }: ReviewSessionProps) {
+export function ReviewSession({ loadCards, lessons, allowTodayOverride }: ReviewSessionProps) {
   const today = useLocalToday(allowTodayOverride);
   const [state, dispatch] = useReducer(sessionReducer, initialSession);
+  const [cards, setCards] = useState<Record<string, ReviewCardContent>>({});
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [round, setRound] = useState(0);
   const [saving, setSaving] = useState(false);
   const checkSandbox = useCheckSandboxes();
   const headingRef = useRef<HTMLHeadingElement>(null);
   const nextRef = useRef<HTMLButtonElement>(null);
 
+  // A session belongs to the day it started on: when midnight passes mid-session the deck is
+  // not reloaded (that restarted the session); "Check for more cards" uses the new day.
+  const known = today !== null;
+  const todayRef = useRef(today);
   useEffect(() => {
-    if (!today) return;
+    todayRef.current = today;
+  });
+
+  useEffect(() => {
+    const today = todayRef.current;
+    if (!known || !today) return;
     let cancelled = false;
     void (async () => {
-      // Cards whose content no longer exists (a lesson was rewritten) stay in the deck, unseen.
       const [due, all] = await Promise.all([
-        getDueCards(today, Number.MAX_SAFE_INTEGER),
+        getDueCards(today, DEFAULT_SESSION_SIZE + SPARE_CARDS),
         getAllCards(),
       ]);
       if (cancelled) return;
+      // Cards whose content no longer exists (a lesson was rewritten) stay in the deck, unseen.
+      let content: Record<string, ReviewCardContent> = {};
+      if (due.length > 0) {
+        try {
+          content = await loadCards(due.map((c) => c.cardId));
+        } catch {
+          if (!cancelled) setLoadError("The review cards could not be loaded. Try again later.");
+          return;
+        }
+      }
+      if (cancelled) return;
+      setCards(content);
+      const shown = due.filter((c) => content[c.cardId]);
       dispatch({
         type: "loaded",
-        due: due.filter((c) => cards[c.cardId]).slice(0, DEFAULT_SESSION_SIZE),
+        due: shown.slice(0, DEFAULT_SESSION_SIZE),
         all,
         today,
+        blocked: due.length - shown.length,
       });
     })();
     return () => {
       cancelled = true;
     };
-  }, [today, cards, round]);
+  }, [known, loadCards, round]);
 
   // Focus the new card's heading, or the summary's: the button just pressed is gone.
   const focusKey =
@@ -83,16 +114,44 @@ export function ReviewSession({ cards, lessons, allowTodayOverride }: ReviewSess
   }, [answeredKey]);
 
   const onAnswer = async (correct: boolean) => {
-    if (state.phase !== "active" || state.answered || !today) return;
+    if (state.phase !== "active" || state.answered) return;
     const card = state.cards[state.index]!;
     setSaving(true);
+    let saved = true;
     try {
-      await answerCard(card.cardId, correct, today);
+      await answerCard(card.cardId, correct, state.day);
+    } catch {
+      // Storage failed (or the card left the deck in another tab): the card is already locked,
+      // so the session must still move on rather than strand the learner without "Next".
+      saved = false;
     } finally {
       setSaving(false);
     }
-    dispatch({ type: "answer", correct });
+    dispatch({ type: "answer", correct, saved });
   };
+
+  if (loadError) {
+    return (
+      <section
+        role="alert"
+        className="rounded-card border border-border bg-surface p-6"
+        data-testid="review-error"
+      >
+        <h2 className="text-xl font-bold">Something went wrong</h2>
+        <p className="mt-2 text-muted">{loadError}</p>
+        <Button
+          variant="secondary"
+          className="mt-4"
+          onClick={() => {
+            setLoadError(null);
+            setRound((r) => r + 1);
+          }}
+        >
+          Try again
+        </Button>
+      </section>
+    );
+  }
 
   if (state.phase === "loading") {
     return (
@@ -119,6 +178,19 @@ export function ReviewSession({ cards, lessons, allowTodayOverride }: ReviewSess
             </p>
             <Link href="/learn" className={`${buttonClasses("primary", "md")} mt-4`}>
               Find a lesson
+            </Link>
+          </>
+        ) : state.blocked > 0 ? (
+          <>
+            <h2 className="text-xl font-bold">Your due cards are waiting on their lessons</h2>
+            <p className="mt-2 max-w-prose text-muted" data-testid="review-blocked">
+              {state.blocked === 1 ? "1 card is" : `${state.blocked} cards are`} due, but{" "}
+              {state.blocked === 1 ? "it comes" : "they come"} from lessons you cannot open right
+              now: a Pro lesson, or a lesson that has changed since you finished it. They stay in
+              your deck and come back here once their lesson is available.
+            </p>
+            <Link href="/dashboard" className={`${buttonClasses("secondary", "md")} mt-4`}>
+              Back to your dashboard
             </Link>
           </>
         ) : (
@@ -290,10 +362,15 @@ export function ReviewSession({ cards, lessons, allowTodayOverride }: ReviewSess
           >
             {last ? "See your summary" : "Next card"}
           </Button>
-          <p className="text-sm text-muted">
-            {lastAnswer?.correct
-              ? "This card moves up a box."
-              : "This card goes back to box 1 and returns tomorrow."}
+          <p
+            className="text-sm text-muted"
+            role={lastAnswer?.saved === false ? "alert" : undefined}
+          >
+            {lastAnswer?.saved === false
+              ? "This answer could not be saved on this device, so the card stays due."
+              : lastAnswer?.correct
+                ? "This card moves up a box."
+                : "This card goes back to box 1 and returns tomorrow."}
           </p>
         </div>
       ) : null}

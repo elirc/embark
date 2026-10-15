@@ -11,11 +11,10 @@
 import { z } from "zod";
 import { SettingsSchema } from "@/lib/settings/schema";
 import { isDay } from "./days";
+import { MAX_FILE_CHARS, MAX_FILES, MAX_ID_CHARS, MAX_NAME_CHARS, MAX_PATH_CHARS } from "./limits";
 
+export { MAX_FILE_CHARS, MAX_FILES, MAX_ID_CHARS };
 export const MAX_EVENTS_PER_BATCH = 500;
-export const MAX_FILES = 50;
-export const MAX_FILE_CHARS = 200_000;
-export const MAX_ID_CHARS = 300;
 
 const Id = z.string().min(1).max(MAX_ID_CHARS);
 const Ms = z.number().int().min(0).max(8.64e15);
@@ -45,7 +44,7 @@ export const CompletionSchema = z.object({
 
 export const RevealSchema = z.object({ itemType: ItemTypeSchema, itemId: Id, revealedAt: Ms });
 
-const FilePath = z.string().min(1).max(200);
+const FilePath = z.string().min(1).max(MAX_PATH_CHARS);
 export const FilesSchema = z
   .record(FilePath, z.string().max(MAX_FILE_CHARS))
   .refine((files) => Object.keys(files).length <= MAX_FILES, `at most ${MAX_FILES} files`);
@@ -57,7 +56,7 @@ export const SavedCodeSchema = z.object({
   stepId: z.string().max(MAX_ID_CHARS).optional(),
   updatedAt: Ms,
   fileUpdatedAt: z.record(FilePath, Ms).default({}),
-  name: z.string().max(200).optional(),
+  name: z.string().max(MAX_NAME_CHARS).optional(),
 });
 
 export const ActivityCountsSchema = z.object({ minutes: Count, xp: Count, items: Count });
@@ -153,6 +152,6 @@ export const CodePutSchema = z.object({
   files: FilesSchema,
   fileUpdatedAt: z.record(FilePath, Ms).optional(),
   stepId: z.string().max(MAX_ID_CHARS).optional(),
-  name: z.string().max(200).optional(),
+  name: z.string().max(MAX_NAME_CHARS).optional(),
   updatedAt: Ms.optional(),
 });

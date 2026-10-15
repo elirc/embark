@@ -1,0 +1,32 @@
+You met [recursion](/reference/recursion) in the functions track: a function that calls itself on a smaller version of the same problem, with a [base case](/reference/base-case) that stops it. An array contains a smaller version of itself. Take the first item away, and what is left is a shorter array:
+
+```js
+function sum(items) {
+  if (items.length === 0) {
+    return 0;
+  }
+  return items[0] + sum(items.slice(1));
+}
+```
+
+The sum of `[4, 7, 1]` is `4` plus the sum of `[7, 1]`, which is `7` plus the sum of `[1]`, and so on down to the empty array, whose sum is `0`.
+
+A loop does that job just as well. Recursion earns its place when data is nested and you do not know how deep it goes. A fixed number of loops cannot handle an array of arrays of arrays, but one function that calls itself whenever it meets an inner array can:
+
+```js
+function countValues(items) {
+  let count = 0;
+  for (const item of items) {
+    if (Array.isArray(item)) {
+      count += countValues(item);
+    } else {
+      count += 1;
+    }
+  }
+  return count;
+}
+```
+
+`Array.isArray(item)` is `true` only for arrays. Each inner array is a smaller version of the same problem, and an item that is not an array is the base case: it counts as one. There is no `if` at the top this time. The recursion stops by itself when an array holds no more arrays.
+
+The limits you saw before still apply. Every call takes a frame on the [call stack](/reference/call-stack), so a chain of calls tens of thousands deep ends in a [stack overflow](/reference/stack-overflow). For data nested a few levels deep, that is no concern.

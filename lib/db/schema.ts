@@ -142,6 +142,25 @@ export const savedCode = sqliteTable(
   (t) => [primaryKey({ columns: [t.userId, t.scope, t.scopeId] })],
 );
 
+/**
+ * Deleted saved code (review follow-up, agent A): one tombstone per deleted file set, so a
+ * device that still holds the row drops it at its next sign-in merge instead of bringing it
+ * back. A save after `deletedAt` removes the tombstone; tombstones older than about 90 days are
+ * pruned (lib/progress/server.ts).
+ */
+export const codeDeletions = sqliteTable(
+  "code_deletions",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    scope: text("scope", { enum: SAVED_CODE_SCOPES }).notNull(),
+    scopeId: text("scope_id").notNull(),
+    deletedAt: integer("deleted_at", { mode: "timestamp_ms" }).notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.scope, t.scopeId] })],
+);
+
 export const reviewCards = sqliteTable(
   "review_cards",
   {

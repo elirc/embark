@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Seat picker</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <h1>Riverside Hall</h1>
+    <p class="show">Saturday evening concert</p>
+    <div class="stage">Stage</div>
+    <div id="seat-map" aria-label="Seats"></div>
+    <ul class="key">
+      <li><span class="dot"></span> Free</li>
+      <li><span class="dot selected"></span> Picked by you</li>
+      <li><span class="dot taken"></span> Taken</li>
+    </ul>
+    <p id="map-message" role="status"></p>
+    <section class="panel">
+      <h2>Your seats</h2>
+      <p id="summary"></p>
+      <p id="total"></p>
+      <p id="hold"></p>
+      <button id="clear" type="button">Clear</button>
+    </section>
+    <form id="booking-form" class="panel" novalidate>
+      <h2>Book</h2>
+      <label for="name">Name</label>
+      <input id="name" type="text" autocomplete="name" />
+      <label for="email">Email</label>
+      <input id="email" type="email" autocomplete="email" />
+      <p id="form-error" role="alert"></p>
+      <button id="book" type="submit">Book seats</button>
+    </form>
+    <p id="confirmation" role="status"></p>
+    <script src="main.js"></script>
+  </body>
+</html>

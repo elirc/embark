@@ -1,0 +1,15 @@
+Your starting file has the settings at the top: `COUNT` bars, numbers up to `MAX_VALUE`, and `BAR_SCALE` pixels of height for every 1 of value. Below them, constants hold the page elements, such as `barsBox` for the `#bars` box.
+
+Under the line that says your code goes below it, a `state` object holds the numbers to draw:
+
+```js
+const state = {
+  values: [30, 12, 45, 8, 22, 37, 15, 41, 5, 27, 19, 33],
+};
+```
+
+Write `render(state)`. It takes the whole state object, even though it only needs `values` for now: later steps add more to the state, and `render` will draw those too. Start by emptying the box with `barsBox.innerHTML = ""`, then add one bar for each number.
+
+Call `render(state)` at the very bottom of your code, so the bars appear when the page opens.
+
+When the check passes, you should see twelve grey bars of different heights.

@@ -1,0 +1,20 @@
+A Map can hold an array as each value, which makes it a tool for **grouping**: a key says which group an item belongs to, and the value collects the items.
+
+```js
+if (!groups.has(key)) {
+  groups.set(key, []);
+}
+groups.get(key).push(item);
+```
+
+The first item with a new key creates an empty group; every item, first or not, is pushed into its group. At the end, `[...groups.values()]` gives the groups as an array of arrays, in the order their keys first appeared. The example groups words by length.
+
+The skill is choosing the key. Two items must get the same key exactly when they belong together. For **[anagrams](/reference/anagram)**, words made of the same letters in a different order, sort the letters: `"tea"`, `"eat"` and `"ate"` all become `"aet"`.
+
+```js
+[..."tea"].sort().join(""); // "aet"
+```
+
+The `join("")` is not decoration. A Map compares keys the way `===` does. Two text keys with the same letters are equal, but two arrays are different objects even when they hold the same items, so an array key never matches anything except itself.
+
+Each word costs one sort of its letters plus one lookup, so grouping `n` short words is close to O(n). The brute force, comparing every word with every other word, is O(n²).

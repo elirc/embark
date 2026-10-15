@@ -1,0 +1,29 @@
+**Goal:** walls and the snake's own body end the game.
+
+### Requirements
+
+- `hitsWall(cell)` returns `true` when `cell` is outside the board (a column or row below 0, or `SIZE` and above).
+- `hitsSelf(head, body)` returns `true` when `head` is on the same cell as any cell of the array `body`.
+- The state gains `status`, which is `"playing"` while the game is on and `"over"` when it has ended.
+- When the next move would put the head outside the board, or onto the body as it is after that move, the game ends:
+  - the move does not happen, so the head stays on its last cell;
+  - the game loop stops for good;
+  - `state.status` becomes `"over"`.
+- `#status` shows `Use the arrow keys to steer.` while the game is on, and `Game over! Press Restart to play again.` when it is over.
+- Arrow keys do nothing once the game is over.
+
+### Acceptance checks
+
+- `hitsWall` is true for `(-1, 5)`, `(20, 0)` and `(4, 20)`, and false for `(19, 19)`.
+- `hitsSelf` is true when the head shares a cell with the body, false when it does not.
+- At the start, `state.status` is `"playing"` and the status line shows the steering message.
+- Moving straight right, the snake eats three foods on its way and reaches the right wall. After 2.5 seconds, `state.status` is `"over"`, the head is still at `(19, 10)` (also two seconds later), and the status line shows the game-over message.
+- Steering straight up, the game ends with the head at `(10, 0)`.
+
+### Scaffolding
+
+There is no Restart yet: run the code again to play another game.
+
+### Design notes
+
+Why "the body after the move"? On a normal move the tail leaves its cell, so the head may follow the tail into it. Checking the snake after `moveSnake` handles that for free.

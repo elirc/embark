@@ -1,0 +1,7 @@
+Your seat picker is done. Here are some ideas for taking it further in the [playground](/playground), starting from your finished code:
+
+- Let people move around the map with the arrow keys. The seats are buttons, so Tab and Enter already work. Add a `keydown` listener on the map, by delegation again, that moves the focus to the seat next to the current one.
+- Show a gap for the aisle in the middle of each row, and make the seats on either side of it cheaper. Everything you need is in `renderMap` and `seatPrice`.
+- Keep a list of bookings, not just taken seats: save objects with the name, the seats and the total, and show "Your bookings" under the form.
+
+The next track, Asynchronous JavaScript, adds servers to the picture. A real booking page would ask a server which seats are free, and send the booking there instead of to `localStorage`.

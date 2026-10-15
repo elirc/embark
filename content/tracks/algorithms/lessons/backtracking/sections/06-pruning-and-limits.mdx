@@ -1,0 +1,20 @@
+Backtracking tries everything, and everything grows fast. Three letters have 6 permutations; eight letters have 40,320; twelve have almost 480 million. The cure is to stop exploring a path as soon as it cannot lead to a valid answer. This is called **[pruning](/reference/pruning)**: one check cuts off a whole branch of choices at once.
+
+The four queens puzzle shows how. Place four queens on a 4 by 4 board so that no two share a row, a column or a diagonal. Put one queen in each row, from the top; the choice in each row is its column. Before choosing a column, check it against the queens already placed:
+
+```js
+function safe(col) {
+  const row = cols.length;
+  for (let r = 0; r < row; r++) {
+    const c = cols[r];
+    if (c === col || Math.abs(c - col) === row - r) {
+      return false;
+    }
+  }
+  return true;
+}
+```
+
+Two queens share a diagonal when their column difference equals their row difference. If a column clashes, the search skips it, and no board that starts that way is ever built. Without pruning there are 4 × 4 × 4 × 4 = 256 full boards to test. The example tries only 60 squares and prints both solutions.
+
+Two limits stay with you. The depth of the recursion is the length of the path, so the call stack is rarely the problem. Time is. A search that tries millions of paths keeps the page busy, and Hoist stops a program that runs for more than 5 seconds, or a single loop that runs for 3. When that happens to a backtracking search, prune earlier or try a smaller input first.

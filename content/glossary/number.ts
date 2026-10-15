@@ -3,6 +3,7 @@ import { defineTerm } from "@/lib/content/define";
 export default defineTerm({
   slug: "number",
   title: "Number",
+  commonWord: true,
   definition:
     "The type for amounts. Whole numbers, decimals and negative numbers are all the same type in JavaScript. Write them without quotes and without commas, such as `1500`, `3.75` or `-8`.",
   example: {

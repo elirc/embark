@@ -1,0 +1,28 @@
+**Goal:** rename a card where it is.
+
+### Requirements
+
+- `renameCard(cards, id, title)` returns a new array in which that card has the new title, without spaces at its ends. Every card keeps its place. An id that is not there changes nothing.
+- Double-clicking a card's `.title` starts editing that card: instead of the title, the card shows a text box with the class `edit`, holding the current title.
+- In the edit box:
+  - **Enter** saves the new title and shows the card normally again;
+  - **Escape** closes the box and keeps the old title;
+  - Enter with an empty title (or only spaces) keeps the old title, closes the box and shows `A card needs a title.` in `#message`;
+  - arrow keys and Delete do what they do in any text box. They never move or delete the card.
+
+### Acceptance checks
+
+- `renameCard` with the samples, id 2 and `"  Choose the colours "` changes only card 2's title, to `Choose the colours`; id 99 changes nothing.
+- Double-clicking the second title in To do shows an `.edit` box whose value is `Pick the colours`.
+- Typing `Choose the colours` and pressing Enter shows the new title, and no `.edit` box remains.
+- Typing something and pressing Escape keeps `Pick the colours`.
+- Pressing Enter on spaces keeps the old title and shows the message.
+- The right arrow inside the box leaves To do with 2 cards.
+
+### Scaffolding
+
+The checks double-click the title, type into `.edit` and press keys in it.
+
+### Design notes
+
+Which card is being edited is a fact about the board, so it belongs in the state, and `render()` draws the box for that card. Your `keydown` listener now meets two kinds of target: the box and the card. Decide which one you have first, and handle each on its own.

@@ -1,0 +1,9 @@
+Keep a diary that you can look back through.
+
+Give `Garden` a method `snapshot()`. It returns a frozen array with one frozen object per plant: `{ x, y, colour }`, with the plant's cell and its colour today. Use `map` to build the objects and `Object.freeze` on each object and on the array.
+
+Write a function `drawPage(page)`, outside the classes. It empties the grid with `clear()` and colours the cell of every item on the page with its colour.
+
+At the bottom of the file, make an empty array `diary` and a constant `SHOW_DAY` set to 3. In the five-day loop, push `garden.snapshot()` onto `diary` straight after each `nextDay()`. After the loop, instead of `garden.draw()`, call `drawPage` with the page for day `SHOW_DAY`. Day 1 is the first page, at index 0.
+
+The grid now shows day 3 even though the garden is five days old: orange carrots, and light green lettuce and sunflowers. Change `SHOW_DAY` and run again to leaf through the diary. A sunflower's stem and flower are not on the pages, because a page keeps one cell per plant; the next steps suggest how to add them.

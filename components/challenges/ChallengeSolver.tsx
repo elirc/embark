@@ -17,15 +17,16 @@ import { ConfirmDialog } from "@/components/ui/Dialog";
 import { Notice } from "@/components/ui/Notice";
 import { PassMark } from "@/components/workspace/CheckFeedback";
 import { ErrorCard, errorLineOf } from "@/components/workspace/ErrorCard";
-import { isTypingTarget } from "@/components/workspace/ShortcutsDialog";
+import { inDialog, isTypingTarget } from "@/components/workspace/ShortcutsDialog";
 import { conceptLabel } from "@/lib/challenges/filters";
-import { runChallenge, type ChallengeResult } from "@/lib/checker/challenge";
+import type { ChallengeResult } from "@/lib/checker/challenge";
+import { runChallenge } from "@/lib/checker/lazy";
 import { describeCall, describeValue } from "@/lib/checker/feedback";
 import { toSerialized } from "@/lib/checker/equal";
 import { CHALLENGE_FILE } from "@/lib/checker/request";
 import type { Challenge, Files } from "@/lib/content/schemas";
 import { EditorSkeleton, LazyCodeEditor, type CodeEditorHandle } from "@/lib/editor/LazyCodeEditor";
-import { HighlightedCode } from "@/lib/mdx/highlight";
+import { HighlightedCode } from "@/lib/mdx/highlight-client";
 import { itemKey, useProgress } from "@/lib/progress/store";
 import { XP } from "@/lib/progress/xp";
 import { formatConsoleEntry } from "@/lib/runner/format";
@@ -79,7 +80,8 @@ export function ChallengeSolver({
 
   const execute = useCallback(
     async (kind: "run" | "submit") => {
-      if (running) return;
+      // Until the saved code has loaded, `code` is still the starter (the buttons wait too).
+      if (running || !saved.ready) return;
       setRunning(kind);
       const subject = kind === "run" ? { ...challenge, hiddenTests: [] } : challenge;
       let result: ChallengeResult;
@@ -109,7 +111,7 @@ export function ChallengeSolver({
         requestAnimationFrame(() => solutionRef.current?.focus());
       }
     },
-    [running, challenge, sandbox, code, complete],
+    [running, saved.ready, challenge, sandbox, code, complete],
   );
 
   // Shortcuts outside the editor (the editor handles its own Ctrl/Cmd+Enter keys).
@@ -122,6 +124,8 @@ export function ChallengeSolver({
       if (event.defaultPrevented) return;
       const mod = event.ctrlKey || event.metaKey;
       if (mod && event.key === "Enter") {
+        // Not from inside a dialog (search, shortcuts, the reset confirmation).
+        if (inDialog(event.target)) return;
         event.preventDefault();
         void shortcuts.current(event.shiftKey ? "submit" : "run");
         return;

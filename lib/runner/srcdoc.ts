@@ -55,6 +55,9 @@ export function buildSrcdoc({ mode, runtimeSource, html }: SrcdocInput): string 
   const config = JSON.stringify({ mode }).replace(/</g, "\\u003c");
   const head =
     `<meta http-equiv="Content-Security-Policy" content="${escapeAttr(SANDBOX_CSP)}" data-hoist-runtime>` +
+    // Milestone 12: a srcdoc document inherits the page's referrer policy; a self-navigation
+    // started by learner code must not tell the destination which Hoist page it came from.
+    `<meta name="referrer" content="no-referrer" data-hoist-runtime>` +
     `<meta name="viewport" content="width=device-width, initial-scale=1" data-hoist-runtime>` +
     (mode === "canvas" ? `<style data-hoist-runtime>${CANVAS_STYLE}</style>` : "") +
     `<script type="application/json" id="hoist-config" data-hoist-runtime>${config}</script>` +

@@ -1,0 +1,28 @@
+**Goal:** the snake eats, grows and scores.
+
+### Requirements
+
+- The state gains `score`, which starts at 0.
+- `#score` shows the score, worded like `Score: 4`.
+- When a move takes the head onto the food, on that same tick:
+  - the snake grows by one cell (its tail stays where it was);
+  - `state.score` goes up by 1;
+  - new food is placed with `placeFood`, for the snake as it is after the move.
+- There is always exactly one food on the board.
+
+### Acceptance checks
+
+- At the start, `state.score` is 0 and `#score` reads `Score: 0`.
+- The food starts at `(14, 10)`, four cells ahead. After 900 ms (four ticks) the snake has eaten it:
+  - `state.snake.length` is 4;
+  - `state.score` is 1 and `#score` reads `Score: 1`;
+  - with the fixed random numbers, the new food is at `(16, 10)`;
+  - exactly one cell is `.food`.
+
+### Scaffolding
+
+`moveSnake` already knows how to grow; this milestone decides when.
+
+### Design notes
+
+The order inside a tick matters more and more. A clear order is: work out the new head, decide what happens there, change the state, render. When you place the new food, pass the snake **after** the move, or the food could appear under the new head.

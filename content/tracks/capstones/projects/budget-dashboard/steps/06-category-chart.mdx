@@ -1,0 +1,22 @@
+Numbers in a table are hard to compare. This milestone adds up the spending per category and draws it.
+
+## Requirements
+
+- `categoryTotals(transactions)` returns an object with one property per **spending** category that appears, holding its total in cents: `{ housing: 360000, food: 71025, ... }`. Income is left out. An empty list gives `{}`.
+- `categoryTotals` adds up the list with `reduce`.
+- The page draws a bar chart with `bar` from `hoist/chart`. Its data is an object of category to total, **in dollars**, and its title is exactly `Spending by category`.
+- The chart is drawn by `draw`, so it changes whenever the transactions change.
+
+## Acceptance checks
+
+- `categoryTotals` gives the right cents for March's transactions, and `{}` for no transactions.
+- `categoryTotals` uses `reduce`.
+- When the page opens, it shows a bar chart titled `Spending by category` whose data is the five sample categories in dollars, such as `food: 710.25`.
+
+## How Hoist sees the chart
+
+A page has one chart at a time: each `bar` or `line` call replaces the last one. The chart checks look at whichever chart is on screen at the end: here, once the page has opened. Later milestones also check the chart after choosing a month or a view.
+
+## Scaffolding
+
+`categoryTotals` and a small helper, `toDollars`, are in `state.js`; `renderChart(view, dollarsByCategory, balancePoints)` is in `render.js`. Its first and last parameters are for milestone 7. The canvas appears below the Chart heading the first time you draw.

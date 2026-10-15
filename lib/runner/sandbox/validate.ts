@@ -51,19 +51,23 @@ function validSelectorLists(x: unknown): boolean {
   );
 }
 
+/** Optional module path (`call.file`, `read.file`, content tooling pass 4). */
+const validFile = (x: unknown) => x === undefined || (isStr(x) && x.length > 0);
+
 function validOperation(op: unknown): boolean {
   if (!isObj(op)) return false;
   switch (op.op) {
     case "call":
-      return isStr(op.fn) && op.fn.length > 0 && Array.isArray(op.args);
+      return isStr(op.fn) && op.fn.length > 0 && Array.isArray(op.args) && validFile(op.file);
     case "read":
-      return isStr(op.name) && op.name.length > 0;
+      return isStr(op.name) && op.name.length > 0 && validFile(op.file);
     case "domEvents":
       return (
         Array.isArray(op.events) &&
         op.events.every((e) => isObj(e) && isStr(e.type)) &&
         validSelectorLists(op.styles) &&
-        validSelectorLists(op.props)
+        validSelectorLists(op.props) &&
+        (op.settle === undefined || typeof op.settle === "boolean")
       );
     default:
       return false;

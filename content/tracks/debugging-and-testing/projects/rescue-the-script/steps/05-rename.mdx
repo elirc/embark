@@ -1,0 +1,16 @@
+Open `report.js` and read it from top to bottom. Then run it: the console shows the report and `9 passed, 0 failed`. The tests are green, so you can start.
+
+The first refactoring is the cheapest and often the most useful: **rename**. A name should say what a value holds, so the reader does not have to work it out from the code around it.
+
+- `d` is the list of sales the function was given. Call it `sales`.
+- `out` is the text of the report being built. Call it `report`.
+- `t` is the total of every category. Call it `grandTotal`.
+- `a` is the amount of one sale, and `ab` is the amount of the best sale. Call them `amount` and `bestAmount`.
+
+Rename one name at a time, and change every place it is used. The parameter `d` is used more than twenty times, so take care. If you miss one, the program stops with an error such as `ReferenceError: d is not defined`, which tells you the line to fix.
+
+`a` is declared four times, once inside each loop. Each `let a` belongs to its own block, so each one is a separate variable. Rename all four.
+
+Leave the other short names (`n1`, `s1`, `x`, `y` and so on) for now. Most of them disappear in later steps, when the code they belong to is replaced.
+
+Run the tests after each rename. They should stay green the whole way.

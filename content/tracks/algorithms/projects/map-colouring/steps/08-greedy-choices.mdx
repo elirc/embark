@@ -1,0 +1,23 @@
+The quickest way to colour a map is the one most people would try first: go through the regions one by one, and give each the first colour that none of its neighbours already has.
+
+### Can this region use this colour?
+
+That question comes up all the time, so it deserves its own function. A region can use a colour when none of its neighbours has it:
+
+```js
+borders[region].every((neighbour) => colouring[neighbour] !== colour);
+```
+
+Neighbours that have no colour yet give `undefined`, which is never equal to a colour, so they never get in the way.
+
+### Greedy
+
+An algorithm that takes the best-looking choice at each step, and never goes back to change it, is called a **[greedy algorithm](/reference/greedy-algorithm)**. Greedy algorithms are fast: each region is looked at once. They are often good enough, and sometimes even perfect.
+
+But they can be fooled. An early choice that looked fine can force a bad one later, and greedy never reconsiders. The example colours four market stalls in a row, where each stall must differ from the one next to it. Two colours are always enough for a row. Taken in order, A, B, C, D, greedy uses two. Taken in another order, A, D, B, C, the two ends get the same colour first, and the stall in between ends up needing a third.
+
+### How many colours?
+
+To count the different colours in a colouring, put its values in a Set: `new Set(Object.values(colouring)).size`.
+
+Run the example and compare the two orders.

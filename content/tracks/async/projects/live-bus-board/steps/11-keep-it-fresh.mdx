@@ -1,0 +1,9 @@
+Keep the board up to date.
+
+In the first task, make the Refresh now button call `refresh()`. In `refresh`, return straight away when `state.loading` is already true, so two updates never run at the same time. In `render`, disable `refreshButton` while `state.loading` is true.
+
+In the second task, make the board update itself. Declare `let autoTimer = null;` and write `startAuto()`, which starts an interval that calls `refresh` every `REFRESH_MS` milliseconds, keeps its id in `autoTimer` and sets `state.auto` to `true`. Write `stopAuto()`, which clears the interval, sets `autoTimer` back to `null` and sets `state.auto` to `false`. Call `startAuto()` at the end of `start`, after the first update.
+
+The Pause updates button switches between the two: it stops the updates while they run and starts them while they are paused, then renders. In `render`, the button says `Pause updates` or `Resume updates`, and `autoLine` says `Updates every 30 seconds.`, built from `REFRESH_MS`, or `Updates are paused.`.
+
+The service changes its answers between updates, as a real one would. Press Refresh now: the minutes go down, Hill Park answers in time, and Station Road fails for the first time.

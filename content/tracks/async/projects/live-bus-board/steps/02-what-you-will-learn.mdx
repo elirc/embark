@@ -1,0 +1,10 @@
+This project practises the second half of the asynchronous track:
+
+1. **fetch and errors.** You will write a `getJSON` function that turns a bad status into an error you can catch.
+2. **Many requests at once.** `Promise.allSettled` starts every request together and tells you how each one ended, so one failing stop cannot take the others down with it.
+3. **A time limit.** `Promise.race` races a request against a timer, so a slow stop gives up after two seconds instead of holding up the board.
+4. **Loading states.** A status line says what is happening, and the Refresh button is disabled while an update is on its way.
+5. **Repeating work.** `setInterval` updates the board every thirty seconds, and a Pause button stops and starts it with `clearInterval`.
+6. **Keeping what you had.** When a stop fails on an update, its board keeps the last times it got, marked as old.
+
+It helps to have finished the lessons on [fetching data](/lessons/async/fetching-data), [Promise.all, allSettled and race](/lessons/async/promise-combinators) and [loading states, retries and cancellation](/lessons/async/loading-retries-cancellation). Each idea is explained again in the step that needs it.

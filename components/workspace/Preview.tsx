@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId } from "react";
+import { useEffect, useId, type ReactNode } from "react";
 import type { RunMode } from "@/lib/content/schemas";
 import type { PreviewRunner } from "@/lib/workspace/use-runner";
 
@@ -15,6 +15,7 @@ export function Preview({
   className = "",
   size = "square",
   emptyText,
+  placeholder,
 }: {
   runner: PreviewRunner;
   mode: RunMode;
@@ -22,12 +23,24 @@ export function Preview({
   /** "square" keeps the 400 x 400 stage proportions; "fill" takes the parent's height. */
   size?: "square" | "fill";
   emptyText?: string;
+  /**
+   * Milestone 12 (performance round 2): what the frame shows before the first run, with its
+   * description (the landing tutorial's pre-drawn starting picture). Replaced by the real frame
+   * as soon as a run starts.
+   */
+  placeholder?: { content: ReactNode; description: string };
 }) {
   const { state, attachFrame } = runner;
   const descriptionId = useId();
+  const showPlaceholder = state.status === "idle" && placeholder !== undefined;
   const description =
     mode === "canvas"
-      ? (state.result?.canvasDescription ?? (state.status === "done" ? "Nothing drawn yet." : null))
+      ? (state.result?.canvasDescription ??
+        (state.status === "done"
+          ? "Nothing drawn yet."
+          : showPlaceholder
+            ? placeholder.description
+            : null))
       : null;
 
   // Point the frame (re-created on every run) at the description.
@@ -47,7 +60,8 @@ export function Preview({
         }`}
         data-testid="preview-frame"
       >
-        {state.status === "idle" && emptyText ? (
+        {showPlaceholder ? placeholder.content : null}
+        {state.status === "idle" && emptyText && !showPlaceholder ? (
           <p className="absolute inset-0 grid place-items-center p-4 text-center text-sm text-[#5b6675]">
             {emptyText}
           </p>

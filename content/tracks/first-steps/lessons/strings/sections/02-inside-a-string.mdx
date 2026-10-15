@@ -14,6 +14,12 @@ Strings also come with **[methods](/reference/method)**: functions that belong t
 | `includes(part)` | `true` if `part` appears in it | `"Lantern".includes("tern")` is `true` |
 | `indexOf(part)` | the index where `part` starts, or `-1` | `"Lantern".indexOf("t")` is `3` |
 | `slice(start, end)` | the characters from `start` up to, not including, `end` | `"Lantern".slice(0, 4)` is `"Lant"` |
+| `startsWith(part)` | `true` if it begins with `part` | `"Lantern".startsWith("Lan")` is `true` |
+| `endsWith(part)` | `true` if it ends with `part` | `"Lantern".endsWith("tern")` is `true` |
+| `repeat(count)` | the text written `count` times in a row | `"ab".repeat(3)` is `"ababab"` |
+| `padStart(length, fill)` | the text with `fill` added at the front until it is `length` long | `"7".padStart(2, "0")` is `"07"` |
+
+The last two help you line things up. `"-".repeat(20)` draws a divider line under a heading. `padStart` turns `7` minutes into `07`, so a time reads `1:07` instead of `1:7`. If the text is already long enough, `padStart` leaves it alone.
 
 None of these change the original string. A string can never be changed once it exists. A method gives you a *new* string, which you can print or store in a variable.
 

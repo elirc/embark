@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Kanban board</title>
+    <style>
+      body { font-family: system-ui, sans-serif; margin: 0; padding: 16px; color: #1f2933; background: #f0f4f8; }
+      h1 { font-size: 1.3rem; margin: 0 0 12px; }
+      form, .tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; }
+      label { font-size: 0.85rem; font-weight: 600; }
+      input { font: inherit; padding: 6px 8px; border: 1px solid #9aa5b1; border-radius: 6px; }
+      button { font: inherit; padding: 6px 12px; border: 0; border-radius: 6px; background: #2680c2; color: #ffffff; cursor: pointer; }
+      #message { min-height: 1.4em; margin: 4px 0 12px; color: #b42318; font-weight: 600; }
+      .board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+      .column { padding: 10px; border-radius: 10px; background: #d9e2ec; }
+      .column h2 { display: flex; justify-content: space-between; margin: 0 0 8px; font-size: 1rem; }
+      .column.full { background: #ffe3e3; }
+      .column.full .count { color: #b42318; }
+      .count { font-variant-numeric: tabular-nums; }
+      .cards { display: flex; flex-direction: column; gap: 8px; min-height: 40px; margin: 0; padding: 0; list-style: none; }
+      .card { display: flex; flex-direction: column; gap: 6px; padding: 8px; border-radius: 8px; background: #ffffff; box-shadow: 0 1px 2px rgb(0 0 0 / 15%); }
+      .card:focus { outline: 3px solid #2680c2; outline-offset: 1px; }
+      .card .title { overflow-wrap: anywhere; cursor: text; }
+      .card .edit { width: 100%; box-sizing: border-box; }
+      .card button { padding: 2px 8px; background: #e4e7eb; color: #1f2933; }
+      .card .delete { margin-left: auto; color: #b42318; }
+      .actions { display: flex; gap: 4px; }
+      @media (max-width: 560px) { .board { grid-template-columns: 1fr; } }
+    </style>
+  </head>
+  <body>
+    <h1>Kanban board</h1>
+    <form id="add-form">
+      <label for="new-title">New card</label>
+      <input id="new-title" type="text" autocomplete="off" placeholder="What needs doing?" />
+      <button type="submit">Add</button>
+    </form>
+    <div class="tools">
+      <label for="search">Search</label>
+      <input id="search" type="search" autocomplete="off" placeholder="Filter the cards" />
+      <button id="undo" type="button">Undo</button>
+    </div>
+    <p id="message" role="status"></p>
+    <div class="board">
+      <section class="column" id="todo">
+        <h2>To do <span class="count"></span></h2>
+        <ul class="cards"></ul>
+      </section>
+      <section class="column" id="doing">
+        <h2>Doing <span class="count"></span></h2>
+        <ul class="cards"></ul>
+      </section>
+      <section class="column" id="done">
+        <h2>Done <span class="count"></span></h2>
+        <ul class="cards"></ul>
+      </section>
+    </div>
+    <script src="main.js"></script>
+  </body>
+</html>

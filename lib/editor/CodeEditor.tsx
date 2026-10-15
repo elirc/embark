@@ -27,6 +27,7 @@ import {
 import type { Files } from "@/lib/content/schemas";
 import { useSettings } from "@/lib/settings/use-settings";
 import { highlightErrorLine } from "./error-line";
+import { languageExtension, loadLanguagesFor, subscribeLanguages } from "./languages";
 import { bypassReadOnly, setReadOnlyLines, type ReadOnlyLines } from "./read-only";
 import {
   ariaExtensions,
@@ -85,6 +86,11 @@ export interface CodeEditorProps {
   className?: string;
   /** CSS height of the editing area; defaults to filling the parent. */
   height?: string;
+  /**
+   * Called once, right after the view exists (milestone 12, performance round 2: the landing
+   * tutorial moves focus and the caret from its static first paint into the real editor).
+   */
+  onReady?(handle: CodeEditorHandle): void;
 }
 
 const noop = () => {};
@@ -103,6 +109,7 @@ export default function CodeEditor({
   testHook = false,
   className = "",
   height = "100%",
+  onReady,
 }: CodeEditorProps) {
   const settings = useSettings();
   const noteId = `${useId()}-escape-note`;
@@ -120,6 +127,7 @@ export default function CodeEditor({
   };
   const prefsRef = useRef(prefs);
   const latest = useRef({ files, readOnlyLines, readOnly, label, vimExtension, onChange });
+  const readyRef = useRef(onReady);
   const callbacks = useRef<EditorCallbacks>({ run: noop, check: noop, change: noop });
   // Keep the latest props where CodeMirror's callbacks can read them (before any effect runs).
   useLayoutEffect(() => {
@@ -165,6 +173,7 @@ export default function CodeEditor({
     compartments.tab.reconfigure(tabExtensions(prefsRef.current.tabWidth)),
     compartments.editable.reconfigure(editableExtensions(latest.current.readOnly)),
     compartments.aria.reconfigure(ariaExtensions(latest.current.label, noteId)),
+    compartments.language.reconfigure(languageExtension(path)),
     setReadOnlyLines.of(latest.current.readOnlyLines?.[path] ?? []),
   ];
 
@@ -193,6 +202,32 @@ export default function CodeEditor({
     view.dispatch({ effects: syncEffects(activeFile) });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeFile]);
+
+  // Language packs load on demand (lib/editor/languages.ts). LazyCodeEditor waits for the first
+  // files' languages; a file added later gets its language here, applied once it arrives.
+  const pathsKey = Object.keys(files).join("|"); // file paths never contain "|"
+  useEffect(() => {
+    void loadLanguagesFor(pathsKey.split("|")).catch(() => {});
+  }, [pathsKey]);
+  useEffect(
+    () =>
+      subscribeLanguages(() => {
+        const view = viewRef.current;
+        if (!view) return;
+        view.dispatch({
+          effects: compartments.language.reconfigure(languageExtension(activeRef.current)),
+        });
+        for (const [path, state] of states.current) {
+          if (path === activeRef.current) continue;
+          states.current.set(
+            path,
+            state.update({ effects: compartments.language.reconfigure(languageExtension(path)) })
+              .state,
+          );
+        }
+      }),
+    [compartments],
+  );
 
   // Load the Vim keymap only when the setting asks for it.
   useEffect(() => {
@@ -273,6 +308,18 @@ export default function CodeEditor({
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [],
   );
+
+  // `onReady`, once, for the view that stays (strict mode destroys and re-creates the view in the
+  // same commit, so the call waits a task).
+  useEffect(() => {
+    const ready = readyRef.current;
+    if (!ready) return;
+    const timer = setTimeout(() => {
+      readyRef.current = undefined;
+      ready(handle);
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [handle]);
 
   useEffect(() => {
     if (handleRef) handleRef.current = handle;

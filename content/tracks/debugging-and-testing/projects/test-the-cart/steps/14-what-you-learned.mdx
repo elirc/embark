@@ -1,0 +1,14 @@
+You wrote a test suite that guards a shopping cart, and proved it works: it passes on the real code and catches 17 planted bugs. Along the way you:
+
+- wrote tests with **`test(name, fn)`** and checked results with **`expect`** and its matchers: `toBe`, `toEqual`, `toHaveLength` and `toBeCloseTo`;
+- shaped every test as **arrange, act, assert**, with a fresh cart in each one so the tests cannot affect each other;
+- tested **one behaviour per test**, with a name that says what should be true;
+- chose data that can tell right from wrong: quantities above 1, a product removed from the middle, an awkward price such as 19.99;
+- tested **edge cases**: a quantity of 0, a discount bigger than the cart, an empty cart;
+- tested both sides of a **boundary**, where an off-by-one error hides;
+- compared money with **`toBeCloseTo`**, because decimal sums carry floating-point errors;
+- kept expected values out of the code under test, writing `4.95` rather than importing the fee;
+- tested the parts working together, with a total near the free shipping line;
+- grouped tests with **`describe`**.
+
+The most useful habit is the question behind all of these: "Which bug would make this test fail?" A test that no likely bug can fail is not protecting anything.

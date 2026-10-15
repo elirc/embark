@@ -7,11 +7,16 @@ import {
   TrackList,
   type TrackSummary,
 } from "@/components/landing/Sections";
+import { StaticDrawing } from "@/components/landing/StaticDrawing";
 import { TryIt } from "@/components/landing/TryIt";
 import VisualizerDemo from "@/components/landing/VisualizerDemo";
-import { isBillingEnabled } from "@/lib/access/flags";
+import { StudioIntro } from "@/components/studio/StudioIntro";
+import { billingEnabled } from "@/lib/access/server";
 import { getContent } from "@/lib/content/loader";
 import { featuredProjects, firstProject, trackCounts } from "@/lib/content/queries";
+import { StaticCodeEditor } from "@/lib/editor/StaticCodeEditor";
+import { starterPicture } from "@/lib/landing/starter-drawing";
+import { TUTORIAL_STARTER } from "@/lib/landing/tutorial";
 
 export const metadata: Metadata = {
   title: { absolute: "Hoist: learn JavaScript by building" },
@@ -36,9 +41,9 @@ function SectionHeading({ id, title, lead }: { id: string; title: string; lead?:
   );
 }
 
-export default function HomePage() {
+export default async function HomePage() {
   const content = getContent();
-  const billing = isBillingEnabled();
+  const billing = await billingEnabled();
   const tracks: TrackSummary[] = [...content.tracks]
     .sort((a, b) => a.order - b.order)
     .map((t) => ({
@@ -51,6 +56,9 @@ export default function HomePage() {
   const trackOf = (slug: string) => content.tracks.find((t) => t.slug === slug);
   const featured = featuredProjects(content, 3).map((p) => toCardData(p, trackOf(p.track)));
   const first = firstProject(content);
+  // Milestone 12 (performance round 2): the tutorial's first paint, rendered here so neither
+  // CodeMirror nor the runner is needed to show it (components/landing/TryIt.tsx).
+  const picture = starterPicture();
 
   return (
     <div className="mx-auto max-w-6xl px-4">
@@ -65,10 +73,25 @@ export default function HomePage() {
           </p>
         </div>
         <div className="mt-6">
-          <TryIt project={first ? { href: `/projects/${first.slug}`, title: first.title } : null} />
+          <TryIt
+            project={first ? { href: `/projects/${first.slug}`, title: first.title } : null}
+            staticEditor={
+              <StaticCodeEditor
+                code={TUTORIAL_STARTER}
+                label="Code editor, main.js"
+                height="17rem"
+                noteId="landing-editor-note"
+              />
+            }
+            staticDrawing={{
+              content: <StaticDrawing picture={picture} />,
+              description: picture.description,
+            }}
+          />
         </div>
       </section>
 
+      <StudioIntro />
       <section aria-labelledby="how-heading" className="py-10">
         <SectionHeading id="how-heading" title="How it works" />
         <HowItWorks />

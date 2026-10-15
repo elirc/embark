@@ -1,0 +1,28 @@
+**Goal:** a best score that survives a reload.
+
+### Requirements
+
+- When the game starts, read the text saved in localStorage under `BEST_KEY` and keep it in `state.best` as a number.
+- If nothing is saved, or the saved text is not a whole number above 0, the best score is 0.
+- `#best` shows it, worded like `Best: 12`.
+- When a game ends with a score **above** the best:
+  - `state.best` becomes that score;
+  - it is saved under `BEST_KEY`;
+  - `#best` shows it straight away.
+- A game that ends at or below the best leaves the saved best as it is.
+
+### Acceptance checks
+
+The checks start with a best score of `1` already saved, as if from an earlier visit.
+
+- At the start, `state.best` is 1 and `#best` reads `Best: 1`.
+- Moving straight right, the game ends with a score of 3: localStorage now holds `3` under `BEST_KEY`, and `#best` reads `Best: 3`.
+- Steering straight up, the game ends with a score of 0, and the saved best is still `1`.
+
+### Scaffolding
+
+Your preview starts with the same saved best score of 1. After that, Hoist keeps what your page saved between runs, so pressing Run again shows the best score you reached last time.
+
+### Design notes
+
+localStorage only stores text, and anything can be in it: an old version of your game, or a value someone typed by hand. Treat what you read as untrusted input and check it before you use it. Reading once at the start and saving only when the best changes keeps storage out of the tick.

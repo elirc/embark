@@ -75,6 +75,21 @@ describe("serialize", () => {
 });
 
 describe("deserialize", () => {
+  it("preserves own prototype-named keys without changing the object prototype", () => {
+    const value: Record<string, unknown> = Object.fromEntries([
+      ["__proto__", 2],
+      ["constructor", 4],
+    ]);
+    value.self = value;
+    const back = deserialize(serialize(value)) as Record<string, unknown>;
+    expect(Object.getPrototypeOf(back)).toBe(Object.prototype);
+    expect(Object.keys(back)).toEqual(["__proto__", "constructor", "self"]);
+    expect(Object.hasOwn(back, "__proto__")).toBe(true);
+    expect(back["__proto__"]).toBe(2);
+    expect(back.constructor).toBe(4);
+    expect(back.self).toBe(back);
+  });
+
   it("round-trips data values", () => {
     const shared = [1, 2];
     const value = {

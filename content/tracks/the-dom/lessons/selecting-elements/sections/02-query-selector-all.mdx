@@ -16,6 +16,6 @@ for (const price of prices) {
 
 Inside the loop, `price` holds one element at a time, so anything you can do to one element you can now do to all of them. The loop variable is a `const`, because each round gets a fresh one.
 
-A NodeList also has a `forEach` method that takes a callback, like an array's. It has no `map` or `filter`, though. When you need those, copy it into a real array first with `[...prices]`.
+A NodeList also has a `forEach(callback)` method, which calls the callback once for each element. It has no `map` or `filter`, though. When you need those, copy it into a real array first with `[...prices]`.
 
 If nothing matches, `querySelectorAll` gives back an empty NodeList, with a `length` of 0. A loop over it runs zero times, so nothing happens and no error appears. That makes a mistyped selector easy to miss. When a loop seems to do nothing, print the list's `length` first.

@@ -1,0 +1,22 @@
+The last column of the board still says `10 min`. People read "in 10 minutes" more easily, and a board should move by itself. This step covers both.
+
+### Relative times with Intl
+
+`Intl.RelativeTimeFormat` writes an amount of time from now in words, in the language of its locale:
+
+```js
+const relative = new Intl.RelativeTimeFormat("en", { numeric: "always" });
+relative.format(10, "minute"); // "in 10 minutes"
+relative.format(1, "minute"); // "in 1 minute"
+relative.format(-3, "hour"); // "3 hours ago"
+```
+
+It chooses "minute" or "minutes" itself, and in another locale it would choose that language's words and plural forms. `numeric: "always"` keeps a number in every phrase. With `numeric: "auto"`, it may use words such as "tomorrow" or "this minute". For a train leaving right now, a board says "Boarding", so handle 0 yourself before you call the formatter.
+
+### A clock that moves
+
+`setInterval(callback, ms)` calls `callback` every `ms` milliseconds until it is stopped with `clearInterval`. The board's clock is a number, `now`, and `draw` works out the whole board from it. So a moving clock needs only two lines in the callback: change `now`, then `draw()`.
+
+Because `draw` starts from `now` each time, everything follows by itself: the clock text, which trains are still to come (`startingAt(now, ...)`), and each wait (`departure.time - now`). Nothing has to remember to update anything else.
+
+Run the example: a countdown to opening time, one minute a second, written by a relative time formatter. The console shows `numeric: "always"` and `"auto"` side by side.

@@ -24,6 +24,8 @@ export function SearchButton() {
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
+      // A key the editor already used (Ctrl+K deletes to the line end in CodeMirror on macOS).
+      if (event.defaultPrevented) return;
       if ((event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === "k") {
         event.preventDefault();
         setOpen((value) => !value);

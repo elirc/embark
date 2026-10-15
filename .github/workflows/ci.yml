@@ -5,8 +5,17 @@ on:
     branches: [main]
   pull_request:
 
+# A newer push to the same branch or pull request cancels the run in progress.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
 jobs:
-  check:
+  # Fast checks: lint, typecheck, unit tests and content validation (`npm run ci`).
+  ci:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -19,3 +28,50 @@ jobs:
       # validate:content runs every solution in headless Chromium (milestone 3).
       - run: npx playwright install --with-deps chromium
       - run: npm run ci
+
+  # Milestone 12: a production build must succeed (also compiles the app CSP for production).
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+      # Size budgets only (first-load JS of / and a lesson, search index, sandbox runtime), read
+      # from the build output above. Timing budgets and Lighthouse stay out of CI (`npm run perf`).
+      - run: npm run perf:budgets
+
+  # Milestone 12: the Playwright suite against `next dev` (the webServer in playwright.config.ts).
+  # Accounts created by the tests go to data/ci.db, which the checkout throws away.
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+        env:
+          CI: "true"
+          HOIST_DB_PATH: data/ci.db
+          NEXT_TELEMETRY_DISABLED: "1"
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14
+      - run: npm run clean:data
+        if: always()

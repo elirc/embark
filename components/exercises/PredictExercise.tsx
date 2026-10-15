@@ -8,7 +8,7 @@ import { HintPanel } from "@/components/workspace/HintPanel";
 import { exerciseRequest, runExercise } from "@/lib/checker/exercise";
 import type { TaskResult } from "@/lib/checker/types";
 import type { ExerciseOf } from "@/lib/content/schemas";
-import { codeLanguage, HighlightedCode } from "@/lib/mdx/highlight";
+import { codeLanguage, HighlightedCode } from "@/lib/mdx/highlight-client";
 import { useReducedMotion } from "@/lib/settings/use-settings";
 import { usePreviewRunner } from "@/lib/workspace/use-runner";
 import { Preview } from "@/components/workspace/Preview";
@@ -34,7 +34,7 @@ export function PredictExercise({
   const [result, setResult] = useState<TaskResult | null>(null);
   const [checking, setChecking] = useState(false);
   const labelId = useId();
-  const answered = result !== null || item.completed;
+  const answered = result !== null;
 
   const runIt = async () => {
     if (checking || answer.trim() === "") return;
@@ -51,7 +51,9 @@ export function PredictExercise({
     }
     setResult(verdict);
     setChecking(false);
-    if (verdict.pass) await item.pass();
+    // A wrong prediction showed the real output, so a later right one (after a reload) must not
+    // earn the XP it forfeited.
+    if (verdict.pass && !item.completion?.solutionRevealed) await item.pass();
     else await item.pass({ xp: 0, solutionRevealed: true });
     onCompleted();
   };
@@ -78,7 +80,7 @@ export function PredictExercise({
         }}
       >
         {exercise.answerMode === "choose" && exercise.options ? (
-          <fieldset className="space-y-2" disabled={answered && !!result}>
+          <fieldset className="space-y-2" disabled={answered}>
             <legend id={labelId} className="font-medium">
               What does it print?
             </legend>
@@ -115,7 +117,7 @@ export function PredictExercise({
                 }
               }}
               rows={Math.max(3, exercise.answer.split("\n").length + 1)}
-              readOnly={answered && !!result}
+              readOnly={answered}
               spellCheck={false}
               className="w-full rounded-control border border-control-border bg-surface p-2 font-mono text-code text-foreground"
               data-testid="prediction"
@@ -123,7 +125,7 @@ export function PredictExercise({
             <p className="text-xs text-muted">Ctrl or Cmd + Enter runs it.</p>
           </div>
         )}
-        <Button type="submit" disabled={checking || answer.trim() === "" || (answered && !!result)}>
+        <Button type="submit" disabled={checking || answer.trim() === "" || answered}>
           Run it
         </Button>
       </form>

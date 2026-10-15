@@ -159,7 +159,7 @@ If none of these hold, write the concrete code. Extracting an interface later, w
 
 ## Content as data
 
-The spec states that adding a lesson or project must never require touching application code. This is designing for change at the largest scale. The thing that will change most often in Hoist is the curriculum: 91 lessons, 29 projects and 150 challenges, each revised over time. So the curriculum lives as typed data in `content/`, validated by Zod schemas in `lib/content/schemas.ts`, and the application code only knows the schema.
+The spec states that adding a lesson or project must never require touching application code. This is designing for change at the largest scale. The thing that will change most often in Hoist is the curriculum: 91 lessons, 39 projects and 300 challenges, each revised over time (it grew from 29 projects and 150 challenges in one afternoon without an application change). So the curriculum lives as typed data in `content/`, validated by Zod schemas in `lib/content/schemas.ts`, and the application code only knows the schema.
 
 The checks themselves are data too. A task declares `{ type: "helperCalls", ... }` with a message, and the checker interprets it. Only the rare `custom` check points at code in `lib/checker/custom/`, and the spec says to use it sparingly, because every custom check weakens the "content is data" boundary.
 

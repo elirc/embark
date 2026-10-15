@@ -136,6 +136,8 @@ export const checkDom: Checker<DomCheck> = async (check, ctx) => {
     state = await ctx.runDomEvents(check.events ?? [], {
       ...(wantsStyle ? { styles: { [check.selector]: [check.style!.property] } } : {}),
       ...(wantsProp ? { props: { [check.selector]: [check.prop!.name] } } : {}),
+      // Content tooling pass 4: `settle: false` snapshots right after the events.
+      ...(check.settle === false ? { settle: false } : {}),
     });
   }
   const problem = runProblem(state);

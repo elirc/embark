@@ -1,0 +1,10 @@
+This project practises ideas from the algorithms track and brings back a few from earlier tracks:
+
+1. **Three sorts.** Bubble sort, selection sort and insertion sort, written by hand, each sorting an array in place.
+2. **Reporting steps through a callback.** Each sort calls an `onStep` function at every comparison and every swap, so the sort itself knows nothing about the page.
+3. **Record, then replay.** You run a sort once, keep a copy of the list at every step, then play the copies back on a timer with `setInterval`.
+4. **Counting work.** Comparisons and swaps are counted on the page. You will see that twice as many bars take about four times as many comparisons, which is what O(n²) means.
+5. **Stability.** A stable sort keeps equal items in the order they came in. Two of your sorts are stable and one is not, and you will see why.
+6. **State and render.** Every number on the page lives in one `state` object, and one `render` function draws it.
+
+Before you start, it helps to have finished [Sorting algorithms](/lessons/algorithms/sorting-algorithms), [Performance and big O](/lessons/debugging-and-testing/performance-and-big-o), [Timers and animation frames](/lessons/the-dom/timers-and-animation) and [Callbacks](/lessons/functions/callbacks). Every idea is explained again when you need it.

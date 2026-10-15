@@ -61,6 +61,8 @@ describe("search index build", () => {
     const [hit] = index.search(docs[0]!.title);
     expect(Object.keys(hit!).sort()).toEqual(
       [
+        // Milestone 11: lessons, projects and challenges also store `access` (Pro badge).
+        ...(docs[0]!.access ? ["access"] : []),
         "excerpt",
         "href",
         "id",

@@ -1,0 +1,15 @@
+Run the example and click the passage, so the page has the keyboard. Then:
+
+- Type a few words. Make a mistake on purpose and fix it with Backspace; the accuracy still remembers it.
+- Watch the clock and the WPM. Finish the passage, or let the minute run out.
+- Read the results, then press **Escape** for a new passage.
+- Press **Tab** to reach the Punctuation box, tick it with **Space**, and type a harder passage.
+
+## The scaffold
+
+- `index.html` is the whole page, with its styles. You never change it. The styles already colour spans with the classes `correct`, `incorrect` and `current`. The second script tag is only for Hoist's checks: it lets the Tests tab call the functions `stats.js` exports.
+- `passages.js` holds two lists: `PASSAGES` (lower case, spaces only) and `PUNCTUATED` (capitals, digits and punctuation).
+- `stats.js` has one empty function for each calculation, with the milestone that needs it and what it must return. They are **pure**: they take values and return values, and never touch the page.
+- `main.js` finds every element of the page, defines `SECONDS` and `BEST_KEY`, and holds the **state sketch**: one `state` object with a comment on every field. Below it are empty `render`, `handleKey`, `tick`, `finish` and `restart` functions, and a call to `render()`.
+
+The names in the state sketch and in `stats.js` are part of the brief: the checks read `state.typed`, `state.correct` and the rest, and call `pickPassage`, `wpm` and friends by name. How you organise everything else is yours to decide.

@@ -31,8 +31,10 @@ export function ShortcutHelp({
               <td className="py-2 pr-4 whitespace-nowrap">
                 {keys.map((k, i) => (
                   <span key={`${k}-${i}`}>
+                    {/* Real spaces around the separator: a screen reader reads "Esc then Tab",
+                        not "EscthenTab" (milestone 12). */}
                     {i > 0 ? (
-                      <span className="px-1 text-muted">{k === "Tab" ? "then" : "+"}</span>
+                      <span className="px-1 text-muted"> {k === "Tab" ? "then" : "+"} </span>
                     ) : null}
                     <Kbd>{k}</Kbd>
                   </span>

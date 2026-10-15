@@ -179,7 +179,7 @@ export default defineLesson({
     "static-fields",
     "factory-methods",
   ],
-  glossary: ["private-field", "static-method", "factory-method"],
+  glossary: ["private-field", "static-method", "factory-method", "array-from"],
   sections: [
     {
       kind: "explain",

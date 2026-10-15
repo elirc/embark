@@ -16,5 +16,9 @@ export default defineTerm({
     "Throwing a TypeError for a number that is merely too big. The type is fine, so RangeError says more.",
     "Passing a number of digits above 100 to `toFixed`.",
   ],
-  lessons: ["objects-and-classes/methods-getters-setters", "modern-javascript/error-types"],
+  lessons: [
+    "functions/recursion",
+    "objects-and-classes/methods-getters-setters",
+    "modern-javascript/error-types",
+  ],
 });

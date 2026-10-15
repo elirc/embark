@@ -1,0 +1,17 @@
+A function can make another function and return it. The inner function can still read and change the variables of the outer function, even after the outer function has finished. Such a function is called a **closure**.
+
+```js
+function makeTicket(prefix) {
+  let number = 0;
+  return () => {
+    number++;
+    return `${prefix}-${number}`;
+  };
+}
+```
+
+Each call to `makeTicket` makes a fresh `number` and a fresh arrow function that remembers it. So `bakery` and `post` keep separate counts.
+
+Run the example. `bakery()` gives B-1, then B-2. `post()` starts its own count at P-1, and `bakery()` carries on at B-3.
+
+Nothing outside the closure can reach `number` directly. The only way to change it is to call the function, so the count can never be set to something wrong by accident.

@@ -44,7 +44,7 @@ test("the skill map shows a ring per track and the placement quiz recommends a t
   const map = page.getByTestId("skill-map");
   await expect(map).toHaveAttribute("data-loaded", "true", { timeout: 60_000 });
   const ring = map.locator('[data-track="first-steps"]').getByTestId("progress-ring");
-  await expect(ring).toHaveAttribute("aria-label", "First steps: 0 of 25 done (0%)");
+  await expect(ring).toHaveAttribute("aria-label", "First steps: 0 of 41 done (0%)");
 
   // Take the quiz by keyboard only: arrows choose, Enter submits.
   await page.getByTestId("placement-start").focus();
@@ -84,7 +84,7 @@ test("the skill map shows a ring per track and the placement quiz recommends a t
   await expect(page.getByText("Quiz skipped.")).toBeVisible();
   expect(await page.evaluate(() => localStorage.getItem("hoist-placement"))).toBeNull();
 
-  // A correct path through track 1 recommends the next track's ideas (not published: falls back).
+  // A correct path through track 1 recommends track 2, which is published: no fallback.
   await page.getByTestId("placement-start").click();
   for (const q of PLACEMENT_QUESTIONS) {
     const option = q.track === 1 ? q.options.find((o) => o.id === q.correct)! : null;
@@ -95,7 +95,14 @@ test("the skill map shows a ring per track and the placement quiz recommends a t
   await expect(page.getByTestId("placement-result").getByRole("heading")).toHaveText(
     "Start with Track 2: Decisions and loops",
   );
-  await expect(page.getByTestId("placement-reason")).toContainText("begin with First steps");
+  await expect(page.getByTestId("placement-reason")).toHaveText(
+    "You answered every question before decisions with if and else correctly, so Decisions and loops is where new ground starts.",
+  );
+  await expect(page.getByTestId("placement-reason")).not.toContainText("not published");
+  await expect(map.locator('[data-track="decisions-and-loops"]')).toContainText(
+    "Recommended start",
+  );
+  await expect(map.locator('[data-track="first-steps"]')).not.toContainText("Recommended start");
 });
 
 test("rings reflect saved progress", async ({ page }) => {
@@ -107,7 +114,7 @@ test("rings reflect saved progress", async ({ page }) => {
   await page.goto("/learn");
   await expect(
     page.locator('[data-track="first-steps"]').getByTestId("progress-ring"),
-  ).toHaveAttribute("aria-label", "First steps: 3 of 25 done (12%)", { timeout: 60_000 });
+  ).toHaveAttribute("aria-label", "First steps: 3 of 41 done (7%)", { timeout: 60_000 });
 });
 
 test("the track page lists everything and Continue goes to the first item not done", async ({
@@ -116,13 +123,13 @@ test("the track page lists everything and Continue goes to the first item not do
   await page.goto("/tracks/first-steps");
   await expect(page.getByRole("heading", { level: 1, name: "First steps" })).toBeVisible();
   await expect(page.getByTestId("track-counts")).toContainText(
-    "8 lessons · 2 projects · 15 challenges",
+    "8 lessons · 3 projects · 30 challenges",
   );
   const path = page.getByTestId("track-path").getByTestId("track-item");
-  await expect(path).toHaveCount(10);
+  await expect(path).toHaveCount(11);
   await expect(path.first()).toContainText("Lesson 1");
   await expect(path.first()).toContainText("20 min");
-  await expect(page.getByTestId("track-challenges").getByTestId("track-item")).toHaveCount(15);
+  await expect(page.getByTestId("track-challenges").getByTestId("track-item")).toHaveCount(30);
   await expect(page.locator('[data-kind="challenge"][data-id="greet-name"] a')).toHaveAttribute(
     "href",
     "/challenges/greet-name",

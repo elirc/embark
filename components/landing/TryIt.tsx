@@ -2,24 +2,45 @@
 
 /**
  * The landing page's live editor and three-task mini tutorial (SPEC 3 "Code within 30
- * seconds", 5.2). A `hoist/pen` program draws on the canvas as soon as the page is interactive;
+ * seconds", 5.2). A `hoist/pen` program and its drawing are on the page from the first paint;
  * every edit redraws after 400 ms (Ctrl/Cmd+Enter at once). Check runs the current task's real
  * checks (`runTask`) on a fresh hidden sandbox. Finishing offers the first project.
+ *
+ * Milestone 12, performance round 2: the first paint is static. The page (app/page.tsx) renders
+ * the starter code as a look-alike of the editor (lib/editor/StaticCodeEditor.tsx) and the
+ * starter's drawing as SVG (components/landing/StaticDrawing.tsx), so loading the page runs
+ * neither CodeMirror nor the runner. CodeMirror loads when a visitor shows up: the first pointer
+ * movement, press, key, focus, touch or wheel anywhere on the page, and at once when the static
+ * editor is clicked or focused. The real editor then takes the static one's place (they look the
+ * same) with focus and the caret where the visitor clicked, and characters typed meanwhile are
+ * inserted. The runner warms on the same first interaction (lib/workspace/use-runner.ts) and draws
+ * on the first edit, Run or Check. A returning visitor whose saved code differs from the starter
+ * gets the editor and a live drawing straight away, as before.
  *
  * The visitor's place (tasks passed and code) is kept in localStorage so a reload does not lose
  * it; storage failures are ignored. Nothing here needs an account.
  */
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ComponentType,
+  type KeyboardEvent,
+  type PointerEvent,
+  type ReactNode,
+} from "react";
 import { CheckFeedback, PassMark, type CheckStatus } from "@/components/workspace/CheckFeedback";
 import { ErrorCard, errorLineOf } from "@/components/workspace/ErrorCard";
 import { HintPanel } from "@/components/workspace/HintPanel";
 import { Preview } from "@/components/workspace/Preview";
 import { Button, buttonClasses } from "@/components/ui/Button";
 import { buildRequest } from "@/lib/checker/request";
-import { runTask } from "@/lib/checker/run";
+import { runTask } from "@/lib/checker/lazy";
 import type { TaskResult } from "@/lib/checker/types";
-import { EditorSkeleton, LazyCodeEditor } from "@/lib/editor/LazyCodeEditor";
+import type { CodeEditorHandle, CodeEditorProps } from "@/lib/editor/CodeEditor";
+import { EditorSkeleton } from "@/lib/editor/EditorSkeleton";
 import {
   parseTutorialSave,
   TUTORIAL_FILE,
@@ -32,6 +53,17 @@ import {
 import { renderInline } from "@/lib/mdx/inline";
 import { useReducedMotion } from "@/lib/settings/use-settings";
 import { useCheckSandboxes, usePreviewRunner } from "@/lib/workspace/use-runner";
+
+/** CodeMirror and the JavaScript language together, so the editor's first paint is coloured. */
+function loadEditor(): Promise<ComponentType<CodeEditorProps>> {
+  return Promise.all([
+    import("@/lib/editor/CodeEditor"),
+    import("@/lib/editor/languages").then((m) => m.loadLanguagesFor([TUTORIAL_FILE])),
+  ]).then(([mod]) => mod.default);
+}
+
+/** What brings the editor in without a click on it: any sign of a visitor using the page. */
+const VISITOR_EVENTS = ["pointermove", "pointerdown", "keydown", "focusin", "touchstart", "wheel"];
 
 function readSave(): TutorialSave | null {
   try {
@@ -57,7 +89,17 @@ function clearSave() {
   }
 }
 
-export function TryIt({ project }: { project: { href: string; title: string } | null }) {
+export function TryIt({
+  project,
+  staticEditor,
+  staticDrawing,
+}: {
+  project: { href: string; title: string } | null;
+  /** The starter code as a static editor (lib/editor/StaticCodeEditor.tsx), server-rendered. */
+  staticEditor: ReactNode;
+  /** The starter's drawing (StaticDrawing) and its canvas description, server-rendered. */
+  staticDrawing: { content: ReactNode; description: string };
+}) {
   const reduced = useReducedMotion();
   const preview = usePreviewRunner("canvas");
   const sandboxFor = useCheckSandboxes();
@@ -89,7 +131,41 @@ export function TryIt({ project }: { project: { href: string; title: string } | 
     [reduced],
   );
 
-  // Restore the visitor's place, then draw the starting picture.
+  // The real editor once loaded; until then the static one (or a skeleton, for saved code).
+  const [Editor, setEditor] = useState<ComponentType<CodeEditorProps> | null>(null);
+  const activation = useRef({
+    started: false,
+    /** Where focus goes once the editor exists: the click's coordinates, or just focus. */
+    focus: null as { x?: number; y?: number } | null,
+    /** Characters typed into the static editor before the real one arrived. */
+    typed: "",
+  });
+  const activate = useCallback(() => {
+    if (activation.current.started) return;
+    activation.current.started = true;
+    loadEditor().then(
+      (component) => setEditor(() => component),
+      () => {
+        activation.current.started = false; // offline or a failed chunk: the next try retries
+      },
+    );
+  }, []);
+
+  // A visitor is here: bring the editor in.
+  useEffect(() => {
+    const onVisitor = () => {
+      for (const type of VISITOR_EVENTS) window.removeEventListener(type, onVisitor, true);
+      activate();
+    };
+    for (const type of VISITOR_EVENTS) {
+      window.addEventListener(type, onVisitor, { capture: true, passive: true });
+    }
+    return () => {
+      for (const type of VISITOR_EVENTS) window.removeEventListener(type, onVisitor, true);
+    };
+  }, [activate]);
+
+  // Restore the visitor's place. Saved code other than the starter is shown and drawn at once.
   useEffect(() => {
     const save = readSave() ?? { done: 0, code: TUTORIAL_STARTER };
     codeRef.current = save.code;
@@ -98,14 +174,53 @@ export function TryIt({ project }: { project: { href: string; title: string } | 
     setCode(save.code);
     setDone(save.done);
     setLoaded(save);
-  }, []);
+    if (save.code !== TUTORIAL_STARTER) activate();
+  }, [activate]);
 
   const firstRun = useRef(false);
   useEffect(() => {
     if (!loaded || firstRun.current) return;
     firstRun.current = true;
-    void preview.run(request(loaded.code));
+    // The starter's drawing is already on the page (staticDrawing).
+    if (loaded.code !== TUTORIAL_STARTER) void preview.run(request(loaded.code));
   }, [loaded, preview, request]);
+
+  // The static editor hands over to the real one: focus, caret and anything typed meanwhile.
+  const onEditorReady = useCallback((handle: CodeEditorHandle) => {
+    const { focus, typed } = activation.current;
+    activation.current.focus = null;
+    activation.current.typed = "";
+    const view = handle.view();
+    if (!focus || !view) return;
+    // Only while focus is where the static editor was (it is gone now, so on the body).
+    const active = document.activeElement;
+    if (active && active !== document.body) return;
+    const pos =
+      focus.x !== undefined && focus.y !== undefined
+        ? view.posAtCoords({ x: focus.x, y: focus.y })
+        : null;
+    view.focus();
+    if (pos !== null) view.dispatch({ selection: { anchor: pos } });
+    if (typed) view.dispatch(view.state.replaceSelection(typed));
+  }, []);
+
+  const onStaticPointerDown = (event: PointerEvent) => {
+    if (Editor) return;
+    activation.current.focus = { x: event.clientX, y: event.clientY };
+    activate();
+  };
+  const onStaticFocus = () => {
+    if (Editor) return;
+    activation.current.focus ??= {};
+    activate();
+  };
+  const onStaticKeyDown = (event: KeyboardEvent) => {
+    if (Editor || event.ctrlKey || event.metaKey || event.altKey || event.key.length !== 1) return;
+    event.preventDefault();
+    activation.current.typed += event.key;
+    activation.current.focus ??= {};
+    activate();
+  };
 
   const onChange = (_path: string, text: string) => {
     codeRef.current = text;
@@ -295,10 +410,17 @@ export function TryIt({ project }: { project: { href: string; title: string } | 
         )}
       </section>
 
-      {/* The editor. */}
-      <div className="min-w-0 lg:order-2" data-testid="landing-editor">
-        {loaded ? (
-          <LazyCodeEditor
+      {/* The editor: static until a visitor shows up (see the comment at the top). */}
+      <div
+        className="min-w-0 lg:order-2"
+        data-testid="landing-editor"
+        data-editor={Editor ? "ready" : "static"}
+        onPointerDown={onStaticPointerDown}
+        onFocus={onStaticFocus}
+        onKeyDown={onStaticKeyDown}
+      >
+        {Editor ? (
+          <Editor
             key={editorKey}
             files={files}
             activeFile={TUTORIAL_FILE}
@@ -309,9 +431,12 @@ export function TryIt({ project }: { project: { href: string; title: string } | 
             errorLine={errorLine}
             testHook
             height="17rem"
+            onReady={onEditorReady}
           />
-        ) : (
+        ) : loaded && loaded.code !== TUTORIAL_STARTER ? (
           <EditorSkeleton height="17rem" lines={8} />
+        ) : (
+          staticEditor
         )}
         {firstError ? (
           <div className="mt-3">
@@ -326,6 +451,7 @@ export function TryIt({ project }: { project: { href: string; title: string } | 
           runner={preview}
           mode="canvas"
           emptyText="Drawing…"
+          placeholder={loaded && loaded.code !== TUTORIAL_STARTER ? undefined : staticDrawing}
           className="mx-auto w-full max-w-[22rem]"
         />
       </div>

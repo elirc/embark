@@ -17,19 +17,33 @@
  *   state-based and idempotent, so a replay after a lost response is harmless.
  * - `signOutLocal()` forgets the device copy (progress, code, queue) after logging out or
  *   deleting the account, so the next person on this device starts as a fresh guest.
+ * - Review pass follow-ups (agent A): a 401 pauses sync (changes keep queueing); a session that
+ *   ended elsewhere clears the device copy at the next page load but parks the unsent queue for
+ *   that account's next log-in here (`PARKED_QUEUE_KEY`); an offline page load keeps the last
+ *   signed-in profile (`useAuth` status "offline") and checks the session when back online. A
+ *   rejected batch is retried one event at a time, and code beyond the protocol's size limits
+ *   (lib/progress/limits.ts) is never queued or sent.
  *
  * Settings: a whole-object "newer edit wins" rule. The device keeps the time of its last
  * settings edit in `localStorage["hoist-settings-updated-at"]`; the account keeps
  * `users.settings.updatedAt`. On log-in the newer copy wins; later edits sync as events.
  */
 import { createStore, del, delMany, entries, set, type UseStore } from "idb-keyval";
-import { api, ApiError, useAuth, type ClientUser } from "@/lib/auth/client";
+import {
+  api,
+  ApiError,
+  forgetLastUser,
+  readLastUser,
+  useAuth,
+  type ClientUser,
+} from "@/lib/auth/client";
+import { resetAccountBootForTests, settleAccountBoot } from "./boot-signal";
 import {
   readSettings,
   subscribeSettings,
   writeSettings,
   type Settings,
-} from "@/lib/settings/schema";
+} from "@/lib/settings/store";
 import { isThemePreference, setThemePreference, subscribeTheme } from "@/lib/theme/theme";
 import {
   clearLocalData,
@@ -42,10 +56,11 @@ import {
   subscribeLocalChanges,
   type LocalChange,
 } from "./local";
+import { codeFitsSync } from "./limits";
 import { mergeProgress, progressOf } from "./merge";
 import { useProgress } from "./store";
 import type { SettingsPayload, SyncEventInput } from "./sync-schema";
-import type { EarnedAchievement, ProgressData } from "./types";
+import type { CodeDeletion, EarnedAchievement, ProgressData } from "./types";
 import type { UserSettings } from "@/lib/db/schema";
 
 export const SYNC_DEBOUNCE_MS = 1000;
@@ -228,6 +243,27 @@ interface SyncResponse {
   earned: EarnedAchievement[];
   settings: UserSettings;
   data?: ProgressData;
+  /** Code deleted on any device (with `data`; absent from older servers). */
+  codeDeletes?: CodeDeletion[];
+}
+
+/**
+ * Leave out saved code the account deleted (on any device) unless this copy is newer than the
+ * deletion: a later edit is new work and wins, as on the server.
+ */
+export function withoutDeletedCode(
+  data: ProgressData,
+  deletions: readonly CodeDeletion[] | undefined,
+): ProgressData {
+  if (!deletions || deletions.length === 0) return data;
+  const deletedAt = new Map(deletions.map((d) => [`${d.scope}:${d.scopeId}`, d.at]));
+  return {
+    ...data,
+    savedCode: data.savedCode.filter((c) => {
+      const at = deletedAt.get(`${c.scope}:${c.scopeId}`);
+      return at === undefined || c.updatedAt > at;
+    }),
+  };
 }
 
 let fetcher: typeof fetch | undefined;
@@ -307,16 +343,18 @@ interface Active {
   timer: ReturnType<typeof setTimeout> | undefined;
   backoff: number;
   flushing: Promise<void> | null;
+  /** The session ended (401): keep queueing changes, send nothing until a log-in. */
+  paused: boolean;
 }
 
 let active: Active | null = null;
 
 export function isSyncing(): boolean {
-  return active !== null;
+  return active !== null && !active.paused;
 }
 
 function schedule(delay: number = debounceMs): void {
-  if (!active) return;
+  if (!active || active.paused) return;
   if (active.timer !== undefined) clearTimeout(active.timer);
   active.timer = setTimeout(() => {
     if (active) active.timer = undefined;
@@ -326,9 +364,31 @@ function schedule(delay: number = debounceMs): void {
 
 /** Send everything queued, in order, batch by batch. Resolves when done or on failure. */
 export function flush(options: { keepalive?: boolean } = {}): Promise<void> {
-  if (!active) return Promise.resolve();
+  if (!active || active.paused) return Promise.resolve();
   const run = active;
   if (run.flushing) return run.flushing;
+  /** A failure other than "this request is invalid": pause on 401, else retry later. */
+  const stopOn = (error: unknown) => {
+    if (error instanceof ApiError && error.status === 401) {
+      // Signed out elsewhere (or the session expired). Keep queueing what the learner does on
+      // this page, so logging back in to the same account sends it (signInMerge sends the
+      // queue); the next page load decides otherwise.
+      run.paused = true;
+      if (run.timer !== undefined) clearTimeout(run.timer);
+      run.timer = undefined;
+      useAuth.getState().setUser(null);
+      return;
+    }
+    status.set({ state: "offline" });
+    run.backoff = Math.min(MAX_BACKOFF_MS, Math.max(1000, run.backoff * 2));
+    schedule(run.backoff);
+  };
+  const isInvalid = (error: unknown) => error instanceof ApiError && error.status === 400;
+  const earn = async (response: SyncResponse) => {
+    for (const a of response.earned ?? []) {
+      await recordAchievement(a.achievementId, a.earnedAt, { silent: true });
+    }
+  };
   run.flushing = (async () => {
     try {
       for (;;) {
@@ -340,21 +400,20 @@ export function flush(options: { keepalive?: boolean } = {}): Promise<void> {
         try {
           response = await postSync({ events, today: localDay() }, options.keepalive);
         } catch (error) {
-          if (error instanceof ApiError && error.status === 401) {
-            // Signed out elsewhere (or the session expired): stop; the next page load decides.
-            stopSync();
-            useAuth.getState().setUser(null);
-            return;
+          if (!isInvalid(error)) return stopOn(error);
+          // The server refused the batch (validation). Find the event(s) it will never accept by
+          // sending the batch one event at a time, in order, and drop only those: one bad row
+          // must not cost the learner the rest of the batch.
+          for (const [key, event] of batch) {
+            try {
+              await earn(await postSync({ events: [event], today: localDay() }, options.keepalive));
+            } catch (single) {
+              if (!isInvalid(single)) return stopOn(single);
+            }
+            await queue().del(key);
           }
-          if (error instanceof ApiError && error.status === 400) {
-            // A batch the server will never accept: drop it rather than block the queue.
-            await queue().delMany(batch.map(([k]) => k));
-            continue;
-          }
-          status.set({ state: "offline" });
-          run.backoff = Math.min(MAX_BACKOFF_MS, Math.max(1000, run.backoff * 2));
-          schedule(run.backoff);
-          return;
+          run.backoff = 0;
+          continue;
         }
         // Events compacted away were superseded; the batch as a whole is acknowledged.
         const acked = new Set(response.applied);
@@ -362,9 +421,7 @@ export function flush(options: { keepalive?: boolean } = {}): Promise<void> {
         await queue().delMany(
           batch.filter(([, e]) => acked.has(e.id) || !sentIds.has(e.id)).map(([k]) => k),
         );
-        for (const a of response.earned ?? []) {
-          await recordAchievement(a.achievementId, a.earnedAt, { silent: true });
-        }
+        await earn(response);
         run.backoff = 0;
       }
       status.set({ state: "idle", pending: 0, lastSyncedAt: Date.now() });
@@ -402,6 +459,7 @@ export function startSync(userId: string): void {
     timer: undefined,
     backoff: 0,
     flushing: null,
+    paused: false,
   };
   schedule();
 }
@@ -421,20 +479,49 @@ export function stopSync(): void {
 let releaseReads: () => void = () => {};
 
 /**
+ * The account whose unsent queue was kept when its session ended (expired, or logged out on
+ * another device) and the device copy was cleared. That account's next log-in on this device
+ * sends it; any other account's log-in drops it.
+ */
+export const PARKED_QUEUE_KEY = "hoist-sync-parked-owner";
+
+function parkedQueueOwner(): string | null {
+  try {
+    return localStorage.getItem(PARKED_QUEUE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function setParkedQueueOwner(owner: string | null): boolean {
+  try {
+    if (owner) localStorage.setItem(PARKED_QUEUE_KEY, owner);
+    else localStorage.removeItem(PARKED_QUEUE_KEY);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
  * Bring the device and the account together after sign-up / log-in, and on page load while
  * signed in. See the module comment. Starts sync when done.
  */
 export async function signInMerge(user: Pick<ClientUser, "id">): Promise<void> {
   stopSync();
   const owner = await getOwner();
+  const parked = parkedQueueOwner();
   if (owner && owner !== user.id) {
     await clearLocalData();
+    await clearQueue();
+  } else if (!owner && parked !== user.id) {
+    // A guest device: whatever is queued belongs to another account (or to nobody).
     await clearQueue();
   }
   // Changes made while the request is out are queued and sent once sync starts.
   const offTemp = subscribeLocalChanges((change) => void enqueue(changeToEvent(change)));
   try {
-    const queued = owner === user.id ? await pendingEvents() : [];
+    const queued = owner === user.id || (!owner && parked === user.id) ? await pendingEvents() : [];
     const body: Record<string, unknown> = {
       events: compact(queued.map(([, e]) => e)),
       settings: localSettingsPayload(),
@@ -443,13 +530,23 @@ export async function signInMerge(user: Pick<ClientUser, "id">): Promise<void> {
     };
     if (owner !== user.id) {
       const snapshot = await exportSnapshot({ ungated: true });
-      body.snapshot = { ...progressOf(snapshot), localUserId: snapshot.localUserId };
+      const progress = progressOf(snapshot);
+      body.snapshot = {
+        ...progress,
+        // Oversized code stays on the device: the server would refuse the whole snapshot.
+        savedCode: progress.savedCode.filter(codeFitsSync),
+        localUserId: snapshot.localUserId,
+      };
     }
     const response = await postSync(body);
     if (queued.length > 0) await queue().delMany(queued.map(([k]) => k));
+    if (parked) setParkedQueueOwner(null);
     // Keep anything written on this device while the request was out.
     const current = progressOf(await exportSnapshot({ ungated: true }));
-    await replaceLocalData(mergeProgress(response.data ?? current, current), user.id);
+    await replaceLocalData(
+      withoutDeletedCode(mergeProgress(response.data ?? current, current), response.codeDeletes),
+      user.id,
+    );
     releaseReads();
     applyServerSettings(response.settings);
     await useProgress.getState().reload();
@@ -465,28 +562,48 @@ export async function signInMerge(user: Pick<ClientUser, "id">): Promise<void> {
   startSync(user.id);
 }
 
-/** Forget this device's copy of the account (after log-out or account deletion). */
-export async function signOutLocal(): Promise<void> {
+/**
+ * Forget this device's copy of the account (after log-out or account deletion). With
+ * `keepQueueOf` (the session ended without the learner logging out here), the unsent queue is
+ * kept, parked for that account's next log-in on this device; the device copy is still cleared
+ * so the next person starts as a fresh guest.
+ */
+export async function signOutLocal(options: { keepQueueOf?: string } = {}): Promise<void> {
   stopSync();
   await clearLocalData();
-  await clearQueue();
+  const keep =
+    !!options.keepQueueOf &&
+    (await pendingEvents()).length > 0 &&
+    setParkedQueueOwner(options.keepQueueOf);
+  if (!keep) {
+    await clearQueue();
+    setParkedQueueOwner(null);
+  }
+  forgetLastUser();
   releaseReads();
   await useProgress.getState().reload();
 }
 
-/** Log out: push what is queued (best effort), end the session, forget the device copy. */
+/**
+ * Log out: push what is queued (best effort), end the session, forget the device copy. When the
+ * request cannot reach the server (offline), nothing is forgotten and the error is rethrown: the
+ * session cookie is still valid, so wiping would only lose the unsynced queue while the next
+ * online page load signs the learner straight back in.
+ */
 export async function logOut(): Promise<void> {
   try {
     await flush();
   } catch {
-    // Offline: the queue is dropped with the device copy.
+    // Best effort: whatever is still queued is dropped with the device copy below.
   }
   try {
     await api("/api/auth/logout", { method: "POST", body: {}, fetcher });
-  } finally {
-    await signOutLocal();
-    useAuth.getState().setUser(null);
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 0) throw error;
+    // Any server answer (including 401) means the session is over or unusable: forget locally.
   }
+  await signOutLocal();
+  useAuth.getState().setUser(null);
 }
 
 /** Longest a signed-in page waits for the account's data before showing the device copy. */
@@ -504,8 +621,13 @@ export function bootAccount(): Promise<void> {
   if (booted) return booted;
   let release!: () => void;
   const gate = new Promise<void>((resolve) => {
-    release = resolve;
-    setTimeout(resolve, BOOT_READ_GATE_MS);
+    // Releasing the gate also settles the header's boot signal (lib/progress/boot-signal.ts),
+    // which held signed-in reads while this module was still loading.
+    release = () => {
+      settleAccountBoot();
+      resolve();
+    };
+    setTimeout(release, BOOT_READ_GATE_MS);
   });
   releaseReads = release;
   gateReads(gate);
@@ -517,23 +639,21 @@ export function bootAccount(): Promise<void> {
       let user: ClientUser | null;
       try {
         user = (await api<{ user: ClientUser | null }>("/api/auth/session", { fetcher })).user;
-      } catch {
+      } catch (error) {
         release();
         if (owner) startSync(owner);
+        const last = readLastUser();
+        if (owner && last?.id === owner && error instanceof ApiError && error.status === 0) {
+          // Offline: still this account as far as the device knows. Keep everything, show the
+          // learner as signed in, and check the session once the connection is back.
+          useAuth.getState().setOffline(last);
+          whenOnline(() => void confirmSession(owner));
+          return;
+        }
         useAuth.getState().setUser(null);
         return;
       }
-      useAuth.getState().setUser(user);
-      if (user) {
-        try {
-          await signInMerge(user);
-        } catch {
-          // Offline or a server error: keep using the device copy and keep queueing.
-          startSync(user.id);
-        }
-      } else if (owner) {
-        await signOutLocal();
-      }
+      await settleSession(owner, user);
     } finally {
       release();
     }
@@ -541,11 +661,48 @@ export function bootAccount(): Promise<void> {
   return booted;
 }
 
+/** Apply the session the server reported for a device whose data belongs to `owner`. */
+async function settleSession(owner: string | null, user: ClientUser | null): Promise<void> {
+  useAuth.getState().setUser(user);
+  if (user) {
+    try {
+      await signInMerge(user);
+    } catch {
+      // Offline or a server error: keep using the device copy and keep queueing.
+      startSync(user.id);
+    }
+  } else if (owner) {
+    // The session ended elsewhere (expired, logged out on another device, password changed):
+    // clear the device copy for the next guest, but keep what never reached the account for
+    // that account's next log-in here.
+    await signOutLocal({ keepQueueOf: owner });
+  }
+}
+
+function whenOnline(callback: () => void): void {
+  if (typeof window === "undefined") return;
+  window.addEventListener("online", callback, { once: true });
+}
+
+/** After an offline page load: check the session again now that the connection is back. */
+async function confirmSession(owner: string): Promise<void> {
+  let user: ClientUser | null;
+  try {
+    user = (await api<{ user: ClientUser | null }>("/api/auth/session", { fetcher })).user;
+  } catch {
+    whenOnline(() => void confirmSession(owner));
+    return;
+  }
+  if ((await getOwner()) !== owner) return;
+  await settleSession(owner, user);
+}
+
 /** Tests: forget the boot and stop syncing. */
 export function resetSyncForTests(): void {
   stopSync();
   releaseReads();
   releaseReads = () => {};
+  resetAccountBootForTests();
   booted = null;
   queueKv = null;
   status.set({ state: "idle", pending: 0, lastSyncedAt: null });

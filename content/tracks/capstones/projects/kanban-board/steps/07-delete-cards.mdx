@@ -1,0 +1,22 @@
+**Goal:** cards can be removed.
+
+### Requirements
+
+- `deleteCard(cards, id)` returns a new array without the card with that `id`. An id that is not there changes nothing.
+- Every card has a `.delete` button. Clicking it removes the card from the state and the board.
+- The counts and Doing's `full` mark follow.
+
+### Acceptance checks
+
+- `deleteCard` with the samples and id 2 returns cards 1, 3 and 4; with id 99 it returns the samples unchanged.
+- There are 4 `.delete` buttons on the board.
+- Deleting the first card in To do: To do shows only `Pick the colours`, and `state.cards` holds 3.
+- With Doing full, deleting one of its cards removes the `full` mark.
+
+### Scaffolding
+
+The CSS places `.delete` at the right of a card's buttons.
+
+### Design notes
+
+This milestone is short on purpose: if your moves follow the pattern "a pure function makes the new cards, a handler finds the card and stores the result", deleting is the same pattern again. If it was not short for you, it is a good moment to tidy before the board grows.

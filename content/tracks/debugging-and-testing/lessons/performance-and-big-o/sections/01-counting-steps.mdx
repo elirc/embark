@@ -1,0 +1,22 @@
+Code that is fast enough for 10 items can crawl for 100,000. To see that coming, you need a way to talk about speed that does not depend on one computer on one day.
+
+The obvious tool is a stopwatch. `performance.now()` gives the time in milliseconds, so you can read it before and after some work:
+
+```js
+const start = performance.now();
+sortAllOrders();
+const elapsed = performance.now() - start;
+console.log(`Took ${elapsed} ms`);
+```
+
+Timing is useful for real programs, but it is a shaky way to compare ideas. The same code runs faster on a new laptop than on an old phone, and twice in a row it gives two different numbers. Hoist's checks even use a pretend clock, so that every run gives the same results, which makes timings there meaningless.
+
+So count instead. Add a counter variable and increase it every time the code does its basic step, such as comparing two items. The count is the same on every machine, and you can see how it grows as the input grows. That growth is called **[time complexity](/reference/time-complexity)**.
+
+**[Big-O notation](/reference/big-o-notation)** is the short way to write it. `n` stands for the size of the input, and small details are dropped: 3n + 2 steps is just O(n), because for big inputs only the shape matters.
+
+- **O(1)**, constant: the same work whatever the size. Reading `list[0]`, or looking up a key in a Map or Set.
+- **O(n)**, linear: one step per item. A single loop over the list.
+- **O(n²)**, quadratic: for every item, a step for every item. Two nested loops over the same list. Double the input, and the work goes up four times.
+
+The example finds the table for each guest who arrives, in two ways, and counts the steps. Press Visualize and step through it. The nested loops search the whole seating list again for every guest. The Map version walks the list once to build an index, then answers each guest with a single lookup. With 4 seats the difference is small. With 1,000 seats and 1,000 guests, the nested loops take about half a million steps, and the Map about 2,000.

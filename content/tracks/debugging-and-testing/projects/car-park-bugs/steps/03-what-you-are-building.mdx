@@ -1,0 +1,13 @@
+Here is the car park after all six fixes. Run the example and read the console.
+
+The report comes first. Each line is one of Monday's tickets: the number plate, the times in and out, how long the car stayed and what the driver paid. The last line is the day's takings, $30.00 from 6 tickets. Below it, the tests run: one line per test, each starting with ✓, and a last line that says `8 passed, 0 failed`.
+
+Now open the three files:
+
+- `parking.js` holds the rules of the car park as five small functions: `toMinutes` reads a clock time, `stayMinutes` works out how long a stay lasted, `fee` prices it, `price` gives residents half off, and `takings` adds up a list of tickets. The comment above each function states its rules.
+- `parking.test.js` holds the tests. Its locked lines import the functions, define a `ticket` helper for making test tickets, and hold the one test the car park had before the reports came in. Below them is one test for each bug report.
+- `main.js` prints the report and then runs the tests. It is locked. If working out a ticket throws an error, it prints the error's stack trace and carries on with the next ticket, the way a real till keeps going.
+
+In your own project, the code still has all six bugs. Run it before you start: one ticket fails with a long error, and so do the takings. You will see that report change step by step.
+
+Try one thing in the example first: in `parking.js`, change `<=` in `fee` to `<` and run again. The report charges $2.50 for a 30-minute stay, and one test fails. Its name tells you which rule broke.

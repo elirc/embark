@@ -1,0 +1,21 @@
+`data.js` gives each spending category a monthly budget. This milestone compares the spending in view with those budgets and makes overspending stand out.
+
+## Requirements
+
+- `budgetRows(totals, budgets, months)` returns one row per category in `budgets`, in the same order: `{ category, spent, budget, over }`.
+  - `spent` is the category's total in cents from `totals`, or 0.
+  - `budget` is the monthly budget times `months`.
+  - `over` is `true` only when `spent` is **more** than `budget`. Spending exactly the budget is fine.
+- `#budgets` shows one item (`li`) per row, with a `data-category` attribute and text such as `food: $421.60 of $400.00`.
+- An item that is over budget has the class `over` (the page's styles turn it red and add "over budget").
+- For one month, the budget is one month's worth. For All months, it is the monthly budget times the number of months in the data.
+
+## Acceptance checks
+
+- `budgetRows` returns the rows described, with 0 for categories that have no spending and three months' worth when `months` is 3.
+- With All months there are 5 items, food reads `food: $710.25 of $1,200.00`, and nothing is over budget.
+- In March, food reads `food: $421.60 of $400.00` with the class `over`, and exactly two items are over budget. Housing, at exactly its budget, is not.
+
+## Scaffolding
+
+`budgetRows` is in `state.js` and `renderBudgets(list, rows)` in `render.js`. The totals you built in milestone 4 are the input.

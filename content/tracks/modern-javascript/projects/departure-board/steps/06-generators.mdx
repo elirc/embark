@@ -1,0 +1,31 @@
+Each service is a rule, not a list: "from 07:00 to 21:00, every 40 minutes". A **[generator](/reference/generator)** turns a rule like that into a sequence of values.
+
+### function* and yield
+
+A generator function is written `function*`. Inside it, **[yield](/reference/yield)** hands out one value:
+
+```js
+function* flashes(every, until) {
+  for (let second = 0; second <= until; second += every) {
+    yield second;
+  }
+}
+```
+
+Calling `flashes(12, 60)` runs none of the body. It gives back a generator object. Each time someone asks it for the next value, the body runs until the next `yield`, hands out that value, and pauses right there, with `second` and every other variable kept. When the body ends, the generator is done.
+
+### Asking for values
+
+There are several ways to ask:
+
+- `generator.next()` asks for one value and gives `{ value: 0, done: false }`, and finally `{ value: undefined, done: true }`;
+- `for (const second of generator)` asks again and again until it is done;
+- spread, `[...generator]`, collects every value into an array.
+
+A generator object is used up once it is done. Looping over it again gives nothing. Call the generator function again for a fresh one.
+
+### Yielding objects
+
+A generator can yield anything. For the board, one value per train is an object with everything a row needs: its time, its line, where it goes, its platform and its note. When a value might be missing, such as a platform that has not been decided, `??` fills in a stand-in: `service.platform ?? "TBA"` gives the platform when there is one and `"TBA"` when it is `undefined`.
+
+Run the example. Notice when "the generator starts running" is printed: not when `flashes` is called, but at the first `next()`.

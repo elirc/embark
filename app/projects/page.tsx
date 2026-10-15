@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { ProjectCatalogue } from "@/components/catalogue/ProjectCatalogue";
 import { toCardData } from "@/components/catalogue/ProjectCard";
-import { isBillingEnabled } from "@/lib/access/flags";
+import { billingEnabled } from "@/lib/access/server";
 import { getContent } from "@/lib/content/loader";
 import { orderedProjects, projectConcepts } from "@/lib/content/queries";
 
@@ -16,7 +16,8 @@ export const metadata: Metadata = {
   },
 };
 
-export default function Page() {
+export default async function Page() {
+  const billing = await billingEnabled();
   const content = getContent();
   const projects = orderedProjects(content);
   const trackOf = (slug: string) => content.tracks.find((t) => t.slug === slug);
@@ -38,7 +39,7 @@ export default function Page() {
           projects={cards}
           tracks={tracks}
           concepts={projectConcepts(projects)}
-          billing={isBillingEnabled()}
+          billing={billing}
         />
       </div>
     </div>

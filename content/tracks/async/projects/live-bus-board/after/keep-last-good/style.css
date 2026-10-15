@@ -1,0 +1,19 @@
+body { font-family: system-ui, sans-serif; margin: 24px; max-width: 560px; color: #f5f7fa; background: #102a43; }
+h1 { font-size: 1.4rem; margin: 0 0 12px; }
+.controls { display: flex; flex-wrap: wrap; gap: 8px; }
+button { font: inherit; padding: 5px 14px; border: 0; border-radius: 6px; background: #f0b429; color: #102a43; cursor: pointer; }
+button[disabled] { opacity: 0.5; cursor: wait; }
+#auto-line { margin: 8px 0 0; color: #9fb3c8; font-size: 0.9rem; }
+#status { min-height: 1.3em; margin: 4px 0 12px; color: #d9e2ec; font-variant-numeric: tabular-nums; }
+#boards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+.board { padding: 10px 12px; border: 1px solid #334e68; border-radius: 10px; background: #243b53; }
+.board h2 { margin: 0 0 6px; font-size: 1rem; color: #f0b429; }
+.board ul { list-style: none; margin: 0; padding: 0; }
+.board li { display: flex; gap: 8px; padding: 4px 0; border-top: 1px solid #334e68; font-variant-numeric: tabular-nums; }
+.board .line { min-width: 2rem; font-weight: 700; }
+.board .to { flex: 1; }
+.board .due { color: #f0b429; }
+.board .problem { margin: 6px 0 0; color: #ffb8b8; font-size: 0.9rem; }
+.board.failed { border-color: #e12d39; }
+.board.stale { border-style: dashed; }
+.board.stale li { opacity: 0.6; }

@@ -31,7 +31,12 @@ sandbox.dispose();
   `Error` when the sandbox itself cannot start (runtime bundle missing).
 - `eval()` works on the last finished run: `call` (a top-level or exported function, `obj.method`
   paths allowed, promises awaited), `read` (current value of a binding) and `domEvents` (replay
-  user actions, then snapshot the page; optional `styles` returns computed styles).
+  user actions, then snapshot the page; optional `styles` returns computed styles). Content
+  tooling pass 4 (additive): `call` and `read` take `file` to target the exports of another
+  linked module (`"utils.js"`; the executor keeps a namespace per module and imports an
+  already-evaluated module to read it); `domEvents` takes `settle: false` to snapshot right after
+  the last event (pending timers, the fake clock and in-flight mock requests are left as they
+  are), and its reply carries `helperCalls`, every helper call since the run started.
 - `createDebouncedRunner(sandbox, 400)` is the live-preview helper: only the last request in a
   burst runs.
 - `replay()` replays the pen animation. `describeCanvas(helperCalls)` builds a canvas description.
@@ -91,8 +96,8 @@ host                                       sandbox
  |  <------------------------------- console* / helperCall* / error*   (streamed)
  |  <------------------------------- domSnapshot   (dom mode)
  |  <------------------------------- done {result}
- | evalRequest {call|read|domEvents} -->
- |  <------------------------------- callResult | evalResult | domSnapshot(callId)
+ | evalRequest {call|read|domEvents} -->   call/read: optional `file`; domEvents: optional `settle`
+ |  <------------------------------- callResult | evalResult | domSnapshot(callId, helperCalls)
  |  <------------------------------- storage   (localStorage changed after done)
  | replay  ----------------------------->  pen animation restarts
 ```

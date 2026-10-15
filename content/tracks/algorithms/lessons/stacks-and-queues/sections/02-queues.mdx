@@ -1,0 +1,13 @@
+A **[queue](/reference/queue)** gives back the oldest item first: first in, first out, or FIFO, like a line at a counter. Use one when things must be handled in the order they arrived: print jobs, messages, cells to explore.
+
+With an array, `push` adds at the back and `shift` takes from the front. That works, but `shift` has a hidden cost: after removing index 0, every other item moves down one index, so each `shift` is O(n). Emptying a queue of `n` items that way costs O(n²). For a handful of print jobs nobody notices; for a hundred thousand cells you would.
+
+The fix is to stop moving items. Keep them where they are and remember where the front is with a **head index**:
+
+- enqueue: `items.push(item)`;
+- dequeue: read `items[head]`, then `head++`;
+- size: `items.length - head`.
+
+Every operation is now O(1). The cost is memory: dequeued items stay in the array, so a long-running queue can start a fresh array whenever it becomes empty. The next lesson builds a different structure, out of linked nodes, that also makes both ends fast.
+
+**A preview of breadth-first search.** The grid example spreads out from the middle cell. It takes the next cell from the queue, colours it, and adds its unvisited neighbours to the back. Because a queue keeps arrival order, every cell one step away is handled before any cell two steps away: the colours spread in rings of equal distance. Exploring level by level like this is a [breadth-first search](/reference/breadth-first-search), and it finds the shortest number of steps to every cell. The maze solver project in this track is built on it.

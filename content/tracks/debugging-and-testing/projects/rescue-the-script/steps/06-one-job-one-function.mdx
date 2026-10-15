@@ -1,0 +1,17 @@
+When the same few lines appear in several places, they are doing one job, and that job deserves a name. **Extracting a function** means moving those lines into a function and calling it wherever they were.
+
+The example shows the idea. Before, the rule "5% off orders of 50 or more" is written out in full for the tea and again for the jam. After, it lives in `orderPrice`, and each use is one short call. Run it: the prices are the same either way.
+
+Extracting a function gives you three things:
+
+- **One place to change.** If the discount becomes 10%, you edit one line, not every copy. With copies, it is easy to update five and miss the sixth.
+- **A name.** `orderPrice(4.5, 12)` says what it means. The same sum written out in full has to be read and understood each time.
+- **Something to test.** A function can be called on its own with any input, by a test or by a person trying it out.
+
+### How to extract safely
+
+1. Write the new function, starting from one copy of the lines. Turn the values that differ between copies into parameters, and return the result.
+2. Run the tests. Nothing calls the new function yet, so they should still pass, and they prove you broke nothing.
+3. Replace the copies with calls, one at a time, running the tests after each.
+
+In `report.js`, the amount of a sale (price times quantity, with 10% off for 10 items or more) is worked out seven times. That is your next job.

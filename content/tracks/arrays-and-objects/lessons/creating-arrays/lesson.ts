@@ -50,11 +50,11 @@ export default defineLesson({
   track: "arrays-and-objects",
   title: "Creating and indexing arrays",
   summary:
-    "Keep many values in one array: write array literals, read items by index, use length to reach the last item, see why a missing index gives undefined, and paint a grid from a list of colours.",
+    "Keep many values in one array: write array literals, split a string into an array and join it back, read items by index, use length to reach the last item, see why a missing index gives undefined, and paint a grid from a list of colours.",
   minutes: 25,
   access: "pro",
   concepts: ["arrays", "array-literals", "indexes", "array-length", "loops", "grids"],
-  glossary: ["array", "array-literal"],
+  glossary: ["array", "array-literal", "string-split", "array-join", "console-table"],
   sections: [
     {
       kind: "explain",
@@ -70,6 +70,10 @@ export default defineLesson({
             "console.log(mixed);",
             "console.log(planets.length, moons.length);",
             "console.log([].length);",
+            'const note = "tent, torch, rope";',
+            'const items = note.split(", ");',
+            "console.log(items, items.length);",
+            'console.log(items.join(" | "));',
           ),
         },
         mode: "console",
@@ -82,7 +86,7 @@ export default defineLesson({
         id: "packing-list",
         type: "code",
         prompt:
-          "Make an array called `packing` that holds these four strings, in this order: `tent`, `torch`, `rope` and `water`. Then print how many items it holds. Read the number from the array's `length` instead of typing it.",
+          "Make an array called `packing` that holds these four strings, in this order: `tent`, `torch`, `rope` and `water`. Print how many items it holds, read from the array's `length`. Then print the items as one string with a comma and a space between them: `tent, torch, rope, water`.",
         mode: "console",
         starter: { "main.js": "// Make the packing array here.\n" },
         solution: {
@@ -90,12 +94,14 @@ export default defineLesson({
             "// Make the packing array here.",
             'const packing = ["tent", "torch", "rope", "water"];',
             "console.log(packing.length);",
+            'console.log(packing.join(", "));',
           ),
         },
         wrongExample: {
           "main.js": js(
             'const packing = "tent, torch, rope, water";',
             "console.log(packing.length);",
+            "console.log(packing);",
           ),
         },
         checks: [
@@ -109,14 +115,21 @@ export default defineLesson({
           {
             type: "output",
             mode: "equals",
-            expected: "4",
-            message: "The console should show how many items packing holds.",
+            expected: "4\ntent, torch, rope, water",
+            message:
+              "The console should show how many items packing holds, then the items on one line with a comma and a space between them.",
+          },
+          {
+            type: "structure",
+            rule: "contains",
+            construct: { is: "methodCall", name: "join" },
+            message: "Make the second line with join, so it changes when the array changes.",
           },
         ],
         hints: [
-          "Square brackets make an array. Put the four words inside, each one in quotes.",
-          "Items in an array literal are separated by commas, and the array's `length` tells you how many there are. See the section on a list in one value and [array literal](/reference/array-literal).",
-          'const packing = ["____", "_____", "____", "_____"];\nconsole.log(packing.______);',
+          "Square brackets make an array. Put the four words inside, each one in quotes. One array method turns the items into a single string.",
+          "Items in an array literal are separated by commas, the array's `length` tells you how many there are, and `join(separator)` glues the items into one string. See the section on a list in one value and [join](/reference/array-join).",
+          'const packing = ["____", "_____", "____", "_____"];\nconsole.log(packing.______);\nconsole.log(packing.____(", "));',
         ],
       },
     },

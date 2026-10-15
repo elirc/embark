@@ -1,0 +1,9 @@
+Plant the carrots and the sunflowers.
+
+Plants grow at different speeds, so give `Plant`'s constructor a third parameter, `daysToGrow`, which is 4 when it is left out, and store it on `this`. In `stage`, compare the age with `this.daysToGrow` instead of 4.
+
+Then write `class Carrot extends Plant`. Its constructor takes `x` and `y` and calls `super` with them and 3, because carrots grow in three days. Override the `colour` getter: a grown carrot is `orange`, and in every other stage it uses `super.colour`. Make three carrots at (1, 5), (4, 5) and (7, 5), grow the second by 2 days and the third by 3, and add them to the end of `plants` so the loop draws them.
+
+In the second task, write `class Sunflower extends Plant`. A sunflower takes 6 days to grow. Override `draw()`: call `super.draw()` to colour its own cell, then, only when it is grown, colour the cell above it `forestgreen` for the stem and the cell above that `gold` for the flower. Rows go down as `y` grows, so the cell above is `y - 1`. Make two sunflowers at (1, 3) and (5, 3), grow them by 6 and 2 days, and add them to `plants` too.
+
+Notice that `describe` and `grow` work for carrots and sunflowers without a single new line. They come from `Plant`.

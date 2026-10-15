@@ -1,0 +1,29 @@
+A diary should say what the garden looked like on each day. That is harder than it sounds, because objects change.
+
+### Keeping an object is not keeping a copy
+
+```js
+const kept = pot;
+pot.height = 5;
+console.log(kept.height); // 5
+```
+
+`kept` is not a second pot. Both names point at the **same** object, so a change made through one name shows through the other. A diary that kept the plant objects themselves would show today's garden on every page.
+
+### Copy the values
+
+To remember how something was, copy the values you need into a new object:
+
+```js
+const page = { plant: pot.plant, height: pot.height };
+```
+
+Numbers and strings are copied, so later changes to `pot` do not reach `page`.
+
+### Freeze it
+
+`Object.freeze(object)` makes an object read-only: its properties cannot be changed, added or removed. In strict mode, which every Hoist program uses, trying to change one throws a `TypeError`. Freezing an array stops items being pushed or replaced.
+
+`Object.freeze` is **shallow**: it freezes one object, not the objects inside it. Freeze each item and then the array, and nothing on the page can change.
+
+Run the example. The copy keeps its old height, and the frozen page refuses a change.

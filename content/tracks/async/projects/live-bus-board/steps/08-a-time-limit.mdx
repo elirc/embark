@@ -1,0 +1,30 @@
+One slow stop holds up the whole update. A board that is right in two seconds is more useful than one that is complete in four. So give every request a time limit.
+
+### A promise that only fails
+
+A timer can be wrapped in a promise. This one never resolves; it rejects after `ms` milliseconds:
+
+```js
+function timeout(ms) {
+  return new Promise((resolve, reject) => {
+    setTimeout(() => {
+      reject(new Error(`No answer after ${ms / 1000} seconds.`));
+    }, ms);
+  });
+}
+```
+
+### Promise.race
+
+`Promise.race(promises)` settles as soon as the **first** promise in the array settles, and copies its outcome. Race a request against `timeout(2000)`:
+
+- the request answers first: the race resolves with its data;
+- the timer goes off first: the race rejects with the timeout error.
+
+```js
+const data = await Promise.race([request, timeout(2000)]);
+```
+
+The loser is not stopped. The slow request keeps going, and its answer is simply ignored when it arrives. To really cancel a request you would use an `AbortController`, as the city type-ahead project does.
+
+Run the example. A quick answer wins one race, and a timer wins the other.

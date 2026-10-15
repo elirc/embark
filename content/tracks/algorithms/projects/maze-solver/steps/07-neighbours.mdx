@@ -1,0 +1,15 @@
+Write `neighbours(maze, cell)`. It takes a cell as an object `{ x, y }` and returns an array of the open cells next to it, as `{ x, y }` objects, in the order of `DIRECTIONS`. It reads the size from `maze`, so it works for any maze.
+
+Then write a small helper, `paint(maze, cell, color)`. It colours a cell, but only when that cell is open floor, a `"."`. Later you will paint hundreds of cells, and some of them are the start or the goal. `paint` lets them keep their own colours without an extra test every time.
+
+To see your function at work, paint every neighbour of the start with `FRONTIER`. The start is in the top-left corner, so it has only two open neighbours.
+
+The checks also call `neighbours` on a tiny 3 by 3 maze:
+
+```
+S.#
+.#G
+...
+```
+
+Work out by hand which cells are next to `(0, 0)`, `(1, 2)` and `(2, 2)` before you press Check.

@@ -1,0 +1,23 @@
+Every run needs an end, and a moment to see how it went.
+
+## Requirements
+
+- A run finishes in one of two ways: the clock reaches 0, or `state.typed` becomes exactly the passage.
+- Finishing stops the clock and sets `state.finished` to `true`.
+- While a run is finished, keys do not type.
+- `#results` is hidden while typing and shows once the run is finished, with:
+  - `#result-wpm`: the words per minute of `state.correct` over the seconds the run took;
+  - `#result-accuracy`: the accuracy with a `%` sign;
+  - `#result-errors`: `state.errors`.
+
+## Acceptance checks
+
+For these checks, a timed-out run types the first 10 characters right and 2 wrong, then lets the minute run out. A completed run types the first character, waits 10 seconds, then types the rest without a mistake.
+
+- `#results` is hidden while typing.
+- When the time runs out, `#results` shows, `state.finished` is `true`, and the results read 2 WPM, `83%` and 2 errors. Keys pressed afterwards do not type.
+- When the passage is completed, the results show the speed for 10 seconds and `100%`, and the clock stays where it stopped.
+
+## Scaffolding
+
+`finish` is empty in `main.js`. The results section is in the page, with the `hidden` attribute.

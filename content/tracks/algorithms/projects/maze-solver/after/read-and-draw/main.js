@@ -1,0 +1,84 @@
+// Maze solver: find the shortest way through a maze with breadth-first search.
+// Cell (x, y) is column x from the left and row y from the top, both counted from 0.
+import { size, setCell } from "hoist/grid";
+
+const WALL = "dimgray";
+const START = "seagreen";
+const GOAL = "crimson";
+const FRONTIER = "khaki"; // found, and waiting in the queue
+const VISITED = "lightblue"; // taken out of the queue and explored
+const PATH = "gold";
+const DELAY = 40; // milliseconds between two animation frames
+
+// The four directions, in the order neighbours() tries them: up, right, down, left.
+const DIRECTIONS = [
+  { dx: 0, dy: -1 },
+  { dx: 1, dy: 0 },
+  { dx: 0, dy: 1 },
+  { dx: -1, dy: 0 },
+];
+
+// "#" is a wall, "." is open floor, "S" is the start and "G" is the goal.
+const FIRST_MAZE = [
+  "S....#.........",
+  ".###.#.#####.#.",
+  ".#...#.#...#.#.",
+  ".#.###.#.#.#.#.",
+  "...#.....#...#.",
+  ".#.#.#######.#.",
+  ".#...#..G..#...",
+  ".#####.###.###.",
+  "...............",
+];
+
+const SECOND_MAZE = [
+  "S.......#.........#",
+  ".######.#.#######.#",
+  ".#......#.#.....#..",
+  ".#.######.#.###.##.",
+  ".#.#......#.#......",
+  ".#.#.######.#.####.",
+  "...#......#.#.#..G.",
+  ".#######..#.#.#.###",
+  ".#.....#..#...#....",
+  ".#.###.#.######.##.",
+  "...#...............",
+];
+
+// ---- Your code goes below this line. ----
+function parseMaze(lines) {
+  const cells = lines.map((line) => line.split(""));
+  let start = null;
+  let goal = null;
+  cells.forEach((row, y) => {
+    row.forEach((char, x) => {
+      if (char === "S") {
+        start = { x, y };
+      } else if (char === "G") {
+        goal = { x, y };
+      }
+    });
+  });
+  return { width: lines[0].length, height: lines.length, cells, start, goal };
+}
+
+function drawMaze(maze) {
+  size(maze.width, maze.height);
+  maze.cells.forEach((row, y) => {
+    row.forEach((char, x) => {
+      if (char === "#") {
+        setCell(x, y, WALL);
+      } else if (char === "S") {
+        setCell(x, y, START);
+      } else if (char === "G") {
+        setCell(x, y, GOAL);
+      }
+    });
+  });
+}
+
+const maze = parseMaze(FIRST_MAZE);
+console.log(
+  `Maze ${maze.width} x ${maze.height}, start (${maze.start.x}, ${maze.start.y}), goal (${maze.goal.x}, ${maze.goal.y})`,
+);
+drawMaze(maze);

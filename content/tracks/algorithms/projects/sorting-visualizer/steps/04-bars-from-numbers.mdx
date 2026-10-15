@@ -1,0 +1,25 @@
+A bar chart is just a row of boxes whose heights follow some numbers. On a page, each box can be a `div`.
+
+```js
+temperatures.forEach((degrees) => {
+  const bar = document.createElement("div");
+  bar.className = "bar";
+  bar.style.height = `${degrees * PIXELS_PER_DEGREE}px`;
+  box.append(bar);
+});
+```
+
+- `document.createElement("div")` makes a new element that is not on the page yet.
+- `className` gives it the class that the page's styles use for bars.
+- `style.height` sets its height. A style needs a unit, so the template literal adds `px` after the number.
+- `append` puts it at the end of the box, so the bars appear in the same order as the numbers.
+
+The number is multiplied by a **scale**: a fixed number of pixels for every 1 of value. That keeps small numbers visible and big ones inside the box.
+
+The page's styles do the rest. The box is a flex row whose children line up along the bottom, so taller bars grow upward.
+
+### Draw everything, every time
+
+When the numbers change, the simplest way to keep the page right is to empty the box and draw every bar again. A function that does this from your data is called a **render** function. It is quick for a dozen bars, and it means the page can never show bars that are not in your data.
+
+Run the example. Then change one temperature and run it again.

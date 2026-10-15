@@ -12,4 +12,4 @@ You can also stop a mistake before it is sent. Disable the submit button until t
 
 HTML has built-in rules too, such as the `required` attribute, and the browser shows its own messages for them. Writing the checks yourself lets you choose the wording and the moment the message appears, which is what you practise here.
 
-In the example, try an empty box, a word, a number that is too big, and then a number from 1 to 10.
+The example turns the text into a number with `Number()`. When the text is not a number at all, that gives `NaN`, and the built-in `Number.isNaN(n)` is `true` exactly then, so the handler can show a message and stop. Try an empty box, a word, a number that is too big, and then a number from 1 to 10.

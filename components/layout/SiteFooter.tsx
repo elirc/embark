@@ -10,8 +10,11 @@ export function SiteFooter() {
           <ul className="flex flex-wrap gap-x-6 gap-y-2">
             {FOOTER_NAV.map((item) => (
               <li key={item.href}>
+                {/* Milestone 12 (performance round 2): footer pages are rarely next, so they are
+                    not prefetched when the footer scrolls into view. */}
                 <Link
                   href={item.href}
+                  prefetch={false}
                   className="rounded-control underline-offset-4 hover:text-foreground hover:underline"
                 >
                   {item.label}

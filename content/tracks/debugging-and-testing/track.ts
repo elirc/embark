@@ -22,6 +22,5 @@ export default defineTrack({
     "validation-and-defensive-code",
     "performance-and-big-o",
   ],
-  projects: ["test-the-cart", "rescue-the-script"],
-  draft: true,
+  projects: ["test-the-cart", "rescue-the-script", "car-park-bugs"],
 });

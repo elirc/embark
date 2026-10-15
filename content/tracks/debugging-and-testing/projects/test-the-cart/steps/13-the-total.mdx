@@ -1,0 +1,14 @@
+### The total
+
+`total(cart)` is what the customer pays: the subtotal, minus the discount, plus shipping on what is left. Write two tests:
+
+1. A lamp (52 dollars) with a fixed discount of 5. The goods are then worth 47, under the free shipping line, so 4.95 is added: 51.95 in all.
+2. A lamp with no discount. The goods are worth 52, so shipping is free and the total is 52.
+
+The first test is the important one. It sits close to the free shipping line on purpose, so taking the discount off at the wrong moment changes the answer. Use `toBeCloseTo`, because the total is money.
+
+### Group your tests
+
+Now tidy the file. Wrap the tests in `describe` groups, one for each function or case: `addItem`, `subtotal`, `removeItem`, `updateQuantity`, `discounts`, `shipping`, `empty cart` and `total` work well. Move each test inside its group, and shorten names where the group already says it, such as `shipping > is free for goods worth exactly 50`.
+
+Moving code around can break it, so this task checks everything again. Your whole file must still pass on the real cart, and it must catch every planted bug from every step. Check the console after you regroup: the last line should still end with `0 failed`.

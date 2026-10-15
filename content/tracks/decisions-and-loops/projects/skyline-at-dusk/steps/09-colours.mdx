@@ -1,0 +1,5 @@
+Every tower is slategray at the moment. Give the street three colours in turn: slategray, steelblue, cadetblue, then slategray again.
+
+`i % 3` gives 0, 1, 2, 0, 1, 2 and so on as `i` counts up, so it is the right value to switch on. Replace the line `color("slategray");` inside the loop with a `switch` on `i % 3`. Case 0 sets slategray and case 1 sets steelblue. The default sets cadetblue.
+
+End the first two cases with `break`. Since the tower is filled with the pen's colour, `fill()` picks up whichever colour the `switch` chose.

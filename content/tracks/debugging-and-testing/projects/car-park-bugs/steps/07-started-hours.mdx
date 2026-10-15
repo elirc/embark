@@ -1,0 +1,11 @@
+The second report: "I stayed an hour and ten minutes and paid for one hour."
+
+In the report, BD63 LMV stayed from 08:45 to 09:55, which is 70 minutes, and paid $2.50: one hour at the rate of 2.5. Seventy minutes have started a second hour, so the right fee is two hours, $5.00.
+
+**First task: red.** Below your first test, write a test that `fee(70)` is 5. Run it: it fails with `Expected 2.5 to be 5.`
+
+**Second task: green.** In `fee`, find the line that works out `hours` and make it count every started hour. Run again. Your new test passes, your first test still passes, and BD63 LMV now pays $5.00.
+
+Read the last line of `fee` before you finish. `Math.min(hours * HOURLY_RATE, DAY_CAP)` takes the smaller of the two, so no stay costs more than $15. Keep that line as it is. YF70 PNU's long stay in the report runs into the cap, and residents pay half of it: $7.50.
+
+This bug costs the car park money, not the drivers. Bugs in both directions matter, and a test does not care which way the numbers are wrong.

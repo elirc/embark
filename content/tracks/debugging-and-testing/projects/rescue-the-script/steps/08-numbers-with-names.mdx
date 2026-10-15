@@ -1,0 +1,17 @@
+A **magic number** is a number in the code whose meaning you have to guess. In `return daysLate > 3 ? (daysLate - 3) * 0.5 : 0`, what are 3 and 0.5? The free days and the fee per day, but nothing says so.
+
+The fix is a **named constant**: a `const`, declared once at the top of the file, whose name says what the number means. Run the example: both versions give the same fees, but only one explains itself.
+
+Named constants help in three ways:
+
+- **They explain.** `daysLate <= FREE_DAYS` reads like the rule it is.
+- **They gather the rules.** All the numbers a business might change sit together at the top of the file.
+- **They change in one place.** When the library gives four free days, one line changes, and every use follows.
+
+By habit, constants that hold fixed rules are written in capitals with underscores between the words, such as `FEE_PER_DAY`. The capitals tell the reader "this is set once and never changes while the program runs".
+
+Not every number is magic. `0` as a starting total, `1` when counting, or `100` to turn a fraction into a percent are clear where they stand. Name the numbers that are rules of the business: limits, rates and thresholds.
+
+### How Hoist checks it
+
+Hoist changes the value of your constant and builds the report again. If the report changes, the code really uses the constant. If it stays the same, the old number is still typed in somewhere.

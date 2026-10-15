@@ -1,0 +1,24 @@
+**Goal:** the four sample cards appear in their columns, with a count in every header.
+
+### Requirements
+
+- A top-level `state` object holds the board. Its `cards` property starts as `SAMPLE_CARDS`: an array of `{ id, title, column }` objects, where `column` is one of the names in `COLUMNS`.
+- A function `render()` draws the whole board from the state. Call it once when the page loads.
+- Each column on the page is a section whose id is the column's name (`#todo`, `#doing`, `#done`), with a `.cards` list and a `.count` in its header.
+- Each card is drawn as an `li` element with the class `card`, inside its column's `.cards` list, in the order the cards have in `state.cards`.
+- Each card element has its id in a `data-id` attribute and shows its title in an element with the class `title`.
+- Each `.count` shows the number of cards in that column. Doing's count also shows the limit: `1 / 3`.
+
+### Acceptance checks
+
+- `state.cards` holds 4 cards.
+- To do shows 2 cards, Doing 1 and Done 1. The first card in To do shows `Sketch the layout`, and the second has `data-id` 2.
+- The counts read `2`, `1 / 3` and `1`.
+
+### Scaffolding
+
+The page's CSS styles `.card`, `.title`, the counts and the buttons you will add later.
+
+### Design notes
+
+`render()` is allowed to throw the old cards away and draw them all again every time: boards are small. What it must never do is draw from anything but the state. From now on, every feature follows the same loop: **change the state, then render**.

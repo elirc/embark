@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Fragment } from "react";
+import { LockScreen } from "@/components/access/LockScreen";
 import { ProjectWorkspace, type WorkspaceProject } from "@/components/workspace/ProjectWorkspace";
+import { checkAccess } from "@/lib/access/server";
 import { getContent, getProject, getTerm, getTrack } from "@/lib/content/loader";
+import { formatMinutes, plural, projectStepCount, projectTaskCount } from "@/lib/content/queries";
 import type { GlossaryTerm } from "@/lib/content/schemas";
 import { createMdxRenderer } from "@/lib/mdx/render";
 
@@ -30,6 +33,27 @@ export default async function Page({ params }: { params: Promise<Params> }) {
   const project = getProject(slug);
   if (!project) notFound();
   const track = getTrack(project.track);
+
+  // SPEC 5.17: a locked Pro project sends no steps, starter or solution files to the browser.
+  const access = await checkAccess(project);
+  if (!access.allowed) {
+    return (
+      <LockScreen
+        kind="project"
+        title={project.title}
+        summary={project.pitch}
+        details={[
+          track ? `Track ${track.order}: ${track.title}` : project.track,
+          formatMinutes(project.minutes),
+          plural(projectStepCount(project), "step"),
+          plural(projectTaskCount(project), "task"),
+        ]}
+        back={{ href: `/projects/${project.slug}`, label: `Back to ${project.title}` }}
+        path={`/projects/${project.slug}/build`}
+        user={access.user}
+      />
+    );
+  }
 
   // Glossary terms linked from the steps get a definition on hover and focus.
   const linked = new Set<string>();

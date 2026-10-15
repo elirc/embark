@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { DashboardView } from "@/components/dashboard/DashboardView";
+import { StudioIntro } from "@/components/studio/StudioIntro";
 import { getContentIndex } from "@/lib/progress/server-index";
 
 export const metadata: Metadata = {
@@ -16,6 +17,7 @@ export default function Page() {
     <div className="mx-auto max-w-6xl px-4 py-8 sm:py-12">
       <h1 className="text-3xl font-bold sm:text-4xl">Dashboard</h1>
       <DashboardView index={index} />
+      <StudioIntro />
     </div>
   );
 }

@@ -1,0 +1,348 @@
+Everything track 9 teaches, on one page. Every code block runs as it is in the [playground](/playground). The test examples import `hoist/test`, which works in the playground too.
+
+## The debugging method
+
+[Debugging](/reference/debugging) is a search, not a guessing game. Work through the same steps every time:
+
+1. **Reproduce it.** Find input that shows the [bug](/reference/bug) on every run. Write it down.
+2. **Shrink it.** Remove code and data until nothing more can go: a [minimal reproduction](/reference/minimal-reproduction) leaves the bug few places to hide.
+3. **Read the error.** Name, message, then the top [stack frame](/reference/stack-frame) of your own code (see below).
+4. **Say what should happen.** Write the expected value next to the actual one. Explaining the code line by line, out loud, is [rubber duck debugging](/reference/rubber-duck-debugging).
+5. **Make one guess, then test it.** Put a labelled probe where the value should change ([print debugging](/reference/print-debugging)), or step through with the Visualize button.
+6. **Halve the search.** Check a value in the middle: right means the bug is later, wrong means earlier. That is [bisecting a bug](/reference/bisection).
+7. **Fix the cause, not the symptom.** Then add a test that fails without your fix, so the bug cannot come back as a [regression](/reference/regression).
+8. **Clean up.** Delete the probes. Run every test again.
+
+```js
+function average(scores) {
+  let total = 0;
+  for (const score of scores) {
+    total += score;
+  }
+  console.log("total:", total, typeof total); // probe: label it, and show the type
+  return total / scores.length;
+}
+console.log(average([4, "5", 6])); // total: 456 string, then 152: a text crept in
+```
+
+- Change one thing at a time, and run the code after each change.
+- A guess you have not checked is not a fact. "It can't be this line" is the line to check.
+- `debugger;` does nothing in Hoist: the sandbox never pauses. Browser developer tools stop at a [breakpoint](/reference/breakpoint) instead.
+
+## Reading a stack trace
+
+```text
+TypeError: Cannot read properties of undefined (reading 'price')   ← what went wrong
+    at lineTotal (cart.js:2:15)      ← where it was thrown: function, file, line, column
+    at Array.map (<anonymous>)       ← built-in code: skip it
+    at cartTotal (cart.js:6:22)      ← who called lineTotal
+    at main.js:10:13                 ← where it all started (no function name)
+```
+
+| Part | Meaning |
+| --- | --- |
+| `TypeError` | the error's name: the kind of problem |
+| `Cannot read properties of undefined (reading 'price')` | the message: `something.price` was read while `something` was `undefined` |
+| `at lineTotal (cart.js:2:15)` | a [stack frame](/reference/stack-frame): function `lineTotal`, file `cart.js`, [line](/reference/line-number) 2, [column](/reference/column-number) 15 |
+| first frame | where the error was thrown |
+| each frame below | the call that led to the frame above it |
+
+- Read the top line, then go down to the **first frame in your own code**. The bug is often there or one frame below it: the caller passed the bad value.
+- A [stack trace](/reference/stack-trace) shows the [call stack](/reference/call-stack) at the moment of the throw. Calls that already returned are not in it.
+- Other browsers word messages differently. Chrome says `Cannot read properties of undefined`; the name, file and line mean the same everywhere.
+
+| Error | Usually means |
+| --- | --- |
+| [TypeError](/reference/type-error) | a value is the wrong kind: `undefined.price`, calling something that is not a function |
+| [ReferenceError](/reference/reference-error) | a name that does not exist (a typo?) or is used before its `let`/`const` line |
+| [RangeError](/reference/range-error) | a number out of range, or endless [recursion](/reference/recursion): `Maximum call stack size exceeded` |
+| [SyntaxError](/reference/syntax-error) | the code cannot be read: check the line shown and the one before it |
+
+## Console tools in Hoist
+
+| Call | Shows |
+| --- | --- |
+| `console.log(a, b)` | the values, separated by spaces |
+| `console.info(...)` | the same as `log` |
+| `console.warn(...)` | a line in the warning colour, read out as a warning |
+| `console.error(...)` | a line in the error colour, read out as an error |
+| `console.table(list)` | a table: one row per item, one column per property ([console.table](/reference/console-table)) |
+| `console.assert(ok, ...details)` | nothing when `ok` is truthy; otherwise an error line `Assertion failed:` and the details |
+| `console.count(label)` | `label: 1`, then `label: 2`, ... on each call |
+| `console.time(label)` / `console.timeEnd(label)` | `label: 12 ms`, the time between the two calls |
+
+`console.debug`, `console.dir` and `console.group` print like `console.log` in Hoist, and `group` does not indent. `console.trace(label)` prints the label, then the frames of the call, such as `    at main.js:16:9`.
+
+```js
+const cart = [
+  { item: "tea", price: 3.5, qty: 2 },
+  { item: "mug", price: "12", qty: 1 },
+  { item: "jam", price: 4, qty: 0 },
+];
+console.table(cart);                        // the "12" in quotes stands out
+for (const line of cart) {
+  console.assert(typeof line.price === "number", "price is not a number:", line.item);
+  console.count("lines checked");
+}
+console.warn("qty 0 in", cart.filter((line) => line.qty === 0).map((line) => line.item));
+```
+
+## The hoist/test API
+
+`hoist/test` is a small [test runner](/reference/test-runner): it runs your [unit tests](/reference/unit-test), each a short check of one behaviour of one function, and prints a line per test.
+
+```js
+import { test, describe, expect } from "hoist/test";
+
+function total(lines) {
+  return lines.reduce((sum, line) => {
+    if (typeof line.price !== "number") {
+      throw new TypeError(`price must be a number, got ${JSON.stringify(line.price)}`);
+    }
+    return sum + line.price * line.qty;
+  }, 0);
+}
+
+describe("total", () => {
+  test("adds price × qty for each line", () => {
+    expect(total([{ price: 2, qty: 3 }, { price: 1, qty: 1 }])).toBe(7);
+  });
+  test("is 0 for an empty cart", () => {
+    expect(total([])).toBe(0);
+  });
+  test("throws a TypeError for a price in text", () => {
+    expect(() => total([{ price: "2", qty: 1 }])).toThrow(TypeError);
+  });
+});
+// ✓ total > adds price × qty for each line ... then "3 passed, 0 failed"
+```
+
+| Function | Does |
+| --- | --- |
+| `test(name, fn)` or `it(name, fn)` | registers a test; `fn` may be `async` |
+| `describe(name, fn)` | groups tests: their names become `"group > test"`; `fn` must not be `async` |
+| `expect(value)` | starts an [assertion](/reference/assertion); add `.not` before a matcher to flip it |
+
+Tests run one at a time, in order, after the rest of the file has run. An async test that takes longer than 2 seconds fails. A [matcher](/reference/matcher) is the method after `expect(...)` that does the comparing:
+
+| Matcher | Passes when |
+| --- | --- |
+| `toBe(x)` | the very same value (`Object.is`): numbers, text, booleans, the same object |
+| `toEqual(x)` | [deep equality](/reference/deep-equality): the same contents, however deeply nested: arrays, objects, Maps, Sets, Dates |
+| `toBeTruthy()` / `toBeFalsy()` | the value is [truthy](/reference/truthy) / [falsy](/reference/falsy) |
+| `toBeNull()` / `toBeUndefined()` / `toBeDefined()` | as named |
+| `toBeGreaterThan(n)`, `toBeLessThan(n)`, `...OrEqual(n)` | a number comparison |
+| `toBeCloseTo(n, digits = 2)` | a decimal is close enough: `0.1 + 0.2` is close to `0.3` |
+| `toContain(item)` | an array or Set has the item, or a text contains the piece |
+| `toHaveLength(n)` | `value.length` is `n` |
+| `toMatch(pattern)` | a text matches a regular expression or contains a piece of text |
+| `toThrow(expected?)` | `value` is a **function** that throws; `expected` is part of the message, a regular expression, or an error class |
+
+```js
+import { test, expect } from "hoist/test";
+
+test("toBe compares identity, toEqual compares contents", () => {
+  expect([1, 2]).not.toBe([1, 2]);          // two different arrays
+  expect([1, 2]).toEqual([1, 2]);
+  expect(0.1 + 0.2).toBeCloseTo(0.3);
+});
+
+test("waits for promises", async () => {
+  await expect(Promise.resolve(4)).resolves.toBe(4);
+  await expect(Promise.reject(new Error("offline"))).rejects.toThrow("offline");
+});
+```
+
+## Arrange, act, assert
+
+Give every test the same three parts, [arrange, act, assert](/reference/arrange-act-assert), in this order, with a blank line between them:
+
+```js
+import { test, expect } from "hoist/test";
+
+function addItem(cart, item) {
+  return { ...cart, items: [...cart.items, item] };
+}
+
+test("addItem puts the item at the end and leaves the old cart alone", () => {
+  const cart = { items: ["tea"] };              // arrange: build the input
+
+  const next = addItem(cart, "jam");            // act: one call to the code under test
+
+  expect(next.items).toEqual(["tea", "jam"]);   // assert: check the result
+  expect(cart.items).toEqual(["tea"]);
+});
+```
+
+- One behaviour per test. Several `expect` lines are fine when they check the same behaviour.
+- Tests must not depend on each other or on their order: each one arranges its own data.
+- Fix time and randomness: pass the date or the random number in as an [argument](/reference/argument).
+
+## Naming tests
+
+A name says **what** is tested, **in which situation**, and **what should happen**. When it fails, the name alone should tell you what broke.
+
+| Weak name | Better name |
+| --- | --- |
+| `"test 1"` | `"total is 0 for an empty cart"` |
+| `"discount works"` | `"discount takes 10% off orders of 50 or more"` |
+| `"error"` | `"parseAge throws a RangeError for negative ages"` |
+| `"edge case"` | `"sumBetween includes the value at end"` |
+
+Test the [edge cases](/reference/edge-case) by name: empty input, one item, all the same, zero and negative numbers, the first and last position.
+
+## The TDD loop
+
+[Test-driven development](/reference/test-driven-development) writes the test **before** the code, in short loops of [red, green, refactor](/reference/red-green-refactor):
+
+1. **Red.** Write one small test for the next behaviour. Run it and watch it fail, for the reason you expect.
+2. **Green.** Write the simplest code that makes it pass. Run every test.
+3. **Refactor.** Tidy the code while every test stays green. Then pick the next behaviour.
+
+```js
+import { test, expect } from "hoist/test";
+
+// Red, then green, one test at a time:
+test("1 is 'one item'", () => expect(itemCount(1)).toBe("one item"));
+test("0 is 'no items'", () => expect(itemCount(0)).toBe("no items"));
+test("other counts use the number", () => expect(itemCount(3)).toBe("3 items"));
+
+function itemCount(n) {
+  if (n === 0) return "no items";
+  if (n === 1) return "one item";
+  return `${n} items`;
+}
+```
+
+- If the new test passes straight away, it is not testing anything new, or the code already does it: check which.
+- Each loop takes minutes, not hours. A long red phase means the step was too big.
+
+## Refactoring moves
+
+[Refactoring](/reference/refactoring) changes how code is written without changing what it does. Take one small step, run the tests, repeat.
+
+| Move | Before | After |
+| --- | --- | --- |
+| Rename | `const d = 7;` | `const loanDays = 7;` |
+| [Named constant](/reference/named-constant) for a [magic number](/reference/magic-number) | `price * 0.2` | `price * VAT_RATE` |
+| [Extract function](/reference/extract-function) | ten lines that format a date, inside a bigger function | `formatDate(date)`, a [helper function](/reference/helper-function) |
+| [Guard clause](/reference/guard-clause) | the whole body inside `if (user) { ... }` | `if (!user) return null;` at the top |
+| [Lookup object](/reference/lookup-object) | a long `if...else` chain on a code | `const LABELS = { a: "Apple", b: "Banana" };` and `LABELS[code]` |
+| Remove a copy | the same three lines in two places | one function called twice |
+| Split a loop | one loop that sums and also builds text | two loops, one job each |
+
+```js
+// Before
+function price(kind, amount) {
+  if (kind === "child") {
+    return amount * 0.5;
+  } else {
+    if (kind === "senior") {
+      return amount * 0.7;
+    } else {
+      return amount;
+    }
+  }
+}
+
+// After: a lookup object with named rates, same results
+const RATES = { child: 0.5, senior: 0.7 };
+function priceAfter(kind, amount) {
+  return amount * (RATES[kind] ?? 1);
+}
+console.log(price("senior", 10), priceAfter("senior", 10)); // 7 7
+```
+
+- Refactor only on green, and never change behaviour and structure in the same step.
+- [Pure functions](/reference/pure-function) are the easiest to refactor and test: same input, same output, no [side effects](/reference/side-effect).
+
+## Defensive checks
+
+[Defensive code](/reference/defensive-code) checks data where it enters your program, at the [trust boundary](/reference/trust-boundary), and [fails fast](/reference/fail-fast) with a clear message. Check the **type** first, then the value.
+
+| You need | Check | Catches |
+| --- | --- | --- |
+| text | `typeof x === "string"` | numbers, `null`, `undefined` |
+| non-blank text | `typeof x === "string" && x.trim() !== ""` | `""` and `"   "` |
+| any real number | `Number.isFinite(x)` | text such as `"3"`, `NaN`, `Infinity` |
+| a whole number | `Number.isInteger(x)` | `1.5`, `"2"`, `NaN` |
+| a number in a range | `Number.isInteger(x) && x >= 1 && x <= 99` | `0`, `100`, and every non-number |
+| an array | `Array.isArray(x)` | objects, text (which also has `length`) |
+| a plain object | `typeof x === "object" && x !== null && !Array.isArray(x)` | `null` and arrays, which are `"object"` to [typeof](/reference/typeof) too |
+| an optional value | `x !== undefined` | only a missing value, not `0` or `""` |
+| a value that may be missing | `x ?? fallback` | `null` and `undefined` only |
+| a pattern | `/^[A-Z0-9]{4,10}$/.test(x)` | wrong characters or length (anchor with `^` and `$`) |
+
+```js
+function parseQty(input) {
+  const qty = Number(input);
+  if (!Number.isInteger(qty) || qty < 1 || qty > 99) {
+    throw new RangeError(`qty must be a whole number from 1 to 99, got ${JSON.stringify(input)}`);
+  }
+  return qty;
+}
+console.log(parseQty("3"));        // 3
+try {
+  parseQty("2.5");
+} catch (error) {
+  console.log(error.message);      // qty must be a whole number from 1 to 99, got "2.5"
+}
+```
+
+- Throw for programmer mistakes (a wrong argument); return a list of messages for user input, so people can fix everything at once.
+- Truthiness is not [validation](/reference/validation): `!x` lets `"   "` through and rejects a real `0`.
+- Put the bad value in the error message. "Invalid input" sends you back to debugging.
+
+## Big-O at a glance
+
+[Big-O notation](/reference/big-o-notation) describes how the work grows with the input size `n`, ignoring constant factors: its [time complexity](/reference/time-complexity).
+
+| Big-O | Name | When n doubles, the work... | Example |
+| --- | --- | --- | --- |
+| `O(1)` | constant | stays the same | `list[0]`, `map.get(key)`, `set.has(x)`, `push`, `pop` |
+| `O(log n)` | logarithmic | grows by one step | binary search in a sorted array |
+| `O(n)` | linear | doubles | one loop, `includes`, `indexOf`, `find`, `filter`, `map`, spread |
+| `O(n log n)` | n log n | a bit more than doubles | `sort` |
+| `O(n²)` | quadratic | grows four times | a loop inside a loop over the same list, `includes` inside a loop |
+
+```js
+// O(n²): includes scans the list for every item
+function hasRepeatSlow(list) {
+  return list.some((item, i) => list.slice(i + 1).includes(item));
+}
+
+// O(n): a Set answers "seen it?" in one step
+function hasRepeat(list) {
+  const seen = new Set();
+  for (const item of list) {
+    if (seen.has(item)) return true;
+    seen.add(item);
+  }
+  return false;
+}
+console.log(hasRepeatSlow([3, 1, 4, 1]), hasRepeat([3, 1, 4, 1])); // true true
+```
+
+- Count steps with `console.count` or a counter variable for a few sizes of `n`, and see how the count grows.
+- Clear code first. Speed up only what you have measured to be slow: anything else is [premature optimisation](/reference/premature-optimisation).
+
+## Common mistakes
+
+| Mistake | What you see | Fix |
+| --- | --- | --- |
+| `i < end` when `end` is included | the last item is missing: an [off-by-one error](/reference/off-by-one-error) | `i <= end`; test the first and last positions |
+| `map((x) => { x * 2 })` | an array of `undefined` | add `return`, or drop the braces |
+| `a == b` | `"1"` equals `1`, `0` equals `""` | `===`: [strict equality](/reference/strict-equality) |
+| `sort((a, b) => a > b)` | an order that looks random | return a number: `a - b`, or `-1`, `0`, `1` |
+| `list.sort()` on numbers | `[10, 9, 100]` becomes `[10, 100, 9]` | `list.sort((a, b) => a - b)` |
+| sorting or changing an array you were given | the caller's data changes too: [mutation](/reference/mutation) | copy first: `[...list].sort(...)` |
+| adding prices as decimals | `0.1 + 0.2` is `0.30000000000000004`; a cent goes missing | work in whole cents, round once |
+| callbacks in a loop that share one variable | every callback sees the last value | `for (let i ...)`, or a `const` inside the loop body ([closure](/reference/closure)) |
+| `expect(fn()).toThrow()` | the error is thrown before `expect` runs | pass the function: `expect(() => fn()).toThrow()` |
+| `expect([1]).toBe([1])` | fails: two different arrays | `toEqual` compares contents |
+| a test that never fails | false confidence | watch it fail once (red) before you make it pass |
+| several fixes at once | you cannot tell which one worked | one change, then run the tests |
+| `catch (error) {}` with nothing inside | the bug disappears from view | handle it, or let it be thrown |
+| debugging probes left in | noisy output that hides real messages | delete them before you finish |
+
+See [try...catch](/reference/try-catch), [throw](/reference/throw-statement), [early return](/reference/early-return) and [tracing](/reference/tracing).

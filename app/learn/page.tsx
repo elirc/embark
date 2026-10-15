@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { LearnView } from "@/components/learn/LearnView";
+import { StudioIntro } from "@/components/studio/StudioIntro";
 import type { SkillMapTrack } from "@/components/learn/SkillMap";
 import { getContent } from "@/lib/content/loader";
 import { trackCounts, trackItems } from "@/lib/content/queries";
@@ -33,6 +34,7 @@ export default function Page() {
         The tracks in the order we recommend. Nothing is locked: start at the beginning, or jump to
         whatever you want to learn next.
       </p>
+      <StudioIntro />
       <div className="mt-8">
         <LearnView tracks={tracks} />
       </div>

@@ -6,7 +6,7 @@
  *     dashboard shows the merged XP and completions while the workspace still has the code;
  * (b) a second browser context with no local data logs in and sees the same progress and code.
  */
-import { expect, test, type Page } from "@playwright/test";
+import { expect as baseExpect, test, type Page } from "@playwright/test";
 import type { Exercise } from "@/lib/content/schemas";
 import {
   expectSignedIn,
@@ -27,6 +27,12 @@ import {
 } from "./workspace-helpers";
 
 test.describe.configure({ timeout: 300_000 });
+
+/**
+ * Assertions after a form submit wait for an API round trip (argon2id hashing on a dev server
+ * that may also be compiling or running a validator pass): a minute, not the 5 s default.
+ */
+const expect = baseExpect.configure({ timeout: 60_000 });
 
 async function solve(page: Page, exercise: Exercise) {
   if (exercise.type === "code" || exercise.type === "fix") {
@@ -169,7 +175,7 @@ test("changes on one signed-in browser reach another after a reload", async ({ b
           ? ((await response.json()) as { files: Record<string, string> }).files["main.js"]
           : null;
       },
-      { timeout: 30_000 },
+      { timeout: 60_000 },
     )
     .toBe(code);
 

@@ -1,0 +1,13 @@
+You built a maze solver that finds the shortest way through any maze you can type. Along the way you:
+
+- turned rows of text into a **grid** with `split`, and read it as `cells[y][x]`;
+- treated the grid as a **graph**: open cells are places, and side-by-side open cells are connected;
+- found a cell's **neighbours** with a list of directions and a bounds check that comes before the read;
+- wrote **breadth-first search** with a **queue** (`push` at the back, `shift` from the front) and a **Set** of visited keys, so every cell is explored once;
+- used text **keys** because a Set compares objects by reference;
+- recorded each cell's **parent** in a **Map**, stopped at the goal, and walked back with `unshift` to get the path in order;
+- recorded **frames** and played them back with `setTimeout`, so the frontier and the explored cells appear one at a time;
+- returned **`null`** when the goal cannot be reached, and counted a path's steps as its length minus one;
+- turned the search into **depth-first search** by swapping the queue for a **stack**, and saw that it finds a path, but not always the shortest.
+
+The search never knew it was solving a maze. It only asked "what are the neighbours of this place?". Give it a different neighbours function, and the same code searches a map of cities, a family tree or the moves of a puzzle.

@@ -1,0 +1,23 @@
+The bus times live on a **server**. You ask for them with `fetch`.
+
+### A request and its answer
+
+`fetch(url)` sends a request and returns a promise of the **response**. Inside an `async` function, `await` waits for it:
+
+```js
+const response = await fetch(`${BASE_URL}/stops`);
+```
+
+`BASE_URL` comes from `hoist/api`. It is the address of Hoist's practice service, which answers in your browser after a short delay, as a real server would.
+
+### Is it good news?
+
+A response has a `status`, a number such as `200` for success or `503` for "the service cannot answer right now". `response.ok` is `true` for any status from 200 to 299.
+
+`fetch` only rejects when no answer arrives at all. A `503` still counts as an answer, so `fetch` resolves. Check `response.ok` yourself, and `throw` an `Error` when it is false. Inside an `async` function, `throw` rejects the promise the function returns, so the caller can catch it.
+
+### The data
+
+`response.json()` reads the body of the answer and turns its JSON text into arrays and objects. It returns a promise too, so you either `await` it or return it from an `async` function.
+
+Run the example. It asks for the list of stops, then for the departures of a stop that always answers with an error, and catches the error it throws.

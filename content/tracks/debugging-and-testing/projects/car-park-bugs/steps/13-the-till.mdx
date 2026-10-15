@@ -1,0 +1,11 @@
+The fifth report: "The takings never match the tickets in the drawer."
+
+Add up Monday's report by hand: $0.00, $5.00, $7.50, $7.50, $2.50 and $7.50 make $30.00. The takings line says $22.50. The difference is exactly $7.50, the price of the last ticket, SN21 HUB.
+
+If you want to see it happen, put a probe inside the loop in `takings`, such as `console.log("takings adds ticket", i);`, and run. Count the lines it prints for Monday's 6 tickets. Then take the probe out.
+
+**First task: red.** Write a test with a small list of two tickets: `ticket("10:00", "11:00")` costs 2.5 and `ticket("12:00", "14:00")` costs 5, so `takings` of both should be 7.5. Two tickets is the smallest list that shows this bug well: with one ticket, the broken till takes 0, which looks like a different problem. Run it and watch it fail.
+
+**Second task: green.** Fix the loop in `takings` so it visits every ticket. You can correct the condition, or replace the loop with a `for...of` loop that needs no counter at all. Run again: the takings say $30.00 from 6 tickets.
+
+That makes five bugs found and fixed, with five tests to show for it. The last report is a little different.

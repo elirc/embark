@@ -1,0 +1,10 @@
+This project puts several ideas from the algorithms track to work together:
+
+1. **A grid as a graph.** Each open cell is a place, and each pair of open cells side by side is a connection. Finding a route through a maze is finding a path in that graph.
+2. **Neighbours.** A list of four directions and a bounds check give you the open cells next to any cell.
+3. **Breadth-first search.** A **queue** holds the cells that have been found but not explored, and a **Set** of visited cells makes sure no cell is explored twice.
+4. **Parents and paths.** A **Map** records which cell each cell was reached from. Walking back through it from the goal gives the shortest path.
+5. **No answer is an answer.** When the queue runs out before the goal is reached, there is no path, and your solver says so.
+6. **Stack versus queue.** Take cells from the other end of the list and breadth-first search turns into depth-first search, which finds a path, but not always the shortest.
+
+Before you start, it helps to have finished [Hash maps](/lessons/algorithms/hash-maps), [Stacks and queues](/lessons/algorithms/stacks-and-queues), [Trees and graphs](/lessons/algorithms/trees-and-graphs) and [Map and Set](/lessons/arrays-and-objects/map-and-set). Every idea is explained again when you need it.

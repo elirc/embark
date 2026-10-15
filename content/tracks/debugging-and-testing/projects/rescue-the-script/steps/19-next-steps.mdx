@@ -1,0 +1,9 @@
+The script is rescued. Here are some ideas for taking it further in the [playground](/playground), starting from your finished files:
+
+- **A list of categories.** Replace the three `categoryLine` calls with a loop over a `CATEGORIES` array of `{ category, label }` objects. Adding a fourth part of the shop then takes one line. Write a test for the new category first.
+- **Lines, then join.** Collect the lines of the report in an array and join them with `"\n"` at the end, using template literals for each line. The tests tell you the moment any line comes out different.
+- **Unknown categories.** The comment at the top says every sale is in one of three categories. What should happen if one is not? Decide, write a test that says so, watch it fail, and then change the code until it passes.
+
+Each of these is a real change in behaviour, not a refactoring, so each one starts with a new test.
+
+This is the last project of the debugging and testing track. Next comes algorithms and data structures, where tests like yours will tell you whether each algorithm you write is right.

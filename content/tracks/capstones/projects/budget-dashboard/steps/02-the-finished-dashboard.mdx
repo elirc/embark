@@ -1,0 +1,18 @@
+Run the example to try the finished dashboard:
+
+- Add an expense, then press **Undo**. Try an amount of `abc`, or income in the food category.
+- Choose **March 2026** in the month menu. Food and transport turn red in the budget list, and the savings rate drops.
+- Search for `groc`, then switch the chart to **Spending by category**.
+- Press **Export summary** and read the JSON.
+
+## The scaffold
+
+Open the files in the editor before you start. The scaffold is the part of the app that is decided for you.
+
+- `index.html` is the whole page, with its styles. You never change it. Its first script loads `main.js`; the second one is only for Hoist's checks, so the Tests tab can call the functions that `state.js`, `format.js` and `storage.js` export.
+- `data.js` holds 21 sample transactions from January to March 2026 and the monthly `BUDGETS`. Every amount is in **cents**, so `320000` means $3,200.00. Whole numbers of cents add up exactly; decimals of dollars do not.
+- `state.js` starts with `createState`, which is the **state sketch**: every field the dashboard keeps, with a comment on each. Below it is one empty function for each job, with the milestone that needs it and what it must return.
+- `format.js`, `render.js` and `storage.js` work the same way: a comment that says what each function is for, and an empty body.
+- `main.js` already imports everything, finds every element of the page, and has `draw`, `update` and `start`. `draw` is empty.
+
+The names are part of the brief: the checks call `newestFirst`, `addTransaction` and the rest by name, and read `state.month` and friends. Everything else, from helper functions to how `draw` is organised, is yours to design.

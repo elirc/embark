@@ -4,10 +4,18 @@
  * Files that autosave to the guest store (SPEC 5.6: "Code saves automatically on every change,
  * per project and per file"). Loads once, then saves 300 ms after the last change; pending saves
  * flush on unmount and when the page is hidden.
+ *
+ * Milestone 12 sync regression fix: for a signed-in learner the load is `loadLatestCode`
+ * (lib/progress/latest-code.ts): the device copy, waited on until the account's first pull
+ * (the read gate), merged per file with `GET /api/code/<scope>/<id>` so the newer file wins.
+ * Nothing is saved until that load has finished: a save before it (a step change, a stray
+ * edit) would store the content's starting files with a fresh timestamp and beat the account's
+ * newer code in every later merge.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Files } from "@/lib/content/schemas";
-import { loadCode, saveCode } from "@/lib/progress/local";
+import { loadLatestCode } from "@/lib/progress/latest-code";
+import { saveCode, type SaveCodeInput } from "@/lib/progress/local";
 import type { SavedCode, SavedCodeScope } from "@/lib/progress/types";
 
 export const AUTOSAVE_DELAY_MS = 300;
@@ -24,11 +32,22 @@ export interface SavedFiles {
   flush(extra?: { stepId?: string }): Promise<void>;
 }
 
+/** Where files load from and save to (tests swap them). */
+export interface SavedFilesDeps {
+  load(scope: SavedCodeScope, scopeId: string): Promise<SavedCode | undefined>;
+  save(input: SaveCodeInput): Promise<unknown>;
+}
+
+const DEFAULT_DEPS: SavedFilesDeps = {
+  load: (scope, scopeId) => loadLatestCode(scope, scopeId),
+  save: saveCode,
+};
+
 export function useSavedFiles(
   scope: SavedCodeScope,
   scopeId: string,
   initial: Files,
-  options: { stepId?: string } = {},
+  options: { stepId?: string; deps?: SavedFilesDeps } = {},
 ): SavedFiles {
   const [state, setState] = useState<{
     ready: boolean;
@@ -39,19 +58,29 @@ export function useSavedFiles(
   const stepRef = useRef(options.stepId);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const dirty = useRef(false);
+  /** True once the stored copy has loaded: saves before that are dropped (see above). */
+  const loaded = useRef(false);
+  const depsRef = useRef(options.deps ?? DEFAULT_DEPS);
 
   useEffect(() => {
     stepRef.current = options.stepId;
   }, [options.stepId]);
+  useEffect(() => {
+    depsRef.current = options.deps ?? DEFAULT_DEPS;
+  });
 
   useEffect(() => {
     let cancelled = false;
-    void loadCode(scope, scopeId).then((saved) => {
+    loaded.current = false;
+    const done = (saved: SavedCode | undefined) => {
       if (cancelled) return;
       const files = saved ? { ...initial, ...saved.files } : initial;
       filesRef.current = files;
+      dirty.current = false;
+      loaded.current = true;
       setState({ ready: true, files, restored: saved });
-    });
+    };
+    depsRef.current.load(scope, scopeId).then(done, () => done(undefined));
     return () => {
       cancelled = true;
     };
@@ -64,8 +93,15 @@ export function useSavedFiles(
       if (timer.current !== undefined) clearTimeout(timer.current);
       timer.current = undefined;
       if (extra.stepId !== undefined) stepRef.current = extra.stepId;
+      // The read gate also gates the first autosave: nothing is written before the load.
+      if (!loaded.current) return;
       dirty.current = false;
-      await saveCode({ scope, scopeId, files: filesRef.current, stepId: stepRef.current });
+      await depsRef.current.save({
+        scope,
+        scopeId,
+        files: filesRef.current,
+        stepId: stepRef.current,
+      });
     },
     [scope, scopeId],
   );

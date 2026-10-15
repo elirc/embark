@@ -38,7 +38,7 @@ export default defineLesson({
         id: "rug-area",
         type: "code",
         prompt:
-          "The starter declares the `length` and `width` of a rug in metres. Declare a `const` called `area` that multiplies them, then print `Area: 24` using the variable. Work the area out from the two variables; do not type `24` yourself.",
+          "The starter declares the length and width of a rug in metres. Declare a `const` called `area` that multiplies them, then print `Area: 24` using the variable. Work the area out from the two variables; do not type `24` yourself.",
         mode: "console",
         starter: {
           "main.js":

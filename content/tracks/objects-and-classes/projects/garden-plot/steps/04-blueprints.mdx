@@ -1,0 +1,33 @@
+You will make many plants, and they all work the same way. A **class** describes that way once.
+
+### The class and its constructor
+
+```js
+class Lamp {
+  constructor(x, y) {
+    this.x = x;
+    this.y = y;
+    this.on = false;
+  }
+}
+```
+
+`new Lamp(2, 1)` makes a new object, runs the **constructor** with `2` and `1`, and gives you the object. Inside the constructor, `this` is the new object, so `this.x = x` stores the value on it. Each object made from the class is an **instance** of it, and each has its own `x`, `y` and `on`.
+
+### Methods
+
+A **method** is a function written inside the class. Every lamp can use it, and inside it `this` is the lamp it was called on:
+
+```js
+switchOn() {
+  this.on = true;
+}
+```
+
+`lamps[1].switchOn()` switches on only the second lamp. A method can also call a helper such as `setCell`, so each lamp can draw itself.
+
+### One copy of each method
+
+The methods are not copied into every object. They live in one shared place, the class's **prototype**, and every lamp finds them there. That is why the example's last line prints `true`: both lamps use the very same `draw` function.
+
+Run the example. Three lamps draw themselves, and only the one you switched on is gold.

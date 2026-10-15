@@ -1,0 +1,11 @@
+You built a live departures board from seven modules. Along the way you:
+
+- kept times as **minutes after midnight**, so adding, comparing and subtracting them is plain arithmetic;
+- showed them as clock times with `Intl.DateTimeFormat`, fixed to UTC so every computer shows the same time;
+- wrote a **generator**, `departures`, that turns a rule ("every 40 minutes from 07:00 to 21:00") into trains, one at a time, and filled in missing platforms and notes with `??`;
+- wrote **lazy tools** that work on any iterable: `startingAt` and `goingTo` filter one item at a time, and `take` stops asking as soon as it has enough;
+- made a class **iterable** with a `*[Symbol.iterator]()` method, and inside it called `next()` by hand to merge four sorted sequences without sorting anything;
+- wrote a **tag function**, `html`, that keeps the HTML you wrote and escapes every value, so a note from the railway can never turn into page code;
+- wrote waits with `Intl.RelativeTimeFormat`, and moved the board's clock with `setInterval`.
+
+Look at how the pieces depend on each other. `take`, `startingAt` and `goingTo` never mention trains or services: they work with anything iterable. `Timetable` plugs into them through a protocol, not through any special code. And `draw` works everything out from `now` each time, so the clock only had to change one number.

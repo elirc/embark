@@ -1,0 +1,11 @@
+Hold the picked seats for `HOLD_SECONDS`, two minutes, while the countdown runs in the panel.
+
+Start with `formatTime(seconds)`, which returns text such as `2:00`, `1:05` or `0:09`.
+
+Then add the timer. Declare `let holdTimer = null;` to keep the interval's id. Write `startHold()`, which sets `state.secondsLeft` to `HOLD_SECONDS` and starts an interval that runs once a second, and a function for each tick, which takes 1 off `state.secondsLeft` and calls `render()`. Call `startHold()` from `toggleSeat` when a seat is picked. In `render`, show `Seats held for 2:00` in `holdLine`, with the real time left, while any seat is picked, and an empty string when none is.
+
+In the second task, make sure there is only ever one hold. Start it only while `holdTimer` is `null`. Write `stopHold()`, which clears the interval and sets `holdTimer` back to `null`, and call it from `toggleSeat` when the last picked seat is put back.
+
+In the third task, write `releaseSeats(message)`. It stops the hold, empties `state.selected`, sets `state.message` and renders. When a tick brings the time down to 0, call it with `Your hold ran out, so your seats were released.`. The Clear button calls it too, with an empty message.
+
+Pick a seat and watch the hold count down. Hoist does not make you wait two minutes: the checks move the clock forward for you.

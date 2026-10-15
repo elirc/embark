@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Budget dashboard</title>
+    <style>
+      body { font-family: system-ui, sans-serif; margin: 16px; max-width: 720px; color: #1f2933; background: #ffffff; }
+      h1 { font-size: 1.3rem; margin: 0 0 12px; }
+      h2 { font-size: 1rem; margin: 18px 0 6px; }
+      form, .controls { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }
+      label { display: flex; flex-direction: column; gap: 2px; font-size: 0.85rem; font-weight: 600; }
+      input, select, button, textarea { font: inherit; padding: 4px 8px; }
+      #message { min-height: 1.3em; margin: 6px 0; color: #b42318; }
+      .summary { display: flex; flex-wrap: wrap; gap: 16px; margin: 12px 0; }
+      .summary div { border: 1px solid #e4e7eb; border-radius: 6px; padding: 6px 12px; min-width: 120px; }
+      .summary dt { font-size: 0.8rem; color: #52606d; }
+      .summary dd { margin: 0; font-size: 1.1rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+      table { width: 100%; border-collapse: collapse; }
+      th, td { padding: 6px 4px; border-bottom: 1px solid #e4e7eb; text-align: left; }
+      td.amount, th.amount { text-align: right; font-variant-numeric: tabular-nums; }
+      tr.income td.amount { color: #0b7a3e; }
+      tr.expense td.amount { color: #1f2933; }
+      #budgets { margin: 0; padding-left: 20px; }
+      #budgets li.over { color: #b42318; font-weight: 600; }
+      #budgets li.over::after { content: " (over budget)"; font-weight: 400; }
+      textarea { display: block; width: 100%; box-sizing: border-box; margin-top: 6px; font-family: ui-monospace, monospace; font-size: 0.85rem; }
+    </style>
+  </head>
+  <body>
+    <h1>Budget dashboard</h1>
+    <form id="transaction-form">
+      <label>Description <input id="description" type="text" autocomplete="off" /></label>
+      <label>Amount <input id="amount" type="text" inputmode="decimal" placeholder="25.00" /></label>
+      <label>Date <input id="date" type="date" /></label>
+      <label>Type
+        <select id="type">
+          <option value="expense">Expense</option>
+          <option value="income">Income</option>
+        </select>
+      </label>
+      <label>Category
+        <select id="category">
+          <option value="housing">housing</option>
+          <option value="food">food</option>
+          <option value="transport">transport</option>
+          <option value="bills">bills</option>
+          <option value="fun">fun</option>
+          <option value="salary">salary</option>
+          <option value="freelance">freelance</option>
+        </select>
+      </label>
+      <button type="submit">Add</button>
+    </form>
+    <p id="message" role="alert"></p>
+    <div class="controls">
+      <label>Month
+        <select id="month">
+          <option value="all">All months</option>
+        </select>
+      </label>
+      <label>Search <input id="search" type="search" autocomplete="off" /></label>
+      <label>Show
+        <select id="type-filter">
+          <option value="all">Everything</option>
+          <option value="income">Income</option>
+          <option value="expense">Expenses</option>
+        </select>
+      </label>
+      <button id="undo" type="button">Undo</button>
+    </div>
+    <dl class="summary">
+      <div><dt>Income</dt><dd id="income"></dd></div>
+      <div><dt>Spending</dt><dd id="spending"></dd></div>
+      <div><dt>Savings rate</dt><dd id="savings-rate"></dd></div>
+    </dl>
+    <h2>Transactions</h2>
+    <table>
+      <thead>
+        <tr><th>Date</th><th>Description</th><th>Category</th><th class="amount">Amount</th><th></th></tr>
+      </thead>
+      <tbody id="transactions"></tbody>
+    </table>
+    <p id="empty" hidden>No transactions match.</p>
+    <h2>Budgets</h2>
+    <ul id="budgets"></ul>
+    <h2>Export</h2>
+    <button id="export" type="button">Export summary</button>
+    <textarea id="export-output" rows="10" readonly aria-label="Exported summary"></textarea>
+    <h2>Chart</h2>
+    <label>View
+      <select id="chart-view">
+        <option value="categories">Spending by category</option>
+        <option value="balance">Balance over time</option>
+      </select>
+    </label>
+    <script type="module" src="main.js"></script>
+    <!-- For Hoist's checks: lets the Tests tab call your exported functions by name. -->
+    <script type="module">
+      export * from "./state.js";
+      export * from "./format.js";
+      export * from "./storage.js";
+    </script>
+  </body>
+</html>

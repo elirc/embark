@@ -1,0 +1,27 @@
+Your search runs in a blink, so the grid shows only the result. To watch the search itself, split the work in two, as you did in the sorting visualizer: **record** what should happen while the search runs, then **play** it back slowly.
+
+### Frames
+
+A **frame** is one small change to the picture: "colour this cell this colour". The search pushes a frame each time something interesting happens, into an array:
+
+```js
+frames.push({ cell: next, color: FRONTIER });
+```
+
+The search itself stays as fast as before. The frames are just data.
+
+### Scheduling every frame at once
+
+`setTimeout(fn, ms)` runs `fn` once, `ms` milliseconds from now. It returns straight away, so a loop can schedule every frame in one go, each a little later than the one before:
+
+```js
+frames.forEach((frame, index) => {
+  setTimeout(() => setCell(frame.x, frame.y, frame.color), index * STEP_MS);
+});
+```
+
+Frame 0 runs at once, frame 1 after one `STEP_MS`, frame 2 after two, and so on. The arrow function remembers its own `frame`, so each timer colours the right cell.
+
+When Hoist checks your work, it lets every timer run on a frozen clock straight away, then looks at the finished grid. In the preview, the frames play in real time.
+
+Run the example. Ten cells appear one after another.

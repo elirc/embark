@@ -1,0 +1,12 @@
+Last step: watch the reading-order search at work, with all its 105 tries.
+
+**The task.**
+
+1. In `colourMap`, just after a region gets its colour, push `{ region, colour }` onto `stats.frames`. Just after a colour is taken back with `delete`, push `{ region, colour: null }`. Use `?.` so the calls that pass no `frames` still work.
+2. Write `play(lines, frames)`. It draws the bare map with `drawMap(lines, {})`, then sets one `setTimeout` per frame. Frame number `i`, counting from 0, is painted after `(i + 1) * DELAY` milliseconds with `paintRegion(lines, frame.region, frame.colour)`.
+3. At the bottom of the program, run the reading-order search once more with three colours and `const search = { tries: 0, frames: [] };`. Print `Replaying 67 frames` from `search.frames.length`.
+4. Replace the drawing of the busiest-first colouring with `play(WEND, search.frames)`.
+
+Run it and watch. Regions are coloured in reading order. Then the search reaches a dead end, and you can see it back up: regions turn silver and are coloured again in another colour, until everything fits. When the replay stops, the map shows the colouring the reading-order search ended with.
+
+67 frames from 105 tries: most tries were rejected by `canUse` straight away, and only the ones that were kept, or taken back, became frames. Try changing `regions` to `busiest` in the replay and run it again: the busiest-first search hardly ever has to back up.

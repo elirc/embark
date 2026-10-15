@@ -47,8 +47,9 @@ import {
   startSync,
   stopSync,
   subscribeSyncStatus,
+  withoutDeletedCode,
 } from "@/lib/progress/sync";
-import { SyncRequestSchema, type SyncEventInput } from "@/lib/progress/sync-schema";
+import { MAX_FILE_CHARS, SyncRequestSchema, type SyncEventInput } from "@/lib/progress/sync-schema";
 import { readSettings, resetSettingsCache, writeSettings } from "@/lib/settings/schema";
 
 let db: Db;
@@ -89,8 +90,12 @@ const fakeFetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => 
     return json({ error: { code: "unauthorized", message: "Log in" } }, 401);
   if (mode === "bad") return json({ error: { code: "validation", message: "bad" } }, 400);
   if (path === "/api/progress/sync") {
-    const parsed = SyncRequestSchema.parse(body);
-    return json(applySync(db, sessionUser.id, parsed, { index: { tracks: [], challenges: {} } }));
+    // Like the route: a body that fails validation is a 400 for the whole request.
+    const parsed = SyncRequestSchema.safeParse(body);
+    if (!parsed.success) return json({ error: { code: "validation", message: "bad" } }, 400);
+    return json(
+      applySync(db, sessionUser.id, parsed.data, { index: { tracks: [], challenges: {} } }),
+    );
   }
   return json({ error: { code: "not_found", message: "?" } }, 404);
 });
@@ -291,6 +296,125 @@ describe("running sync", () => {
     await expect(flush()).resolves.toBeUndefined();
   });
 
+  it("a rejected batch is retried one event at a time; only the invalid event is dropped", async () => {
+    sessionUser = addUser();
+    await signInMerge(sessionUser);
+    stopSync();
+    const completion = (itemId: string, xp: number) => ({
+      itemType: "task" as const,
+      itemId,
+      xp,
+      solutionRevealed: false,
+      completedAt: 1,
+    });
+    await enqueue({ id: "ok-1", type: "completion", completion: completion("p/one", 10) });
+    // XP beyond the protocol's limit: the server refuses any request carrying it.
+    await enqueue({ id: "bad", type: "completion", completion: completion("p/bad", 99_999) });
+    await enqueue({ id: "ok-2", type: "completion", completion: completion("p/two", 10) });
+    startSync(sessionUser.id);
+    await flush();
+    expect(await pendingEvents()).toEqual([]);
+    const ids = loadProgress(db, sessionUser.id).completions.map((c) => c.itemId);
+    expect(ids).toEqual(expect.arrayContaining(["p/one", "p/two"]));
+    expect(ids).not.toContain("p/bad");
+  });
+
+  it("keeps oversized code on the device: never queued, never in the sign-in snapshot", async () => {
+    const huge = "x".repeat(MAX_FILE_CHARS + 1);
+    await saveCode({ scope: "snippet", scopeId: "big", files: { "main.js": huge } });
+    await markComplete({ itemType: "task", itemId: "p/guest", xp: 10 });
+    sessionUser = addUser();
+    await signInMerge(sessionUser);
+    const account = loadProgress(db, sessionUser.id);
+    expect(account.completions.map((c) => c.itemId)).toContain("p/guest");
+    expect(account.savedCode.map((c) => c.scopeId)).not.toContain("big");
+    // Still on the device, and later edits are not queued either.
+    expect((await loadCode("snippet", "big"))?.files["main.js"]).toHaveLength(huge.length);
+    await saveCode({ scope: "snippet", scopeId: "big", files: { "main.js": huge + "y" } });
+    await new Promise((r) => setTimeout(r, 30));
+    expect((await pendingEvents()).some(([, e]) => e.type === "code")).toBe(false);
+  });
+
+  it("code deleted on another device disappears here at sign-in, unless edited here since", async () => {
+    sessionUser = addUser();
+    const deletedAt = Date.now() - 1000;
+    const row = (scopeId: string, updatedAt: number, text: string) => ({
+      scope: "snippet" as const,
+      scopeId,
+      files: { "main.js": text },
+      updatedAt,
+      fileUpdatedAt: { "main.js": updatedAt },
+    });
+    // Both snippets reached the account from this device (B) earlier.
+    applySync(
+      db,
+      sessionUser.id,
+      SyncRequestSchema.parse({
+        events: [
+          { id: "a", type: "code", code: row("stale", deletedAt - 5000, "old") },
+          { id: "b", type: "code", code: row("edited", deletedAt - 5000, "old") },
+        ],
+      }),
+      { index: { tracks: [], challenges: {} } },
+    );
+    // Device B: still has both; one was edited here after A deleted it.
+    await replaceLocalData(
+      {
+        ...emptyProgress(),
+        savedCode: [
+          row("stale", deletedAt - 5000, "old"),
+          row("edited", deletedAt + 500, "edited on B"),
+        ],
+      },
+      sessionUser.id,
+    );
+    // Device A deletes both.
+    applySync(
+      db,
+      sessionUser.id,
+      SyncRequestSchema.parse({
+        events: [
+          { id: "d1", type: "codeDelete", scope: "snippet", scopeId: "stale", at: deletedAt },
+          { id: "d2", type: "codeDelete", scope: "snippet", scopeId: "edited", at: deletedAt },
+        ],
+      }),
+      { index: { tracks: [], challenges: {} } },
+    );
+
+    await signInMerge(sessionUser);
+    expect(await loadCode("snippet", "stale")).toBeUndefined();
+    expect((await loadCode("snippet", "edited"))?.files["main.js"]).toBe("edited on B");
+  });
+
+  it("an older server without codeDeletes still merges as before", () => {
+    const data = { ...emptyProgress(), savedCode: [] };
+    expect(withoutDeletedCode(data, undefined)).toBe(data);
+  });
+
+  it("after a 401 keeps queueing, and logging back in to the same account sends it", async () => {
+    sessionUser = addUser();
+    await signInMerge(sessionUser);
+    mode = "unauthorized";
+    await markComplete({ itemType: "task", itemId: "p/before", xp: 10 });
+    await until(() => useAuth.getState().status === "guest");
+    expect(isSyncing()).toBe(false);
+    // The page still works: what the learner does next is queued, not lost.
+    await markComplete({ itemType: "task", itemId: "p/after", xp: 10 });
+    await until(async () =>
+      (await pendingEvents()).some(
+        ([, e]) => e.type === "completion" && e.completion.itemId === "p/after",
+      ),
+    );
+    const sent = requests.length;
+    await new Promise((r) => setTimeout(r, 30));
+    expect(requests.length).toBe(sent);
+    mode = "online";
+    await signInMerge(sessionUser);
+    const ids = loadProgress(db, sessionUser.id).completions.map((c) => c.itemId);
+    expect(ids).toEqual(expect.arrayContaining(["p/before", "p/after"]));
+    expect(await pendingEvents()).toEqual([]);
+  });
+
   it("records achievements the server awarded without echoing them back", async () => {
     sessionUser = addUser();
     await signInMerge(sessionUser);
@@ -319,6 +443,22 @@ describe("running sync", () => {
     expect(await pendingEvents()).toEqual([]);
     expect(useAuth.getState().status).toBe("guest");
     expect(isSyncing()).toBe(false);
+  });
+});
+
+describe("log out while offline", () => {
+  it("forgets nothing and rethrows, since the session was never ended", async () => {
+    sessionUser = addUser();
+    await signInMerge(sessionUser);
+    useAuth.getState().setUser(sessionUser);
+    mode = "offline";
+    await saveCode({ scope: "project", scopeId: "p", files: { "main.js": "offline work" } });
+    await until(async () => (await pendingEvents()).length > 0);
+    await expect(logOut()).rejects.toMatchObject({ status: 0 });
+    expect((await loadCode("project", "p"))?.files["main.js"]).toBe("offline work");
+    expect(await getOwner()).toBe(sessionUser.id);
+    expect((await pendingEvents()).length).toBeGreaterThan(0);
+    expect(useAuth.getState().status).toBe("user");
   });
 });
 
@@ -386,6 +526,103 @@ describe("boot", () => {
     await bootAccount();
     expect(isSyncing()).toBe(true);
     stopSync();
+  });
+
+  it("offline, shows the last signed-in learner (not a guest), wipes nothing, re-checks online", async () => {
+    sessionUser = addUser();
+    await signInMerge(sessionUser);
+    useAuth.getState().setUser(sessionUser); // remembers the profile on this device
+    await saveCode({ scope: "project", scopeId: "p", files: { "main.js": "mine" } });
+    await until(async () => (await pendingEvents()).length === 0);
+    resetSyncForTests();
+    useAuth.setState({ status: "loading", user: null });
+
+    mode = "offline";
+    await bootAccount();
+    expect(useAuth.getState().status).toBe("offline");
+    expect(useAuth.getState().user?.id).toBe(sessionUser.id);
+    expect(await getOwner()).toBe(sessionUser.id);
+    expect((await loadCode("project", "p"))?.files["main.js"]).toBe("mine");
+
+    // Back online: the session is checked again and the learner is signed in for real.
+    mode = "online";
+    window.dispatchEvent(new Event("online"));
+    await until(() => useAuth.getState().status === "user");
+    expect(useAuth.getState().user?.id).toBe(sessionUser.id);
+    // The merge that follows ends by starting sync; let it finish inside this test.
+    await until(() => isSyncing());
+  });
+
+  it("offline with no remembered profile for this owner, falls back to the guest view", async () => {
+    await replaceLocalData(emptyProgress(), "someone-else");
+    mode = "offline";
+    await bootAccount();
+    expect(useAuth.getState().status).toBe("guest");
+    expect(await getOwner()).toBe("someone-else");
+    stopSync();
+  });
+
+  it("an expired session clears the device but parks the unsent queue for that account", async () => {
+    sessionUser = addUser();
+    await signInMerge(sessionUser);
+    stopSync();
+    await markComplete({ itemType: "task", itemId: "p/unsent", xp: 10 });
+    await enqueue({
+      id: "unsent",
+      type: "completion",
+      completion: {
+        itemType: "task",
+        itemId: "p/unsent",
+        xp: 10,
+        solutionRevealed: false,
+        completedAt: 1,
+      },
+    });
+    const account = sessionUser;
+    resetSyncForTests();
+
+    // Page load: the session has expired.
+    sessionUser = null;
+    await bootAccount();
+    expect(useAuth.getState().status).toBe("guest");
+    expect(await getOwner()).toBeNull();
+    expect(await listCompletions()).toEqual([]);
+    expect((await pendingEvents()).length).toBe(1);
+
+    // The same account logs in again: the parked queue reaches it.
+    sessionUser = account;
+    await signInMerge(account);
+    expect(loadProgress(db, account.id).completions.map((c) => c.itemId)).toContain("p/unsent");
+    expect(await pendingEvents()).toEqual([]);
+  });
+
+  it("a parked queue is dropped when a different account logs in", async () => {
+    const first = addUser();
+    sessionUser = first;
+    await signInMerge(first);
+    stopSync();
+    await enqueue({
+      id: "theirs",
+      type: "completion",
+      completion: {
+        itemType: "task",
+        itemId: "p/theirs",
+        xp: 10,
+        solutionRevealed: false,
+        completedAt: 1,
+      },
+    });
+    resetSyncForTests();
+    sessionUser = null;
+    await bootAccount();
+    expect((await pendingEvents()).length).toBe(1);
+
+    const second = addUser();
+    sessionUser = second;
+    await signInMerge(second);
+    expect(loadProgress(db, second.id).completions.map((c) => c.itemId)).not.toContain("p/theirs");
+    expect(loadProgress(db, first.id).completions.map((c) => c.itemId)).not.toContain("p/theirs");
+    expect(await pendingEvents()).toEqual([]);
   });
 
   it("falls back to queueing when the merge fails", async () => {

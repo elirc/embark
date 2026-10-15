@@ -1,0 +1,32 @@
+To search a maze, you need to answer one question again and again: from this cell, where can I go next?
+
+In this maze you move one cell at a time, up, right, down or left, never diagonally. Each direction is a change in `x` and a change in `y`:
+
+```js
+const DIRECTIONS = [
+  { dx: 0, dy: -1 }, // up: the row above
+  { dx: 1, dy: 0 }, // right
+  { dx: 0, dy: 1 }, // down: the row below
+  { dx: -1, dy: 0 }, // left
+];
+```
+
+Up is `dy: -1` because rows are counted from the top. Adding a direction to a cell gives the cell next door.
+
+### Stay inside
+
+A cell on the edge has fewer neighbours. The cell next door is only real when both its numbers are inside the grid:
+
+```js
+x >= 0 && x < width && y >= 0 && y < height
+```
+
+Check this **before** you read `cells[y][x]`. For `y = -1` there is no row to read, and trying to read a character from `undefined` is an error. The `&&` operator stops at the first part that is false, so putting the bounds test first protects the read.
+
+### Open or wall
+
+In the maze, a neighbour also has to be open. Everything that is not `#` counts as open, including `S` and `G`: the goal is a place you can step onto.
+
+The order of `DIRECTIONS` matters later. When two routes are equally short, the search keeps the one it found first, so always trying up, right, down, left in that order makes your results repeatable.
+
+Run the example. It lists the neighbours of a middle cell, a corner and the opposite corner of a 4 by 3 grid.

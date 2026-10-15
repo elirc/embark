@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { TrackContinue, TrackItemsList } from "@/components/tracks/TrackContents";
-import { isBillingEnabled } from "@/lib/access/flags";
+import { billingEnabled } from "@/lib/access/server";
 import { getContent, getTrack, getTracks } from "@/lib/content/loader";
 import {
   challengeItem,
@@ -40,7 +40,7 @@ export default async function Page({ params }: { params: Promise<Params> }) {
   const path = trackPath(content, track);
   const challenges = trackChallenges(content, track).map(challengeItem);
   const counts = trackCounts(content, track);
-  const billing = isBillingEnabled();
+  const billing = await billingEnabled();
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 sm:py-14">

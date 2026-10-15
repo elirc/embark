@@ -284,8 +284,8 @@ describe("track 1 content", () => {
     expect(at("recipe-card")).toBeGreaterThan(at("first-steps/strings"));
     const counts = trackCounts(real, t1);
     expect(counts.lessons).toBe(8);
-    expect(counts.projects).toBe(2);
-    expect(counts.challenges).toBe(15);
+    expect(counts.projects).toBe(3);
+    expect(counts.challenges).toBe(30);
     expect(firstProject(real)?.slug).toBe("constellation-map");
   });
 });

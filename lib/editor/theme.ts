@@ -4,6 +4,7 @@
  * syntax colours are the contrast-tested `--hoist-syntax-*` tokens.
  */
 import { HighlightStyle } from "@codemirror/language";
+import type { Extension } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
 import { SYNTAX_TAGS, type SyntaxRole } from "./syntax-tags";
 
@@ -112,7 +113,23 @@ export const hoistEditorTheme = EditorView.theme({
   ".cm-vim-panel": { fontFamily: v("font-code") },
 });
 
-/** Font size as its own theme so settings can swap it in a compartment. */
-export function fontSizeTheme(px: number) {
-  return EditorView.theme({ "&": { fontSize: `${px}px` }, ".cm-gutters": { fontSize: `${px}px` } });
+const fontSizeThemes = new Map<number, Extension>();
+
+/**
+ * Font size as its own theme so settings can swap it in a compartment. Milestone 12 (performance
+ * round 2): one theme per size, reused. Every `EditorView.theme` call is a new style module with
+ * its own generated class, and every new module mounted is a new style sheet for the whole
+ * document to re-match; the editor re-applied the font size on every settings sync and every
+ * editor created a fresh one.
+ */
+export function fontSizeTheme(px: number): Extension {
+  let theme = fontSizeThemes.get(px);
+  if (!theme) {
+    theme = EditorView.theme({
+      "&": { fontSize: `${px}px` },
+      ".cm-gutters": { fontSize: `${px}px` },
+    });
+    fontSizeThemes.set(px, theme);
+  }
+  return theme;
 }

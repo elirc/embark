@@ -1,0 +1,11 @@
+You coloured the island of Wend with as few colours as possible, and proved it could not be done with fewer. Along the way you:
+
+- read a map from rows of text, with `lines[y][x]` for one cell and a `Set` for the regions;
+- turned the map into a **graph**, stored as an adjacency list, by looking only right and down from every cell, and kept each border once with a Set per region;
+- coloured it the **greedy** way, which was quick but needed four colours, because it never changes a choice;
+- wrote a **backtracking** search with choose, explore and unchoose, which found a colouring with three colours;
+- used the fact that a failed backtracking search has tried everything, to prove that two colours are not enough;
+- counted the work with a stats object, and cut it from 105 tries to 17 by colouring the regions with most neighbours first;
+- recorded the search as frames and replayed them with `setTimeout`, using `?.` to record only when asked.
+
+Notice how little of the code knows about maps. `canUse`, `greedyColouring`, `colourMap`, `fewestColours` and `busiestFirst` only ever see the adjacency list. Give them a graph of exams that share students and they would plan an exam timetable with as few time slots as possible.

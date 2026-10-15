@@ -1,0 +1,7 @@
+A **[sliding window](/reference/sliding-window)** is a stretch of items in a row, between a `left` and a `right` pointer, that moves along the array or string. Instead of recomputing everything about each stretch, you update the window as it slides: add what enters on the right, remove what leaves on the left.
+
+**Fixed size.** For "the largest sum of 3 numbers in a row", add up the first 3 numbers once. Then, each time the window slides one step, add the number that enters and subtract the one that leaves. Each number enters once and leaves once, so the work is O(n), however wide the window. Recomputing every window from scratch costs about `n × k`.
+
+**Changing size.** Some questions ask for the longest stretch that obeys a rule, such as "no character repeats". Grow the window by moving `right` one step at a time. When the new character breaks the rule, shrink from the left, moving `left` and removing characters, until the rule holds again. A Set remembers which characters are in the window.
+
+Visualize the example on `"abcbda"`. The window grows to `abc`. The second `b` breaks the rule, so `left` moves past the first `b`, and the window becomes `cb`. It grows again to `cbda`, the longest, with length 4. Each pointer only ever moves forward, so even with the inner `while`, the total work is O(n).

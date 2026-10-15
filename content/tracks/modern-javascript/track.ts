@@ -24,5 +24,5 @@ export default defineTrack({
     "tagged-templates",
     "structuring-programs",
   ],
-  projects: ["markdown-renderer", "expense-tracker"],
+  projects: ["markdown-renderer", "expense-tracker", "departure-board"],
 });

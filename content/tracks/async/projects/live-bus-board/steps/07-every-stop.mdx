@@ -1,0 +1,11 @@
+Load all four stops.
+
+Write `boardFrom(result, stop)`, which turns one result from `Promise.allSettled` into a board for `stop`. A fulfilled result's `value` is already a board, so return it. For a rejected result, return a board with the stop's `id` and `name`, no departures, and the error's message as its `problem`.
+
+Then write `refresh()`. It starts `loadBoard` for every stop in `state.stops` at the same time, waits for them all with `Promise.allSettled`, turns each result into a board with `boardFrom` and puts the boards in `state.boards`, in the same order as the stops. Then it renders. Change `start` so that, after loading the stops, it awaits `refresh()` instead of loading only the first stop.
+
+In `render`, a board with a problem gets the class `failed` and a `<p>` with the class `problem` that says `Not available: ` followed by the problem.
+
+In the second task, show what is happening in the status line. Write `statusText(current)`. It returns `Updating...` while `current.loading` is true, an empty string before the first update, and otherwise text such as `Update 1 finished in 3500 ms.` from `current.updates` and `current.lastMs`. In `refresh`, set `state.loading` to `true` and render before you wait, measure the wait with `Date.now()`, count the update, and set `loading` back to `false` before the last render. Show `statusText(state)` in `statusLine`.
+
+Run your code. Three panels appear quickly, and Hill Park arrives last. The update takes as long as the slowest stop.

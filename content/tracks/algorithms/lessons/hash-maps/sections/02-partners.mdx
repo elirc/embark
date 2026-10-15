@@ -1,0 +1,13 @@
+Back to the pair problem: two numbers that add up to a target. Two pointers needed a sorted array. A Map works on any order.
+
+Turn the question around. When you reach a number `n`, the only partner that could complete the pair is `target - n`. So the real question is "have I already seen `target - n`, and where?". That is a lookup:
+
+1. Work out `partner = target - nums[i]`.
+2. If the Map has `partner`, its value is the partner's index: done.
+3. Otherwise store `nums[i]` with its index `i`, so later numbers can find it.
+
+Checking before storing matters: a number must not pair with itself. With target 8 and a single 4, the Map is still empty when you reach the 4, so it does not find itself.
+
+Each number costs one lookup and one insert, both O(1), so the whole search is O(n), and it gives indexes from the original, unsorted array. Visualize the example: the Map gains one entry per number until 4 finds its partner 9, stored earlier at index 2.
+
+Two pointers or a Map? If the array is already sorted, two pointers need no extra memory. If it is not, sorting first costs more than one pass with a Map, and it moves the items away from their original indexes.

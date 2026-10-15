@@ -34,6 +34,132 @@ const OPERATOR_NODES = new Set([
   "UnaryExpression",
 ]);
 
+/**
+ * Every `keyword` name `matchesKeyword` understands, besides operators (content tooling pass 4;
+ * the validator rejects any other name). Documented in content/README.md and lib/checker/README.md.
+ */
+export const KEYWORD_NAMES = [
+  "await",
+  "async",
+  "return",
+  "var",
+  "let",
+  "const",
+  "class",
+  "extends",
+  "super",
+  "constructor",
+  "static",
+  "#private",
+  "private",
+  "get",
+  "set",
+  "new",
+  "this",
+  "try",
+  "catch",
+  "finally",
+  "throw",
+  "switch",
+  "case",
+  "default",
+  "break",
+  "continue",
+  "yield",
+  "yield*",
+  "function*",
+  "generator",
+  "import",
+  "export",
+  "?.",
+  "...",
+  "=>",
+  "function",
+  "if",
+  "else",
+  "?",
+  "?:",
+  "`",
+  "template",
+  "for",
+  "of",
+  "while",
+  "do",
+  "in",
+  "typeof",
+  "instanceof",
+  "delete",
+  "void",
+  "??",
+] as const;
+
+/** Operators `keyword` accepts by their spelling (`===`, `+=`, `++`, `!`, `**`, `??=`, …). */
+export const OPERATOR_NAMES = [
+  "==",
+  "!=",
+  "===",
+  "!==",
+  "<",
+  "<=",
+  ">",
+  ">=",
+  "<<",
+  ">>",
+  ">>>",
+  "+",
+  "-",
+  "*",
+  "/",
+  "%",
+  "**",
+  "|",
+  "^",
+  "&",
+  "||",
+  "&&",
+  "=",
+  "+=",
+  "-=",
+  "*=",
+  "/=",
+  "%=",
+  "**=",
+  "<<=",
+  ">>=",
+  ">>>=",
+  "|=",
+  "^=",
+  "&=",
+  "||=",
+  "&&=",
+  "??=",
+  "++",
+  "--",
+  "!",
+  "~",
+] as const;
+
+/** Is `name` a `keyword` the structure check can look for? */
+export function isKnownKeyword(name: string): boolean {
+  return (
+    (KEYWORD_NAMES as readonly string[]).includes(name) ||
+    (OPERATOR_NAMES as readonly string[]).includes(name)
+  );
+}
+
+type ClassMember = Extract<AnyNode, { type: "MethodDefinition" | "PropertyDefinition" }>;
+
+const isClassMember = (node: AnyNode): node is ClassMember =>
+  node.type === "MethodDefinition" || node.type === "PropertyDefinition";
+
+/** `#name` as a class member key, `obj.#name`, or `#name in obj`. */
+function usesPrivateName(node: AnyNode): boolean {
+  if (isClassMember(node)) return node.key.type === "PrivateIdentifier";
+  if (node.type === "MemberExpression") return node.property.type === "PrivateIdentifier";
+  if (node.type === "BinaryExpression") return node.left.type === "PrivateIdentifier";
+  return false;
+}
+
 /** True when `node` is the syntax feature called `name` (see ConstructSchema `keyword`). */
 export function matchesKeyword(node: AnyNode, name: string): boolean {
   switch (name) {
@@ -43,6 +169,22 @@ export function matchesKeyword(node: AnyNode, name: string): boolean {
       return isFunctionNode(node) && node.async;
     case "return":
       return node.type === "ReturnStatement";
+    case "static":
+      return (isClassMember(node) && node.static) || node.type === "StaticBlock";
+    case "#private":
+    case "private":
+      return usesPrivateName(node);
+    case "get":
+      return (node.type === "MethodDefinition" || node.type === "Property") && node.kind === "get";
+    case "set":
+      return (node.type === "MethodDefinition" || node.type === "Property") && node.kind === "set";
+    case "constructor":
+      return node.type === "MethodDefinition" && node.kind === "constructor";
+    case "yield*":
+      return node.type === "YieldExpression" && node.delegate;
+    case "function*":
+    case "generator":
+      return isFunctionNode(node) && node.generator;
     case "var":
     case "let":
     case "const":

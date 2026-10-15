@@ -1,0 +1,16 @@
+When two or three blocks of code are nearly the same, compare them line by line. The lines that are the same are the job. The parts that differ are the **parameters** of a function that does that job.
+
+The example counts the animals of one kind and adds up their ages. Written out for dogs, cats and fish, that would be three copies of the same lines with a different kind and label in each. Instead, `kindLine(animals, kind, label)` does the job once, and each line of output is one call.
+
+This is often called "don't repeat yourself". Copies are a trap: when the rule changes, you have to find and change every copy, and the one you miss becomes a bug. A single function cannot get out of step with itself.
+
+### Two tools that fit together
+
+- `filter` keeps the items that pass a test, such as the animals of one kind.
+- `reduce` turns a list into one value, such as a total. Give it a starting value of `0`, and an empty list gives `0` instead of an error.
+
+Look at the fish in the example: there are none, and the line still comes out right.
+
+### Not every likeness is a copy
+
+Two blocks that look alike but do different jobs should stay apart. Merge code when it does the same job, so that a change to that job belongs in one place.

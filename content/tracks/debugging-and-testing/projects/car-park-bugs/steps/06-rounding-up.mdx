@@ -1,0 +1,19 @@
+The second report is about hours. The comment above `fee` says a stay pays for "every hour it has started". Before you test it, look at the three ways JavaScript turns a fraction into a whole number:
+
+- `Math.round(x)` goes to the **nearest** whole number: 1.2 becomes 1, 1.5 becomes 2.
+- `Math.floor(x)` always goes **down**: 1.9 becomes 1.
+- `Math.ceil(x)` always goes **up**, to the ceiling: 1.1 becomes 2.
+
+A whole number stays as it is with all three: `Math.ceil(2)` is 2.
+
+### Which one does the rule want?
+
+Read the rule, not the code. "Every hour it has started" means that 61 minutes have started a second hour, so they pay for two. Any part of an hour counts as a whole one. That is rounding up: `Math.ceil(minutes / 60)`.
+
+`Math.round` charges for the nearest hour instead. It gives the right answer for many stays, which is why a bug like this can hide for a long time: 50 minutes, 100 minutes and 2 hours all come out the same as with `Math.ceil`. Only stays a little past a whole hour, such as 70 minutes, show the difference.
+
+### Choosing data for the test
+
+This is a lesson for every test you write: pick the input where the right code and the likely wrong code disagree. A test of `fee(120)` passes with `round`, `floor` and `ceil` alike, so it cannot tell them apart. `fee(70)` can.
+
+Run the example. It prints all three for a list of bike hire times, then the cost of 100 minutes at 3 per started hour.

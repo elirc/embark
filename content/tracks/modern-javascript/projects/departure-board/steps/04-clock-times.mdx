@@ -1,0 +1,25 @@
+A clock time such as `"09:05"` is text. Text is easy to show, but awkward to work with: you cannot add 40 minutes to it, and comparing two times as text only works by luck.
+
+### Minutes after midnight
+
+So the board keeps every time as a number: the minutes since midnight. 09:05 is 9 × 60 + 5 = 545. `toMinutes` in `times.js` already does this. With numbers, the next train is `time + every`, "is it still to come?" is `time >= now`, and the wait is `time - now`.
+
+### Back to a clock time, with Intl
+
+To show a time, the number has to become text again. You could pad the hours and minutes with zeros yourself, but `Intl.DateTimeFormat` already knows how clocks are written. You make a formatter once, for a **[locale](/reference/locale)** such as `"en-GB"`, with options that say what to show:
+
+```js
+const clock = new Intl.DateTimeFormat("en-GB", {
+  hour: "2-digit",
+  minute: "2-digit",
+  timeZone: "UTC",
+});
+```
+
+A formatter formats a `Date`, not a number. `new Date(ms)` is the moment that many milliseconds after midnight **[UTC](/reference/utc)** on 1 January 1970. A minute is 60,000 milliseconds, so `new Date(545 * 60_000)` is 09:05 on that day, in UTC.
+
+### Why UTC
+
+A formatter normally shows the time where the computer is. On a computer one hour ahead of UTC, that same moment would read 10:05. `timeZone: "UTC"` tells the formatter to show the UTC clock, so 545 is 09:05 on every computer in the world. The board's times are times on a timetable, not moments, and that is exactly what you want.
+
+Making a formatter takes some work, so make it once, at the top of the module, and call its `format` method as often as you like. Run the example: it turns times into minutes and back, and writes one time the American way.

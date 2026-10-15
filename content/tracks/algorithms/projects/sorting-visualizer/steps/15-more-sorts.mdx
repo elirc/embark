@@ -1,0 +1,18 @@
+Add the two new sorts and let the picker choose.
+
+In the first task, write `selectionSort` with the same `onStep` parameter as `bubbleSort`. Report each comparison as `onStep("compare", smallest, i)`: the best so far against the one being looked at, so you can watch the yellow bar that marks the smallest number stay put while the other one moves along.
+
+Next, a **lookup object** connects the picker to the sorts. The picker's options have the values `bubble`, `selection` and `insertion`, so an object with those keys turns the choice into a sort:
+
+```js
+const SORTS = {
+  bubble: { name: "Bubble sort", sort: bubbleSort, stable: true },
+  // ...
+};
+```
+
+Functions are values, so `sort: bubbleSort` stores the function itself. When Sort is clicked, keep `algorithmSelect.value` in `state.algorithm` and record with `SORTS[state.algorithm].sort`. When the last step has played, look up the name and `stable` again to write the status line.
+
+In the second task, write `insertionSort` and add its entry to `SORTS`. Stop the walk with `values[i - 1] <= values[i]`. With `<` instead, two equal numbers would swap, and the sort would no longer be stable.
+
+Try all three on the same bars. Press New bars, choose a sort, press Sort, and compare the counters and the step counts. Your bars have two 12s; watch whether they pass each other.

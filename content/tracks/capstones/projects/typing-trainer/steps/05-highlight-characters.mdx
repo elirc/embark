@@ -1,0 +1,19 @@
+Feedback while you type is what makes a trainer useful. This milestone colours the passage from the state.
+
+## Requirements
+
+- `diffChars(target, typed)` returns an array with one entry per character of `target`: `"correct"` when the typed character in that position matches, `"incorrect"` when it does not, and `"pending"` for positions not typed yet.
+- In `#passage`, each typed character's span has the class `correct` or `incorrect`. Spans not typed yet have neither.
+- The span of the next character to type has the class `current`. When the page opens, that is the first one.
+- Backspace removes the mark from the character it removes, because the page is drawn from the state again.
+
+## Acceptance checks
+
+- `diffChars` compares by position and marks untyped characters `"pending"`.
+- When the page opens, the first span is `current`.
+- After two right characters, the first span is `correct`, exactly two spans are `correct`, and the third is `current`.
+- A wrong third character makes the third span `incorrect`; Backspace takes the mark away.
+
+## Scaffolding
+
+`diffChars` is in `stats.js`. The colours and the underline for `current` are already in the page's styles.

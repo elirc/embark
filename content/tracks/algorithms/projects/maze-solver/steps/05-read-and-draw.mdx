@@ -1,0 +1,19 @@
+Your starting file holds the locked lines only: the colours, `DIRECTIONS`, and the two mazes `FIRST_MAZE` and `SECOND_MAZE`. Write your code below the line that says so.
+
+In the first task, write `parseMaze(lines)`. It turns the rows of text into one object that the rest of your program uses:
+
+```js
+{
+  width: 15,
+  height: 9,
+  cells: [["S", ".", ".", ...], ...],
+  start: { x: 0, y: 0 },
+  goal: { x: 8, y: 6 },
+}
+```
+
+Find `start` and `goal` while you visit the cells: when the character is `"S"` or `"G"`, keep its position. Then make `maze` from `FIRST_MAZE` and print a line that describes it. Build the line from the object rather than typing the numbers, so it stays right for any maze.
+
+In the second task, write `drawMaze(maze)`. Size the grid to the maze, then colour each wall, the start and the goal. Leave open floor empty: the search will colour it later.
+
+When both checks pass, you should see the first maze, with its walls in grey.

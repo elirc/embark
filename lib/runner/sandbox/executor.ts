@@ -123,6 +123,12 @@ export class Executor {
   private readonly urls = new Map<string, string>();
   private readonly helperUrls = new Map<string, string>();
   private readonly namespaces = new Map<string, Record<string, unknown>>();
+  /**
+   * Content tooling pass 4 (additive): namespaces of linked modules that are not entries, read on
+   * demand for `call` / `read` requests that name a `file`. Importing an already evaluated module
+   * returns its namespace without running it again.
+   */
+  private readonly moduleNamespaces = new Map<string, Record<string, unknown>>();
   private readonly bindings = new Map<string, Getters>();
   private readonly consoleEntries: ConsoleEntry[] = [];
   private consoleCount = 0;
@@ -209,6 +215,13 @@ export class Executor {
   }
 
   /**
+   * Milestone 12: one console argument, serialized, with stack text that mentions a learner
+   * module's blob URL (`console.log(err.stack)`, a logged Error's `stack`) mapped to file names.
+   */
+  private readonly consoleArg = (value: unknown): SerializedValue =>
+    this.table.mapSerialized(safeSerialize(value));
+
+  /**
    * One console call. `where`: true to find the learner's call site from the stack, false for
    * none (runtime messages), or an explicit position.
    */
@@ -222,7 +235,7 @@ export class Executor {
       if (this.scope.console.length < MAX_CONSOLE_ENTRIES) {
         this.scope.console.push({
           level,
-          args: args.map(safeSerialize),
+          args: args.map(this.consoleArg),
           at: this.elapsed(),
           ...position(),
         });
@@ -236,7 +249,7 @@ export class Executor {
     this.consoleCount++;
     const entry: ConsoleEntry = {
       level,
-      args: args.map(safeSerialize),
+      args: args.map(this.consoleArg),
       at: this.elapsed(),
       ...position(),
     };
@@ -326,7 +339,10 @@ export class Executor {
     });
     Object.defineProperty(g, "fetch", { value: mockFetch, writable: true, configurable: true });
     neutralize(g, { isWorker: env.isWorker });
-    installConsole(g.console, (level, args) => this.consoleCall(level, args));
+    installConsole(g.console, (level, args) => this.consoleCall(level, args), {
+      // Milestone 12: console.trace() prints the call site's learner frames.
+      captureTrace: () => this.table.traceLines(new Error().stack),
+    });
 
     defineHidden(g, GLOBALS.loopGuard, {
       s: () => (this.loopTripped ? -Infinity : real.now()),
@@ -706,12 +722,51 @@ export class Executor {
     return { found: false };
   }
 
-  private resolvePath(path: string): { fn: unknown; self: unknown } {
+  /** The linked module id a check's `file` names (`./utils.js` and `utils.js` both work). */
+  private moduleId(file: string): string | undefined {
+    const wanted = file.replace(/^(?:\.\/)+/, "");
+    for (const id of this.urls.keys()) {
+      if (id === wanted || id.replace(/^(?:\.\/)+/, "") === wanted) return id;
+    }
+    return undefined;
+  }
+
+  /**
+   * Content tooling pass 4: the exports of one linked module (plus its top-level bindings when
+   * it is an entry). Throws a ReferenceError for a file the program does not load.
+   */
+  private async lookupIn(file: string, name: string): Promise<{ found: boolean; value?: unknown }> {
+    const id = this.moduleId(file);
+    const url = id === undefined ? undefined : this.urls.get(id);
+    if (id === undefined || !url) {
+      const loaded = [...this.urls.keys()].filter((k) => !k.includes("#"));
+      throw new ReferenceError(
+        `There is no file called "${file}" in this program${
+          loaded.length > 0 ? ` (it loads ${loaded.join(", ")})` : ""
+        }.`,
+      );
+    }
+    let ns = this.namespaces.get(id) ?? this.moduleNamespaces.get(id);
+    if (!ns) {
+      ns = await this.env.importModule(url);
+      this.moduleNamespaces.set(id, ns);
+    }
+    if (Object.prototype.hasOwnProperty.call(ns, name)) return { found: true, value: ns[name] };
+    const getters = this.bindings.get(id);
+    if (getters && Object.prototype.hasOwnProperty.call(getters, name)) {
+      return { found: true, value: getters[name]!() };
+    }
+    return { found: false };
+  }
+
+  private async resolvePath(path: string, file?: string): Promise<{ fn: unknown; self: unknown }> {
     const [root, ...rest] = path.split(".");
-    const hit = this.lookup(root!);
+    const hit = file === undefined ? this.lookup(root!) : await this.lookupIn(file, root!);
     if (!hit.found) {
       throw new ReferenceError(
-        `There is no function or variable called "${root}" at the top level of your code.`,
+        file === undefined
+          ? `There is no function or variable called "${root}" at the top level of your code.`
+          : `There is no export called "${root}" in ${file}.`,
       );
     }
     let self: unknown = undefined;
@@ -791,7 +846,8 @@ export class Executor {
     if (op.op === "read") {
       let reply: { found: boolean; value?: SerializedValue };
       try {
-        const hit = this.lookup(op.name);
+        const hit =
+          op.file === undefined ? this.lookup(op.name) : await this.lookupIn(op.file, op.name);
         reply = hit.found ? { found: true, value: safeSerialize(hit.value) } : { found: false };
       } catch {
         reply = { found: false };
@@ -804,7 +860,7 @@ export class Executor {
     if (op.op === "call") {
       let outcome: CallOutcome;
       try {
-        const { fn, self } = this.resolvePath(op.fn);
+        const { fn, self } = await this.resolvePath(op.fn, op.file);
         if (typeof fn !== "function") {
           throw new TypeError(`"${op.fn}" is not a function, so it cannot be called.`);
         }
@@ -854,7 +910,9 @@ export class Executor {
           }
         }
       }
-      await this.clock!.settle(() => this.inFlight > 0);
+      // Content tooling pass 4: `settle: false` snapshots at once (timers and in-flight mock
+      // requests stay pending), so a mid-request page is observable.
+      if (op.settle !== false) await this.clock!.settle(() => this.inFlight > 0);
     }
     this.scope = null;
     const styles = doc && op.styles ? computedStyles(doc, op.styles) : undefined;
@@ -879,6 +937,8 @@ export class Executor {
       ...(styles ? { styles } : {}),
       ...(props ? { props } : {}),
       ...(this.local ? { storage: this.local.snapshot() } : {}),
+      // Content tooling pass 4: every helper call since the run started.
+      helperCalls: [...this.helperCalls, ...scope.helperCalls],
     });
   }
 }

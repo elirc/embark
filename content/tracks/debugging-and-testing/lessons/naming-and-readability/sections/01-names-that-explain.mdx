@@ -1,0 +1,35 @@
+Code is read far more often than it is written. Your teammates read it, a reviewer reads it, and you read it again next month when you have forgotten why it works. A name is the first thing a reader sees, so a good name is the cheapest help you can give them.
+
+Both halves of the example do the same thing. Only the names change:
+
+```js
+const d = [25, 40, 15];
+function f(x) {
+  let t = 0;
+  for (const n of x) {
+    t += n;
+  }
+  return t;
+}
+
+const minutesPerTask = [25, 40, 15];
+function sumMinutes(durations) {
+  let total = 0;
+  for (const minutes of durations) {
+    total += minutes;
+  }
+  return total;
+}
+```
+
+To understand the first version you have to run it in your head. The second version tells you what it does before you read the body.
+
+A few habits make names work this hard:
+
+- **Say what the value means**, not how it is stored. `durations` beats `arr`, and `total` beats `t`. Ask: if this were the only line someone read, would they know what it holds?
+- **Start function names with a verb**, because functions do things: `sumMinutes`, `formatPrice`, `findGuest`, `sendReminder`.
+- **Name booleans as yes-or-no questions**: `isOverBudget`, `hasTicket`, `canEdit`. Then `if (hasTicket)` reads like a sentence.
+- **Avoid abbreviations.** `usr`, `qty` and `calcTtl` save a few key presses once and cost a moment of decoding every time someone reads them. Short names that everyone knows, such as `i` in a three-line loop, `id` or `url`, are fine.
+- **Use one word per idea.** If one function is `getOrder`, do not call the next one `fetchInvoice` and the third `loadCustomer` when they all do the same kind of job. Pick `get` and stick to it. The same goes for nouns: `customer`, `client` and `user` for one thing make readers wonder whether they are three things.
+
+A longer name is not a worse name. Let the length follow the reach: a counter that lives for three lines can be short, while a name used across a whole file deserves a few more words.

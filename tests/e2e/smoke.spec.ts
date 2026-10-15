@@ -1,5 +1,8 @@
 import { expect, test } from "@playwright/test";
 
+// The shared dev server answers slowly while other suites run (a reload once hit the 30 s default).
+test.describe.configure({ timeout: 120_000 });
+
 test("home page renders with title, landmarks and skip link", async ({ page }) => {
   const errors: string[] = [];
   page.on("console", (msg) => {
@@ -24,8 +27,9 @@ test("theme toggle persists the choice across reloads", async ({ page }) => {
   await page.getByRole("button", { name: /change theme/i }).click();
   await page.getByRole("menuitemradio", { name: "Dark" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  await page.reload();
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await page.reload({ waitUntil: "domcontentloaded", timeout: 100_000 });
+  // The head script applies the stored theme before the first paint, without hydration.
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark", { timeout: 30_000 });
 });
 
 test("layout works at 360px wide with the mobile menu", async ({ page }) => {

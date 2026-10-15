@@ -1,0 +1,12 @@
+Here is the finished test file, running against the real cart. Run the example and read the console.
+
+Each line that starts with ✓ is a test that passed. Its name comes first, after the name of its group: `shipping > is free for goods worth exactly 50`. The last line counts the results, such as `16 passed, 0 failed`. If a test failed, its line would start with ✗ and end with what went wrong, such as `Expected 4.95 to be 0.`
+
+Now open both files in the example.
+
+- `cart.js` is the code under test. Every function has a comment that states its rules: a product added twice makes one line, a quantity of 0 removes the line, a discount never takes off more than the subtotal, shipping is free from 50 dollars, and an empty cart costs nothing.
+- `cart.test.js` starts with locked lines: the imports and four sample products. Under them, the tests are grouped with `describe`, one group for each part of the cart. Each test makes its own cart, does one thing to it, and checks one result.
+
+You cannot see the planted bugs, and you do not need to. If your tests check every rule the comments in `cart.js` state, including the edges, they will catch the bugs.
+
+Try this in the example: in `cart.js`, change `>=` to `>` in `shippingFor` and run again. One test fails, and its name tells you where to look.

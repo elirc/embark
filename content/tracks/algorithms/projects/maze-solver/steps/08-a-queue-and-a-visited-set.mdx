@@ -1,0 +1,30 @@
+**Breadth-first search** explores a graph in rings: first the start, then every cell one step away, then every cell two steps away, and so on. Two simple tools make that happen.
+
+### A queue
+
+A **queue** is a line: whoever joins first is served first. In JavaScript, an array works as a queue when you add at the back with `push` and take from the front with `shift`.
+
+```js
+const queue = [start];
+while (queue.length > 0) {
+  const cell = queue.shift();
+  // explore cell: push each new neighbour onto the back of the queue
+}
+```
+
+Every cell that is one step away joins the queue before any cell that is two steps away, because they are found first. So they are also explored first. That is the whole trick behind the rings.
+
+### A visited set
+
+Without care, the search would add the same cell many times: you can reach most cells from more than one side. A **Set** of visited cells remembers every cell that has ever joined the queue, and a cell is only added when it is not in the set yet.
+
+There is one catch. A Set compares objects by **reference**, not by content, so `{ x: 1, y: 1 }` and another `{ x: 1, y: 1 }` count as two different things. Strings are compared by their characters. So store a **key** for each cell, a string such as `"1,1"`:
+
+```js
+const keyOf = (cell) => `${cell.x},${cell.y}`;
+visited.has(keyOf(next));
+```
+
+Add a cell's key when it **joins** the queue, not when it leaves. Then a cell can never be in the queue twice.
+
+Run the example. It searches an empty grid from the middle and colours each cell by its distance from the start. The rings are diamonds, because you move in four directions only. The last line shows the reference catch: a Set of objects does not find an equal-looking object, but the set of keys does.

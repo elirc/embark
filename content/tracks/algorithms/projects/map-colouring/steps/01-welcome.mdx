@@ -1,0 +1,16 @@
+Welcome to the third project of the algorithms track.
+
+Wend is a small invented island with nine regions. A map maker wants to print its map in colour, with one rule: two regions that share a border must never have the same colour, or the border would disappear. Ink costs money, so the map should use as few colours as possible.
+
+That sounds like a puzzle for a person with crayons. In this project you teach the computer to solve it, and to prove its answer is the best one:
+
+1. read the map from rows of letters, where each letter is one region;
+2. work out which regions share a border, as a **graph**;
+3. colour it the quick way, which works but uses one colour too many;
+4. search properly with **backtracking**, which finds a colouring with three colours and proves that two are not enough;
+5. count how much work the search does, and cut it by colouring the regions in a smarter order;
+6. replay the search on the map, so you can watch it choose colours and take them back.
+
+Every task changes the map on the grid or adds a line to the console, so you can see each part working.
+
+When you finish a task, press **Check**. Hoist runs your code fresh, calls your functions with small test maps, and compares the grid with the picture it expects. Your code saves on this device as you type.

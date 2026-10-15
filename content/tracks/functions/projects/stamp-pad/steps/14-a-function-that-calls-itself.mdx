@@ -1,0 +1,15 @@
+A function can call itself. That is called **recursion**. It fits shapes that contain a smaller copy of themselves: do one small part, then ask a smaller version of the same problem to do the rest.
+
+```js
+function steps(x, y, count) {
+  if (count === 0) {
+    return;
+  }
+  setCell(x, y, "slateblue");
+  steps(x + 1, y - 1, count - 1);
+}
+```
+
+Every recursive function needs a **base case**: a test that stops it. Here a count of 0 returns without drawing. Each call also moves towards the base case, here by passing a count one smaller. Without these two parts the calls would never end, and JavaScript would stop the program with a `RangeError` about the call stack.
+
+Run the example. `steps(0, 7, 8)` draws a diagonal of eight cells: each call draws one cell and hands the remaining seven, six, five and so on to the next call.

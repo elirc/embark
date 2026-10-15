@@ -1,0 +1,18 @@
+A sorting visualizer is more fun with numbers nobody chose. `Math.random()` gives a decimal from 0 up to, but not including, 1. Three small moves turn it into a whole number in a range:
+
+```js
+Math.random(); // 0.7139...
+Math.random() * 6; // 4.283... (somewhere from 0 up to 6)
+Math.floor(Math.random() * 6); // 4 (a whole number from 0 to 5)
+1 + Math.floor(Math.random() * 6); // a whole number from 1 to 6, like a die
+```
+
+Multiplying stretches the range, `Math.floor` rounds down to a whole number, and adding 1 moves the range up so it never gives 0. For bars from 1 to `MAX_VALUE`, multiply by `MAX_VALUE` instead of 6.
+
+### Random, but the same every time
+
+Random numbers are a problem for checking. If the bars were different on every run, Hoist could not say which bar should end up where. So in this project, Hoist **seeds** `Math.random`: it starts the sequence of "random" numbers from a fixed point. The numbers still look random, but every run gets the same ones, in the same order. Your preview uses the same seed, so the bars you see are the bars the checks see.
+
+The seed fixes the order of the calls, not just their results. The first twelve calls make the starting bars; the next twelve make the bars after a click on New bars. If your code called `Math.random()` one extra time somewhere, every later number would shift.
+
+Run the example. It rolls eight dice.

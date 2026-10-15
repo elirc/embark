@@ -1,0 +1,16 @@
+Welcome to the first project of the debugging and testing track.
+
+Hillside Pantry is a small web shop that sells tea, honey and things for the kitchen. Its shopping cart lives in one file, `cart.js`. The cart works today. The team wants to change it often, and they want to know straight away when a change breaks something.
+
+That is what **tests** are for. A test is a small piece of code that uses your program and checks one thing it should do. When every test passes, the behaviours they check still work. When a change breaks one of them, a test fails and its name tells you what broke.
+
+In this project you do not write the cart. You write the tests that guard it, in `cart.test.js`. The cart file is locked, so you can read it but not change it.
+
+Here is the twist. When you press **Check**, Hoist runs your tests twice over:
+
+1. against the real `cart.js`, where every test must pass;
+2. against secret copies of `cart.js`, each with one bug planted in it, where at least one of your tests must fail.
+
+A test file that passes everywhere is not good enough: it must notice the bugs. Each task names the part of the cart to test, and Hoist tells you which planted bug slipped through if your tests miss one.
+
+Your code saves on this device as you type.

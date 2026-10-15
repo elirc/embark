@@ -1,0 +1,11 @@
+Now let people pick seats.
+
+Write `toggleSeat(id)`. If `state.selected` already includes the id, take the seat out of the list; otherwise add it to the end. Then call `render()`. Start with a guard: if the seat is in `state.taken`, return straight away. The button is disabled, but one line makes sure.
+
+Below your functions, add **one** click listener to `seatMap`. It finds the clicked seat with `event.target.closest(".seat")`, returns when there is none, and calls `toggleSeat` with the seat's `dataset.seat`.
+
+To show what is picked, go back to `createSeat`. Give a picked seat the class `selected`, and set its `aria-pressed` attribute to `"true"` or `"false"`. That attribute tells a screen reader that the button is switched on or off.
+
+In the second task, limit a booking to `MAX_SEATS` seats. When six are picked and someone clicks another free seat, do not add it. Set `state.message` to `You can pick up to 6 seats.`, built from `MAX_SEATS`, so the text stays right if the limit changes. Any other click on a seat sets the message back to `""`. In `render`, show `state.message` in `mapMessage`.
+
+Click around the map. Seats turn green and back, and the seventh one refuses.

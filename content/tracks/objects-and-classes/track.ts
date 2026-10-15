@@ -22,5 +22,5 @@ export default defineTrack({
     "composition",
     "immutability",
   ],
-  projects: ["library-desk", "particle-fountain"],
+  projects: ["library-desk", "particle-fountain", "garden-plot"],
 });

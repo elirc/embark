@@ -1,0 +1,21 @@
+`NaN` stands for "not a number". It is what JavaScript gives you when a sum has no sensible answer, and most often it starts with text that does not turn into a number.
+
+### Where NaN is born
+
+`Number("42")` is 42. But `Number("7 kg")` is `NaN`, because the text is not a number from start to end. The clock times on tickets are text, so `toMinutes` has to cut each time into its hours and its minutes and turn each part into a number.
+
+How it cuts matters. `slice(0, 2)` takes the first two characters, whatever they are. For `"09:05"` that is `"09"`. For `"9:05"`, written by the phone app without a leading zero, it is `"9:"`, and `Number("9:")` is `NaN`.
+
+`split(":")` cuts wherever the `:` is: `"9:05".split(":")` gives `["9", "05"]`, and both parts turn into numbers.
+
+### How NaN spreads
+
+Any sum with `NaN` in it is `NaN`: `NaN * 60` and `NaN + 10` are both `NaN`. So one bad value at the start of a calculation spoils everything after it: the stay, the fee, the price and the takings. The place where you see `NaN` is usually far from the place it was born.
+
+### Finding where it started
+
+Walk back from the wrong value with **probes**: temporary `console.log` lines that show a value and its `typeof` at one point. The bug sits between the last right value and the first wrong one. On the receipt the price is `NaN`, and so is the stay, so look at what `toMinutes` gives for each of the ticket's two times.
+
+`NaN` has one odd rule: it is not equal to anything, not even itself. `NaN === NaN` is `false`. To ask whether a value is `NaN`, use `Number.isNaN(value)`. In a test, `expect(x).toBe(545)` simply fails with `Expected NaN to be 545.`
+
+Run the example to see each of these.

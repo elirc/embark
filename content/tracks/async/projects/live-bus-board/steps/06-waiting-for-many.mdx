@@ -1,0 +1,24 @@
+The board has four stops. You could load them one after another, but each `await` waits for the request before it to finish, so the times add up. Start all the requests first, then wait for all of them together.
+
+### Promise.all
+
+`Promise.all(promises)` waits until every promise in the array has resolved, and gives you their values in the same order. The requests run side by side, so the wait is as long as the slowest one, not all of them added together.
+
+There is a catch. If **any** of the promises rejects, `Promise.all` rejects straight away with that error, and the values of the others are lost. One stop that fails would empty the whole board.
+
+### Promise.allSettled
+
+`Promise.allSettled(promises)` waits until every promise has **settled**, fulfilled or rejected, and never rejects itself. It gives you one result object per promise, in the same order:
+
+```js
+{ status: "fulfilled", value: ... }
+{ status: "rejected", reason: ... } // reason is the error
+```
+
+So you can show every stop that worked and explain every stop that failed. The order matters: result `i` belongs to the promise at index `i`, so it belongs to stop `i` too.
+
+### How long did it take?
+
+`Date.now()` gives the time in milliseconds. Read it before and after, and the difference is how long the wait took.
+
+Run the example. It times two requests made one after the other and then side by side, shows `Promise.all` giving up because of one failure, and shows what `Promise.allSettled` gives back.

@@ -1,0 +1,32 @@
+A garden is not a kind of plant. A garden **has** plants. When one object holds others and looks after them, that is **composition**.
+
+### An object that owns a list
+
+```js
+class Shelf {
+  constructor() {
+    this.jars = [];
+  }
+
+  add(jar) {
+    this.jars.push(jar);
+  }
+}
+```
+
+The rest of the program asks the shelf to do things, `shelf.add(jar)` or `shelf.check()`, and the shelf decides how. Code outside does not need to know that the jars are in an array.
+
+### this inside a callback
+
+A method that loops with `forEach` passes a callback. What `this` means inside that callback depends on how you write it:
+
+- An **arrow function** has no `this` of its own, so it uses the `this` of the method around it: the shelf.
+- A `function` callback gets its own `this`, and `forEach` calls it with `this` set to `undefined`. Reading `this.checks` then throws a `TypeError`.
+
+So write callbacks inside methods as arrow functions.
+
+### A method on its own
+
+The same goes for a method taken away from its object. `const loose = shelf.check;` copies the function, not the object, so `loose()` runs with `this` set to `undefined`. Call methods on their object, or wrap them in an arrow function: `() => shelf.check()`.
+
+Run the example. One check works, the `function` callback fails, the loose method fails, and the arrow-wrapped calls work.

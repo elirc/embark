@@ -1,0 +1,23 @@
+The map of Wend is written as text, one string per row:
+
+```js
+"~~CCCCAAAABBBBBD~~~",
+```
+
+Each character is one cell of the grid. The same letter in neighbouring cells means the same region. Text like this is easy to type, easy to read, and easy for code to walk through.
+
+### Reading one cell
+
+`WEND` is an array of strings, so `WEND[y]` is a row and `WEND[y][x]` is one character in it. Notice the order: the row comes first, then the column. Strings can be read by index just like arrays, but to use array methods such as `forEach` on one, spread it into an array first: `[...line]`.
+
+### Each region once
+
+To list the regions, walk through every character and collect each letter you have not seen before. A **[Set](/reference/set-collection)** does that for you: adding a value it already holds changes nothing, and it remembers the order values were first added. `[...seen]` turns it back into an array.
+
+### Drawing from the text
+
+The grid has the same shape as the text: `size(lines[0].length, lines.length)` makes one cell per character. Then two loops, one inside the other, visit every cell with its `x` and `y`, and choose a colour from the character.
+
+When a colour comes from a lookup, such as `colouring[region]`, it may be missing: `undefined` for a region that has no colour yet. `colour ?? LAND_COLOUR` turns a missing colour into the colour for plain land.
+
+Run the example: it lists the fields of a small farm with a Set, reads one cell, and draws the farm from a lookup of colours.

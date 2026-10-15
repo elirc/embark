@@ -1,0 +1,14 @@
+The last report: "Someone typed 25:00 into the machine, and it took it."
+
+A bad time can be wrong in two ways. Its numbers can be out of range, as in `"25:00"` or `"12:60"`. Or it can have the wrong shape altogether, as in `"noon"` or `"9.05"`. A guard for one kind lets the other through, so you need a test for each.
+
+**First task: red.** Write two tests. One checks that `toMinutes("25:00")` throws a `RangeError`, and the other that `toMinutes("noon")` does. Remember to wrap each call in an arrow function. Run them: both fail with `Expected the function to throw an error, but it did not throw.`
+
+**Second task: green.** Add two guard clauses to the top of `toMinutes`:
+
+1. Before you split, test the shape. A regular expression such as `/^\d{1,2}:\d{2}$/` matches one or two digits, a colon and exactly two digits, and nothing else. If the text does not match, throw a `RangeError`.
+2. After you split, test the numbers. If the hours are above 23 or the minutes above 59, throw a `RangeError` too.
+
+Make both messages show the bad text in quotes with `JSON.stringify(clock)`, such as `"25:00" is not a clock time like "09:05".` Add the new rule to the comment above `toMinutes` as well, so the next person to read it knows.
+
+Run again. All 8 tests pass, and Monday's report has not changed: every one of its times was already good. The guards only change what happens to bad input, and that is exactly what your two new tests prove.

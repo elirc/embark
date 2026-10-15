@@ -1,0 +1,29 @@
+The booking form must not let a broken booking through, and it must say what to fix.
+
+### The submit event
+
+A form fires a `submit` event when someone presses its submit button or presses Enter in one of its fields. Listen on the form itself, not on the button, so both ways are covered.
+
+By default the browser then sends the form away and loads a new page. `event.preventDefault()` stops that, so your code decides what happens.
+
+### One function that finds the problem
+
+Keep the rules in a function that only looks at its arguments and returns a message. It returns the **first** problem it finds, or an empty string when there is none:
+
+```js
+function signUpProblem(name, age) {
+  if (name.trim() === "") {
+    return "Please enter a name.";
+  }
+  if (Number(age) < 16) {
+    return "You need to be 16 or older to join.";
+  }
+  return "";
+}
+```
+
+`trim()` removes spaces from both ends, so a name made of spaces counts as blank. An input's `value` is always text, even in a number field.
+
+The listener shows the message, and stops early when there is one. When everything is fine, `form.reset()` empties every field.
+
+Run the example. Submit it empty, then with an age under 16, then with good values.

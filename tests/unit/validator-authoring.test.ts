@@ -2,7 +2,7 @@
  * Validator checks added after track 1: inline Markdown in hints and quiz options, check
  * definitions (value paths, hoist/card predicate args) and glossary coverage warnings.
  */
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { ContentIssue } from "@/lib/content/core";
 import { CheckSchema, type Check } from "@/lib/content/schemas";
 import {
@@ -20,6 +20,10 @@ const ROOT = "tests/fixtures/content-broken";
 const describeIssues = (issues: ContentIssue[]) =>
   issues.map((i) => `${i.severity} ${i.file} @ ${i.at ?? "-"}: ${i.message}`);
 
+// Content tooling pass 4: the real tree (tracks 9 to 11 included) takes well over the default
+// 5 s to import the first time, so tests that load it get a longer limit.
+vi.setConfig({ testTimeout: 60_000 });
+
 describe("inline Markdown in hints and quiz options", () => {
   it("rejects a hint whose internal link does not resolve", async () => {
     const { content, sources, staticIssues } = await loadTree(`${ROOT}/hint-link-dangling`, {
@@ -36,7 +40,7 @@ describe("inline Markdown in hints and quiz options", () => {
       standards: false,
     });
     expect(describeIssues(checkInlineMarkdown(content, sources))).toEqual([
-      'error tracks/broken/lessons/quizzed/lesson.ts @ quiz.0.options.1.explanation: link "lessons/broken/quizzed" renders as plain text: internal links start with "/" (e.g. /reference/variable)',
+      'error tracks/broken/lessons/quizzed/lesson.ts @ quiz.0.options.1.explanation: link "lessons/broken/quizzed" renders as plain text: internal links start with "/" (e.g. /reference/variable); if [what a program is](lessons/broken/quizzed) is code, wrap it in backticks',
     ]);
   });
 

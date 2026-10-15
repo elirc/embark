@@ -1,0 +1,26 @@
+**Goal:** Doing never holds more than `WIP_LIMIT` cards.
+
+### Requirements
+
+- `isFull(cards, column)` returns `true` when `column` is `"doing"` and `cards` already has `WIP_LIMIT` or more cards in it. Every other column is never full.
+- A move into a full Doing is refused:
+  - the card stays where it was;
+  - `#message` shows `Doing is full. Finish a card before you start another.`
+- While Doing is full, its section (`#doing`) has the class `full`. It loses the class as soon as Doing has room again.
+- The next successful change clears the message, as before.
+
+### Acceptance checks
+
+- `isFull` is false for the samples' Doing, true for a Doing with three cards, and false for a To do with four cards.
+- At the start, `#doing` is not `full`.
+- After moving the two To do cards right: Doing shows 3 cards, its count reads `3 / 3` and `#doing` is `full`.
+- Then clicking `.left` on the card in Done: Doing still has 3 cards, Done still has 1, and the message appears.
+- Then moving a Doing card right clears the message; moving a card out of a full Doing removes `full`.
+
+### Scaffolding
+
+The CSS turns a `.full` column red.
+
+### Design notes
+
+Put the rule in the one function that performs every move, not in the button handler. Next milestone the arrow keys move cards too, and they must not be a way round the limit.

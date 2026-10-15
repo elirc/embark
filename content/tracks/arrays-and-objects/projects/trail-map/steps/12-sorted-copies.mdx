@@ -1,0 +1,17 @@
+`sort` puts an array in order, but it changes the array you call it on. Often you want a sorted copy and the original left alone. Spread makes the copy: `[...hills]` is a new array with the same items.
+
+```js
+const tallestFirst = [...hills].sort((a, b) => b.metres - a.metres);
+```
+
+The **compare function** gets two items. A negative answer puts `a` first, a positive one puts `b` first. `b.metres - a.metres` is positive when `b` is higher, so higher hills come first.
+
+**Destructuring** pulls properties out of an object into variables of the same names. It works in a `for...of` loop too:
+
+```js
+for (const { name, metres } of tallestFirst) {
+  console.log(`${name}: ${metres} m`);
+}
+```
+
+Run the example. The list prints tallest first, but the original array still starts with Low Fell.

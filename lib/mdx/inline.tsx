@@ -9,6 +9,7 @@
  */
 import Link from "next/link";
 import { Fragment, type ReactNode } from "react";
+import { isCodeLikeLink, markdownLinks } from "./code-like-link";
 
 const TOKEN = /(`+)([\s\S]*?)\1|\*\*([^*]+)\*\*|\*([^*\s][^*]*)\*|\[([^\]]+)\]\(([^)\s]+)\)/g;
 
@@ -30,6 +31,9 @@ function inline(text: string, keyBase: string): ReactNode[] {
       out.push(<strong key={k}>{inline(match[3], k)}</strong>);
     } else if (match[4] !== undefined) {
       out.push(<em key={k}>{inline(match[4], k)}</em>);
+    } else if (match[5] !== undefined && isCodeLikeLink(match[5], match[6]!)) {
+      // Content tooling pass 4: `[Symbol.toPrimitive](hint)` is code-shaped text, not a link.
+      out.push(match[0]);
     } else if (match[5] !== undefined) {
       const href = match[6]!;
       const children = inline(match[5], k);
@@ -72,11 +76,12 @@ export function renderInline(text: string): ReactNode {
 
 /**
  * Is this hint a code snippet rather than prose? Snippets span lines, end with a semicolon or
- * are a single call. Prose with a Markdown link is always prose.
+ * are a single call. Prose with a Markdown link is always prose (a code-shaped `[a.b](c)` is not
+ * a link; see lib/mdx/code-like-link.ts).
  */
 export function looksLikeCode(text: string): boolean {
   const t = text.trim();
-  if (/\[[^\]]+\]\([^)\s]+\)/.test(t)) return false;
+  if (markdownLinks(t).length > 0) return false;
   if (t.includes("\n")) return true;
   if (/;\s*$/.test(t)) return true;
   return /^[\w$.]+\(.*\);?$/.test(t);

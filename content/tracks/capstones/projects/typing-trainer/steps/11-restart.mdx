@@ -1,0 +1,22 @@
+One run is never enough. Starting again must be quick, from the keyboard, and must never give you the passage you just typed.
+
+## Requirements
+
+- Escape starts a new run at any time, including on the results screen. So does the `#restart` button.
+- A new run:
+  - stops the clock, which then waits for the first key again;
+  - picks a new passage with `pickPassage(list, Math.random(), state.passage)`, so it is never the same as the one on screen;
+  - clears `typed`, `correct` and `errors`, puts `secondsLeft` back to `SECONDS`, and sets `finished` to `false`, which hides the results;
+  - keeps the best scores.
+- After a restart, the keyboard focus goes to `#passage`, so typing works at once even after clicking the button.
+
+## Acceptance checks
+
+- After typing a little, Escape shows a different passage (here the seeded number lands on the current passage, so the next one is used), with `state.typed` empty and `state.errors` 0.
+- The New passage button shows the same new passage.
+- A restart stops the clock at 60 until the next first key; after that key, the clock counts down again.
+- Escape on the results screen hides the results.
+
+## Scaffolding
+
+`restart` is empty in `main.js`. `#passage` has `tabindex="0"` in the page, so it can take the focus.

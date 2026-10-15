@@ -164,7 +164,8 @@ function watchNetwork(page: Page, origin: string) {
         // Chromium reports CSP-blocked loads as requests that fail with "csp" before the network.
         expect(r.failure()?.errorText ?? "not failed", r.url()).toMatch(/csp|blocked/i);
       }
-      const noise = /\/_next\/|__nextjs|favicon|\/sandbox\/runtime\.js/;
+      // Milestone 12: production builds also prefetch the header links (?_rsc=).
+      const noise = /\/_next\/|__nextjs|favicon|\/sandbox\/runtime\.js|[?&]_rsc=/;
       const appRequests = requests
         .map((r) => r.url())
         .filter((u) => u.startsWith(origin) && !noise.test(u) && !u.includes(MARKER));

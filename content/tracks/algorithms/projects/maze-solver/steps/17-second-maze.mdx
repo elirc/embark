@@ -1,0 +1,9 @@
+Time for a bigger maze.
+
+In the first task, solve `SECOND_MAZE` instead of `FIRST_MAZE`. If your functions read the size, the start and the goal from the maze object, as they should, you only need to change one word. Run it: the grid grows, the search spreads through more corridors, and a longer gold path appears.
+
+This maze has loops: some places can be reached by more than one route. In a maze like that, the choice of search matters.
+
+In the second task, write `dfs(maze)`. Copy the search part of `bfs`, rename the queue to `stack`, and take cells with `pop()` instead of `shift()`. Leave out `order` and `frames`; you will only print its results. Return `{ found, visited, path }`, and print one line about it after the summary.
+
+Compare the two lines in the console. Depth-first search reaches fewer cells, so it did less exploring. But its path is longer: it found *a* way, while breadth-first search found the shortest way.

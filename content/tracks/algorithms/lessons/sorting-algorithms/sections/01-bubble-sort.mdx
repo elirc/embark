@@ -1,0 +1,9 @@
+The built-in `sort` puts an array in order for you, as you saw in [sorting and searching](/lessons/arrays-and-objects/sorting-and-searching). Writing the sorting yourself shows what that costs, and why some methods are much faster than others.
+
+**[Bubble sort](/reference/bubble-sort)** is the simplest method. Walk along the array comparing each pair of neighbours, and swap them when they are in the wrong order. One walk is called a pass. During the first pass the largest item is carried, swap by swap, all the way to the end. After the second pass the second largest is in place too, so each pass can stop one place earlier than the one before.
+
+The swap uses [destructuring](/reference/destructuring): `[items[i], items[i + 1]] = [items[i + 1], items[i]];` exchanges two items in one line.
+
+The example draws the array as a row of coloured cells after every pass, light for small values and dark for large ones. Row 0 is the starting order, and each row below it is one pass later. Watch the darkest cell reach the right-hand end in the first pass.
+
+Now count the work. For five items the passes make 4 + 3 + 2 + 1 = 10 comparisons. For `n` items that is about `n × n / 2`, so doubling the length makes the work four times bigger: 1,000 items need about 500,000 comparisons. In [big-O notation](/reference/big-o-notation) that is O(n²), quadratic time.

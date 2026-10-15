@@ -1,0 +1,31 @@
+Backtracking always finds an answer if one exists. But how much work does it do on the way? The only honest way to know is to count.
+
+### Counting with a stats object
+
+A simple way to count inside a recursive function is to pass in an object and add to it:
+
+```js
+function colourMap(borders, order, palette, stats = { tries: 0 }) {
+  // ... inside the loop over the palette:
+  stats.tries += 1;
+```
+
+The caller makes the object, passes it in, and reads `stats.tries` when the function returns. Objects are passed by reference, so every recursive call adds to the same count. The default value means that callers who do not care about the count, such as `fewestColours`, can leave it out.
+
+Count every colour tried, whether it fits or not: each one is a check the computer had to make.
+
+### Why order matters
+
+The search colours regions in a fixed order. If the region with the most neighbours comes late, the earlier regions are coloured freely, without thinking about it, and by the time its turn comes, its neighbours may have used up every colour. The search then has to undo many choices to make room for it.
+
+Colour the busiest regions first, and the hardest choices are made while there is still plenty of freedom. The regions with few neighbours, coloured last, can almost always fit in somewhere. A rule of thumb like this, which usually makes a search faster without changing its answer, is called a heuristic.
+
+### Sorting by number of neighbours
+
+Sort the regions by the length of their neighbour lists, largest first:
+
+```js
+Object.keys(borders).sort((a, b) => borders[b].length - borders[a].length);
+```
+
+Run the example: the same six villages take 68 tries in alphabetical order and 12 with the busiest village first.

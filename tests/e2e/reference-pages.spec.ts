@@ -58,10 +58,15 @@ test("a term page explains, runs its example and links to the lessons that teach
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Template literal");
   await expect(page.getByTestId("term-definition")).toContainText("backticks");
   await expect(page.getByRole("heading", { name: "Common mistakes" })).toBeVisible();
-  await expect(page.getByTestId("term-lessons").getByRole("link")).toHaveAttribute(
-    "href",
-    "/lessons/first-steps/strings",
+  // Several lessons teach template literals: the list includes the one that introduces them,
+  // and every entry is a lesson link.
+  const lessonLinks = page.getByTestId("term-lessons").getByRole("link");
+  await expect(lessonLinks.and(page.locator('[href="/lessons/first-steps/strings"]'))).toHaveCount(
+    1,
   );
+  const hrefs = await lessonLinks.evaluateAll((els) => els.map((e) => e.getAttribute("href")));
+  expect(hrefs.length).toBeGreaterThan(0);
+  for (const href of hrefs) expect(href).toMatch(/^\/lessons\/[^/]+\/[^/]+$/);
   await page.getByRole("button", { name: "Run", exact: true }).click();
   await expect(page.getByTestId("console-output")).toContainText("We made 3 bowls of soup.", {
     timeout: 30_000,

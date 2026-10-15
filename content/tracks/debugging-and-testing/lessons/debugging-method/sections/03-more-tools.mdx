@@ -1,0 +1,11 @@
+`console.log` is not the only probe. Three more help with bigger data:
+
+- **[console.table](/reference/console-table)** prints an array of objects as rows and columns, so an odd value stands out at a glance.
+- `console.assert(condition, ...details)` prints nothing while `condition` is true. When it is false, it prints `Assertion failed:` followed by the details. An **[assertion](/reference/assertion)** is a statement about your program that must be true; this one only speaks up when it is broken, so you can leave it inside a loop of a thousand items.
+- **Commenting out** a line or a call is an experiment too. If the bug disappears when a line is switched off, that line is involved.
+
+Read what Hoist already tells you before adding probes. When the program stops, the error card shows the name and message, the file, line and column, a plain explanation, a likely cause and something to try, and the editor highlights the line. When the console shows `NaN`, `undefined`, `Infinity` or `[object Object]`, a note under it says what usually causes that value.
+
+Browser developer tools can also pause a running program at a chosen line, called a **[breakpoint](/reference/breakpoint)**, or at a `debugger;` statement. Hoist runs your code in a sandbox that never pauses, so `debugger;` does nothing here. The closest tool is the **Visualize** button under examples, which records a run and lets you step through it line by line.
+
+When you are stuck, explain the code out loud, one line at a time, to a person or even to an object on your desk. Saying what each line _should_ do often reveals the line that does something else. Programmers call this **[rubber duck debugging](/reference/rubber-duck-debugging)**.

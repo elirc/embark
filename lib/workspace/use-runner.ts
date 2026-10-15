@@ -11,14 +11,22 @@
  *   when the content's checks use the fake one (content tooling pass 3).
  * - `useCheckSandboxes()`: hidden sandboxes for checks. Checks always use a fresh run in a
  *   sandbox that never shows anything (SPEC 5.7), separate from the preview.
+ *
+ * Milestone 12 (performance): sandboxes come from lib/runner/lazy.ts, so the runner (host,
+ * program preparation, sandbox message schemas) is not in the page's first load. Mounting a
+ * preview warms it, with the checker and the error explainer, on the learner's first interaction with the page
+ * (`preloadRunnerOnInteraction`), so the first Run does not wait for it.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
+import type { Sandbox } from "@/lib/runner";
 import {
   createDebouncedRunner,
-  createSandbox,
+  createLazySandbox as createSandbox,
+  preloadRunnerOnInteraction,
   RunCancelledError,
-  type Sandbox,
-} from "@/lib/runner";
+} from "@/lib/runner/lazy";
+import { preloadExplainer } from "@/lib/checker/explain-client";
+import { preloadChecker } from "@/lib/checker/lazy";
 import { forPreview } from "@/lib/checker/request";
 import type { RunMode } from "@/lib/content/schemas";
 import type { ConsoleEntry, RunRequest, RunResult, RuntimeError } from "@/lib/runner/types";
@@ -53,31 +61,43 @@ export function usePreviewRunner(mode: RunMode, options: PreviewOptions = {}): P
   const [state, setState] = useState<PreviewState>(IDLE);
   const container = useRef<HTMLDivElement | null>(null);
   const sandbox = useRef<Sandbox | null>(null);
+  /** The element the current sandbox appends its frames to (read once, at creation). */
+  const boxContainer = useRef<HTMLDivElement | null>(null);
   const debounced = useRef<ReturnType<typeof createDebouncedRunner> | null>(null);
   const optionsRef = useRef(options);
   useEffect(() => {
     optionsRef.current = options;
   });
+  useEffect(() => {
+    preloadRunnerOnInteraction(() => {
+      preloadExplainer().catch(() => {});
+      preloadChecker().catch(() => {});
+    });
+  }, []);
+
+  /** Close the sandbox and its frame; the next run creates a new one. */
+  const drop = useCallback(() => {
+    debounced.current?.cancel();
+    sandbox.current?.dispose();
+    sandbox.current = null;
+    debounced.current = null;
+    boxContainer.current = null;
+  }, []);
 
   const ensure = useCallback(() => {
     if (!sandbox.current) {
+      // The error and output explanations (ErrorCard, ConsolePanel) load with the first run.
+      preloadExplainer().catch(() => {});
+      boxContainer.current = mode === "console" ? null : container.current;
       sandbox.current = createSandbox(mode, {
-        container: mode === "console" ? undefined : (container.current ?? undefined),
+        container: boxContainer.current ?? undefined,
       });
       debounced.current = createDebouncedRunner(sandbox.current, 400);
     }
     return { sandbox: sandbox.current, debounced: debounced.current! };
   }, [mode]);
 
-  useEffect(
-    () => () => {
-      debounced.current?.cancel();
-      sandbox.current?.dispose();
-      sandbox.current = null;
-      debounced.current = null;
-    },
-    [mode],
-  );
+  useEffect(() => drop, [mode, drop]);
 
   const handlers = useCallback(
     () => ({
@@ -142,9 +162,18 @@ export function usePreviewRunner(mode: RunMode, options: PreviewOptions = {}): P
     [ensure, finish, handlers],
   );
 
-  const attachFrame = useCallback((el: HTMLDivElement | null) => {
-    container.current = el;
-  }, []);
+  const attachFrame = useCallback(
+    (el: HTMLDivElement | null) => {
+      container.current = el;
+      // The preview was unmounted and mounted again (the project finish screen and back): the
+      // old sandbox would keep adding frames to the detached element, so start afresh here.
+      if (el && sandbox.current && boxContainer.current && el !== boxContainer.current) {
+        drop();
+        setState(IDLE);
+      }
+    },
+    [drop],
+  );
 
   return {
     state,
@@ -152,7 +181,11 @@ export function usePreviewRunner(mode: RunMode, options: PreviewOptions = {}): P
     run,
     schedule,
     replay: () => sandbox.current?.replay?.(),
-    reset: () => setState(IDLE),
+    reset: () => {
+      // Remove the frame too, so an old drawing or page never shows under the empty state.
+      drop();
+      setState(IDLE);
+    },
   };
 }
 

@@ -1,0 +1,15 @@
+Now search for a colouring of Wend.
+
+**First task: colourMap.** Write `colourMap(borders, order, palette)`:
+
+1. Create an empty `colouring` object.
+2. Inside, write the recursive helper `place(index)` from the Backtracking step: it colours `order[index]`, tries the colours of `palette` in order, skips the ones `canUse` rules out, and takes a colour back with `delete` when the regions after it cannot be finished.
+3. Return `colouring` if `place(0)` succeeds, and `null` if it does not.
+
+Change the drawing to use `colourMap(borders, regions, PALETTE.slice(0, 3))`: the search with only the first three colours of the palette.
+
+Run it. Wend is coloured with three colours, with no two neighbours matching. The search went where greedy could not: when region I had no colour left, it went back and changed earlier choices until everything fitted.
+
+**Second task: the fewest colours.** Write `fewestColours(borders, order, palette)`. It tries `colourMap` with the first one colour of the palette, then the first two, then three, and so on, and returns `{ count, colouring }` for the first count that works. Create `const fewest = fewestColours(borders, regions, PALETTE);`, print `Wend needs 3 colours` with the count from `fewest`, and draw `fewest.colouring`.
+
+The map looks the same as after the first task. What is new is the certainty. `colourMap` returned `null` for one and for two colours, so you know Wend cannot be coloured with fewer than three, not just that you did not find a way.

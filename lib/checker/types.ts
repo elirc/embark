@@ -72,9 +72,15 @@ export interface CheckContext {
   parse(file: string): Program | undefined;
   /**
    * Call a top-level or exported learner function by name with plain JavaScript `args`
-   * (serialized for transport). Promises returned by the function are awaited.
+   * (serialized for transport). Promises returned by the function are awaited. Content tooling
+   * pass 4: `options.file` looks the function up in that learner module's exports instead.
    */
-  callFn(name: string, args: unknown[]): Promise<CallFnResult>;
+  callFn(name: string, args: unknown[], options?: ModuleOptions): Promise<CallFnResult>;
+  /**
+   * Content tooling pass 4: read the current value of a top-level binding or export of the base
+   * run (`evalRequest {op: "read"}`), or of `options.file`'s exports. Never changes the run.
+   */
+  read(name: string, options?: ModuleOptions): Promise<ReadResult>;
   /**
    * Replay scripted events in the same sandbox and return the state afterwards (dom checks).
    * Each call starts from a clean copy of the run (the checker re-runs the files when earlier
@@ -89,6 +95,14 @@ export interface CheckContext {
 /** Computed style values per selector: selector -> property -> value (first match only). */
 export type ComputedStyles = Record<string, Record<string, string>>;
 
+/** Content tooling pass 4: which learner module a `call` or `read` targets (default: the entry). */
+export interface ModuleOptions {
+  file?: string;
+}
+
+/** Content tooling pass 4: the outcome of `CheckContext.read`. */
+export type ReadResult = { found: true; value: SerializedValue } | { found: false; error?: string };
+
 export interface DomEventsOptions {
   /** Computed styles to report: selector -> kebab-case property names. */
   styles?: Record<string, string[]>;
@@ -99,6 +113,13 @@ export interface DomEventsOptions {
    * `evalRequest {op: "read"}` on the same run. Found values come back in `values`.
    */
   reads?: string[];
+  /** Content tooling pass 4: the learner module whose exports `reads` are read from. */
+  file?: string;
+  /**
+   * Content tooling pass 4: `false` snapshots right after the last event without settling
+   * (`EvalOperation.domEvents.settle`). Default: settle, as the run itself does.
+   */
+  settle?: boolean;
 }
 
 /**
@@ -106,12 +127,15 @@ export interface DomEventsOptions {
  * and errors appended, `dom.html` replaced by the snapshot, and `styles` when the runner
  * reports computed styles (optional protocol field, milestone 2). Content tooling pass 3 adds
  * `props` (requested live properties), `values` (requested bindings that were found) and
- * replaces `storage` with the storage after the events when the runner reports it.
+ * replaces `storage` with the storage after the events when the runner reports it. Content
+ * tooling pass 4: `helperCalls` holds every call since the run started when the runner reports
+ * them (`helperCallsAfterEvents` is then the same list; undefined with an older runtime).
  */
 export type DomRunResult = RunResult & {
   styles?: ComputedStyles;
   props?: Record<string, Record<string, SerializedValue>>;
   values?: Record<string, SerializedValue>;
+  helperCallsAfterEvents?: HelperCall[];
 };
 
 /** A checker for one check type. `checkIndex` is pre-filled by the caller into the result. */

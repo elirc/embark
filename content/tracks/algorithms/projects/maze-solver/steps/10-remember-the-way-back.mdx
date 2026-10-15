@@ -1,0 +1,34 @@
+Breadth-first search reaches the goal by a shortest route, but it does not remember the route. A small addition fixes that.
+
+### Parents
+
+Every cell except the start joins the queue because some other cell found it. Call that cell its **parent**. Record it in a Map at the moment the cell joins the queue:
+
+```js
+parents.set(next, room);
+```
+
+A Map stores a value for each key, like an object, and its keys can be anything. For cells, use the same text keys as the visited set: `parents.set(keyOf(next), cell)`. The value is the parent cell itself, so you can step to it later.
+
+Each cell gets exactly one parent, because it joins the queue only once. And because the search explores in rings, a cell's parent is always one step closer to the start than the cell.
+
+### Walking back
+
+To get the path to the goal, start at the goal and follow the parents: the goal's parent, then that cell's parent, and so on. The start has no parent, so `parents.has(...)` becomes false when you arrive there.
+
+```js
+const way = ["attic"];
+let room = "attic";
+while (parents.has(room)) {
+  room = parents.get(room);
+  way.unshift(room);
+}
+```
+
+Walking back gives the cells in reverse order. `unshift` puts each one at the **front** of the array, so the finished array reads from the start to the goal.
+
+### Stopping early
+
+Once the goal leaves the queue, the search has done its job. A `break` ends the loop there, which saves exploring the rest of the maze.
+
+Run the example. It searches the rooms of a house as a graph, prints the parents map, and walks back from the attic to the hall.

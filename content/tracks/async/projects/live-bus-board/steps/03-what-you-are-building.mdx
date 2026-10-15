@@ -1,0 +1,10 @@
+Here is the finished bus board. Run the example and watch it for a few seconds:
+
+- **The first update.** The status line says `Updating...`. Market Square, Station Road and Quay Steps answer quickly, but Hill Park is slow. After two seconds the board gives up on it, and the status line says how long the update took.
+- **Failures.** Quay Steps answers with an error every time, so its panel says it is not available. Hill Park says it gave up waiting.
+- **Press Refresh now.** Every stop is asked again. This time Hill Park answers quickly and shows its buses, and the minutes at Market Square have gone down. Station Road fails on this update, but its panel keeps the old times, with a dashed border and a note that they may be old.
+- **Wait thirty seconds.** The board updates itself. Press **Pause updates** and it stops; press it again and it starts.
+
+Now look at the code. `getJSON` talks to the service, `loadBoard` loads one stop with a time limit, and `refresh` loads every stop at once and turns the results into boards. `render` draws the page from the `state` object, and `start` gets everything going.
+
+Your `main.js` starts with the given lines, the `state` object and a small `span` helper. By the last step you will have written the rest.

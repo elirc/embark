@@ -1,0 +1,13 @@
+Put the plants in a garden.
+
+Write a class `Garden`. Its constructor sets `plants` to an empty array and `day` to 0. Give it three methods:
+
+- `add(plant)` puts a plant in the garden;
+- `nextDay()` adds 1 to `day` and grows every plant by one day;
+- `draw()` empties the grid with `clear()`, then draws every plant.
+
+Use `forEach` with arrow functions inside the methods, so `this` stays the garden.
+
+Then, at the bottom of the file, replace the loop that draws and describes each plant. Make `garden`, add every plant from `plants` to it, let two days pass with `nextDay()`, and call `garden.draw()`. Every plant is two days older on the grid: three lettuces and the bought seedling are dark green, and two of the carrots are orange.
+
+In the second task, make the garden report. Add a getter `ready` that counts the grown plants, and a method `report()` that returns text such as `Day 2: 6 of 9 plants ready`. Log `garden.report()` straight after each `nextDay()`.

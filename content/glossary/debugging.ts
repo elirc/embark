@@ -16,5 +16,5 @@ export default defineTerm({
     "Changing several things at once, so you cannot tell which change helped.",
     "Guessing instead of printing. A `console.log` shows what a value really is.",
   ],
-  lessons: ["first-steps/reading-errors"],
+  lessons: ["first-steps/reading-errors", "debugging-and-testing/debugging-method"],
 });

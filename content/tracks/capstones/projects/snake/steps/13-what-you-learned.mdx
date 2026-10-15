@@ -1,0 +1,12 @@
+You built a complete game from a list of requirements, with no step-by-step instructions. Along the way you:
+
+- designed a **state** for a game: the snake as an array of cells, a direction, food, a score, a best score, a speed and a status;
+- wrote a **render function** that draws the board from that state, first by rebuilding it and then by updating cells that already exist;
+- separated **pure functions** (`nextHead`, `moveSnake`, `isOpposite`, `freeCells`, `hitsWall`, `hitsSelf`, `speedFor`) from the code that touches timers, storage and the page;
+- drove the game with a **loop** on `setInterval`, and learned to stop and restart it for pauses, restarts and new speeds;
+- fixed a real game bug by **design**, keeping the last move apart from the next direction;
+- placed food **fairly and repeatably** by picking from the free cells with one random number;
+- saved a **high score** in localStorage and treated what you read back as untrusted;
+- read requirements, turned them into code and checked your work against **acceptance checks**.
+
+That last skill is the one this track is about: working from a description of what a program must do, not from instructions about how to write it.

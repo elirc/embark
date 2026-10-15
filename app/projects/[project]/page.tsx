@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { LockedPreview } from "@/components/access/LockedPreview";
+import { UpgradeCard } from "@/components/access/UpgradeCard";
 import { AccessBadge } from "@/components/catalogue/AccessBadge";
 import { ProjectPreview } from "@/components/catalogue/ProjectPreview";
 import { Prerequisites, ProjectStart, StepList } from "@/components/catalogue/ProjectProgress";
-import { isBillingEnabled } from "@/lib/access/flags";
+import { checkAccess } from "@/lib/access/server";
 import { getContent, getProject, getTrack } from "@/lib/content/loader";
 import {
   conceptLabel,
@@ -51,7 +53,9 @@ export default async function Page({ params }: { params: Promise<Params> }) {
   if (!project) notFound();
   const content = getContent();
   const track = getTrack(project.track);
-  const billing = isBillingEnabled();
+  // SPEC 5.17: a locked Pro project shows its metadata and step list, but neither the Start
+  // button nor the live preview (which would ship the solution files to the browser).
+  const { billing, allowed, user } = await checkAccess(project);
   const steps = stepInfos(project);
   const prerequisites = prerequisitesOf(content, project);
 
@@ -114,23 +118,36 @@ export default async function Page({ params }: { params: Promise<Params> }) {
           <p className="text-lg" data-testid="project-pitch">
             {project.pitch}
           </p>
-          <ProjectStart slug={project.slug} steps={steps} />
+          {allowed ? (
+            <ProjectStart slug={project.slug} steps={steps} />
+          ) : (
+            <UpgradeCard
+              kind="project"
+              path={`/projects/${project.slug}`}
+              user={user}
+              headingLevel={2}
+            />
+          )}
         </div>
         <div className="min-w-0">
-          <ProjectPreview
-            project={{
-              slug: project.slug,
-              title: project.title,
-              mode: project.mode,
-              entry: project.entry,
-              helpers: project.helpers,
-              fixtures: project.fixtures,
-              seed: project.seed,
-              fakeClock: project.fakeClock,
-              storage: project.storage,
-              solutionFiles: project.solutionFiles,
-            }}
-          />
+          {allowed ? (
+            <ProjectPreview
+              project={{
+                slug: project.slug,
+                title: project.title,
+                mode: project.mode,
+                entry: project.entry,
+                helpers: project.helpers,
+                fixtures: project.fixtures,
+                seed: project.seed,
+                fakeClock: project.fakeClock,
+                storage: project.storage,
+                solutionFiles: project.solutionFiles,
+              }}
+            />
+          ) : (
+            <LockedPreview title={project.title} stepCount={steps.length} />
+          )}
         </div>
       </div>
 

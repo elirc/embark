@@ -73,6 +73,13 @@ test("a guest builds the sample project from step 1 to the finish screen", async
 
   // The step drawer lists every step with its completion state.
   await finish.getByRole("button", { name: "Back to the steps" }).click();
+  // The result pane mounts afresh: its drawing comes back in a live frame (review pass, agent
+  // A: it used to stay blank because the old sandbox kept drawing into the detached pane).
+  const result = page.getByTestId("result-pane");
+  await expect(result.locator("iframe")).toHaveCount(1, { timeout: 30_000 });
+  await expect(result.getByTestId("canvas-description")).toContainText(/circle/i, {
+    timeout: 30_000,
+  });
   await page.getByTestId("open-steps").click();
   const drawer = page.getByTestId("step-drawer");
   await expect(drawer.getByRole("button")).toHaveCount(project.steps.length);

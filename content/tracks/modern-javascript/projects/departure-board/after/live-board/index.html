@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Millbrook departures</title>
+    <style>
+      body { font-family: system-ui, sans-serif; margin: 16px; max-width: 640px; color: #1f2933; background: #ffffff; }
+      header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+      h1 { font-size: 1.3rem; margin: 0 0 12px; }
+      #clock { font-size: 1.6rem; font-variant-numeric: tabular-nums; margin: 0; }
+      .controls { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; margin: 0 0 10px; }
+      label { display: flex; flex-direction: column; gap: 2px; font-size: 0.85rem; font-weight: 600; }
+      select, button { font: inherit; padding: 4px 8px; }
+      table { width: 100%; border-collapse: collapse; background: #10161d; color: #ffd35c; font-variant-numeric: tabular-nums; }
+      th { text-align: left; padding: 6px 8px; font-size: 0.8rem; color: #9fb3c8; border-bottom: 1px solid #334e68; }
+      td { padding: 6px 8px; border-bottom: 1px solid #243b53; }
+      .note { display: block; color: #f0b429; font-size: 0.8rem; }
+      .due { text-align: right; }
+      .empty { color: #9fb3c8; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Millbrook station</h1>
+      <p id="clock"></p>
+    </header>
+    <div class="controls">
+      <label>Destination
+        <select id="destination">
+          <option value="all">All destinations</option>
+          <option value="Harbour Street">Harbour Street</option>
+          <option value="Castle Hill">Castle Hill</option>
+          <option value="Old Mill">Old Mill</option>
+          <option value="Lake Shore">Lake Shore</option>
+        </select>
+      </label>
+      <button id="more" type="button">Show more</button>
+    </div>
+    <table>
+      <thead>
+        <tr><th>Time</th><th>Line</th><th>To</th><th>Platform</th><th class="due">Due</th></tr>
+      </thead>
+      <tbody id="board"></tbody>
+    </table>
+    <script type="module" src="main.js"></script>
+  </body>
+</html>

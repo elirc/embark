@@ -23,6 +23,6 @@ function visit() {
 }
 ```
 
-`area(3, 4)` is `12` today, tomorrow, and on the thousandth call. `visit()` returns a different text each time, because it reads and changes `visits`. Call it in another order and the program changes. A function that uses `Math.random()` is not pure either: the same call gives different answers.
+`area(3, 4)` is `12` today, tomorrow, and on the thousandth call. `visit()` returns a different text each time, because it reads and changes `visits`. Call it in another order and the program changes. A function that uses `Math.random()`, a built-in that gives back a different random number every time it is called, is not pure either: the same call gives different answers.
 
 Side effects are not bad. A program with no side effects could not print or draw anything, so nobody would see what it did. The aim is to know where they are. Keep the thinking in pure functions and put the printing and drawing in a few clear places.

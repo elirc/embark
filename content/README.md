@@ -82,8 +82,8 @@ export default defineTrack({
 });
 ```
 
-While a track is being written, add `draft: true`: the track-level counts (8 lessons, 2 projects,
-15 challenges, one cheat sheet) are then reported as warnings instead of errors. Every lesson and
+While a track is being written, add `draft: true`: the track-level counts (8 lessons, 3 projects,
+30 challenges, one cheat sheet) are then reported as warnings instead of errors. Every lesson and
 project in the track is still held to its own standards, and `--strict-totals` rejects draft
 tracks. Remove the flag when the track is complete.
 
@@ -293,24 +293,33 @@ Every check has a `message` shown when it fails. Say what was expected and what 
 without giving the answer away. Prefer behaviour checks; use `structure` only when the task is
 about structure.
 
-| `type`        | Key fields                                                                                                                                                                                 |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `output`      | `mode` (`equals`, `contains`, `matches`), `expected`, `ignoreWhitespace`, `ignoreCase`                                                                                                     |
-| `value`       | `name` (a path: `title.length`, `list[2].name`), `expected`, `from` (`any`, `export`, `global`), `tolerance`, `events` (dom mode: read after these actions)                                |
-| `call`        | `fn`, `args`, `expected` or `throws` (`name`, `messageIncludes`)                                                                                                                           |
-| `helperCalls` | `helper` plus one of: `sequence` + `order`; `countOf` + `min`/`max`/`exactly`; `predicate` + `args`                                                                                        |
-| `dom`         | `selector`, `exists`, `count`, `text` + `textMatch`, `attribute`, `class`, `style`, `prop` (`{ name, equals }`), `events`                                                                  |
-| `structure`   | `rule` (`contains`, `lacks`), `construct` (`{ is: "loop", kind: "for" }`, `{ is: "declaration", name, kind }`, `methodCall`, `functionCall`, `recursiveCall`, `keyword`), `file`, `within` |
-| `noHardcode`  | `name`, `mustDeriveFrom`                                                                                                                                                                   |
-| `tests`       | `implementation` (Files), `broken` (Files[]), `brokenLabels` (one per broken entry)                                                                                                        |
-| `custom`      | `name` (registered in `lib/checker/custom/index.ts`), `args`                                                                                                                               |
-| `storage`     | `key`, one of `equals` / `contains` / `exists`, `json`, `events`                                                                                                                           |
+| `type`        | Key fields                                                                                                                                                                                                    |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `output`      | `mode` (`equals`, `contains`, `matches`), `expected`, `ignoreWhitespace`, `ignoreCase`                                                                                                                        |
+| `value`       | `name` (a path: `title.length`, `list[2].name`), `expected`, `from` (`any`, `export`, `global`), `tolerance`, `file` (read an export of that module), `events` (dom mode: read after these actions), `settle` |
+| `call`        | `fn`, `args`, `expected` or `throws` (`name`, `messageIncludes`), `file` (call an export of that module)                                                                                                      |
+| `helperCalls` | `helper` plus one of: `sequence` + `order`; `countOf` + `min`/`max`/`exactly`; `predicate` + `args`; optional `events` (dom mode) and `settle`                                                                |
+| `dom`         | `selector`, `exists`, `count`, `text` + `textMatch`, `attribute`, `class`, `style`, `prop` (`{ name, equals }`), `events`, `settle`                                                                           |
+| `structure`   | `rule` (`contains`, `lacks`), `construct` (`{ is: "loop", kind: "for" }`, `{ is: "declaration", name, kind }`, `methodCall`, `functionCall`, `recursiveCall`, `keyword`), `file`, `within`                    |
+| `noHardcode`  | `name`, `mustDeriveFrom`                                                                                                                                                                                      |
+| `tests`       | `implementation` (Files), `broken` (Files[]), `brokenLabels` (one per broken entry)                                                                                                                           |
+| `custom`      | `name` (registered in `lib/checker/custom/index.ts`), `args`                                                                                                                                                  |
+| `storage`     | `key`, one of `equals` / `contains` / `exists`, `json`, `events`, `settle`                                                                                                                                    |
 
 Details worth knowing:
 
 - Declaration kinds are `const`, `let`, `var`, `function` (also `const f = function () {}`),
-  `arrow` (`const f = () => …`), `class` and `any`. Keywords cover operators and syntax such as
-  `===`, `??`, `?.`, `...`, `=>`, `async`, `await`, `return`, `else`, `new`, `this`.
+  `arrow` (`const f = () => …`), `class` and `any`.
+- `{ is: "keyword", name }` finds a syntax feature by its spelling. The names the checker knows
+  (the validator rejects any other): `var`, `let`, `const`, `function`, `=>`, `async`, `await`
+  (also `for await`), `function*` / `generator`, `yield`, `yield*`, `return`; `class`,
+  `extends`, `super`, `constructor`, `static` (members and static blocks), `#private` /
+  `private` (a `#name` field or method, `obj.#name`, `#name in obj`), `get` / `set` (class and
+  object-literal accessors), `this`, `new`; `if`, `else`, `?` / `?:`, `switch`, `case`,
+  `default`, `break`, `continue`, `for`, `of`, `in` (`for...in` and the `in` operator), `while`,
+  `do`, `try`, `catch`, `finally`, `throw`; `import` (static and dynamic), `export` (named,
+  default and `export *`), `?.`, `??`, `...`, `` ` `` / `template`, `typeof`, `instanceof`,
+  `delete`, `void`, and any operator by its spelling (`===`, `!==`, `+=`, `++`, `!`, `**`, `??=`).
 - `{ is: "functionCall", name: "greet", minCount: 2 }` matches plain calls `greet(...)`, never
   method calls such as `user.greet()` (use `methodCall` for those). `contains` needs at least
   `minCount` calls (default 1); `lacks` passes with fewer than `minCount`. Combine with `within`
@@ -351,6 +360,29 @@ Details worth knowing:
   keys that match). Without `json`, `equals`/`contains` must be text, since storage holds strings.
 - **`value` after events**: `{ type: "value", name: "state.score", expected: 1, events: [{ type:
 "click", selector: "#right" }] }` reads the binding after the clicks (dom mode).
+- **`call` and `value` in another module** (`file`): by default both see only the entry's
+  exports and top-level names (in dom mode, the page's scripts). `{ type: "call", fn: "double",
+args: [4], expected: 8, file: "utils.js" }` calls the function `utils.js` exports, and
+  `{ type: "value", name: "LIMIT", expected: 10, file: "utils.js" }` reads its export (paths work
+  too: `settings.limit`). The module must be one the program loads (imported from the entry,
+  directly or indirectly); `./utils.js` and `utils.js` both name it. With `file`, `from` is
+  ignored and only exports are visible, so there is no need for a `export * from "./x.js"` script
+  in `index.html` or for a reader function in `main.js`. Failures say "there is no function called
+  `triple` exported from utils.js", "no export called `MAX` in utils.js" or "there is no file
+  called nope.js".
+- **`helperCalls` after events** (dom mode): `{ type: "helperCalls", helper: "hoist/api",
+countOf: "fetch", exactly: 1, events: [{ type: "click", selector: "#load" }] }` replays the
+  clicks on a fresh run and counts every call since the run started (the run's own first, then
+  the clicks'). Sequences and predicates work the same way, so a chart redrawn by a click or a
+  request sent by a button is checkable without a counter on the page.
+- **`settle: false`** (with `events`, on `dom`, `storage`, `value` and `helperCalls`): take the
+  snapshot right after the last event instead of letting the page settle. Synchronous handlers
+  and already-resolved promise jobs have run; pending timers have not fired, the fake clock has
+  not moved and in-flight mock requests are still unanswered. So a click that starts a fetch with
+  `delayMs` shows its "Loading…" text under `settle: false` and its result with the default:
+  `{ type: "dom", selector: "#status", text: "Loading…", events: [click], settle: false }`. Use it
+  with `fakeClock: true` (on the real clock a 0 ms timer may or may not have fired); a `wait`
+  event still moves time forward explicitly. `settle: false` without `events` is a schema error.
 
 ## Writing checks that give good feedback
 
@@ -413,9 +445,13 @@ Before running anything it also checks, without a browser:
   resolves, every link starts with `/` or `http(s)://` (anything else shows as plain text), no
   link is broken by a space between `]` and `(` or a missing `)`, and every backtick has its
   partner. Hints that look like code (several lines, ending in `;`, or a single call) are shown
-  as code blocks and are skipped. Issues name the field, e.g.
+  as code blocks and are skipped. A code-shaped `[a.b](c)` such as `[Symbol.toPrimitive](hint)`
+  or `handlers[0](event)` (a target with no `/` or `http`, and a text with a `.` or a `(`) is
+  text, not a link, for both the player and the validator; a plain-text link that is not code
+  is still reported, with the fix (wrap it in backticks). Issues name the field, e.g.
   `@ sections.3.exercise.hints.1` or `@ quiz.2.options.1.explanation`;
-- `value` and `noHardcode` names are valid paths, and hoist/card predicate args are well formed;
+- `value` and `noHardcode` names are valid paths, `structure` keywords are ones the checker
+  knows, and hoist/card and hoist/chart predicate args are well formed;
 - glossary coverage (a **warning**, not an error): a lesson whose prose uses a glossary term's
   title when neither its `glossary` list nor an earlier lesson's list includes the term. Add the
   slug to `glossary`, or ignore the warning when the word is used in its everyday sense ("type
@@ -641,7 +677,10 @@ export default defineProject({
 - `filesAfter` is the solution state after a step. Practice steps must declare it; other steps
   inherit it from the step before (or from `initialFiles`). The last step's state must equal
   `solutionFiles`.
-- Only concept steps carry an `example`. Only practice steps have `tasks`.
+- Only concept steps carry an `example`. Only practice steps have `tasks`. A step's example runs
+  with the project's `fixtures`, `seed`, `fakeClock`, `helpers` and `storage`, both in the
+  validator and in the workspace preview (which, as every visible page, uses the real clock), so
+  what the step text describes is what the learner sees.
 - `readOnly: [{ file, fromLine, toLine }]` locks scaffold lines in the editor. Lock only lines
   at the top of a file (a header, imports, given data): see "Lock headers, not footers" below.
 - `kind: "capstone"` marks a track 11 project: 8 to 12 practice steps (milestones).
@@ -676,7 +715,9 @@ export default defineChallenge({
 });
 ```
 
-Tracks 1 to 10 each have 15 challenges: 5 easy, 6 medium, 4 hard.
+Tracks 1 to 10 each have 30 challenges: 10 easy, 12 medium, 8 hard (SPEC section 6 asked for 15;
+the curriculum expansion of 2026-10-15 doubled every track with the same mix, and gave each track
+a third guided project). `lib/content/standards.ts` holds the per-track and site-wide counts.
 
 ## A glossary term
 

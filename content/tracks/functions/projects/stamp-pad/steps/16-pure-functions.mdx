@@ -1,0 +1,13 @@
+A **pure function** only works with what it is given. It reads its parameters, returns an answer and changes nothing else: it draws nothing, prints nothing and leaves every outside variable as it was. Anything a function changes outside itself is a **side effect**.
+
+```js
+function inBox(x, y, left, top, right, bottom) {
+  return x >= left && x <= right && y >= top && y <= bottom;
+}
+```
+
+Called with the same arguments, a pure function always gives the same answer. That makes it easy to check: run it with a few arguments and look at the answers, as the example does.
+
+The useful pattern is to keep deciding and doing apart. A pure function decides, and a separate function with side effects does the drawing and asks the pure one what to draw.
+
+Run the example. The first and third calls are the same, so they give the same answer.

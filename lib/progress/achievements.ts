@@ -11,6 +11,7 @@ import type { ContentIndex } from "./content-index";
 import { levelFor } from "./levels";
 import { streakFromActivity } from "./streaks";
 import type { Completion, EarnedAchievement, ProgressData } from "./types";
+import { practiceOf } from "./practice-ids";
 
 export interface AchievementStats {
   tasks: number;
@@ -263,8 +264,11 @@ export function achievementStats(
     lessons: lessons.length,
     projects: projects.length,
     challenges: challenges.length,
-    hardChallenges: challenges.filter((c) => index.challenges[c.itemId]?.difficulty === "hard")
-      .length,
+    hardChallenges: challenges.filter(
+      (c) =>
+        (index.challenges[c.itemId]?.difficulty ??
+          practiceOf(index, c.itemId)?.family.difficulty) === "hard",
+    ).length,
     reviewAnswers: done(data, "review").length,
     xp,
     level: levelFor(xp).level,

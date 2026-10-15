@@ -45,7 +45,12 @@ function jsonContains(parsed: unknown, wanted: unknown): boolean {
 }
 
 export const checkStorage: Checker<StorageCheck> = async (check, ctx) => {
-  const state = check.events?.length ? await ctx.runDomEvents(check.events) : ctx.result;
+  const state = check.events?.length
+    ? await ctx.runDomEvents(check.events, {
+        // Content tooling pass 4: `settle: false` reads the storage right after the events.
+        ...(check.settle === false ? { settle: false } : {}),
+      })
+    : ctx.result;
   const problem = runProblem(state);
   const storage = state.storage;
   if (!storage) {

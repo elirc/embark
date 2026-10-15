@@ -7,7 +7,7 @@ import {
   resolveReducedMotion,
   subscribeSettings,
   type Settings,
-} from "./schema";
+} from "./store";
 
 /** The learner's settings; defaults during server rendering and the first client render. */
 export function useSettings(): Settings {

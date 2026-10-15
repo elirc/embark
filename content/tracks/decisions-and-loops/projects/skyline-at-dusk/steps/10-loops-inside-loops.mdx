@@ -1,0 +1,15 @@
+A loop can sit inside another loop. The inner loop then runs from start to finish on every pass of the outer loop:
+
+```js
+for (let row = 0; row < 3; row++) {
+  for (let col = 0; col < 5; col++) {
+    // runs 3 times 5 = 15 times
+  }
+}
+```
+
+The inner loop's condition can use values from the outer loop. In your skyline, the number of windows depends on how tall this tower is.
+
+Sometimes a pass should be skipped. `continue` jumps straight to the next pass of the loop it is in, without running the rest of the block. Unlike `break`, the loop carries on.
+
+Run the example. It draws three rows of orange circles, but the middle column is missing: when `col` is 2, `continue` skips the drawing code for that pass.

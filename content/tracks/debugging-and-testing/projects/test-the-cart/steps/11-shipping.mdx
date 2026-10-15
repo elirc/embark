@@ -1,0 +1,19 @@
+### Free shipping
+
+`shippingFor(amount)` takes the value of the goods and returns the shipping cost. It does not need a cart, so these tests can be one line each.
+
+Test both sides of the line where shipping becomes free:
+
+- exactly 50, where shipping should be free;
+- 49.99, one cent below, where the fee should be charged.
+
+Write the fee as the number `4.95` in your test rather than importing `SHIPPING_FEE`. A test that reads its expected value from the code under test agrees with the code even when the code is wrong.
+
+### The empty cart
+
+An empty cart is the edge case every shop meets: a customer opens the cart page before adding anything. Write two tests on a fresh cart with nothing in it:
+
+- its `subtotal` is 0;
+- its `total` is 0 as well. Nothing is shipped, so no shipping fee should be added.
+
+Each function needs its own test. The real `total` returns 0 for an empty cart before it ever calls `subtotal`, so a test of `total` alone would never notice a `subtotal` that crashes on an empty cart.

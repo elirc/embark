@@ -7,6 +7,7 @@
  */
 import Link from "next/link";
 import { useEffect, useId, useMemo, useState } from "react";
+import { AccessBadge } from "@/components/catalogue/AccessBadge";
 import { Button, buttonClasses } from "@/components/ui/Button";
 import { dailyChallengeId } from "@/lib/challenges/daily";
 import {
@@ -31,7 +32,14 @@ import { DifficultyBadge, StatusBadge } from "./badges";
 const selectClasses =
   "h-10 w-full rounded-control border border-control-border bg-surface px-2 text-sm text-foreground";
 
-export function ChallengeList({ challenges }: { challenges: ChallengeSummary[] }) {
+export function ChallengeList({
+  challenges,
+  billing = false,
+}: {
+  challenges: ChallengeSummary[];
+  /** SPEC 5.17: Free / Pro badges show only while billing is on. */
+  billing?: boolean;
+}) {
   const [search, setSearch] = useUrlQuery();
   const filters = useMemo(() => parseFilterParams(new URLSearchParams(search)), [search]);
   const [statuses, setStatuses] = useState<Record<string, ChallengeStatus> | null>(null);
@@ -86,6 +94,7 @@ export function ChallengeList({ challenges }: { challenges: ChallengeSummary[] }
               <h2 className="text-2xl font-bold">{daily.title}</h2>
               <div className="flex flex-wrap items-center gap-3">
                 <DifficultyBadge difficulty={daily.difficulty} />
+                <AccessBadge access={daily.access} billing={billing} />
                 <span className="text-sm text-muted">{daily.trackTitle}</span>
                 {statuses ? <StatusBadge status={statusOf(daily.id)} /> : null}
               </div>
@@ -268,6 +277,7 @@ export function ChallengeList({ challenges }: { challenges: ChallengeSummary[] }
                 <p className="text-sm text-muted">{c.blurb}</p>
                 <div className="mt-auto flex flex-wrap items-center gap-2 text-xs text-muted">
                   <DifficultyBadge difficulty={c.difficulty} />
+                  <AccessBadge access={c.access} billing={billing} />
                   <span>{c.trackTitle}</span>
                   <span aria-hidden>·</span>
                   <span>{c.concepts.map(conceptLabel).join(", ")}</span>

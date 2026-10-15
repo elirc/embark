@@ -1,0 +1,9 @@
+Write your first sort.
+
+Start with `swap(values, i, j)`. It changes the array it is given, so it does not need to return anything. Then write `bubbleSort(values)` with the two loops from the last step, using `swap` for each swap. It sorts the array **in place**: it changes the array you pass in rather than building a new one. It also returns that array, so `bubbleSort([3, 1, 2])` gives `[1, 2, 3]`, which is handy for testing.
+
+Keep `bubbleSort` about arrays only. It should not mention `state`, the page or any button. Then you can test it on any list, and later steps can reuse it for something other than sorting the bars straight away.
+
+Finally, connect the **Sort** button, which is in the constant `sortButton`. When it is clicked, sort `state.values` and render.
+
+For now the bars jump straight to their sorted order. In the next steps you will slow that jump down into dozens of small moves.

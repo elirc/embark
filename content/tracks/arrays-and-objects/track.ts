@@ -25,5 +25,5 @@ export default defineTrack({
     "map-and-set",
     "json",
   ],
-  projects: ["playlist-manager", "stock-room-report", "rainfall-chart"],
+  projects: ["playlist-manager", "stock-room-report", "rainfall-chart", "trail-map"],
 });

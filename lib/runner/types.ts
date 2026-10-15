@@ -42,7 +42,7 @@ import {
   type Files,
   type Fixture,
   type RunMode,
-} from "@/lib/content/schemas";
+} from "@/lib/content/schemas-base"; // primitives only (milestone 12, performance)
 import { TraceBatchSchema, TraceRecordingSchema } from "@/lib/tracer/schema";
 
 export const PROTOCOL_VERSION = 1 as const;
@@ -319,9 +319,23 @@ const v = z.literal(PROTOCOL_VERSION);
 /** Requests the checker can make after a run, answered by callResult / evalResult / domSnapshot. */
 export const EvalOperationSchema = z.discriminatedUnion("op", [
   /** Call a top-level or exported function (`fn` may be `obj.method`) with deserialized args. */
-  z.object({ op: z.literal("call"), fn: z.string().min(1), args: z.array(SerializedValueSchema) }),
+  z.object({
+    op: z.literal("call"),
+    fn: z.string().min(1),
+    args: z.array(SerializedValueSchema),
+    /**
+     * Content tooling pass 4 (additive): the learner module whose exports `fn` is looked up in
+     * (`"utils.js"`), instead of the entry modules' exports and top-level bindings.
+     */
+    file: z.string().min(1).optional(),
+  }),
   /** Read the current value of a top-level binding or export. */
-  z.object({ op: z.literal("read"), name: z.string().min(1) }),
+  z.object({
+    op: z.literal("read"),
+    name: z.string().min(1),
+    /** Content tooling pass 4 (additive): read an export of this learner module instead. */
+    file: z.string().min(1).optional(),
+  }),
   /** Replay scripted DOM events (dom mode), then reply with a domSnapshot. */
   z.object({
     op: z.literal("domEvents"),
@@ -338,6 +352,13 @@ export const EvalOperationSchema = z.discriminatedUnion("op", [
      * serialized `element[name]` of the first match (selectors that match nothing are omitted).
      */
     props: z.record(z.string(), z.array(z.string())).optional(),
+    /**
+     * Content tooling pass 4 (additive): `false` takes the snapshot right after the last event
+     * (each event still lets queued promise jobs run) without settling: pending timers do not
+     * fire, the fake clock does not advance and in-flight mock requests stay unanswered, so a
+     * "Loading…" state is observable. Default: settle as the run itself does.
+     */
+    settle: z.boolean().optional(),
   }),
 ]);
 export type EvalOperation = z.output<typeof EvalOperationSchema>;
@@ -458,6 +479,12 @@ export const DomSnapshotMessageSchema = z.object({
    * taken (after replayed events), so checks can read what the page saved.
    */
   storage: z.record(z.string(), z.string()).optional(),
+  /**
+   * Content tooling pass 4 (additive): every helper call made since the run started, the run's
+   * own calls first, then those made while the events were replayed (only on replies to
+   * `evalRequest {op: "domEvents"}`).
+   */
+  helperCalls: z.array(HelperCallSchema).optional(),
 });
 export const CallOutcomeSchema = z.discriminatedUnion("ok", [
   z.object({ ok: z.literal(true), value: SerializedValueSchema }),

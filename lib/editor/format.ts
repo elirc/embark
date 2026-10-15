@@ -3,7 +3,7 @@
  * presses Format: babel + estree for JavaScript, html (+ babel/postcss for inline scripts and
  * styles) for HTML, postcss for CSS.
  */
-import { languageOf } from "./setup";
+import { languageOf } from "./language-of";
 
 export class FormatError extends Error {
   constructor(message: string) {

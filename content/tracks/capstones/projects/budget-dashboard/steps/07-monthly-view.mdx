@@ -1,0 +1,23 @@
+Budgets work month by month, so the dashboard needs a month view. The menu is built from the data, so a transaction in a new month adds that month by itself.
+
+## Requirements
+
+- `monthsIn(transactions)` returns each month that has a transaction, once, as `YYYY-MM` text, oldest first.
+- `formatMonth("2026-02")` returns `February 2026`.
+- `#month` lists `All months` first (value `all`), then one option per month from `monthsIn`, oldest first, labelled with `formatMonth`. The menu keeps showing the chosen month after every change.
+- Choosing a month stores it in `state.month`.
+- `inMonth(transactions, month)` returns the transactions of that month, or every transaction for `"all"`.
+- The table and the chart show only the month in view.
+
+## Acceptance checks
+
+- `monthsIn`, `formatMonth` and `inMonth` return what is described.
+- The menu has 4 options, the third is `February 2026`, and the first has the value `all`.
+- Adding a transaction dated April 2, 2026 adds `April 2026` to the menu.
+- Choosing February sets `state.month` to `"2026-02"` and shows 7 rows, Train tickets first. Choosing All months shows all 21 again.
+- After choosing February and adding a February transaction, the menu still shows February.
+- After choosing March, the chart shows March's spending by category.
+
+## Scaffolding
+
+`monthsIn` and `inMonth` are in `state.js`, `formatMonth` in `format.js`, and `renderMonthOptions(select, months, chosen)` in `render.js`.

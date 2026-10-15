@@ -1,0 +1,12 @@
+Here is the finished solver working on the second, bigger maze. Run the example and watch the grid:
+
+- **Grey** cells are walls, the **green** cell is the start and the **red** cell is the goal.
+- **Khaki** cells have been found and are waiting in the queue.
+- **Light blue** cells have been taken out of the queue and explored.
+- When the search reaches the goal, the shortest path lights up in **gold**.
+
+Notice that the light blue area grows evenly in every open direction. Breadth-first search never explores a cell that is five steps from the start before it has explored every cell that is four steps away. That is why the first time it reaches the goal, it has found a shortest way.
+
+The console prints a summary: how many steps the shortest path takes and how many cells the search reached, then the same numbers for a depth-first search of the same maze.
+
+At the top of `main.js` are locked lines: the colours, the four directions and both mazes, written as rows of text. Everything below them, you will write yourself.

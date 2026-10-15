@@ -1,0 +1,27 @@
+Two more tools from the class toolbox: fields nobody else can touch, and methods that belong to the class instead of one object.
+
+### Private fields
+
+A field whose name starts with `#` is **private**. You declare it at the top of the class, and only code inside the class can use it:
+
+```js
+class Ticket {
+  #seat;
+
+  get seat() {
+    return this.#seat;
+  }
+}
+```
+
+Outside code can read `ticket.seat` through the getter, but it has no way to change `#seat`. Even writing `ticket.#seat` outside the class stops the program from starting.
+
+A getter can also hand out a **copy** of a private array, `[...this.#items]`. Whoever gets the copy can change it all they like; the object's own list stays as it was.
+
+### Static methods and fields
+
+`static` puts a method or field on the class itself. `Ticket.sold` is one number shared by all tickets, and `Ticket.fromText("row 3 seat 7")` is called on the class, never on a ticket.
+
+A static method that builds and returns a new object is a **factory**. It can read text, make choices, and call the right constructor, so the rest of the program just asks the class for what it needs.
+
+Run the example. A factory makes the second ticket, the class counts both, and assigning to `seat` throws, because it only has a getter.

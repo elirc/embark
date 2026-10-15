@@ -1,0 +1,17 @@
+**[Refactoring](/reference/refactoring)** means changing how code is written without changing what it does. You rename, split, merge and tidy, and every answer the code gives stays exactly the same. The previous lesson showed what readable code looks like. This one shows how to get there from messy code without breaking it.
+
+The danger is obvious: while you move code around, you might change an answer by accident. A bug in something that used to work is called a **[regression](/reference/regression)**. So before you refactor anything, put a safety net under it: tests. You wrote your first ones in [Writing first tests](/lessons/debugging-and-testing/first-tests), and in [Test-driven development](/lessons/debugging-and-testing/test-driven-development) refactoring was the third beat of red, green, refactor. Here it gets the whole lesson.
+
+The example has a working function and two tests. Run it: both pass. Now rename `t` to `total` in all three places and run it again. Still green, so the rename was safe.
+
+Every safe refactor follows the same loop:
+
+1. **Run the tests.** They must all pass before you start. If one already fails, you cannot tell your mistakes from old ones.
+2. **Make one small change.** Rename one thing, or move one piece of code. Not two.
+3. **Run the tests again.** Green means keep the change. Red means the change you just made broke something, and because it was small, you know exactly where to look. Often the quickest fix is to undo it and take a smaller step.
+
+Small steps feel slow but are fast. When ten changes go in at once and a test fails, any of the ten could be guilty. When one change goes in, there is only one suspect.
+
+Professional teams save their work after every green step with a version control tool such as Git. Each save is called a commit. A good refactoring commit is small enough to describe in one short sentence: "Rename t to total", "Extract formatPrice". If a later step goes wrong, they go back to the last commit instead of untangling a mess.
+
+One more rule: never refactor and change behaviour in the same step. If you spot a bug halfway through, finish the refactor, check the tests are green, then fix the bug as a separate step, with a new test for it.

@@ -1,0 +1,40 @@
+A board shows the next few trains, not the whole day. You could make the whole list and cut it down with `filter` and `slice`. With generators there is a better way: make each train only when someone needs it. Working out a value only when it is asked for is called **[lazy evaluation](/reference/lazy-evaluation)**.
+
+### A generator that filters
+
+A generator can read another iterable and pass on only some of its items:
+
+```js
+function* onlyEven(numbers) {
+  for (const n of numbers) {
+    if (n % 2 === 0) {
+      yield n;
+    }
+  }
+}
+```
+
+`onlyEven` does not make a new array. Each time it is asked for a value, it asks `numbers` for items until one passes, and hands that one on.
+
+### Taking a few
+
+`take(count, items)` asks for items until it has `count` of them, then stops:
+
+```js
+for (const item of items) {
+  taken.push(item);
+  if (taken.length === count) {
+    break;
+  }
+}
+```
+
+`break` leaves the loop, and leaving a `for...of` loop also closes the generator it was reading. Nothing after the last item you needed is ever worked out. Handle a `count` of 0 before the loop: otherwise the first item would be pushed before the length is checked.
+
+### Chains
+
+The pieces fit together like pipes: `take(3, onlyEven(countFrom(5)))`. `take` asks `onlyEven` for a value, which asks `countFrom`, one at a time. That even works with a generator that never ends, because nobody asks it for more than they need.
+
+`take` works on any iterable: a generator, an array, a string or a Set. Small tools that accept any iterable can be reused everywhere.
+
+Run the example. Count the "made" lines: only six numbers are ever made, from a sequence with no end, because `break` closes the chain as soon as the third even number arrives.

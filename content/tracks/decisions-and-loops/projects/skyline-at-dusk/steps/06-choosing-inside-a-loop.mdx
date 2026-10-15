@@ -1,0 +1,16 @@
+An `if` statement inside a loop runs on every pass, so it can make a different decision each time. The counter is often what it looks at:
+
+```js
+let size;
+if (i === 0 || i === 5) {
+  size = "small";
+} else if (i % 2 === 0) {
+  size = "big";
+} else {
+  size = "medium";
+}
+```
+
+The variable is declared with `let` and no value first, then each branch gives it one. Only the first test that is true runs its branch. Here the two ends are tested first, so box 0 is small even though 0 is also even.
+
+Run the example and read the six lines it prints. Try moving the `i % 2 === 0` test above the first one, and run it again: now box 0 is big, because the even test wins first.

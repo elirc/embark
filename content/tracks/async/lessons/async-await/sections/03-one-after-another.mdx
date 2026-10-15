@@ -16,6 +16,6 @@ const soup = await soupCooking;
 const bread = await breadCooking;
 ```
 
-Now both timers run at the same time and you get both dishes after about 300 ms. Run the example to compare the two ways.
+Now both timers run at the same time and you get both dishes after about 300 ms. Run the example to compare the two ways. It measures with `Date.now()`, which gives the current time as a number of milliseconds, so subtracting an earlier reading from a later one tells you how long something took.
 
 Ask yourself one question before each `await`: does this line need the result of the one before? If not, start the jobs together. In the lesson on combining promises you will meet helpers that do this for a whole list of jobs in one line.

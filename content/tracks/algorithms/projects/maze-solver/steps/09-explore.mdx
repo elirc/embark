@@ -1,0 +1,15 @@
+Write your first breadth-first search. For now, it does not look for the goal at all: it explores every cell it can reach, which is called a **flood fill**.
+
+Start with `keyOf(cell)`. Then write `bfs(maze)`:
+
+- `queue` starts as an array holding `maze.start`;
+- `visited` starts as a Set holding the start's key, because the start has already been found;
+- `order` starts empty, and records every cell in the order it leaves the queue.
+
+The loop runs while the queue has cells in it. Each time round, take one cell from the front, push it onto `order`, and look at its neighbours. Each neighbour that is not in `visited` yet gets its key added to `visited` and joins the back of the queue.
+
+Return `{ order, visited }`. You will add more to this object in later steps.
+
+Replace the line that painted the start's neighbours. Instead, run the search and paint every cell in `result.order` with `VISITED`. Because `paint` skips the start and the goal, they keep their colours.
+
+Every open cell of this maze is connected to the start, so the whole floor turns light blue. Count them if you like: `result.visited.size` tells you.

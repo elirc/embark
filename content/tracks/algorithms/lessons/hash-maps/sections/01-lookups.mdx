@@ -1,0 +1,15 @@
+Many slow solutions hide the same shape: a loop, and inside it a search. `list.includes(x)` and `list.indexOf(x)` look like one step, but each walks the array item by item. Inside a loop over the same array, that is a nested loop in disguise, O(n²).
+
+A **[hash map](/reference/hash-map)** removes the inner search. It stores key-value pairs and turns each key into a storage position with a quick calculation, so finding a key does not depend on how many entries there are. Looking up, adding and removing a key take about the same time in a map of ten entries or ten million: O(1), called **[constant time](/reference/big-o-notation)**. JavaScript's `Map`, which you met in the arrays and objects track, is a hash map. Plain objects work the same way for text keys.
+
+So the trade is simple. Spend one pass putting what you know into a Map, then answer each question with a lookup instead of a search:
+
+| Question | Search in an array | Lookup in a Map |
+| --- | --- | --- |
+| Have I seen `x`? | `seen.includes(x)`: O(n) | `seen.has(x)`: O(1) |
+| How many `x`? | count with a loop: O(n) | `counts.get(x)`: O(1) |
+| Where is `x`? | `list.indexOf(x)`: O(n) | `indexOf.get(x)`: O(1) |
+
+The cost is memory: the Map holds up to one entry per item.
+
+The example counts votes. Press **Visualize** and watch the Map grow: a new colour gets a new entry with count 1, and a colour already there has its count replaced by one more. `counts.get(colour) ?? 0` supplies the 0 for a colour seen for the first time, as the frequency count did with an object.

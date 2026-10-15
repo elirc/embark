@@ -1,0 +1,39 @@
+**[Backtracking](/reference/backtracking)** is a search that is allowed to change its mind. It builds an answer one choice at a time, and when it gets stuck, it goes back and makes an earlier choice differently.
+
+For a map, each choice is the colour of one region, in a fixed order. Every step makes the same three moves:
+
+1. **Choose**: give the next region a colour it can use.
+2. **Explore**: call the function again for the region after it.
+3. **Unchoose**: if exploring failed, take the colour back and try the next one.
+
+### The shape in code
+
+```js
+function place(index) {
+  if (index === order.length) {
+    return true; // every region has a colour
+  }
+  const region = order[index];
+  for (const colour of palette) {
+    if (!canUse(borders, colouring, region, colour)) {
+      continue;
+    }
+    colouring[region] = colour; // choose
+    if (place(index + 1)) {
+      return true; // explore: the rest worked out
+    }
+    delete colouring[region]; // unchoose
+  }
+  return false; // no colour works here
+}
+```
+
+`place` is a **[recursive](/reference/recursion)** function: it calls itself for the next region. Its **[base case](/reference/base-case)** is when every region has a colour. When no colour works for a region, it returns `false`, and the call that called it moves on to its own next colour. That is the "back" in backtracking.
+
+One `colouring` object is shared by every call. `delete colouring[region]` removes the property, so the region has no colour again and its neighbours may use that colour.
+
+### Proof that there is no answer
+
+If even the first region runs out of colours, every possibility has been tried, and `place(0)` returns `false`. So a search that fails does not just fail: it proves no colouring exists with that palette.
+
+Run the example. With three colours, the four friends are coloured straight away. With two, watch every choice being made and taken back until the search gives up with `null`.

@@ -1,0 +1,11 @@
+You built a live bus board that copes with a real-world service. Along the way you:
+
+- wrote `getJSON`, which checks `response.ok` and throws an error for a bad status, because `fetch` only rejects when no answer arrives;
+- started every stop's request at once and waited with `Promise.allSettled`, so one failing stop never empties the board;
+- turned each settled result into a board, matching results to stops by their position;
+- timed an update with `Date.now()` and showed a loading state in a status line;
+- gave every request a time limit by racing it against a timer with `Promise.race`, and learned that the loser keeps running;
+- updated the board on a timer with `setInterval`, paused it with `clearInterval`, and used `state.loading` so that updates never overlap;
+- kept the last good departures when a stop fails, and said clearly that they may be old.
+
+Look at `refresh`. A stop that answers, a stop that fails and a stop that is too slow all end up as the same kind of object, a board, and `render` only has to look at the board to know what to draw.

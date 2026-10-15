@@ -7,7 +7,7 @@ import type { HelperCall } from "@/lib/runner/types";
 import { argsEqual, toSerialized } from "../equal";
 import { describeCall, fail, joinFound, pass, runProblem } from "../feedback";
 import { helperCallPredicates } from "../predicates";
-import type { Checker } from "../types";
+import type { Checker, DomRunResult } from "../types";
 
 /** Numbers recorded by helpers may carry float noise (e.g. 0.1 + 0.2). */
 const ARG_TOLERANCE = 1e-9;
@@ -77,8 +77,24 @@ export function explainInOrder(calls: readonly HelperCall[], sequence: readonly 
 }
 
 export const checkHelperCalls: Checker<HelperCallsCheck> = async (check, ctx) => {
-  const calls = ctx.result.helperCalls.filter((c) => c.helper === check.helper);
-  const problem = runProblem(ctx.result);
+  // Content tooling pass 4: with `events`, the calls are every call since the run started, as
+  // the runtime reports them with the replay's snapshot (the run's own, then the events').
+  let state: DomRunResult = ctx.result;
+  let recorded = ctx.result.helperCalls;
+  if (check.events?.length) {
+    state = await ctx.runDomEvents(check.events, {
+      ...(check.settle === false ? { settle: false } : {}),
+    });
+    if (!state.helperCallsAfterEvents) {
+      return fail(
+        check.message,
+        joinFound("the page did not report its helper calls after the events", runProblem(state)),
+      );
+    }
+    recorded = state.helperCallsAfterEvents;
+  }
+  const calls = recorded.filter((c) => c.helper === check.helper);
+  const problem = runProblem(state);
 
   if (check.sequence) {
     const seq = check.sequence;

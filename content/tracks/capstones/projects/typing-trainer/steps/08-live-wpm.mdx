@@ -1,0 +1,19 @@
+Speed is the number everyone wants to see. It should move while you type, and keep moving when you stop.
+
+## Requirements
+
+- `wpm(chars, seconds)` returns words per minute: `chars` divided by 5 gives words, and `seconds` divided by 60 gives minutes. The result is rounded to a whole number. With 0 seconds (or fewer) it returns 0.
+- `#wpm` shows the speed of the **correct** key presses (`state.correct`) over the seconds since the first key. Seconds since the first key are `SECONDS` minus `state.secondsLeft`.
+- `#wpm` updates on every key **and** every second, so it falls while you pause.
+- Before typing, `#wpm` shows 0.
+
+## Acceptance checks
+
+- `wpm(50, 60)` is 10, `wpm(10, 6)` is 20, `wpm(7, 30)` rounds to 3, and `wpm(10, 0)` is 0.
+- `#wpm` shows 0 when the page opens.
+- 6 seconds after typing 10 correct characters, `#wpm` shows 20.
+- Typing 5 correct characters, waiting 3 seconds and typing 5 more shows 40 straight away.
+
+## Scaffolding
+
+`wpm` is in `stats.js`. Both `handleKey` and `tick` already end by calling `render`.

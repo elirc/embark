@@ -29,7 +29,15 @@ export default defineLesson({
   minutes: 30,
   access: "pro",
   concepts: ["iterators", "iterables", "generators", "yield", "lazy-evaluation", "for-of"],
-  glossary: ["iterable", "iterator", "protocol", "generator", "yield", "lazy-evaluation"],
+  glossary: [
+    "iterable",
+    "iterator",
+    "protocol",
+    "generator",
+    "yield",
+    "lazy-evaluation",
+    "array-from",
+  ],
   sections: [
     {
       kind: "explain",

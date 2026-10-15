@@ -1,0 +1,21 @@
+Good names are half of readable code. The other half is shape: no mystery numbers, small functions and flat logic.
+
+**Magic numbers.** A **[magic number](/reference/magic-number)** is a number typed into the code with nothing to say what it means. In `if (total >= 40)`, is 40 a price, an age or a weight? Give it a name with a **[named constant](/reference/named-constant)**: a `const` declared once, near the top of the file. Fixed settings like this are often written in capitals with underscores, such as `FREE_DELIVERY_FROM`, so they stand out. Now the condition explains itself, and when the rule changes you edit one line instead of hunting for every 40.
+
+**Small functions.** When a function does several jobs, move each job into a **[helper function](/reference/helper-function)** whose name says what the job is. In the example, `summary` reads like a list of steps, and the details sit in `deliveryFor` and `formatAmount`. A good sign that you need a helper is a comment that says what the next few lines do: the comment is a name waiting to happen.
+
+**Early returns.** Deep nesting (an `if` inside an `if` inside an `if`) makes readers keep every condition in their head. An [early return](/reference/early-return) deals with a special case first and leaves the function, so the rest of the body handles the normal case with no extra indentation.
+
+**Comments that explain why.** Code already says what it does. A comment earns its place when it says why, because the reason is the one thing the code cannot show:
+
+```js
+// Bad: says what the line already says.
+// Round weight up.
+const chargedKg = Math.ceil(weightKg);
+
+// Good: says why.
+// The courier charges for every started kilogram.
+const chargedKg = Math.ceil(weightKg);
+```
+
+None of these changes what the program prints. That is the point: readable code gives the same answers as messy code, and the next person can trust it and change it.

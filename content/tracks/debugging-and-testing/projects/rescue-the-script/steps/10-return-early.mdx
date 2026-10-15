@@ -1,0 +1,15 @@
+Nested `if` statements grow into a staircase: each rule pushes the next one further to the right, and the reader has to keep every condition above in mind to know when a line runs. The `else` at the bottom belongs to an `if` far above it.
+
+The example shows two ways to give a score its grade. `gradeBefore` nests the rules and stores the answer in a variable. `grade` checks one rule per `if`, from the top, and **returns early**: as soon as it knows the answer, it returns, and the function ends there.
+
+Early returns flatten the code:
+
+- Each `if` stands alone. The lines below it only run for values that did not match, so they need no `else`.
+- The order of the checks is the order of the rules. Start with the biggest threshold and work down.
+- The last line handles everything left over.
+
+### A lookup instead of more ifs
+
+Once a function names the answer (`"merit"`, `"pass"`, `"retry"`), counting needs no `if` at all. An object with one counter per answer is a **lookup**: `counts[grade(score)] += 1` uses the answer as the name of the counter to add to. Square brackets read a property whose name is worked out when the code runs.
+
+The example ends by checking that both versions agree. When you replace one with the other in a real program, your tests do that job.

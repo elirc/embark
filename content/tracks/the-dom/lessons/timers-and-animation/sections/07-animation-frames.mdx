@@ -16,6 +16,6 @@ requestAnimationFrame(step);
 
 The `if` is the stop condition. When the box has arrived, the function simply does not ask again. `cancelAnimationFrame(id)` cancels a request from outside, as `clearTimeout` does for timers. The box has `position: relative` in its CSS, which lets `left` shift it from where it would normally sit.
 
-Why not `setInterval`? The browser runs animation frames in step with drawing the screen, so the movement looks even. It also pauses them while the tab is hidden, which saves battery. The browser passes your function a timestamp in milliseconds, too; polished animations use it to move at the same speed on fast and slow screens. Moving a fixed amount per frame, as here, is simpler and fine to start with.
+Why not `setInterval`? The browser runs animation frames in step with drawing the screen, so the movement looks even. It also pauses them while the tab is hidden, which saves battery. The browser passes your function the current time in milliseconds, too; polished animations use it to move at the same speed on fast and slow screens. Moving a fixed amount per frame, as here, is simpler and fine to start with.
 
 Press the button in the example to roll the ball across and back again.

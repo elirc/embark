@@ -1,0 +1,13 @@
+Time to put seats on the map.
+
+Look at `main.js`. Lines 1 to 23 are locked. `ROWS` lists the row letters from the front of the hall to the back, and `SEATS_PER_ROW` says how many seats each row has. `BOOKED_EARLIER` lists the seats that were sold before the page opened. Below the locked lines, `state.taken` starts as a copy of that list. `index.html` and `style.css` are locked too.
+
+Each seat has an **id**: its row letter followed by its number, such as `B3`.
+
+First write `createSeat(id, number)`. It makes a `<button>` with the class `seat` and returns it. The button shows the number, keeps the id in `data-seat`, and has an `aria-label` such as `Seat B3`, so a screen reader says more than "3". Set its `type` to `"button"` as well.
+
+Then write `renderMap()`. It empties `seatMap`, then, for each letter in `ROWS`, makes a `div` with the class `row`. Inside the row goes a `span` with the class `row-label` that shows the letter, then one seat for each number from 1 to `SEATS_PER_ROW`.
+
+Write `render()`, which only calls `renderMap()` for now, and call `render()` on the last line of the file. New code goes above that line from now on.
+
+In the second task, show which seats are taken. In `createSeat`, when `state.taken` includes the seat's id, add the class `taken` and disable the button. Six grey seats should appear.

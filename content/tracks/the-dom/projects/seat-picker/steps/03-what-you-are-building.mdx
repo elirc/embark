@@ -1,0 +1,11 @@
+Here is the finished seat picker. Run the example, then try it out:
+
+- **Pick a few seats.** A free seat turns green when you click it, and white again when you click it a second time. Grey seats are taken and do nothing.
+- **Watch the panel.** It lists your seats in order, adds up the price (the front rows cost more) and starts a two-minute hold that counts down.
+- **Try to pick a seventh seat.** One booking holds at most six, and a message under the map says so.
+- **Book.** Submit the form with a field missing to see the problem it reports. Fill both fields and submit again: your seats turn grey, and a line confirms the booking.
+- **Look at D1 and D2.** They were booked on an earlier visit, and the page loaded them from `localStorage` when it opened, so they are still taken. Your own seat picker will remember its bookings the same way.
+
+Now look at the code. At the top are the given constants and elements. Below them, `state` holds everything that changes. Small functions work out prices, text and times, `createSeat` and `renderMap` draw the map, and `render` draws the whole page. At the bottom, three listeners connect the map, the Clear button and the form to the rest.
+
+Your `main.js` starts with the given lines and the `state` object. By the last step, you will have written the rest.

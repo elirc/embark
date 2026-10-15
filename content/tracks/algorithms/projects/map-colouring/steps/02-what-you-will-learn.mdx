@@ -1,0 +1,10 @@
+This project joins several ideas from the track into one problem:
+
+1. **Grids as data.** The map is an array of strings, and `lines[y][x]` is one cell. A `Set` collects the regions without repeats.
+2. **Graphs.** Regions are the nodes and shared borders are the edges. You will build an **adjacency list**, an object that maps each region to its neighbours, by looking only right and down from every cell.
+3. **Greedy algorithms.** Taking the first colour that fits, region by region, is fast and simple. You will see where it goes wrong: it never changes a choice, so it can end up needing an extra colour.
+4. **Backtracking.** Choose a colour, explore the rest of the map, and take the colour back when the rest cannot be finished. It tries everything, so when it fails, you know for certain that no answer exists.
+5. **Search order.** The same search can do a little work or a lot, depending on which region it colours first. You will count the work, then cut it to a fraction by colouring the busiest regions first.
+6. **Replaying.** Recording each step as a frame and playing the frames back on timers turns an invisible search into an animation.
+
+It helps to have finished the lessons on [hash maps](/lessons/algorithms/hash-maps), [recursion and backtracking](/lessons/algorithms/backtracking) and [trees and graphs](/lessons/algorithms/trees-and-graphs). Every idea is explained again when you need it.

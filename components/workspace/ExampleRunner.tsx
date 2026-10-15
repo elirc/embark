@@ -2,15 +2,42 @@
 
 import { useCallback, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/Button";
-import { buildRequest } from "@/lib/checker/request";
+import { buildRequest, forPreview, type RunSettings } from "@/lib/checker/request";
 import type { Files, RunMode } from "@/lib/content/schemas";
 import { LazyCodeEditor, type CodeEditorHandle } from "@/lib/editor/LazyCodeEditor";
-import { DEFAULT_ENTRY } from "@/lib/content/schemas";
+import { DEFAULT_ENTRY } from "@/lib/content/constants";
 import { useReducedMotion } from "@/lib/settings/use-settings";
 import { usePreviewRunner } from "@/lib/workspace/use-runner";
 import { ConsolePanel } from "./ConsolePanel";
 import { errorLineOf } from "./ErrorCard";
 import { Preview } from "./Preview";
+
+/**
+ * Content tooling pass 4: the run settings an example inherits from the item it belongs to (a
+ * project's `fixtures`, `seed`, `fakeClock`, `helpers` and `storage`), so the preview shows what
+ * the validator checked (`projectRequest`). `forPreview` still decides the clock.
+ */
+export type ExampleSettings = Pick<
+  RunSettings,
+  "fixtures" | "seed" | "fakeClock" | "helpers" | "storage"
+>;
+
+/** The request an example runs with: its files, the inherited settings, and the preview rule. */
+export function exampleRunRequest(
+  files: Files,
+  mode: RunMode,
+  entry: string | undefined,
+  settings: ExampleSettings,
+  animate: boolean,
+) {
+  return forPreview(
+    buildRequest(
+      files,
+      { ...settings, mode, entry: entry ?? DEFAULT_ENTRY[mode], animate },
+      "example",
+    ),
+  );
+}
 
 /**
  * A runnable, editable example (SPEC 5.4 explain sections, 5.6 concept steps). It never touches
@@ -23,6 +50,11 @@ export function ExampleRunner({
   title = "Example",
   extraActions,
   editorHeight = "12rem",
+  fixtures,
+  seed,
+  fakeClock,
+  helpers,
+  storage,
 }: {
   files: Files;
   mode: RunMode;
@@ -31,7 +63,7 @@ export function ExampleRunner({
   /** Rendered next to Run and Reset (the Visualize button). */
   extraActions?: (files: Files) => ReactNode;
   editorHeight?: string;
-}) {
+} & ExampleSettings) {
   const reduced = useReducedMotion();
   const runner = usePreviewRunner(mode);
   const [files, setFiles] = useState(initialFiles);
@@ -42,13 +74,15 @@ export function ExampleRunner({
 
   const run = useCallback(() => {
     void runner.run(
-      buildRequest(
+      exampleRunRequest(
         files,
-        { mode, entry: entry ?? DEFAULT_ENTRY[mode], animate: !reduced },
-        "example",
+        mode,
+        entry,
+        { fixtures, seed, fakeClock, helpers, storage },
+        !reduced,
       ),
     );
-  }, [runner, files, mode, entry, reduced]);
+  }, [runner, files, mode, entry, reduced, fixtures, seed, fakeClock, helpers, storage]);
 
   const errorLine = errorLineOf(runner.state.errors, files, mainFile);
 

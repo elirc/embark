@@ -66,18 +66,59 @@ export async function api<T>(
   return json as T;
 }
 
-export type AuthStatus = "loading" | "guest" | "user";
+/**
+ * "offline": this device is signed in, but the session could not be checked (no connection);
+ * `user` is the last profile seen on this device. The UI treats it as signed in.
+ */
+export type AuthStatus = "loading" | "guest" | "user" | "offline";
 
 export interface AuthState {
   status: AuthStatus;
   user: ClientUser | null;
   setUser(user: ClientUser | null): void;
+  /** Signed in as far as this device knows, while the session cannot be checked. */
+  setOffline(user: ClientUser): void;
+}
+
+/** The last signed-in profile on this device, for an offline page load. Cleared on log-out. */
+export const LAST_USER_KEY = "hoist-last-user";
+
+function rememberUser(user: ClientUser): void {
+  try {
+    localStorage.setItem(LAST_USER_KEY, JSON.stringify(user));
+  } catch {
+    // Storage blocked: an offline load then shows the device as a guest, as before.
+  }
+}
+
+export function readLastUser(): ClientUser | null {
+  try {
+    const raw = localStorage.getItem(LAST_USER_KEY);
+    const user = raw ? (JSON.parse(raw) as Partial<ClientUser>) : null;
+    return user && typeof user.id === "string" && typeof user.displayName === "string"
+      ? (user as ClientUser)
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+export function forgetLastUser(): void {
+  try {
+    localStorage.removeItem(LAST_USER_KEY);
+  } catch {
+    // ignore
+  }
 }
 
 export const useAuth = create<AuthState>()((set) => ({
   status: "loading",
   user: null,
   setUser(user) {
+    if (user) rememberUser(user);
     set({ user, status: user ? "user" : "guest" });
+  },
+  setOffline(user) {
+    set({ user, status: "offline" });
   },
 }));

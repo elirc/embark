@@ -1,0 +1,14 @@
+Arrays are passed to functions by **reference**: the function receives the very same array the caller has, not a copy. So when a function changes the array, the caller's array changes too. That is a **side effect** the caller never asked for, and it causes bugs far from the line that made them.
+
+Run the example. `topScoreBefore` finds the top score by sorting. It gives the right answer, but afterwards `scores` is in a different order. `sort` does not make a new array: it changes the one it is called on. Any code that used `scores` later, expecting the original order, would now be wrong.
+
+### Ways to leave the input alone
+
+- **Do not sort when you only need one item.** `reduce` can walk the list once and keep the best item so far. It only reads the array.
+- **Copy first.** `[...list]` makes a new array with the same items, and sorting the copy leaves the original alone.
+
+A function that returns a result and changes nothing it was given is a **pure function**. Pure functions are easier to test and to trust: you can call them twice and get the same answer, in any order.
+
+### Ties
+
+When two items are equal, which one wins? With `reduce` and `>`, the first one seen stays, because a later item must be strictly bigger to replace it. Sorting in JavaScript keeps equal items in their original order, so the first one wins there too. Keeping the same rule matters: a refactoring must not change the answer, even for ties.

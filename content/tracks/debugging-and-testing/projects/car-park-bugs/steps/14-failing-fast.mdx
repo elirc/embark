@@ -1,0 +1,33 @@
+The sixth report: "Someone typed 25:00 into the machine, and it took it." There is no hour 25. `toMinutes("25:00")` gives 1500, and a stay worked out from it is nonsense. `toMinutes("noon")` is worse: it gives `NaN`, which travels on into the fee and the takings.
+
+This is not a wrong sum. Nothing in `parking.js` says what to do with a bad time. So this time you add a rule.
+
+### Fail fast
+
+When a function gets input it cannot make sense of, the safest thing is to stop at once with a clear error. This is called **[failing fast](/reference/fail-fast)**. A `NaN` that turns up three functions later is hard to trace; an error at the first wrong value points straight at it.
+
+The usual shape is a **[guard clause](/reference/guard-clause)**: an `if` at the very top of the function that throws when the input is bad. Below the guards, the rest of the function only ever sees good input.
+
+```js
+if (size < 1 || size > 15) {
+  throw new RangeError(`${JSON.stringify(size)} is not a size from 1 to 15.`);
+}
+```
+
+A `RangeError` is the built-in error for a value outside the range a function accepts. `JSON.stringify` puts text in quotes in the message, so an empty string or a stray space is easy to spot.
+
+### Testing that something throws
+
+`expect(value)` needs a value, but a call that throws never gives one. So pass a function instead, and let `toThrow` call it:
+
+```js
+expect(() => shoeLabel(42)).toThrow(RangeError);
+```
+
+Without the `() =>`, `shoeLabel(42)` would run first, throw, and stop the test before `expect` could see anything.
+
+### Tests first
+
+This time the tests come before the code, exactly as with the bugs. It is the rhythm of **[test-driven development](/reference/test-driven-development)**: write a failing test for the behaviour you want, then write the code that makes it pass.
+
+Run the example: one label, one refused size, and three passing tests.

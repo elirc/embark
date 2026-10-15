@@ -1,0 +1,19 @@
+Split sorting into recording and playing.
+
+**Record.** Give `bubbleSort` its `onStep` parameter and two calls: one just before each comparison, one just after each swap. Each call passes a type, `"compare"` or `"swap"`, and the two positions involved.
+
+Then write `recordSteps(sort, values)`. Its first parameter is a sort function, such as `bubbleSort` itself, without brackets: you are passing the function, not calling it. `recordSteps` copies `values` into a working array, sorts the working array with `sort`, and gives it a callback that pushes one step object for every call:
+
+```js
+{ type: "swap", i: 0, j: 1, values: [17, 47, 12, ...] }
+```
+
+Each step's `values` is a fresh copy of the working array at that moment. Because the sort works on a copy, `state.values` does not change while you record.
+
+Make the Sort button record the steps into `state.steps` and say how many there are. When the first task passes, a click on Sort no longer moves the bars at all. That is expected: the steps are recorded, and nothing plays them yet.
+
+**Play.** In the second task, `showNextStep()` shows one recorded step: it copies the step's numbers into `state.values`, remembers the step in `state.current`, and renders. `render` marks the two bars of the current step with the step's type as a class, so the page's styles colour them yellow or red. The Sort button starts an interval with the delay chosen in the speed list. `speedSelect.value` is text, such as `"150"`, so turn it into a number with `Number(...)`.
+
+After the last step, stop the interval, clear `state.current` so no bar stays coloured, and say how many steps it took.
+
+Press Sort and watch every comparison. Bubble sort on twelve bars takes nearly a hundred steps.

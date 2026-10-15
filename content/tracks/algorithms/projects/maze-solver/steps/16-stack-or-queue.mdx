@@ -1,0 +1,18 @@
+Breadth-first search takes the **oldest** cell from its list, with `shift`. What happens if it takes the **newest** instead, with `pop`?
+
+The list then works as a **stack**: last in, first out, like a pile of plates. The search keeps following whatever it found most recently, so it runs down one corridor as deep as it can go, and only comes back to try another when it gets stuck. That is **depth-first search**.
+
+```js
+const cell = list.shift(); // queue: breadth-first
+const cell = list.pop(); // stack: depth-first
+```
+
+Everything else stays the same: the visited set, the parents and the walk back.
+
+### Which is better?
+
+Depth-first search often reaches the goal after exploring fewer cells. But the path it finds is simply the way it happened to go, and that is not always the shortest. Breadth-first search explores more, but its path is always a shortest one, because it explores in rings.
+
+So the choice depends on the question. "Is there a way at all?" either search answers. "What is the shortest way?" needs breadth-first search.
+
+Run the example. It explores a 3 by 3 grid both ways and prints the order in which the cells were taken, written as `xy`. The queue moves out from the corner in rings. The stack runs down the left column, along the bottom row and up the right side before it fills in the middle.

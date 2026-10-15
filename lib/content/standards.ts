@@ -4,10 +4,12 @@
  * - Per-item standards (a lesson's sections and exercises, a project's steps and tasks, a
  *   track's lessons, projects, challenges and cheat sheet) apply to whatever exists, so an
  *   empty content tree passes.
- * - Curriculum totals (11 tracks, 91 lessons ...) apply only with `--strict-totals`, which the
- *   final milestone turns on.
+ * - Curriculum totals (11 tracks, 91 lessons, 39 projects, 300 challenges ...) apply only with
+ *   `--strict-totals`, which the final milestone turns on.
  */
+import { isKnownKeyword, KEYWORD_NAMES } from "@/lib/checker/checks/structure";
 import { parseValuePath } from "@/lib/checker/checks/value";
+import { markdownLinks } from "@/lib/mdx/code-like-link";
 import type { Content, ContentIssue, SourceMap } from "./core";
 import { sourceKey } from "./core";
 import { collectChecks, internalRouteResolver } from "./references";
@@ -16,29 +18,36 @@ import type { Check, ContentKind, Lesson, Project, Question } from "./schemas";
 export const CURRICULUM_TOTALS = {
   tracks: 11,
   lessons: 91,
-  projects: 29,
-  challenges: 150,
+  projects: 39,
+  challenges: 300,
   glossary: 150,
   cheatsheets: 10,
 } as const;
 
-/** Lessons and guided projects per track, indexed by `track.order` (SPEC section 6 table). */
+/**
+ * Lessons and guided projects per track, indexed by `track.order`: the SPEC section 6 table plus
+ * the 2026-10-15 curriculum expansion, which gave tracks 1 to 10 one more guided project each
+ * (DECISIONS.md, "Curriculum expansion: a third project and 15 more challenges per track").
+ */
 export const TRACK_COUNTS: Record<number, { lessons: number; projects: number }> = {
-  1: { lessons: 8, projects: 2 },
-  2: { lessons: 10, projects: 3 },
-  3: { lessons: 9, projects: 3 },
-  4: { lessons: 11, projects: 3 },
-  5: { lessons: 10, projects: 4 },
-  6: { lessons: 8, projects: 2 },
-  7: { lessons: 8, projects: 2 },
-  8: { lessons: 9, projects: 2 },
-  9: { lessons: 8, projects: 2 },
-  10: { lessons: 10, projects: 2 },
+  1: { lessons: 8, projects: 3 },
+  2: { lessons: 10, projects: 4 },
+  3: { lessons: 9, projects: 4 },
+  4: { lessons: 11, projects: 4 },
+  5: { lessons: 10, projects: 5 },
+  6: { lessons: 8, projects: 3 },
+  7: { lessons: 8, projects: 3 },
+  8: { lessons: 9, projects: 3 },
+  9: { lessons: 8, projects: 3 },
+  10: { lessons: 10, projects: 3 },
   11: { lessons: 0, projects: 4 },
 };
 
-/** Tracks 1 to 10: 15 challenges (5 easy, 6 medium, 4 hard) and one cheat sheet. */
-export const TRACK_CHALLENGES = { easy: 5, medium: 6, hard: 4 } as const;
+/**
+ * Tracks 1 to 10: 30 challenges (10 easy, 12 medium, 8 hard) and one cheat sheet. SPEC section 6
+ * asked for 15 (5, 6, 4); the 2026-10-15 expansion doubled every track with the same mix.
+ */
+export const TRACK_CHALLENGES = { easy: 10, medium: 12, hard: 8 } as const;
 
 export const LESSON_STANDARDS = {
   sections: { min: 5, max: 8 },
@@ -254,7 +263,7 @@ export interface InlineText {
 /** Same rule as `looksLikeCode` in lib/mdx/inline.tsx (a unit test keeps them in sync). */
 export function hintLooksLikeCode(text: string): boolean {
   const t = text.trim();
-  if (/\[[^\]]+\]\([^)\s]+\)/.test(t)) return false;
+  if (markdownLinks(t).length > 0) return false;
   if (t.includes("\n")) return true;
   if (/;\s*$/.test(t)) return true;
   return /^[\w$.]+\(.*\);?$/.test(t);
@@ -328,15 +337,16 @@ export function checkInlineMarkdown(content: Content, sources: SourceMap): Conte
     if (prose.includes("`")) {
       report("has a backtick without its partner, so the code span is shown as plain text");
     }
-    for (const m of prose.matchAll(/\[([^\]]+)\]\(([^)\s]+)\)/g)) {
-      const href = m[2]!;
+    // Content tooling pass 4: a code-shaped `[a.b](c)` is kept as text by the renderer, so it is
+    // not a link here either (lib/mdx/code-like-link.ts).
+    for (const { target: href, raw } of markdownLinks(prose)) {
       if (href.startsWith("/")) {
         if (!exists(href.replace(/[?#].*$/, ""))) {
           report(`internal link "${href}" does not resolve`);
         }
       } else if (!/^https?:\/\//.test(href)) {
         report(
-          `link "${href}" renders as plain text: internal links start with "/" (e.g. /reference/variable)`,
+          `link "${href}" renders as plain text: internal links start with "/" (e.g. /reference/variable); if ${raw} is code, wrap it in backticks`,
         );
       }
     }
@@ -348,10 +358,43 @@ export function checkInlineMarkdown(content: Content, sources: SourceMap): Conte
   return issues;
 }
 
+const isPlainObject = (v: unknown): v is Record<string, unknown> =>
+  typeof v === "object" && v !== null && !Array.isArray(v);
+
+/**
+ * Content tooling pass 4: the hoist/chart predicates' args, checked up front like the card
+ * predicates (lib/checker/predicates/chart.ts documents the shapes).
+ */
+function chartPredicateProblem(predicate: string, args: unknown[]): string | undefined {
+  if (predicate === "chartShows") {
+    const [data, options] = args;
+    if (data !== undefined && data !== null && (typeof data !== "object" || data === null)) {
+      return "chartShows needs args [data, options?]: data is the chart's data (an object or array) or null to skip it";
+    }
+    if (options !== undefined && options !== null && !isPlainObject(options)) {
+      return 'the second argument of chartShows must be an options object such as { title: "Rain" }';
+    }
+    if (args.length > 2) return "chartShows takes at most two args: [data, options?]";
+    return undefined;
+  }
+  if (predicate === "chartSeries") {
+    const [kind, min] = args;
+    if (kind !== "bar" && kind !== "line" && kind !== "any") {
+      return 'chartSeries needs args ["bar" | "line" | "any", min?]';
+    }
+    if (min !== undefined && (typeof min !== "number" || !Number.isInteger(min) || min < 1)) {
+      return "chartSeries takes an optional minimum series count of 1 or more";
+    }
+    return undefined;
+  }
+  return undefined;
+}
+
 /**
  * Checks whose arguments can be verified without running anything: `value` and `noHardcode`
- * names must be valid paths (lib/checker/checks/value.ts), and the hoist/card predicates need
- * `helper: "hoist/card"` and well-formed args.
+ * names must be valid paths (lib/checker/checks/value.ts), `structure` keywords must be ones
+ * the checker knows, and the hoist/card and hoist/chart predicates need the matching `helper`
+ * and well-formed args.
  */
 export function checkCheckDefinitions(content: Content, sources: SourceMap): ContentIssue[] {
   const issues: ContentIssue[] = [];
@@ -363,7 +406,26 @@ export function checkCheckDefinitions(content: Content, sources: SourceMap): Con
         `"${check.name}" is not a valid value path (use name, name.prop, name[0] or name["key"])`,
       );
     }
-    if (check.type !== "helperCalls" || !check.predicate?.startsWith("card")) continue;
+    // Content tooling pass 4: an unknown keyword name never matches, so it is an authoring error.
+    if (
+      check.type === "structure" &&
+      check.construct.is === "keyword" &&
+      !isKnownKeyword(check.construct.name)
+    ) {
+      report(
+        `"${check.construct.name}" is not a structure keyword the checker knows (keywords: ${KEYWORD_NAMES.join(" ")}, or an operator such as === or +=)`,
+      );
+    }
+    if (check.type !== "helperCalls" || !check.predicate) continue;
+    if (check.predicate.startsWith("chart")) {
+      if (check.helper !== "hoist/chart") {
+        report(`predicate "${check.predicate}" reads hoist/chart calls; set helper: "hoist/chart"`);
+      }
+      const problem = chartPredicateProblem(check.predicate, check.args ?? []);
+      if (problem) report(problem);
+      continue;
+    }
+    if (!check.predicate.startsWith("card")) continue;
     if (check.helper !== "hoist/card") {
       report(`predicate "${check.predicate}" reads hoist/card calls; set helper: "hoist/card"`);
     }

@@ -1,0 +1,21 @@
+The dashboard starts as an empty table. By the end of this milestone it lists every transaction the way a person would want to read it.
+
+## Requirements
+
+- The table body `#transactions` has one row (`tr`) per transaction, **newest date first**. Two transactions on the same date show the one with the higher id first.
+- Each row carries the transaction's id in a `data-id` attribute and has the class `income` or `expense`, from its `type`.
+- Each row has four cells with the classes `date`, `description`, `category` and `amount`, in that order.
+- Amounts are US dollars with a sign: income as `+$3,200.00`, an expense as `-$25.00`.
+- Dates read like `Mar 28, 2026`, and show the same day on every computer, whatever its time zone.
+- `newestFirst(transactions)` returns a sorted **copy** and never changes the list it is given.
+
+## Acceptance checks
+
+- `newestFirst` orders dates newest first and breaks ties by id.
+- The page shows 21 rows; Museum trip (March 28) is first and the January salary is last.
+- `formatMoney` turns `320000` into `$3,200.00` and `5` into `$0.05`; `formatDate` turns `2026-01-02` into `Jan 2, 2026`.
+- The amount and date cells, the signs and the row classes are as described.
+
+## Scaffolding
+
+`newestFirst` is in `state.js`, `formatMoney` and `formatDate` in `format.js`, and `renderTransactions(table, transactions)` in `render.js`. `draw` in `main.js` is where they meet. `start` already calls `draw` when the page opens.

@@ -213,7 +213,14 @@ export function deserialize(input: SerializedValue): unknown {
       case "object": {
         const obj: Record<string, unknown> = {};
         byId.set(value.id, obj);
-        for (const { key, value: v } of value.entries) obj[key] = walk(v);
+        // Assignment invokes the inherited __proto__ setter and loses an own data key.
+        for (const { key, value: v } of value.entries)
+          Object.defineProperty(obj, key, {
+            value: walk(v),
+            enumerable: true,
+            writable: true,
+            configurable: true,
+          });
         return obj;
       }
       case "map": {

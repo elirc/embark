@@ -1,0 +1,14 @@
+You rescued a script that nobody wanted to touch, and the report never changed by a single character. Along the way you:
+
+- **refactored** in small steps, running the tests after each one and only moving on when they were green;
+- **renamed** values so that every name says what it holds;
+- **extracted functions** (`saleAmount`, `orderSize`, `categoryLine`) so each job is written once, has a name, and can be called on its own;
+- replaced **magic numbers** with named constants, and proved the code uses them by watching the report change when they change;
+- flattened nested `if` statements with **early returns**, and counted with a **lookup object** instead of more `if` statements;
+- removed **duplication** by turning the parts that differed into parameters, with `filter` and `reduce`;
+- stopped a function from **mutating its input**, keeping the same answer for ties;
+- split the code into **modules** with `export` and `import`, so each file has one job.
+
+Compare your `report.js` with the one you started with. `buildReport` has shrunk from more than 80 lines to about 20, and you can read it from top to bottom like a description of the report.
+
+The tests made all of this safe. Without them, each step would have been a guess.

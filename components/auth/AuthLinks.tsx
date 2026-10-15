@@ -4,14 +4,23 @@
  * The header's account area (SPEC 5.16): "Log in" / "Sign up" for guests, a user menu
  * (Dashboard, Settings, Log out) when signed in. Mounting it also boots the account on every
  * page: it asks who is signed in and starts progress sync (lib/progress/sync.ts).
+ *
+ * Milestone 12 (performance): the sync engine is loaded with `import()` from the boot effect,
+ * so it (IndexedDB access, merge rules, the progress store) is not part of any page's first load.
+ *
+ * Sync regression fix (milestone 12): evaluating this module marks the boot as coming
+ * (`window.__hoistAccountBoot`, see lib/progress/boot-signal.ts) before any component effect
+ * runs, so a signed-in device's first reads (a workspace's saved code, progress) wait for the
+ * account's data even though the engine itself arrives later. The import starts in the first
+ * effect, not on idle. The mark is a plain global so this file imports nothing new.
  */
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { buttonClasses } from "@/components/ui/Button";
-import { useAuth } from "@/lib/auth/client";
-import { bootAccount, logOut } from "@/lib/progress/sync";
+import { ApiError, useAuth } from "@/lib/auth/client";
+import { useOnlineStatus } from "@/lib/offline/use-online-status";
 
 function initials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
@@ -19,9 +28,13 @@ function initials(name: string): string {
   return letters.join("").toUpperCase() || "?";
 }
 
+const loadSync = () => import("@/lib/progress/sync");
+
+if (typeof window !== "undefined") window.__hoistAccountBoot ??= Date.now();
+
 function useBoot() {
   useEffect(() => {
-    void bootAccount();
+    void loadSync().then((sync) => sync.bootAccount());
   }, []);
 }
 
@@ -29,11 +42,13 @@ function useLogOut() {
   const router = useRouter();
   return async () => {
     try {
-      await logOut();
-    } finally {
-      router.push("/");
-      router.refresh();
+      await (await loadSync()).logOut();
+    } catch (error) {
+      // Offline: nothing was logged out or forgotten, so stay where the learner is.
+      if (error instanceof ApiError && error.status === 0) return;
     }
+    router.push("/");
+    router.refresh();
   };
 }
 
@@ -42,8 +57,10 @@ export function AuthLinks() {
   useBoot();
   const { status, user } = useAuth();
   const doLogOut = useLogOut();
+  const online = useOnlineStatus();
 
-  if (status === "user" && user) {
+  // "offline": signed in on this device, the session just cannot be checked right now.
+  if ((status === "user" || status === "offline") && user) {
     return (
       <DropdownMenu.Root>
         <DropdownMenu.Trigger
@@ -84,9 +101,10 @@ export function AuthLinks() {
             <DropdownMenu.Separator className="my-1 h-px bg-border" />
             <DropdownMenu.Item
               onSelect={() => void doLogOut()}
-              className="cursor-pointer rounded-control px-2 py-2 text-sm outline-none data-[highlighted]:bg-background"
+              disabled={!online}
+              className="cursor-pointer rounded-control px-2 py-2 text-sm outline-none data-[disabled]:cursor-not-allowed data-[disabled]:text-muted data-[highlighted]:bg-background"
             >
-              Log out
+              {online ? "Log out" : "Log out (needs a connection)"}
             </DropdownMenu.Item>
           </DropdownMenu.Content>
         </DropdownMenu.Portal>
@@ -124,7 +142,9 @@ export function AuthLinks() {
 export function MobileAuthLinks({ onNavigate }: { onNavigate: () => void }) {
   const { status, user } = useAuth();
   const doLogOut = useLogOut();
-  if (status === "user" && user) {
+  const online = useOnlineStatus();
+  // "offline": signed in on this device, the session just cannot be checked right now.
+  if ((status === "user" || status === "offline") && user) {
     return (
       <div className="flex flex-col gap-2">
         <p className="truncate text-sm text-muted">Signed in as {user.displayName}</p>
@@ -134,12 +154,13 @@ export function MobileAuthLinks({ onNavigate }: { onNavigate: () => void }) {
         <button
           type="button"
           className={buttonClasses("ghost", "md")}
+          disabled={!online}
           onClick={() => {
             onNavigate();
             void doLogOut();
           }}
         >
-          Log out
+          {online ? "Log out" : "Log out (needs a connection)"}
         </button>
       </div>
     );

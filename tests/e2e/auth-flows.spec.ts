@@ -3,7 +3,7 @@
  * password reset through the dev outbox, rate limiting (429), Origin checks (403), axe and
  * 360 px on the auth pages.
  */
-import { expect, test } from "@playwright/test";
+import { expect as baseExpect, test } from "@playwright/test";
 import {
   expectSignedIn,
   hasNoHorizontalScroll,
@@ -19,6 +19,12 @@ import {
 } from "./auth-helpers";
 
 test.describe.configure({ timeout: 180_000 });
+
+/**
+ * Assertions after a form submit wait for an API round trip (argon2id hashing on a dev server
+ * that may also be compiling or running a validator pass): a minute, not the 5 s default.
+ */
+const expect = baseExpect.configure({ timeout: 60_000 });
 
 test.beforeEach(async ({ context }) => {
   await isolate(context);

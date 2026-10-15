@@ -1,0 +1,9 @@
+Let the plants show their age.
+
+Give `Plant` a getter `stage`. It returns `seed` while the age is 0, `sprout` while the age is below 4, and `grown` after that. Add a getter `colour` that turns the stage into a colour: `sienna` for a seed, `yellowgreen` for a sprout and `forestgreen` for a grown plant. Then change `draw` to colour the cell with `this.colour`.
+
+The bottom row now shows a seed, a sprout and a grown plant, because the three plants are 0, 2 and 5 days old.
+
+In the second task, guard the age. Add a getter and a setter called `age`. The setter throws a `RangeError` with the message `Age cannot be below 0.` for a negative number, and otherwise stores the number in `_age`; the getter returns `_age`. The constructor and `grow` do not need to change: their assignments now go through the setter.
+
+Then add a fourth plant at (10, 7), a seedling bought from a shop when it was already 3 days old. Set its `age` to 3 straight after you add it to the array. To see the guard at work, set that plant's age to -1 inside `try...catch`, and log the error's `message` in the `catch`. The seedling keeps its age of 3.

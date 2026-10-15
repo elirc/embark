@@ -1,0 +1,14 @@
+Here is the finished picture. Run the example to see it.
+
+Read the code from the bottom. The last ten lines are the whole picture, and each one is a single call to a stamp:
+
+- `rect` paints the sky, the grass, the house, the door and the windows.
+- `mirror` works out where the second window goes.
+- `dots` plants the fence posts.
+- `repeatAcross` plants a flower every three cells, using the `flower` stamp it is given.
+- `roof` draws the roof, one row at a time, by calling itself.
+- `disc` draws the sun, asking `inCircle` about every cell.
+
+Above those lines are the stamps themselves. Most of them are short. That is the point of functions: each one does one job, has a name that says what it does, and can be used again without thinking about how it works inside.
+
+Your file starts with an empty grid and two comments: stamps go under the first, and the calls that make the picture go under the second.

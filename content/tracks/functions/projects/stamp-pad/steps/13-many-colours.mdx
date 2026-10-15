@@ -1,0 +1,5 @@
+All the flowers are tomato red. Give them three colours that take turns: tomato, gold, orchid, then tomato again.
+
+`flower` cannot keep count by itself: every call starts fresh. A closure can. Write `makeCycle(...colors)`. It keeps a count in a `let` variable and returns an arrow function. Each time that arrow function is called, it picks the colour at position `count % colors.length`, adds one to `count` and returns the colour.
+
+Then make one cycle for the petals, `nextPetal`, above `flower`. In `flower`, use `nextPetal()` instead of `"tomato"` for the head. Each flower asks for the next colour as it is planted.

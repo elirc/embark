@@ -1,0 +1,28 @@
+**Goal:** take back mistakes.
+
+### Requirements
+
+- Clicking `#undo` restores `state.cards` as it was before the most recent change to the cards. Clicking again goes one change further back, and so on, to the start of the visit.
+- Only changes to the cards count. Searching, opening an edit box or showing a message are not undone.
+- The restored cards are saved, like any other change.
+- An Undo closes any open edit box and clears the message.
+- With nothing left to undo, `#message` shows `Nothing to undo.`
+
+### Acceptance checks
+
+These start from the three saved cards.
+
+- Move `Write the launch notes` right, then Undo: it is back in To do and Doing has 1 card.
+- Rename it, then Undo: the old title is back.
+- Add a card, then Undo: To do has 1 card again.
+- Move a card and delete another, then Undo twice: all 3 cards are back, `Write the launch notes` in To do.
+- After a move and Undo, the saved cards are exactly the three cards saved at the start.
+- Undo with no changes, or after only searching, shows `Nothing to undo.`
+
+### Scaffolding
+
+The Undo button has been on the page since the start; now it gets to work.
+
+### Design notes
+
+Undo is the test of everything you built. Keeping old versions of the cards only works if nothing ever changes a card or an array after it was made: every helper returns new arrays and new card objects. If one function changes a card in place, the "old" version changes with it, and Undo brings back the wrong thing. Your `update` function sees every change, so it is the natural place to remember the old cards, as long as Undo's own change is not remembered.

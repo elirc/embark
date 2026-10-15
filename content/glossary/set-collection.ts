@@ -3,6 +3,7 @@ import { defineTerm } from "@/lib/content/define";
 export default defineTerm({
   slug: "set-collection",
   title: "Set",
+  commonWord: true,
   definition:
     "A built-in collection in which each value appears at most once, made with `new Set()` or `new Set(array)`. Use `add`, `has` and `delete`, and read `size`. Values stay in the order they were first added. `[...new Set(list)]` removes repeats from an array.",
   example: {

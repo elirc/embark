@@ -1,0 +1,7 @@
+Your board runs. Here are some ideas for taking it further in the [playground](/playground), starting from your finished files:
+
+- **Next trains in a sentence.** Under the board, show the next three times to each destination in one line, such as `Castle Hill: 09:25, 10:25 and 11:25`. Use `take`, `goingTo` and an `Intl.ListFormat` for `"en-GB"`, which writes the commas and the "and" for you.
+- **A Pause button.** Keep the number `setInterval` returns, stop the clock with `clearInterval` and start it again with a new `setInterval`. Make the button say Pause or Resume to match.
+- **Tomorrow's trains.** When today's trains have gone, the board says "No more trains today." Write a generator that carries on into the next day, with times above 1440, and show tomorrow's first trains instead, labelled as tomorrow with `Intl.RelativeTimeFormat` and `numeric: "auto"`.
+
+This was the last project of the modern JavaScript track. The next track is about finding bugs, testing and clean code, and small functions that take any iterable and return plain values, like `take`, are some of the easiest code there is to test.

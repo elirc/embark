@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { LockScreen } from "@/components/access/LockScreen";
 import { LessonPlayer, type PlayerSection } from "@/components/lessons/LessonPlayer";
+import { checkAccess } from "@/lib/access/server";
 import {
   getContent,
   getLesson,
@@ -10,6 +12,7 @@ import {
   getTrackLessons,
   getTracks,
 } from "@/lib/content/loader";
+import { formatMinutes, plural } from "@/lib/content/queries";
 import type { GlossaryTerm, Lesson } from "@/lib/content/schemas";
 import { createMdxRenderer } from "@/lib/mdx/render";
 
@@ -71,6 +74,26 @@ export default async function Page({ params }: { params: Promise<Params> }) {
   const lesson = getLesson(trackSlug, slug);
   const track = getTrack(trackSlug);
   if (!lesson || !track) notFound();
+
+  // SPEC 5.17: a locked Pro lesson renders its metadata only; no section reaches the browser.
+  const access = await checkAccess(lesson);
+  if (!access.allowed) {
+    return (
+      <LockScreen
+        kind="lesson"
+        title={lesson.title}
+        summary={lesson.summary}
+        details={[
+          `Track ${track.order}: ${track.title}`,
+          formatMinutes(lesson.minutes),
+          plural(lesson.sections.length, "section"),
+        ]}
+        back={{ href: `/tracks/${track.slug}`, label: `Back to ${track.title}` }}
+        path={`/lessons/${track.slug}/${lesson.slug}`}
+        user={access.user}
+      />
+    );
+  }
 
   const ref = `${lesson.track}/${lesson.slug}`;
   const slugs = new Set([...lesson.glossary, ...linkedTermSlugs(lesson)]);

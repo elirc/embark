@@ -8,6 +8,7 @@
  */
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
+import { CertificatesCard } from "@/components/certificates/CertificatesCard";
 import { buttonClasses } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/Notice";
 import { useAuth } from "@/lib/auth/client";
@@ -178,6 +179,7 @@ export function DashboardView({ index }: { index: ContentIndex }) {
           total={ACHIEVEMENTS.length}
           earned={loaded?.data.achievements.length ?? 0}
         />
+        <CertificatesCard />
       </div>
     </div>
   );

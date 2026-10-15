@@ -1,0 +1,54 @@
+// report.js: builds the weekly sales report for the Hillside Pantry shop.
+// Every sale is in one of three categories: kitchen, garden or books.
+
+const BULK_QUANTITY = 10;
+const BULK_DISCOUNT = 0.1;
+const LARGE_ORDER = 100;
+const MEDIUM_ORDER = 50;
+
+export function saleAmount(sale) {
+  let amount = sale.price * sale.qty;
+  if (sale.qty >= BULK_QUANTITY) {
+    amount = amount * (1 - BULK_DISCOUNT);
+  }
+  return amount;
+}
+
+export function orderSize(amount) {
+  if (amount >= LARGE_ORDER) {
+    return "large";
+  }
+  if (amount >= MEDIUM_ORDER) {
+    return "medium";
+  }
+  return "small";
+}
+
+export function categoryLine(sales, category, label) {
+  const inCategory = sales.filter((sale) => sale.category === category);
+  const sum = inCategory.reduce((total, sale) => total + saleAmount(sale), 0);
+  const word = inCategory.length === 1 ? "sale" : "sales";
+  return label + ": " + inCategory.length + " " + word + ", $" + sum.toFixed(2);
+}
+
+export function buildReport(sales) {
+  if (sales.length === 0) {
+    return "SALES REPORT\nNo sales this week.";
+  }
+  let report = "SALES REPORT\n";
+  report = report + categoryLine(sales, "kitchen", "Kitchen") + "\n";
+  report = report + categoryLine(sales, "garden", "Garden") + "\n";
+  report = report + categoryLine(sales, "books", "Books") + "\n";
+  const grandTotal = sales.reduce((total, sale) => total + saleAmount(sale), 0);
+  report = report + "Total: $" + grandTotal.toFixed(2) + "\n";
+  // best
+  sales.sort((x, y) => saleAmount(y) - saleAmount(x));
+  report = report + "Best sale: " + sales[0].item + ", $" + saleAmount(sales[0]).toFixed(2) + "\n";
+  // sizes
+  const sizes = { large: 0, medium: 0, small: 0 };
+  for (const sale of sales) {
+    sizes[orderSize(saleAmount(sale))] += 1;
+  }
+  report = report + "Order sizes: " + sizes.large + " large, " + sizes.medium + " medium, " + sizes.small + " small";
+  return report;
+}

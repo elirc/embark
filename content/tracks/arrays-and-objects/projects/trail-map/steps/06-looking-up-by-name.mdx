@@ -1,0 +1,9 @@
+An object can work as a lookup table: its keys are the things you look up, and its values are the answers.
+
+```js
+const prices = { tea: 2, cake: 3.5, soup: 5 };
+```
+
+Dot notation only works when you know the key while you write the code, as in `prices.tea`. When the key is in a variable, use **bracket notation**: `prices[item]` reads the property whose name is the value of `item`.
+
+Run the example. The loop looks up the price of each item in the order. The last line shows the trap: `prices.item` looks for a property literally called `item`, which does not exist, so it gives `undefined`.

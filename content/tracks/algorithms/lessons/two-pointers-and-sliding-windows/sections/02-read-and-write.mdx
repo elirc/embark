@@ -1,0 +1,5 @@
+Two pointers can also move in the **same direction**. A common pairing is a `read` pointer that visits every item and a `write` pointer that marks where the next kept item goes. `write` never gets ahead of `read`, so copying `nums[read]` to `nums[write]` never overwrites an item that has not been read yet.
+
+That gives an [in-place](/reference/in-place) filter. The example keeps only the even numbers of `[3, 8, 5, 2, 6, 7]`. Visualize it: `read` moves on every step, while `write` moves only when an item is kept. At the end, the first `write` items are the ones you kept. Setting `nums.length = write` cuts the array down to them; without that line, leftovers from the old array stay at the end.
+
+The same shape removes repeated numbers from a sorted array: in sorted order every repeat sits right next to its first copy, so a number is new exactly when it differs from the last item you kept, `sorted[write - 1]`. The first item is always kept, which decides where `write` has to start.

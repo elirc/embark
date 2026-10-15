@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { AuthLinks } from "@/components/auth/AuthLinks";
+import { IntentLink } from "@/components/ui/IntentLink";
 import { MobileMenu } from "./MobileMenu";
 import { NavLinks } from "./NavLinks";
 import { SearchButton } from "./SearchButton";
@@ -7,7 +7,8 @@ import { ThemeToggle } from "./ThemeToggle";
 
 export function Wordmark() {
   return (
-    <Link
+    // Milestone 12 (performance round 2): prefetched on intent, like the header's other links.
+    <IntentLink
       href="/"
       className="flex shrink-0 items-center gap-2 rounded-control font-heading text-xl font-bold tracking-tight text-foreground"
     >
@@ -21,7 +22,7 @@ export function Wordmark() {
         />
       </svg>
       <span>Hoist</span>
-    </Link>
+    </IntentLink>
   );
 }
 
@@ -30,13 +31,13 @@ export function SiteHeader() {
     <header className="sticky top-0 z-40 border-b border-border bg-background">
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-2 px-4 sm:gap-4">
         <Wordmark />
-        <nav aria-label="Main" className="hidden lg:block">
+        <nav aria-label="Main" className="hidden xl:block">
           <NavLinks className="flex items-center gap-1" />
         </nav>
         <div className="ml-auto flex items-center gap-1 sm:gap-2">
           <SearchButton />
           <ThemeToggle />
-          <div className="hidden items-center gap-2 lg:flex">
+          <div className="hidden items-center gap-2 xl:flex">
             <AuthLinks />
           </div>
           <MobileMenu />

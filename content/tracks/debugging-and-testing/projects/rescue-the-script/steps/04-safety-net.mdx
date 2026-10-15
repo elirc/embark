@@ -1,0 +1,22 @@
+**Refactoring** means changing how code is written without changing what it does. The inputs and outputs stay the same; the code in between becomes easier to read and to change.
+
+The example shows a tiny refactoring. `f` and `priceAfterSale` do the same sums, but only one of them tells you what it is for. The same tests run against both versions, and both pass. That is how you know the refactoring kept the behaviour.
+
+### Tests are the safety net
+
+Without tests, every change to working code is a risk: you might break something and not notice until a customer does. With tests, you find out in seconds. That is why `report.test.js` matters more than any other file in this project.
+
+The tests are said to be **green** when they all pass, and **red** when one fails. Refactoring follows a simple loop:
+
+1. Check the tests are green before you start.
+2. Make one small change.
+3. Run the tests.
+4. Green: move on. Red: undo or fix that one change before doing anything else.
+
+### Small steps
+
+Small steps are faster than big ones, even though they feel slower. When one small change turns a test red, you know exactly which change did it. When you change twenty lines at once and a test turns red, you have twenty suspects.
+
+### Behaviour, not appearance
+
+A refactoring may change names, move code into functions, or move functions into files. It must not change a single character of the report. If you spot a bug while you refactor, write it down and fix it later, as its own change with its own test.

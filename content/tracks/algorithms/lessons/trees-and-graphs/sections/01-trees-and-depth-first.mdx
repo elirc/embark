@@ -1,0 +1,21 @@
+A **[tree](/reference/tree-data-structure)** is built from nodes, like a linked list, but each node can point to several others, its children. A folder holds files and other folders; a web page's elements hold other elements. The node at the top, the **root**, has no parent. Nodes without children are **leaves**.
+
+```js
+const home = {
+  value: "home",
+  children: [
+    { value: "photos", children: [{ value: "beach.jpg", children: [] }] },
+    { value: "notes.txt", children: [] },
+  ],
+};
+```
+
+Each child is the root of a smaller tree, so trees and [recursion](/reference/recursion) fit together. To visit every node, handle the node, then call the same function on each child. A leaf has no children, so the loop does nothing: that is the base case. Going as deep as possible down one branch before moving on to the next is **[depth-first search](/reference/depth-first-search)**, or DFS.
+
+Where you handle the node decides the order. **Pre-order** handles a node before its children, which suits printing a folder tree, parents first. **Post-order** handles it after its children, which suits totals such as a folder's size: you need the children's sizes first.
+
+A **[binary tree](/reference/binary-tree)** has at most two children per node, stored as `left` and `right`, with `null` for a missing child. It adds a third order, **in-order**: the left subtree, then the node, then the right subtree. When smaller values are always stored on the left and bigger ones on the right, in-order visits them from smallest to largest.
+
+The **height** of a tree is the number of nodes on its longest path from the root down to a leaf: 1 for the node itself, plus the height of its tallest child. An empty tree has height 0.
+
+Press **Visualize** on the example and watch the call stack. It is always as tall as the path from the root to the node being printed.

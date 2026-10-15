@@ -1,0 +1,12 @@
+The green step invites a shortcut. With only the test "one zone costs 2", the code `return 2;` passes. That is fine for a moment, because the next test exposes it: add "three zones cost 6", and only real arithmetic passes both. Adding a second example to force general code is called **[triangulation](/reference/triangulation)**. When you are unsure how to write the general version, take this route. When you can see it, just write it.
+
+A few habits keep the cycle short:
+
+- **One test at a time.** Several red tests at once leave you with several problems at once.
+- **No code without a red test.** If you want the code to do something new, write the test that asks for it first.
+- **Test the edges as you go.** "Under 12" needs a test for an 11-year-old and one for a 12-year-old, or a `<=` slips through.
+- **Refactor only on green**, and run the tests after every small change. If a test goes red during a refactor, undo the last change rather than debugging.
+
+The example shows the kata after the age rule, with a refactor done: the plain numbers 2 and 12 became constants whose names say which rule they stand for, and the tests still pass. The code now reads like the rules on the test list.
+
+In the next exercises Hoist checks both halves of your work. Your tests run against a correct `fare` and some broken ones, so they must pass on the first and catch the others. Your own `fare` is checked separately. One line in `main.js`, `export { fare };`, lets the checks call it, so leave that line in place.

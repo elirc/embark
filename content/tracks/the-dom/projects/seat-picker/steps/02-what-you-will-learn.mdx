@@ -1,0 +1,10 @@
+This project brings most of the DOM track together in one page:
+
+1. **Building a page from data.** Two loops, one inside the other, turn a list of row letters into forty seat buttons, each carrying its id in a `data-` attribute.
+2. **One listener for many elements.** A single click listener on the seat map handles every seat, even the buttons that `render` makes again after every click. This is **event delegation**.
+3. **State and render.** Everything that changes lives in one `state` object, and one `render` function draws the page from it.
+4. **Timers.** `setInterval` counts the hold down once a second, and `clearInterval` stops it at the right moments.
+5. **Forms and validation.** You will catch the form's `submit` event, keep the page from reloading, and explain exactly what is missing.
+6. **Saving data.** Booked seats go into `localStorage` as JSON, and come back when the page opens again.
+
+It helps to have finished the lessons on [bubbling and delegation](/lessons/the-dom/bubbling-and-delegation), [forms and validation](/lessons/the-dom/forms-and-validation), [timers and animation frames](/lessons/the-dom/timers-and-animation) and [saving data with localStorage](/lessons/the-dom/local-storage). Each idea is explained again in the step that needs it.

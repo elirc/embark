@@ -1,0 +1,25 @@
+How much work does a sort do? Timing it is unreliable, because a computer runs faster or slower from one moment to the next. Counting is better: count the comparisons and the swaps.
+
+### Bubble sort on n bars
+
+With `n` bars, the first pass of bubble sort makes `n - 1` comparisons, the next one `n - 2`, and so on down to 1. Added up, that is
+
+```
+(n - 1) + (n - 2) + ... + 2 + 1 = n × (n - 1) / 2
+```
+
+For 12 bars that is 66 comparisons. Run the example to see the count for more bars.
+
+| Bars | Comparisons |
+| ---- | ----------- |
+| 10   | 45          |
+| 20   | 190         |
+| 40   | 780         |
+
+Each time the number of bars doubles, the comparisons roughly **quadruple**. For large `n`, `n × (n - 1) / 2` behaves like `n²`, so the work grows like the square of the size. In big O notation, bubble sort is **O(n²)**. Selection sort and insertion sort are O(n²) too in the worst case, because each of them also has a loop inside a loop.
+
+### The best case
+
+Big O usually describes the worst case. Some sorts do much better on lucky input. If bubble sort makes a whole pass without a single swap, every neighbour is already in order, so the list is sorted and it can stop. On a list that starts sorted, that takes one pass: `n - 1` comparisons, which is O(n).
+
+Swaps tell a different story from comparisons. Bubble sort swaps once for every pair of numbers that starts in the wrong order, so a nearly sorted list needs few swaps and a reversed list needs the most.

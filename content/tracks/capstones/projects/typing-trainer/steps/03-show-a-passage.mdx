@@ -1,0 +1,16 @@
+Before anyone can type, there has to be something to type.
+
+## Requirements
+
+- `pickPassage(list, random, current)` takes a list, a random number from 0 up to 1, and the passage on screen now. It returns the passage at position `Math.floor(random * list.length)`. If that is the same as `current`, it returns the next passage instead, and after the last passage comes the first.
+- When the page opens, `state.passage` holds `pickPassage(PASSAGES, Math.random(), "")`. Call `Math.random()` exactly once for each new passage, here and later.
+- `render` fills `#passage` with one `span` per character of the passage, spaces included, in order.
+
+## Acceptance checks
+
+- `pickPassage` picks by position, gives the first passage for 0, skips the current passage, and wraps from the last to the first.
+- When the page opens, `#passage` shows the passage the seeded random number picks, with exactly one span per character.
+
+## Scaffolding
+
+`pickPassage` is in `stats.js` and already imported into `main.js`. `render` is empty and is already called once at the bottom of `main.js`.

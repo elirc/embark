@@ -33,18 +33,18 @@ runTask(sandbox, request, checks)
 
 ## The ten check types
 
-| type          | file                     | what it looks at                                                              |
-| ------------- | ------------------------ | ----------------------------------------------------------------------------- |
-| `output`      | `checks/output.ts`       | console text (equals / contains / matches, whitespace, case)                  |
-| `value`       | `checks/value.ts`        | a binding or export, or a path into it, optionally after `events`             |
-| `call`        | `checks/call.ts`         | the return value or thrown error of a learner function                        |
-| `helperCalls` | `checks/helper-calls.ts` | recorded helper calls: sequence, count, or a named predicate                  |
-| `dom`         | `checks/dom.ts`          | the page after optional events: exists, count, text, attr, class, style, prop |
-| `structure`   | `checks/structure.ts`    | the AST: declarations, loops, method/function calls, recursion, keywords      |
-| `noHardcode`  | `checks/no-hardcode.ts`  | re-runs with changed source values; the result must change                    |
-| `tests`       | `checks/tests.ts`        | learner tests (hoist/test) vs a correct and several broken versions           |
-| `custom`      | `checks/custom.ts`       | a named function in `custom/`                                                 |
-| `storage`     | `checks/storage.ts`      | a `localStorage` key after the run or after `events` (text or JSON)           |
+| type          | file                     | what it looks at                                                                               |
+| ------------- | ------------------------ | ---------------------------------------------------------------------------------------------- |
+| `output`      | `checks/output.ts`       | console text (equals / contains / matches, whitespace, case)                                   |
+| `value`       | `checks/value.ts`        | a binding or export (of the entry, or of `file`), or a path into it, optionally after `events` |
+| `call`        | `checks/call.ts`         | the return value or thrown error of a learner function (of the entry, or exported by `file`)   |
+| `helperCalls` | `checks/helper-calls.ts` | recorded helper calls: sequence, count, or a named predicate, optionally after `events`        |
+| `dom`         | `checks/dom.ts`          | the page after optional events: exists, count, text, attr, class, style, prop                  |
+| `structure`   | `checks/structure.ts`    | the AST: declarations, loops, method/function calls, recursion, keywords                       |
+| `noHardcode`  | `checks/no-hardcode.ts`  | re-runs with changed source values; the result must change                                     |
+| `tests`       | `checks/tests.ts`        | learner tests (hoist/test) vs a correct and several broken versions                            |
+| `custom`      | `checks/custom.ts`       | a named function in `custom/`                                                                  |
+| `storage`     | `checks/storage.ts`      | a `localStorage` key after the run or after `events` (text or JSON)                            |
 
 ## Writing good messages
 
@@ -119,7 +119,42 @@ on screen at the end of the run: the LAST `bar`/`line` call, unless `clear()` ca
 // Found: the chart's `title` option is "Rain" (the last chart is a bar chart of 2 values with title "Rain").
 ```
 
-Chart predicate args are checked when the check runs ("the check's args are not valid: …").
+Chart predicate args are checked up front by the validator (`checkCheckDefinitions`, content
+tooling pass 4) and again when the check runs ("the check's args are not valid: …").
+
+## Checks that reach other modules, replayed helper calls, and `settle: false`
+
+Content tooling pass 4 (DECISIONS.md):
+
+- **`call` and `value` with `file`**: by default both see only the entry modules' exports and
+  top-level names (dom mode: the page's scripts). `file: "utils.js"` (or `"./utils.js"`) looks the
+  function or binding up in that linked module's exports instead; an entry named this way also
+  offers its top-level bindings. The context sends `evalRequest {op: "call" | "read", file}`;
+  the executor imports the already-evaluated module to read its namespace (a module nothing has
+  imported yet is evaluated at that point). With `file`, `from` is ignored. "Found" clauses name
+  the module: "there is no function called `triple` exported from utils.js", "no export called
+  `MAX` in utils.js", "there is no file called nope.js" (decided on the host, from the request's
+  files, before anything is sent).
+- **`helperCalls` with `events`** (dom mode): replays the events on a clean run (the dom check
+  path) and reads the `helperCalls` the domSnapshot reply now carries: every call since the run
+  started, the run's own first, then those made during the events. Sequences, counts and
+  predicates all work on that list. A runtime that does not report them fails the check with "the
+  page did not report its helper calls after the events" rather than silently counting the base
+  run. `CheckContext.runDomEvents` exposes the list as `helperCallsAfterEvents` (and replaces
+  `helperCalls`).
+- **`settle: false`** on `dom`, `storage`, `value` and `helperCalls` checks with `events`: the
+  snapshot (or storage, binding read, helper-call list) is taken right after the last event is
+  dispatched. Each event still flushes two macrotasks, so synchronous handlers and promise jobs
+  that are already resolved have run; but pending timers do not fire, the fake clock does not
+  advance, and in-flight mock requests stay unanswered. That makes "Loading…" states
+  observable: a click that starts a fetch with `delayMs` shows its loading text under
+  `settle: false` and its result with the default. Use `fakeClock: true` for repeatable results
+  (on the real clock a 0 ms timer may or may not have fired); a `wait` event still advances time
+  explicitly. The schema rejects `settle: false` without `events` (the base run has already
+  settled). Protocol: `domEvents.settle` (additive, default true).
+- `CheckContext.read(name, { file? })` reads a binding or export of the base run through
+  `evalRequest {op: "read"}` without changing the run; `callFn` takes `{ file? }` as a third
+  argument; `DomEventsOptions` gained `file` (for `reads`) and `settle`.
 
 ## `dom` live properties, `storage`, and checks after events
 
@@ -172,7 +207,21 @@ serializer's 10,000-character limit are cut, so `.length` is exact only below th
 `construct` is discriminated by `is` (`ConstructSchema` in lib/content/schemas.ts); every one
 honours `rule` (`contains` / `lacks`), `file` and `within`:
 
-- `{ is: "declaration", name, kind? }`, `{ is: "loop", kind? }`, `{ is: "keyword", name }`;
+- `{ is: "declaration", name, kind? }`, `{ is: "loop", kind? }`;
+- `{ is: "keyword", name }`: a syntax feature by its spelling (`matchesKeyword`). The validator
+  rejects names outside this list (`KEYWORD_NAMES` plus operators, `isKnownKeyword`):
+  - declarations and functions: `var`, `let`, `const`, `function`, `=>`, `async`, `await` (also
+    `for await`), `function*` / `generator`, `yield`, `yield*`, `return`;
+  - classes: `class` (declarations and expressions), `extends`, `super`, `constructor`, `static`
+    (members and static blocks), `#private` / `private` (a `#name` member, `obj.#name`, or
+    `#name in obj`), `get` / `set` (class and object-literal accessors), `this`, `new`;
+  - control flow: `if`, `else`, `?` / `?:`, `switch`, `case`, `default`, `break`, `continue`,
+    `for` (all three), `of`, `in` (`for...in` and the `in` operator), `while`, `do`, `try`,
+    `catch`, `finally`, `throw`;
+  - modules and operators: `import` (static and dynamic), `export` (named, default, `export *`),
+    `?.`, `??`, `...`, `` ` `` / `template`, `typeof`, `instanceof`, `delete`, `void`, and any
+    binary, logical, assignment, update or unary operator by its spelling (`===`, `+=`, `++`,
+    `!`, `**`, `??=`, …).
 - `{ is: "methodCall", name, object? }`: `x.name(...)`, with `object` narrowing `x`;
 - `{ is: "functionCall", name, minCount? }`: a plain call `name(...)` (also `name?.(...)`),
   never `x.name(...)`. `contains` needs at least `minCount` calls (default 1); `lacks` passes

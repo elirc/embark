@@ -3,7 +3,7 @@
 import { useId, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/Dialog";
-import { HighlightedCode } from "@/lib/mdx/highlight";
+import { HighlightedCode } from "@/lib/mdx/highlight-client";
 import { looksLikeCode, renderInline } from "@/lib/mdx/inline";
 import { getAssistantProvider, type AssistantContext } from "@/lib/workspace/assistant";
 

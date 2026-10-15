@@ -1,0 +1,28 @@
+Look at R2's row on the board. The railway's note for it is `Cash only <card readers down>`, but the board shows only "Cash only". The rest has vanished.
+
+`board.js` builds each row as one string of HTML and puts it into the page with `innerHTML`. The browser reads `<card readers down>` as the start of an element called `card`, so the text becomes part of the page's structure instead of part of the note. Here it only hides some words. With other text, it could add a link or even run code. Any text that comes from outside your program needs **[HTML escaping](/reference/html-escaping)**: `<` must become `&lt;`, and so on, so the browser shows the character instead of reading it as markup. `escapeHtml` in `html.js` already does that for one value.
+
+### Tagged templates
+
+A **[tag function](/reference/tag-function)** is written in front of a template literal, with no brackets: `` html`<td>${note}</td>` ``. JavaScript then calls the function with the template taken apart:
+
+- first, an array of the fixed pieces you wrote: `["<td>", "</td>"]`;
+- then each `${...}` value as its own argument: `note`.
+
+There is always one more piece than there are values, even when a piece is empty. A **rest parameter**, `...values`, collects the values into an array. The tag can return anything, but usually it weaves the pieces and values back together:
+
+```js
+function shout(strings, ...values) {
+  let result = strings[0];
+  values.forEach((value, i) => {
+    result += String(value).toUpperCase() + strings[i + 1];
+  });
+  return result;
+}
+```
+
+### Why a tag is the right place to escape
+
+The fixed pieces are HTML you wrote yourself, so they stay as they are. The values come from data, so every one of them gets escaped. Nobody has to remember to escape each value by hand: putting the tag in front of the template is enough.
+
+Run the example: the first tag shows the two parts it receives, and the second rebuilds the text with every value in capitals.

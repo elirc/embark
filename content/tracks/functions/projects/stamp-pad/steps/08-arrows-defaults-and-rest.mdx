@@ -1,0 +1,15 @@
+Three tools make functions shorter and more flexible.
+
+**Arrow functions** are a short way to write a function, often used for small ones:
+
+```js
+const twice = (n) => n * 2;
+```
+
+When the body is a single expression, the arrow returns it without the word `return`.
+
+**Default parameters** give a parameter a value to use when the call leaves it out: `(name, greeting = "Hello")`. A call with one argument gets `"Hello"`. A call with two uses the second argument.
+
+**Rest parameters** collect every argument that is left into one list. Three dots go before the last parameter: `(title, ...items)`. Then `items.length` is how many there are, and `items[0]` is the first, `items[1]` the second, and so on.
+
+Run the example and match each line it prints to the call that made it.

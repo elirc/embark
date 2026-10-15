@@ -1,0 +1,13 @@
+Here is the finished board. Run the example and watch it for a while:
+
+- **The clock** in the corner starts at 09:00 and moves on one minute every second, so a morning goes by in a few minutes.
+- **The board** shows the next five trains, earliest first, from all four services. Each row has the time, the line, the destination, the platform and how long until it leaves. When a train's minute comes, it says Boarding; a minute later it is gone, and a new train joins the bottom.
+- **R2's row** carries a note from the railway, angle brackets and all. R4 has no platform yet, so its rows say TBA.
+- **Show more** adds five more rows each time you press it.
+- **Destination** shows only the trains to one place.
+
+Now look at the files. `index.html` holds the page and loads `main.js` as a module; you never change it. `services.js` is the timetable: four objects, each with a `line`, a destination `to`, a `first` and a `last` time, and `every`, the minutes between trains. Two of them have something missing: R4 has no `platform`, and only R2 has a `note`.
+
+`main.js` keeps the board's time in one variable, `now`, as a number of minutes after midnight. Its `draw` function works out the whole board from `now` every time, so moving the clock only means changing `now` and drawing again.
+
+The board's clock is its own, not your computer's. That way the trains you see are always the trains the steps describe, whatever time of day you work on the project.

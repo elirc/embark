@@ -22,7 +22,7 @@ import { Notice } from "@/components/ui/Notice";
 import { ConsolePanel } from "@/components/workspace/ConsolePanel";
 import { errorLineOf } from "@/components/workspace/ErrorCard";
 import { Preview } from "@/components/workspace/Preview";
-import { isTypingTarget } from "@/components/workspace/ShortcutsDialog";
+import { inDialog, isTypingTarget } from "@/components/workspace/ShortcutsDialog";
 import { buildRequest, inferHelpers } from "@/lib/checker/request";
 import type { Files, RunMode } from "@/lib/content/schemas";
 import { EditorSkeleton, LazyCodeEditor, type CodeEditorHandle } from "@/lib/editor/LazyCodeEditor";
@@ -219,32 +219,38 @@ export function Playground() {
     return () => clearTimeout(timer);
   }, [ws]);
 
+  // The address no longer matches the code: drop the old fragment so a reload keeps the
+  // learner's work (an edit, a template, a snippet or a mode switch), not the link's program.
+  const leaveLink = () => {
+    if (!fromLink.current) return;
+    fromLink.current = false;
+    try {
+      window.history.replaceState(null, "", window.location.pathname);
+    } catch {
+      // ignore
+    }
+  };
+
   const onEdit = (path: string, text: string) => {
     if (!ws || ws.files[path] === text) return;
     const next: Workspace = { ...ws, files: { ...ws.files, [path]: text } };
     setWs(next);
     setShareUrl(null);
-    if (fromLink.current) {
-      // The address no longer matches the code: drop the old fragment so a reload keeps edits.
-      fromLink.current = false;
-      try {
-        window.history.replaceState(null, "", window.location.pathname);
-      } catch {
-        // ignore
-      }
-    }
+    leaveLink();
     if (next.mode !== "console") void runner.schedule(request(next));
   };
 
   const switchMode = (nextMode: RunMode) => {
     if (!ws || nextMode === ws.mode) return;
     const files = filesForMode(ws.files, nextMode);
+    leaveLink();
     setWs({ ...ws, mode: nextMode, files });
     setActive(firstFile(files, nextMode));
     runner.reset();
   };
 
   const applyTemplate = (template: PlaygroundTemplate) => {
+    leaveLink();
     load({ mode: template.mode, files: template.files, snippet: null });
     runner.reset();
     setDialog(null);
@@ -298,6 +304,7 @@ export function Playground() {
       if (event.defaultPrevented) return;
       const mod = event.ctrlKey || event.metaKey;
       if (mod && event.key === "Enter") {
+        if (inDialog(event.target)) return;
         event.preventDefault();
         runRef.current();
         return;
@@ -616,6 +623,7 @@ export function Playground() {
                   <Button
                     size="sm"
                     onClick={() => {
+                      leaveLink();
                       load({ mode: s.mode, files: s.files, snippet: { id: s.id, name: s.name } });
                       runner.reset();
                       setDialog(null);

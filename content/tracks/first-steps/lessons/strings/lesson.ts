@@ -25,6 +25,10 @@ export default defineLesson({
     "property",
     "index",
     "method",
+    "string-starts-with",
+    "string-ends-with",
+    "string-repeat",
+    "string-pad-start",
     "escape-sequence",
   ],
   sections: [
@@ -95,7 +99,7 @@ export default defineLesson({
       example: {
         files: {
           "main.js":
-            'const word = "Lantern";\nconsole.log(word.length);\nconsole.log(word[0], word[1], word[word.length - 1]);\nconsole.log(word.toUpperCase(), word.toLowerCase());\nconsole.log(word.includes("tern"), word.indexOf("t"));\nconsole.log(word.slice(0, 4));\nconsole.log("  hoist ".trim().toUpperCase());\n',
+            'const word = "Lantern";\nconsole.log(word.length);\nconsole.log(word[0], word[1], word[word.length - 1]);\nconsole.log(word.toUpperCase(), word.toLowerCase());\nconsole.log(word.includes("tern"), word.indexOf("t"));\nconsole.log(word.slice(0, 4));\nconsole.log(word.startsWith("Lan"), word.endsWith("tern"));\nconsole.log("ab".repeat(3), "7".padStart(2, "0"));\nconsole.log("  hoist ".trim().toUpperCase());\n',
         },
         mode: "console",
         visualize: true,
@@ -107,22 +111,22 @@ export default defineLesson({
         id: "inside-a-word",
         type: "predict",
         prompt:
-          "Read the program and type the five lines it prints, in order. Remember where counting starts. Then run it to check.",
+          "Read the program and type the seven lines it prints, in order. Remember where counting starts. Then run it to check.",
         mode: "console",
         starter: {
           "main.js":
-            'const word = "Lantern";\nconsole.log(word.length);\nconsole.log(word[0]);\nconsole.log(word[1]);\nconsole.log(word.slice(0, 4));\nconsole.log(word.toUpperCase());\n',
+            'const word = "Lantern";\nconsole.log(word.length);\nconsole.log(word[0]);\nconsole.log(word[1]);\nconsole.log(word.slice(0, 4));\nconsole.log(word.toUpperCase());\nconsole.log(word.endsWith("tern"));\nconsole.log("ab".repeat(3));\n',
         },
         solution: {
           "main.js":
-            'const word = "Lantern";\nconsole.log(word.length);\nconsole.log(word[0]);\nconsole.log(word[1]);\nconsole.log(word.slice(0, 4));\nconsole.log(word.toUpperCase());\n',
+            'const word = "Lantern";\nconsole.log(word.length);\nconsole.log(word[0]);\nconsole.log(word[1]);\nconsole.log(word.slice(0, 4));\nconsole.log(word.toUpperCase());\nconsole.log(word.endsWith("tern"));\nconsole.log("ab".repeat(3));\n',
         },
-        answer: "7\nL\na\nLant\nLANTERN",
-        wrongAnswer: "7\nL\na\nLante\nLANTERN",
+        answer: "7\nL\na\nLant\nLANTERN\ntrue\nababab",
+        wrongAnswer: "7\nL\na\nLante\nLANTERN\ntrue\nababab",
         hints: [
-          "Count the letters for the length, and count positions from 0 for the indexes.",
-          "Index 0 is the first character. `slice(start, end)` stops just before `end`. See [index](/reference/index) and the section on what is inside a string.",
-          "_\nL\n_\nL___\nLANTERN",
+          "Count the letters for the length, and count positions from 0 for the indexes. The last two lines ask a yes-or-no question and write a short string several times.",
+          "Index 0 is the first character. `slice(start, end)` stops just before `end`. `endsWith` answers `true` or `false`, and `repeat(3)` writes the text three times with nothing between. See [index](/reference/index) and the section on what is inside a string.",
+          "_\nL\n_\nL___\nLANTERN\nt___\na_____",
         ],
       },
     },
@@ -132,37 +136,38 @@ export default defineLesson({
         id: "tidy-the-order",
         type: "blanks",
         prompt:
-          "A customer typed their order with extra spaces. Fill in the two method names so that the program removes the spaces around the dish and shows it in capitals: `Order: TOMATO SOUP`.",
+          "A customer typed their order with extra spaces. Fill in the three method names so that the program removes the spaces around the dish, shows it in capitals as `Order: TOMATO SOUP`, and prints a line of 18 dashes under it.",
         mode: "console",
         starter: {
           "main.js":
-            'const raw = "   tomato soup  ";\nconst tidy = raw.{{first}}().{{second}}();\nconsole.log(`Order: ${tidy}`);\n',
+            'const raw = "   tomato soup  ";\nconst tidy = raw.{{first}}().{{second}}();\nconsole.log(`Order: ${tidy}`);\nconsole.log("-".{{line}}(18));\n',
         },
         solution: {
           "main.js":
-            'const raw = "   tomato soup  ";\nconst tidy = raw.trim().toUpperCase();\nconsole.log(`Order: ${tidy}`);\n',
+            'const raw = "   tomato soup  ";\nconst tidy = raw.trim().toUpperCase();\nconsole.log(`Order: ${tidy}`);\nconsole.log("-".repeat(18));\n',
         },
         blanks: [
           { id: "first", answer: "trim" },
           { id: "second", answer: "toUpperCase" },
+          { id: "line", answer: "repeat" },
         ],
         wrongExample: {
           "main.js":
-            'const raw = "   tomato soup  ";\nconst tidy = raw.trim().toLowerCase();\nconsole.log(`Order: ${tidy}`);\n',
+            'const raw = "   tomato soup  ";\nconst tidy = raw.trim().toLowerCase();\nconsole.log(`Order: ${tidy}`);\nconsole.log("-".repeat(18));\n',
         },
         checks: [
           {
             type: "output",
             mode: "equals",
-            expected: "Order: TOMATO SOUP",
+            expected: "Order: TOMATO SOUP\n------------------",
             message:
-              "The console should show the dish in capitals, with no extra spaces around it.",
+              "The console should show the dish in capitals with no extra spaces around it, then a line of 18 dashes.",
           },
         ],
         hints: [
-          "One method removes spaces at the ends, and another changes the letters.",
-          "`trim()` removes spaces at both ends and `toUpperCase()` turns letters into capitals. Methods can be chained. See [method](/reference/method) and the table of string methods.",
-          "const tidy = raw.t___().toU________();",
+          "One method removes spaces at the ends, another changes the letters, and a third writes a short string many times.",
+          "`trim()` removes spaces at both ends, `toUpperCase()` turns letters into capitals, and `repeat(count)` writes the text `count` times in a row. Methods can be chained. See [method](/reference/method) and the table of string methods.",
+          'const tidy = raw.t___().toU________();\nconsole.log("-".r_____(18));',
         ],
       },
     },

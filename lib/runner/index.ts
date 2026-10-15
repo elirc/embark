@@ -48,6 +48,11 @@ export type EvalReply =
       props?: Record<string, Record<string, SerializedValue>>;
       /** Content tooling pass 3 (additive): `localStorage` contents after the events. */
       storage?: Record<string, string>;
+      /**
+       * Content tooling pass 4 (additive): every helper call since the run started (the run's,
+       * then those made during the events), when the runtime reports them.
+       */
+      helperCalls?: HelperCall[];
     };
 
 /**
@@ -98,47 +103,7 @@ export function createSandbox(mode: RunMode, options: CreateSandboxOptions = {})
   });
 }
 
-export interface DebouncedRunner {
-  /** Schedule a run; resolves with its result, or null when a later schedule replaced it. */
-  schedule(request: RunRequest, handlers?: RunHandlers): Promise<RunResult | null>;
-  /** Drop the pending run, if any (its promise resolves null). */
-  cancel(): void;
-}
-
-/**
- * Live preview helper (SPEC 4: "Debounce live preview by 400 ms in dom and canvas modes").
- * Each `schedule` restarts the delay; only the last request in a burst runs.
- */
-export function createDebouncedRunner(sandbox: Sandbox, delayMs = 400): DebouncedRunner {
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  let pending: ((value: RunResult | null) => void) | undefined;
-  let generation = 0;
-  const cancel = () => {
-    if (timer !== undefined) clearTimeout(timer);
-    timer = undefined;
-    pending?.(null);
-    pending = undefined;
-  };
-  return {
-    schedule(request, handlers) {
-      cancel();
-      const mine = ++generation;
-      return new Promise<RunResult | null>((resolve) => {
-        pending = resolve;
-        timer = setTimeout(() => {
-          timer = undefined;
-          pending = undefined;
-          sandbox.run(request, handlers).then(
-            (result) => resolve(mine === generation ? result : null),
-            () => resolve(null),
-          );
-        }, delayMs);
-      });
-    },
-    cancel,
-  };
-}
-
-export { RunCancelledError } from "./host";
+export { createDebouncedRunner, type DebouncedRunner } from "./debounce";
+export { RunCancelledError } from "./errors";
 export { SANDBOX_CSP, SANDBOX_ATTRIBUTE } from "./srcdoc";
 export { describeCanvas } from "./describe";

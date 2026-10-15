@@ -17,5 +17,5 @@ export default defineTerm({
     "Checking the raw value before trimming it, so a box holding only spaces counts as filled in.",
     'Writing a message that only says "Invalid" instead of what the person should do.',
   ],
-  lessons: ["the-dom/forms-and-validation"],
+  lessons: ["the-dom/forms-and-validation", "debugging-and-testing/validation-and-defensive-code"],
 });

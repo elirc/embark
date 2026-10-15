@@ -23,5 +23,5 @@ export default defineTrack({
     "recursion",
     "pure-functions",
   ],
-  projects: ["bill-splitter", "password-strength", "fractal-tree"],
+  projects: ["bill-splitter", "password-strength", "fractal-tree", "stamp-pad"],
 });

@@ -1,0 +1,9 @@
+Make bookings last.
+
+Write `saveTaken()`, which stores `state.taken` under `STORAGE_KEY` as JSON. Call it in `bookSeats`, right after the new seats are added to `state.taken`.
+
+In the second task, write `loadTaken()`. It returns the list saved under `STORAGE_KEY`, parsed from JSON. When nothing is saved, it returns a copy of `BOOKED_EARLIER`. Then, just above the last `render()` line, set `state.taken` to `loadTaken()`.
+
+To check this task, Hoist starts your page as if an earlier visit had already booked seats D1 and D2. They should show as taken.
+
+Run your code a few times and book a seat each time. Every booking stays, and the hall slowly fills up.

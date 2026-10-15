@@ -1,0 +1,15 @@
+You built a complete budget dashboard from a list of requirements. Look back at the shape of your program, because that shape is the real lesson:
+
+- **One state, one way to change it.** Every change goes through `update`, and the page is always drawn from the state. Adding search or a new view never meant hunting for places that needed refreshing.
+- **Pure functions do the thinking.** `state.js` decides everything (what is in a month, what is over budget, what the summary says) without touching the page. That is why Hoist could call them directly, and why `buildSummary` was mostly reuse.
+- **Immutability pays for features.** Undo cost a few lines because no old list was ever changed. The same property would make Redo, history or comparing two months just as cheap.
+- **Cents in, dollars out.** Money stayed in whole cents in the data and turned into dollars only at the edges: formatting, the chart and the export.
+- **Modules with one job each.** Formatting, state, rendering and storage could each be replaced without touching the others.
+
+## Next steps
+
+Some ideas for taking the dashboard further in the [playground](/playground), starting from your finished files:
+
+- **Editable budgets.** Show each budget as a number input, keep the budgets in the state and in storage, and watch the list, the colours and the export follow.
+- **Redo.** After an Undo, step forward again. A second list that Undo fills is all it takes.
+- **Import.** Paste JSON into a text box, check every item with `validateTransaction`, add the good ones and list the problems of the rest.

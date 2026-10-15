@@ -17,7 +17,10 @@ import { checkTests } from "./checks/tests";
 import { checkValue } from "./checks/value";
 import { createCheckContext } from "./context";
 import { withFound } from "./feedback";
+import { toTaskResult } from "./result";
 import type { CheckContext, CheckerRegistry, CheckResult, TaskResult } from "./types";
+
+export { toTaskResult };
 
 export const checkers: CheckerRegistry = {
   output: checkOutput,
@@ -50,16 +53,6 @@ export async function evaluateCheck(
       checkIndex,
     };
   }
-}
-
-/** Build a TaskResult from per-check results. */
-export function toTaskResult(results: CheckResult[]): TaskResult {
-  const firstFailure = results.find((r) => !r.pass);
-  return {
-    pass: results.length > 0 && !firstFailure,
-    results,
-    ...(firstFailure ? { firstFailure } : {}),
-  };
 }
 
 /** Evaluate `checks` against an existing context (every check runs, in order). */

@@ -31,10 +31,20 @@ export interface IndexedChallenge {
   track: string;
 }
 
+export interface IndexedPracticeFamily {
+  title: string;
+  difficulty: "easy" | "medium" | "hard";
+}
+
 export interface ContentIndex {
   /** In track order. */
   tracks: IndexedTrack[];
   challenges: Record<string, IndexedChallenge>;
+  /**
+   * Practice bank families by id (titles and difficulty only), attached on the server so the
+   * client never imports the practice metadata (lib/progress/practice-ids.ts).
+   */
+  practiceFamilies?: Record<string, IndexedPracticeFamily>;
 }
 
 export const EMPTY_CONTENT_INDEX: ContentIndex = { tracks: [], challenges: {} };

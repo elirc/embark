@@ -7,7 +7,13 @@
  */
 import { expect, test } from "@playwright/test";
 import { TUTORIAL_STARTER, TUTORIAL_TASKS } from "@/lib/landing/tutorial";
-import { sampleProject, setDoc, trackConsoleErrors, waitForEditor } from "./workspace-helpers";
+import {
+  activateLandingEditor,
+  sampleProject,
+  setDoc,
+  trackConsoleErrors,
+  waitForEditor,
+} from "./workspace-helpers";
 
 test.describe.configure({ timeout: 300_000 });
 
@@ -17,17 +23,18 @@ test("a fresh guest goes from the landing editor through the first project's fir
   const errors = trackConsoleErrors(page);
   const project = sampleProject();
 
-  // Land: the prose is there at once, the editor and the drawing follow.
+  // Land: the prose, the starter code and its drawing are there at once (static first paint);
+  // the real editor arrives when the visitor shows up (milestone 12, performance round 2).
   await page.goto("/");
   await expect(
     page.getByRole("heading", { level: 1, name: /Learn JavaScript by building/ }),
   ).toBeVisible();
-  await waitForEditor(page);
   const tryIt = page.getByTestId("try-it");
   const description = tryIt.getByTestId("canvas-description");
   await expect(description).toHaveText("Pen drew a line, 60 px long, in black.", {
     timeout: 60_000,
   });
+  await activateLandingEditor(page);
 
   // Edit the code: the canvas redraws on its own (400 ms live preview).
   await setDoc(page, "main.js", TUTORIAL_STARTER.replace("move(60)", "move(80)"));
@@ -123,7 +130,7 @@ test("a fresh guest goes from the landing editor through the first project's fir
 
 test("the tutorial keeps the visitor's place across a reload", async ({ page }) => {
   await page.goto("/");
-  await waitForEditor(page);
+  await activateLandingEditor(page);
   await setDoc(page, "main.js", TUTORIAL_TASKS[0]!.solution);
   await page.getByTestId("tutorial-check").click();
   await expect(page.getByTestId("try-it")).toHaveAttribute("data-done", "1", { timeout: 60_000 });

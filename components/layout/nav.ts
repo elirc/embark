@@ -1,6 +1,8 @@
 /** Primary navigation (header) and footer links. */
 export const PRIMARY_NAV = [
   { href: "/learn", label: "Learn" },
+  { href: "/studio", label: "Studio" },
+  { href: "/practice", label: "Practice" },
   { href: "/projects", label: "Projects" },
   { href: "/challenges", label: "Challenges" },
   { href: "/playground", label: "Playground" },

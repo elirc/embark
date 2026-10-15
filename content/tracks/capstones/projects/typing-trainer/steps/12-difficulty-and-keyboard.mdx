@@ -1,0 +1,20 @@
+The last milestone adds a harder setting, and makes sure the whole trainer works without a mouse.
+
+## Requirements
+
+- Ticking or clearing `#punctuation` stores the new value in `state.punctuation` and starts a new run.
+- New runs pick from `PUNCTUATED` while `state.punctuation` is `true`, and from `PASSAGES` otherwise, wherever the run starts from (the box, Escape or the button).
+- A key pressed while the checkbox or a button has the focus does not type. Escape still starts a new run from there. (On a focused checkbox, Space ticks the box; it must not also type a space.)
+- After the setting changes, typing on the page works at once.
+
+## Acceptance checks
+
+- Ticking the box sets `state.punctuation` to `true` and shows a passage from `PUNCTUATED`.
+- Clearing it again shows a new passage from `PASSAGES`.
+- Changing the setting in the middle of a run starts a new one, with nothing typed.
+- A letter pressed on the checkbox and a Space pressed on the button type nothing.
+- After ticking the box, typing the first two characters of the new passage puts them in `state.typed`.
+
+## Scaffolding
+
+`state.punctuation` is in the state sketch and `PUNCTUATED` is already imported. Your `restart` from milestone 9 is where the list is chosen.

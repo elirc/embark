@@ -11,7 +11,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
 import { Field, FormMessage } from "@/components/auth/Field";
-import { Button, buttonClasses } from "@/components/ui/Button";
+import { Button } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";
 import { Notice } from "@/components/ui/Notice";
 import { api, ApiError, useAuth, type ClientUser } from "@/lib/auth/client";
@@ -25,6 +25,7 @@ import {
 } from "@/lib/settings/schema";
 import { useSettings } from "@/lib/settings/use-settings";
 import { readStoredTheme, setThemePreference, subscribeTheme } from "@/lib/theme/theme";
+import { PlanStatus } from "./PlanStatus";
 
 function Section({ title, children, id }: { title: string; children: ReactNode; id: string }) {
   return (
@@ -286,7 +287,14 @@ async function downloadExport(user: ClientUser | null) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-export function SettingsView({ billingEnabled }: { billingEnabled: boolean }) {
+export function SettingsView({
+  billingEnabled,
+  manageSubscription = false,
+}: {
+  billingEnabled: boolean;
+  /** Milestone 12: whether the BillingProvider has a subscription management page. */
+  manageSubscription?: boolean;
+}) {
   const settings = useSettings();
   const theme = useSyncExternalStore(subscribeTheme, readStoredTheme, () => "system" as const);
   const { status, user } = useAuth();
@@ -409,8 +417,15 @@ export function SettingsView({ billingEnabled }: { billingEnabled: boolean }) {
 
       <Section title="Your data" id="settings-data">
         <p className="text-sm text-muted">
-          Download everything Hoist keeps for you on this device: progress, saved code, review
-          cards, achievements and settings, as one JSON file.
+          Download your course progress, saved code, review cards, achievements and settings from
+          this device as one JSON file.
+        </p>
+        <p className="text-sm text-muted">
+          Studio notes, bookmarks and activity have a separate export in{" "}
+          <Link href="/studio?tab=notebook" className="underline underline-offset-2">
+            My notebook
+          </Link>
+          .
         </p>
         <div>
           <Button variant="secondary" onClick={() => void downloadExport(user)}>
@@ -420,23 +435,11 @@ export function SettingsView({ billingEnabled }: { billingEnabled: boolean }) {
       </Section>
 
       <Section title="Plan" id="settings-plan">
-        <p data-testid="plan-status">
-          <span className="font-medium">{user?.plan === "pro" ? "Pro" : "Free"}</span>
-          <span className="text-muted">
-            {user?.plan === "pro"
-              ? ": everything is unlocked."
-              : billingEnabled
-                ? ": free lessons, projects and challenges."
-                : ": every lesson, project and challenge is open to everyone right now."}
-          </span>
-        </p>
-        {billingEnabled && user?.plan !== "pro" ? (
-          <div>
-            <Link href="/pricing" className={buttonClasses("secondary", "sm")}>
-              See plans
-            </Link>
-          </div>
-        ) : null}
+        <PlanStatus
+          plan={user?.plan ?? null}
+          billingEnabled={billingEnabled}
+          manageAvailable={manageSubscription}
+        />
       </Section>
 
       {user ? (

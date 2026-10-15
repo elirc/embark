@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ChallengeList } from "@/components/challenges/ChallengeList";
+import { billingEnabled } from "@/lib/access/server";
 import { sortChallenges, toSummary } from "@/lib/challenges/filters";
 import { getChallenges, getTracks } from "@/lib/content/loader";
 
@@ -9,7 +10,8 @@ export const metadata: Metadata = {
     "Standalone JavaScript problems by track, concept and difficulty, plus a daily challenge.",
 };
 
-export default function Page() {
+export default async function Page() {
+  const billing = await billingEnabled();
   const tracks = new Map(getTracks().map((t) => [t.slug, t]));
   const challenges = sortChallenges(getChallenges().map((c) => toSummary(c, tracks.get(c.track))));
   return (
@@ -21,7 +23,7 @@ export default function Page() {
           as you like, and hidden tests that check the edge cases when you submit.
         </p>
       </header>
-      <ChallengeList challenges={challenges} />
+      <ChallengeList challenges={challenges} billing={billing} />
     </div>
   );
 }

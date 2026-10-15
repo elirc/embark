@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      body { font-family: system-ui, sans-serif; margin: 24px; max-width: 320px; }
+      label { display: block; margin-top: 8px; font-weight: 600; }
+      input { box-sizing: border-box; width: 100%; padding: 6px 8px; font: inherit; }
+      button { margin-top: 10px; font: inherit; padding: 5px 14px; }
+      #problem { min-height: 1.3em; color: #b42318; }
+      #welcome { color: #0b6e4f; font-weight: 600; }
+    </style>
+  </head>
+  <body>
+    <form id="sign-up" novalidate>
+      <label for="who">Name</label>
+      <input id="who" type="text" />
+      <label for="age">Age</label>
+      <input id="age" type="number" />
+      <p id="problem" role="alert"></p>
+      <button type="submit">Join the climbing club</button>
+    </form>
+    <p id="welcome" role="status"></p>
+    <script src="main.js"></script>
+  </body>
+</html>

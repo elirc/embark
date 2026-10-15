@@ -1,0 +1,15 @@
+A **[graph](/reference/graph-data-structure)** is a set of nodes joined by edges, with no rules about its shape. There is no root, any node may link to any other, and following edges can lead you round in a circle, called a **cycle**. Stations and the lines between them, people and who follows whom, and the open squares of a maze are all graphs.
+
+The usual way to store a graph is an **[adjacency list](/reference/adjacency-list)**: an object that maps each node to an array of its neighbours.
+
+```js
+const lines = { A: ["B", "C"], B: ["D"], C: ["D"], D: [] };
+```
+
+Because of cycles, a graph search must remember where it has been. A [Set](/reference/set-collection) of visited nodes does that: check `visited.has(node)` before going anywhere.
+
+**[Breadth-first search](/reference/breadth-first-search)**, or BFS, explores in rings: first the start, then all its neighbours, then their neighbours. It uses a [queue](/reference/queue). Take the oldest node from the front, and add each unvisited neighbour to the back, marking it visited as it joins. Since nodes are reached ring by ring, BFS reaches every node by the fewest possible edges. That makes it the tool for shortest paths when every step costs the same.
+
+The example treats a small grid as a graph. Each open cell is a node, joined to its open neighbours above, below, left and right. BFS from the top-left corner records each cell's distance and colours it, darker the further away. This is the heart of the maze solver project.
+
+Finding a cycle needs a little more than `visited` when edges have a direction (`A: ["B"]` goes from A to B only). Reaching a node twice is not a cycle: A → B → D and A → C → D just meet at D. A cycle means reaching a node that is still on the current path. So a depth-first search keeps a second Set, `onPath`, and treats it the [backtracking](/reference/backtracking) way: add the node before exploring its neighbours, and delete it afterwards.

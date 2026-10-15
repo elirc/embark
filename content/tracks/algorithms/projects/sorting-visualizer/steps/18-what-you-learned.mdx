@@ -1,0 +1,12 @@
+You built a tool that shows how sorting algorithms think. Along the way you:
+
+- drew bars from an array with a **render** function, and changed the page only by changing `state` and rendering again;
+- made whole random numbers with `Math.random` and `Math.floor`, and saw how a **seed** keeps random numbers repeatable for checks;
+- wrote **bubble sort**, **selection sort** and **insertion sort**, each sorting an array in place with compares and swaps;
+- gave each sort an `onStep` **callback** with a default that does nothing, so the sorts report their work without knowing about the page;
+- **recorded** every step with a copy of the array, then **replayed** the copies with `setInterval`, and stopped the interval with `clearInterval`;
+- counted comparisons and swaps, and saw that twice the bars means about four times the comparisons: these sorts are **O(n²)**, while bubble sort with an early stop needs only one pass, O(n), on sorted input;
+- learned what makes a sort **stable**, and why bubble and insertion sort are stable while selection sort is not;
+- used a **lookup object** to choose a function, and kept one `play` and one `stopPlaying` so the interval is always under control.
+
+Compare the counters for the three sorts on the same bars. Selection sort always makes 66 comparisons but very few swaps. Insertion sort makes the fewest comparisons on the starting bars. Bubble sort and insertion sort make exactly the same number of swaps: both swap once for every pair that starts in the wrong order.

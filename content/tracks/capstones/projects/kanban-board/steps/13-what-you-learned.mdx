@@ -1,0 +1,13 @@
+You built a complete task board from requirements alone. Along the way you:
+
+- kept the whole board in one **state** object and drew it with one **`render()`** function;
+- put every rule in a **pure function** over the cards (`nextId`, `addCard`, `moveCard`, `isFull`, `deleteCard`, `renameCard`, `matchesFilter`, `parseCards`) that returns new arrays and new card objects;
+- handled every card's buttons, double-clicks and keys with **event delegation** on the board;
+- enforced a **WIP limit** in one place, so neither buttons nor keys could get round it;
+- made the board usable **without a mouse**, with focusable cards and key shortcuts that stay out of the way of the edit box;
+- showed user text with `textContent`, so a title can never become HTML;
+- **saved and restored** the cards as JSON, treating saved data as untrusted;
+- routed every change through **one `update` function** that saves and renders;
+- built **Undo** on top of that, which only works because nothing is ever changed in place.
+
+Most interactive apps, however large, are this shape: state, pure rules, one render, one way to change things.

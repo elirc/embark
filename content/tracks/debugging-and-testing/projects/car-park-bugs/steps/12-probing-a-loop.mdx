@@ -1,0 +1,27 @@
+Some bugs give a wrong answer that looks perfectly reasonable. No error, no `NaN`, just a number that is a bit off. These are the hardest to notice, which is why you check results against something you worked out another way.
+
+### The off-by-one error
+
+A loop that counts with an index has three parts that can each be one step off: where it starts, where it stops, and how it moves. A loop that should visit every item of an array visits the indexes 0, 1, 2 and so on, up to `length - 1`:
+
+```js
+for (let i = 0; i < items.length; i++) {
+```
+
+Write `i < items.length - 1` and the loop stops one item early. Write `i <= items.length` and it goes one past the end, where `items[i]` is `undefined`. Both are **[off-by-one errors](/reference/off-by-one-error)**, the most common bug in loops.
+
+### A probe inside the loop
+
+When a loop's result is wrong, a probe inside it shows exactly which items it visited:
+
+```js
+console.log(`probe: i is ${i}, adding ${scores[i]}`);
+```
+
+Count the probe lines. If there are fewer than the items, the loop stops early; if the last one prints `undefined`, it runs too far. Then read the condition with that in mind.
+
+### Or leave the counter out
+
+When you need every item and not its index, `for (const item of items)` visits them all, in order, and there is no counter to get wrong.
+
+Run the example. The probes show the loop visiting the indexes 0, 1 and 2 only, so the last score is never added. The `for...of` loop gets the right total.

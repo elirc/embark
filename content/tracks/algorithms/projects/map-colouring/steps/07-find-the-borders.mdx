@@ -1,0 +1,17 @@
+Now build the graph of Wend.
+
+**The task.** Write `bordersOf(lines)`:
+
+1. Make an object `touching` with an empty Set for every region in `regionsOf(lines)`. Starting from every region means that a region that touches nothing but the sea still gets an entry.
+2. Visit every land cell. Look at the cell to its right, `line[x + 1]`, and the cell below it, `lines[y + 1]?.[x]`. If that cell exists, is not the sea and has a different letter, add each region to the other's Set.
+3. Build the result: an object with the same regions, each holding its Set turned into a sorted array.
+
+Then create `const borders = bordersOf(WEND);` and, for every region in `regions`, print a line such as:
+
+```
+B borders A, D, F, G, I
+```
+
+Run it and read the nine lines. Find B and E on the map and check one of the lists by eye. B, in the north, touches five regions: it is the busiest region on the island. C and D touch only two each.
+
+The rest of the project never looks at the map's cells again to decide anything. Every algorithm from here on works only on `borders`, which is why a graph is such a useful way to see a problem: the same code would colour any map, a timetable of exams that must not clash, or radio stations that must not share a frequency.

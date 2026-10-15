@@ -1,0 +1,27 @@
+When Station Road fails on an update, its panel goes blank, even though the board knew its buses a moment ago. Times that are a little old are often better than no times at all, as long as the board says so.
+
+### Finding the old item
+
+Before you replace `state.boards`, it still holds the boards from the last update. `find` returns the first item that passes a test, or `undefined` when none does:
+
+```js
+const old = lastTime.find((item) => item.id === "blue");
+```
+
+`undefined` comes back the first time, when there is no earlier update, or when the stop has never been loaded.
+
+### Choosing what to keep
+
+Keep only what is still useful. Here that is the list of departures; the problem is new:
+
+```js
+const trains = old === undefined ? 0 : old.trains;
+```
+
+Build a new object from the parts you want instead of changing the old one, so nothing else that holds the old object sees it change.
+
+### Say that it is old
+
+People need to know when they are looking at old data. A different style and a short note are enough.
+
+Run the example. It finds an earlier item, gets `undefined` for one that is missing, and builds a new object from the parts it keeps.

@@ -1,0 +1,20 @@
+A run lasts one minute, and the clock should not start until you do.
+
+## Requirements
+
+- `#timer` shows `state.secondsLeft`, which starts at `SECONDS` (60).
+- The clock starts with the first typed character, not when the page opens. It must start only once, however many keys follow.
+- While it runs, `state.secondsLeft` goes down by 1 every second and the page is drawn again.
+- At 0 the clock stops; it never shows a number below 0. (Ending the run comes in milestone 7.)
+- Run the clock with `setInterval`. During checks, Hoist plays out any one-off `setTimeout` that is still waiting before it looks at the page, so a chain of `setTimeout` calls would use up the whole minute at once.
+
+## Acceptance checks
+
+- `#timer` shows 60 when the page opens, and still 60 after 5 seconds without typing.
+- 3 seconds after the first key it shows 57, even when several keys were typed at the start.
+- 10 seconds after the first key, `state.secondsLeft` is 50.
+- 70 seconds after the first key, `#timer` shows 0.
+
+## Scaffolding
+
+`tick` is empty in `main.js` and is meant to run once a second. Where you keep the clock's id is up to you.

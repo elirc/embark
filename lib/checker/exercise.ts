@@ -10,13 +10,16 @@
  * | order   | line indices (+ indentation)   | it equals an accepted arrangement                |
  * | choice  | selected option ids            | the set equals `question.correct` exactly        |
  */
-import { DEFAULT_ENTRY, type Exercise, type ExerciseOf, type Files } from "@/lib/content/schemas";
+import { DEFAULT_ENTRY } from "@/lib/content/constants";
+import type { Exercise, ExerciseOf, Files } from "@/lib/content/schemas";
 import type { Sandbox } from "@/lib/runner";
 import { describeOutput, formatConsole, normalizeOutput, quote } from "@/lib/runner/format";
 import type { RunResult } from "@/lib/runner/types";
 import { fail, pass } from "./feedback";
 import { buildRequest } from "./request";
-import { runTask, toTaskResult } from "./run";
+// Lazy (milestone 12): the check implementations load on the first runnable check.
+import { runTask } from "./lazy";
+import { toTaskResult } from "./result";
 import type { TaskResult } from "./types";
 
 /** What a learner hands in for an exercise. A plain `Files` object is accepted as `files`. */

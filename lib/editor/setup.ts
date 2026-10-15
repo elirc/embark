@@ -1,6 +1,6 @@
 /**
  * The editor's extension set (SPEC 4 "Editor", SPEC 8 shortcuts):
- * JavaScript / HTML / CSS by file extension, the token theme, line numbers, bracket matching,
+ * JavaScript / HTML / CSS by file extension (packs loaded on demand: lib/editor/languages.ts), the token theme, line numbers, bracket matching,
  * per-file undo history, Ctrl/Cmd+/ comments, Ctrl/Cmd+Enter run, Ctrl/Cmd+Shift+Enter check,
  * Tab indents (Escape then Tab leaves the editor: CodeMirror's tab focus mode), optional Vim keys,
  * font size and tab width from settings. Autocompletion is deliberately left out.
@@ -12,9 +12,6 @@ import {
   indentWithTab,
   toggleComment,
 } from "@codemirror/commands";
-import { css } from "@codemirror/lang-css";
-import { html } from "@codemirror/lang-html";
-import { javascript } from "@codemirror/lang-javascript";
 import {
   bracketMatching,
   indentOnInput,
@@ -32,30 +29,12 @@ import {
 } from "@codemirror/view";
 import { errorLineExtension } from "./error-line";
 import { readOnlyRegions, type ReadOnlyLines } from "./read-only";
+import { languageExtension } from "./languages";
 import { fontSizeTheme, hoistEditorTheme, hoistHighlightStyle } from "./theme";
 
-export type EditorLanguage = "javascript" | "html" | "css" | "text";
+export { languageOf, type EditorLanguage } from "./language-of";
 
-export function languageOf(path: string): EditorLanguage {
-  const ext = path.split(".").pop()?.toLowerCase();
-  if (ext === "js" || ext === "mjs" || ext === "cjs" || ext === "jsx") return "javascript";
-  if (ext === "html" || ext === "htm") return "html";
-  if (ext === "css") return "css";
-  return "text";
-}
-
-function languageExtension(path: string): Extension {
-  switch (languageOf(path)) {
-    case "javascript":
-      return javascript();
-    case "html":
-      return html();
-    case "css":
-      return css();
-    default:
-      return [];
-  }
-}
+export { languageExtension } from "./languages";
 
 export interface EditorPrefs {
   fontSize: number;
@@ -76,6 +55,8 @@ export interface EditorCompartments {
   tab: Compartment;
   editable: Compartment;
   aria: Compartment;
+  /** The file's language pack (lib/editor/languages.ts), set once it has loaded. */
+  language: Compartment;
 }
 
 export const createCompartments = (): EditorCompartments => ({
@@ -84,6 +65,7 @@ export const createCompartments = (): EditorCompartments => ({
   tab: new Compartment(),
   editable: new Compartment(),
   aria: new Compartment(),
+  language: new Compartment(),
 });
 
 export function tabExtensions(tabWidth: number): Extension {
@@ -155,7 +137,7 @@ export function stateExtensions(o: StateOptions): Extension {
     o.compartments.editable.of(editableExtensions(o.readOnly)),
     o.compartments.aria.of(ariaExtensions(o.label, o.describedBy)),
     keymap.of([...defaultKeymap, ...historyKeymap, indentWithTab]),
-    languageExtension(o.path),
+    o.compartments.language.of(languageExtension(o.path)),
     readOnlyRegions(o.readOnlyLines),
     EditorView.lineWrapping,
     EditorView.updateListener.of((update) => {

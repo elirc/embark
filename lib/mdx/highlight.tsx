@@ -2,6 +2,9 @@
  * Static syntax highlighting for code shown outside the editor (prose code blocks, predict and
  * blanks code views, order-puzzle lines). Uses the same Lezer parsers and syntax tokens as the
  * editor, renders plain spans, and runs on the server or the client.
+ *
+ * Client components use lib/mdx/highlight-client.tsx instead, which loads this module (and the
+ * parsers, which pull in CodeMirror's language core) after hydration rather than in the first load.
  */
 import { cssLanguage } from "@codemirror/lang-css";
 import { htmlLanguage } from "@codemirror/lang-html";
@@ -9,8 +12,9 @@ import { javascriptLanguage } from "@codemirror/lang-javascript";
 import { highlightCode, tagHighlighter, type Tag } from "@lezer/highlight";
 import type { ReactNode } from "react";
 import { SYNTAX_CLASSES, SYNTAX_TAGS, type SyntaxRole } from "@/lib/editor/syntax-tags";
+import type { CodeLanguage } from "./code-language";
 
-export type CodeLanguage = "javascript" | "html" | "css" | "text";
+export { codeLanguage, type CodeLanguage } from "./code-language";
 
 const highlighter = tagHighlighter(
   (Object.entries(SYNTAX_TAGS) as unknown as [SyntaxRole, readonly Tag[]][]).map(
@@ -20,16 +24,6 @@ const highlighter = tagHighlighter(
     }),
   ),
 );
-
-/** Map a fence info string or file name to a language. */
-export function codeLanguage(hint: string | undefined): CodeLanguage {
-  const h = (hint ?? "").toLowerCase().replace(/^language-/, "");
-  const ext = h.includes(".") ? h.split(".").pop()! : h;
-  if (["js", "javascript", "mjs", "jsx"].includes(ext)) return "javascript";
-  if (["html", "htm"].includes(ext)) return "html";
-  if (ext === "css") return "css";
-  return "text";
-}
 
 function parserFor(language: CodeLanguage) {
   if (language === "javascript") return javascriptLanguage.parser;
@@ -64,6 +58,37 @@ export function highlightNodes(code: string, language: CodeLanguage): ReactNode[
     },
   );
   return nodes;
+}
+
+/**
+ * Highlighted spans per line (milestone 12, performance round 2: the landing editor's static
+ * first paint, lib/editor/StaticCodeEditor.tsx). `lines[i]` holds line i + 1's spans.
+ */
+export function highlightLines(code: string, language: CodeLanguage): ReactNode[][] {
+  const parser = parserFor(language);
+  if (!parser) return code.split("\n").map((line) => [line]);
+  const lines: ReactNode[][] = [[]];
+  let key = 0;
+  highlightCode(
+    code,
+    parser.parse(code),
+    highlighter,
+    (text, classes) => {
+      lines[lines.length - 1]!.push(
+        classes ? (
+          <span key={key++} className={classes}>
+            {text}
+          </span>
+        ) : (
+          text
+        ),
+      );
+    },
+    () => {
+      lines.push([]);
+    },
+  );
+  return lines;
 }
 
 /** A read-only code block with Hoist syntax colours. */

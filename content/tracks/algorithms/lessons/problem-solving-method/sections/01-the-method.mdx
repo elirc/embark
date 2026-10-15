@@ -1,0 +1,20 @@
+An **[algorithm](/reference/algorithm)** is a precise list of steps that solves a problem for every valid input, not just the one in front of you. You have written plenty of them already: every function that loops over an array and gives back an answer is one. This track is about writing them on purpose, with a method you can repeat when a problem looks hard.
+
+The method has six steps:
+
+1. **Understand.** Restate the problem in your own words.
+2. **Examples.** Write a few inputs with the answers you expect.
+3. **Brute force.** Find the simplest idea that is clearly correct, even if it is slow.
+4. **Optimise.** Look for repeated work and remove it.
+5. **Code.** Write the function.
+6. **Test.** Run it against every example.
+
+Most mistakes happen in step 1, before any code exists. A problem statement is written by someone else, in their words. Restating it forces you to decide what the input is, what the output is, and what counts. Write the restatement as a comment above your function, so it stays next to the code.
+
+Take this problem: *"Given daily step counts, find the longest climb."* What is a climb? Here is one restatement:
+
+- **Input:** an array of whole numbers, one per day.
+- **Output:** a number, the length of the longest run of days in a row where every day beats the day before.
+- **Questions answered:** a single day is a run of 1. An equal day does not beat the one before, so it ends a climb. No days at all gives 0.
+
+Each answered question is a decision you would otherwise make by accident halfway through the code. The example writes the restatement down and lists inputs with their expected answers, which is step 2.

@@ -1,0 +1,99 @@
+// Typing trainer: main.js connects the page, the keyboard and the clock.
+// Lines 1 and 2 are locked. Everything below is yours to change.
+import { PASSAGES, PUNCTUATED } from "./passages.js";
+import { accuracy, addScore, diffChars, pickPassage, wpm } from "./stats.js";
+
+const passageBox = document.querySelector("#passage");
+const timerText = document.querySelector("#timer");
+const wpmText = document.querySelector("#wpm");
+const accuracyText = document.querySelector("#accuracy");
+const punctuationBox = document.querySelector("#punctuation");
+const restartButton = document.querySelector("#restart");
+const results = document.querySelector("#results");
+const resultWpm = document.querySelector("#result-wpm");
+const resultAccuracy = document.querySelector("#result-accuracy");
+const resultErrors = document.querySelector("#result-errors");
+const bestList = document.querySelector("#best");
+
+const SECONDS = 60; // the length of one run
+const BEST_KEY = "hoist-typing-best"; // where the best scores are saved
+
+// The state sketch. The checks read these names, so keep them.
+let state = {
+  passage: pickPassage(PASSAGES, Math.random(), ""), // the text to type
+  typed: "", // what has been typed so far
+  correct: 0, // key presses that matched the passage
+  errors: 0, // key presses that did not
+  secondsLeft: SECONDS, // the countdown
+  finished: false, // true once the run is over
+  punctuation: false, // true when passages come from PUNCTUATED
+  best: [], // the best scores, best first
+};
+
+// The id of the running clock, or null while it is stopped.
+let timerId = null;
+
+// Draws the whole page from `state`.
+function render() {
+  passageBox.innerHTML = "";
+  const marks = diffChars(state.passage, state.typed);
+  state.passage.split("").forEach((char, i) => {
+    const span = document.createElement("span");
+    span.textContent = char;
+    if (marks[i] !== "pending") {
+      span.className = marks[i];
+    }
+    if (i === state.typed.length) {
+      span.classList.add("current");
+    }
+    passageBox.append(span);
+  });
+  timerText.textContent = state.secondsLeft;
+  accuracyText.textContent = `${accuracy(state.correct, state.errors)}%`;
+}
+
+// Handles one key press anywhere on the page.
+function handleKey(event) {
+  if (event.key === "Backspace") {
+    state.typed = state.typed.slice(0, -1);
+    render();
+    return;
+  }
+  if (event.key.length !== 1 || state.typed.length >= state.passage.length) {
+    return;
+  }
+  event.preventDefault();
+  if (timerId === null) {
+    timerId = setInterval(tick, 1000);
+  }
+  if (event.key === state.passage[state.typed.length]) {
+    state.correct += 1;
+  } else {
+    state.errors += 1;
+  }
+  state.typed += event.key;
+  render();
+}
+
+// Called once a second while the clock runs.
+function tick() {
+  state.secondsLeft -= 1;
+  if (state.secondsLeft === 0) {
+    clearInterval(timerId);
+  }
+  render();
+}
+
+// Ends the run: stops the clock and shows the results.
+function finish() {
+  // Milestone 7
+}
+
+// Starts again with a new passage.
+function restart() {
+  // Milestone 9
+}
+
+document.addEventListener("keydown", handleKey);
+
+render();

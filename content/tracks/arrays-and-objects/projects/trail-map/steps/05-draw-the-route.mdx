@@ -1,0 +1,7 @@
+The first 19 lines of your file are locked. They hold the import, the list of `stops`, a table of colours and a message you will use near the end. Below them are three empty sections.
+
+Start with the path. Under the comment `The map goes here`, set the pen to saddlebrown and 3 wide. Lift it and go to the first stop's position, `stops[0].x` and `stops[0].y`, then put it down. Now loop over `stops` with `for...of` and `goto` each stop.
+
+The first pass of the loop goes to the stop where the pen already is. That draws nothing you can see, and it keeps the loop simple.
+
+When it works, a brown path winds up from the car park in the bottom-left corner to the lake hut.

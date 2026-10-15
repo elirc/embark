@@ -1,0 +1,7 @@
+Keep the last good times.
+
+Change `boardFrom`. For a rejected result, find the stop's board from the last update in `state.boards`. If there is one, the new board keeps its `departures`; if there is none, it has no departures, as before. Either way, the new board has the error's message as its `problem`.
+
+Then change the problem line in `render`. A board with a problem and no departures stays as it is: the class `failed` and `Not available: ` followed by the problem. A board with a problem **and** departures gets the class `stale`, and its problem line says `Not updated: ` followed by the problem and ` These times may be old.`
+
+Press Refresh now. Station Road keeps its two buses, faded, with a dashed border and a note. Quay Steps, which has never worked, still says it is not available, and Hill Park, which answered this time, shows fresh times with no note.

@@ -1,0 +1,17 @@
+To count something while a loop runs, keep the count in a `let` variable declared before the loop, and add to it inside:
+
+```js
+let kept = 0;
+for (let n = 1; n <= 10; n++) {
+  if (n % 4 === 0) {
+    continue;
+  }
+  kept++;
+}
+```
+
+Declare the counter outside the loop. Declared inside, it would start again at 0 on every pass.
+
+Where you put `kept++` matters. After a `continue`, the rest of the pass does not run, so skipped values are not counted.
+
+You can check a loop like this by hand with a **trace table**: one row per pass, with a column for `n` and one for `kept`. Run the example, then trace it on paper and see whether you reach the same totals.

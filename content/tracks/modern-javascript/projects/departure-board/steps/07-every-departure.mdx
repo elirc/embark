@@ -1,0 +1,17 @@
+Now turn each service into trains.
+
+In `times.js`, `departures(service)` is already a generator, written `function*`, but its body is empty, so it yields nothing. `main.js` shows every train of the first service, `[...departures(SERVICES[0])]`, so for now the board is empty.
+
+**The task.** Fill in `departures`. Loop with the time as your counter:
+
+1. start at `toMinutes(service.first)`;
+2. keep going while the time is not later than `toMinutes(service.last)`, so the last train is included;
+3. add `service.every` each time round.
+
+For each time, yield an object with five properties: `time` (the number), `line`, `to`, `platform` and `note`. Copy `line` and `to` from the service. Use `??` to give `platform` the value `"TBA"` and `note` the value `""` when the service has none.
+
+Work out the last time once, before the loop, rather than calling `toMinutes(service.last)` again on every train.
+
+Run your code. The board lists all 22 trains of R1, from 07:00 to 21:00, each 40 minutes after the one before. To look at another service, add `console.log(listDepartures(SERVICES[3]));` at the bottom of `main.js` and run: R4's six trains all say `TBA`. Remove the line when you are done.
+
+The trains of a service are never stored anywhere. Each one is worked out when the loop in `main.js` asks for it. In the next step, that is what lets the board ask for only the few trains it needs.

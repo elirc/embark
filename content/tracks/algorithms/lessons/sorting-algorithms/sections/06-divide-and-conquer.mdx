@@ -1,0 +1,9 @@
+The sorts so far compare neighbours and need about `n × n / 2` steps in the worst case. The fast ones split the problem in half with recursion.
+
+**[Merge sort](/reference/merge-sort)** splits the array into two halves, sorts each half with a recursive call, and merges the two sorted halves. An array of one item is already sorted: that is the base case. To merge, look at the front item of each half, take the smaller one, and repeat. When one half runs out, the rest of the other goes on the end, already in order. Taking from the left half on a tie keeps merge sort stable.
+
+Each split halves the pieces, so there are about log₂ n levels: 10 for 1,000 items, 20 for a million. Each level merges `n` items in all, so the total is about `n × log₂ n` steps: around 10,000 for 1,000 items instead of 500,000.
+
+**[Quicksort](/reference/quicksort)**, in the example, picks one item as the pivot, splits the rest into the items smaller than it and the items that are not, sorts both parts recursively, and joins them around the pivot. Use `>=` for the second part: with `>` every copy of the pivot is lost. Quicksort is usually very fast, but a poor pivot, such as the first item of an already sorted array, makes it as slow as bubble sort.
+
+In real code, use the built-in `sort` with a [compare function](/reference/compare-function). Engines use a fast `n log n` method, and the language guarantees it is stable.

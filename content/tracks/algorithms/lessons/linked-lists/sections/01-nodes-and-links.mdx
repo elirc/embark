@@ -1,0 +1,25 @@
+An array keeps its items side by side in numbered slots. A **[linked list](/reference/linked-list)** keeps each item in its own small object, and each object points to the one after it. That object is a **[list node](/reference/list-node)**: it has a `value` and a `next` property, which holds the next node, or `null` when there is none.
+
+```js
+const third = { value: "Harbor", next: null };
+const second = { value: "Bridge", next: third };
+const head = { value: "Station", next: second };
+```
+
+The first node is the **head**. The head is all you need to reach everything: `head.next` is the second node and `head.next.next` is the third. The last node, the **tail**, has `next` set to `null`, which marks the end. An empty list is simply `null`.
+
+Written on one line, this list is `Station → Bridge → Harbor → null`. Each arrow is a `next` property holding a [reference](/reference/reference) to another object, not a copy of it.
+
+To visit every node, start at the head and follow the arrows until you reach `null`:
+
+```js
+let node = head;
+while (node !== null) {
+  console.log(node.value);
+  node = node.next;
+}
+```
+
+This is called traversing the list. The variable `node` holds one node at a time, and the last line of the loop body moves it one step along. When it moves past the tail it becomes `null`, and the loop stops. For an empty list the loop runs zero times, which is exactly right.
+
+Look closely at the condition: `node !== null`, not `node.next !== null`. The second version stops one node early, so the tail is never visited. It also crashes on an empty list, because `null` has no `next` to read.

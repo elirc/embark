@@ -1,0 +1,18 @@
+Welcome to the third project of the debugging and testing track.
+
+The Quayside car park has a ticket machine. When a car leaves, the machine reads the ticket, works out how long the car stayed and what the driver owes, and adds it to the day's takings. The code that does the sums lives in one file, `parking.js`.
+
+The machine has been getting complaints. Six reports have come in from drivers and staff:
+
+1. "I stayed exactly 30 minutes and paid. The sign says the first half hour is free."
+2. "I stayed an hour and ten minutes and paid for one hour."
+3. "Since the pay-by-phone app started, the till stops on its tickets."
+4. "My receipt from the phone app says NaN."
+5. "The takings never match the tickets in the drawer."
+6. "Someone typed 25:00 into the machine, and it took it."
+
+In this project you work through them one at a time, the way a professional does. You do not change code at random until the problem seems to go away. For each report you first write a **test** that shows the bug: it fails while the bug is there. Then you find the line, fix it, and watch the test pass. The test stays in the file afterwards, so the same bug can never come back without someone noticing.
+
+When you run the code, `main.js` prints Monday's tickets and the takings, then runs your tests. Every fix changes that report, so you can see each bug disappear.
+
+When you finish a task, press **Check**. Hoist runs your files fresh, calls your functions, and runs your tests against a correct car park and against copies with one bug planted in each. Your code saves on this device as you type.

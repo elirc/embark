@@ -1,0 +1,11 @@
+When JavaScript meets a line it cannot run, it stops and shows an **error**. Nothing after that line runs. That sounds bad, but an error is one of the most helpful things a program can give you, because it tells you three things:
+
+- **the kind of error**, such as `ReferenceError` or `TypeError`;
+- **a message** that says what went wrong, such as `colour is not defined`;
+- **the line number** where the program stopped.
+
+A `ReferenceError` with the message `... is not defined` means you used a name that does not exist. Usually the name is misspelled, or it was never imported or declared.
+
+Run the example. It prints a line, draws one line with the pen, and prints another. Now change `color` on line 4 to `colour` and run it again. The console shows the first message, then an error that names `colour` and points at line 4. The second message never appears, and nothing is drawn, because the program stopped before it got there.
+
+Change it back before you move on. When you meet an error in your own code, read it in this order: the kind, the message, then the line. Look at that line first, and then at the lines just before it.

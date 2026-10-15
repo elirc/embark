@@ -13,5 +13,5 @@ export default defineTerm({
     "Expecting the console to show output that nothing printed. Only values you pass to `console.log` (or a similar function) appear there.",
     "Typing `Console` with a capital C. JavaScript names are case-sensitive, so it must be `console`.",
   ],
-  lessons: ["first-steps/printing"],
+  lessons: ["first-steps/what-is-a-program", "first-steps/printing"],
 });

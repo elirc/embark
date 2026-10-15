@@ -1,0 +1,17 @@
+A function gives a name to a block of code, so you can run that block whenever you call the name. **Parameters** make it flexible: they are names in the function's brackets that take the values of the arguments in each call.
+
+```js
+function plus(x, y, color) {
+  setCell(x, y, color);
+  setCell(x - 1, y, color);
+  // ... the other three cells
+}
+
+plus(2, 2, "teal");
+```
+
+In the call `plus(2, 2, "teal")`, `x` is 2, `y` is 2 and `color` is `"teal"` while the body runs. The next call can pass completely different values.
+
+Run the example. One `plus` stamp draws three crosses, in three places and three colours.
+
+The names inside a function, its parameters and any variables it declares, belong to that function. They exist only while it runs, and the rest of the program cannot see them. That is called **scope**. It is why two different stamps can both use a loop counter called `x` without getting in each other's way.

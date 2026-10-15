@@ -47,6 +47,22 @@ export async function waitForEditor(page: Page) {
   await page.waitForFunction(() => !!window.__hoistEditor, null, { timeout: 60_000 });
 }
 
+/**
+ * The landing tutorial's editor is a static look-alike until a visitor shows up (milestone 12,
+ * performance round 2; components/landing/TryIt.tsx): move the mouse over it, as a visitor would,
+ * until the real editor has registered its test hook. Retried, because a move before hydration
+ * (the listener is attached by an effect) is not seen.
+ */
+export async function activateLandingEditor(page: Page) {
+  const editor = page.getByTestId("landing-editor");
+  let step = 0;
+  await expect(async () => {
+    step++;
+    await editor.hover({ position: { x: 10 + (step % 5) * 7, y: 10 + (step % 3) * 7 } });
+    await page.waitForFunction(() => !!window.__hoistEditor, null, { timeout: 5_000 });
+  }).toPass({ timeout: 120_000 });
+}
+
 /** Replace a file's text through the dev-only editor hook (large code entry). */
 export async function setDoc(page: Page, file: string, text: string) {
   await waitForEditor(page);

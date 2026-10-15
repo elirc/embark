@@ -1,0 +1,11 @@
+Start with the clock in the corner of the board.
+
+Open `times.js`. Line 1 is locked. `toMinutes` is ready. Below it are two placeholders, `formatClock` and `formatDue`, which return bare numbers for now, then `departures`, which you will fill in next, and `listDepartures`, which turns one service into an array.
+
+Open `main.js` too. Lines 1 and 2 are locked. `now` is the board's time, `toMinutes("09:00")`, which is 540. `draw` puts `formatClock(now)` into the clock and asks `board.js` to draw the rows. Right now the clock reads `540`.
+
+**The task.** In `times.js`, create an `Intl.DateTimeFormat` for `"en-GB"` with `hour: "2-digit"`, `minute: "2-digit"` and `timeZone: "UTC"`. Put it above `formatClock`, in a `const`. Then make `formatClock(minutes)` format `new Date(minutes * 60_000)` with it.
+
+The underscore in `60_000` is only there to make the number easy to read. JavaScript ignores it.
+
+Run your code: the clock reads 09:00. `board.js` already uses `formatClock` for the time of every row, so as soon as there are rows, they will show proper times too, without another change.

@@ -1,0 +1,9 @@
+Two controls still misbehave while a sort is playing. Try them now: change the speed during a sort, and nothing happens until the next Sort. Press New bars during a sort, and the old steps carry on, painting the old numbers over your new bars.
+
+In the first task, move the interval code into `play()`, as in the last step, and call it from the Sort listener. Then listen for `change` on `speedSelect` and call `play()` again, but only while `state.timer` is not `null`.
+
+In the second task, write `stopPlaying()` and use it in two places: where `showNextStep` finishes, and at the start of the New bars listener. New bars then resets everything that belonged to the old sort, so the counters and the marked bars start clean.
+
+Now every place that starts the interval goes through `play()`, and every place that stops it goes through `stopPlaying()`. The rest of the code only reads `state.timer`.
+
+Try the finished visualizer: switch to Slow, press Sort, switch to Fast halfway through, then press New bars before it ends.

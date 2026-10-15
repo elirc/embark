@@ -1,0 +1,5 @@
+The house should stand in the middle of the grid. You could work out by hand where it starts, but then the door, and anything else you centre later, needs another sum. Write a function that does the sum for any width.
+
+`centerX(w)` returns the column where a shape `w` cells wide must start so that it sits in the middle. Take the shape's width away from the grid's width, `side`, and split what is left between the two sides.
+
+Then use it twice. The house is 6 wide and 4 tall, with its top at row 7, so it stands on the grass. The door is 2 wide and 2 tall, at the bottom of the house. Pass `centerX(6)` and `centerX(2)` straight into `rect` as the first argument.

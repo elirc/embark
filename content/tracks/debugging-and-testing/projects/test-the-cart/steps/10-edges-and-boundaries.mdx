@@ -1,0 +1,17 @@
+Bugs are not spread evenly through code. They gather in two places, and good tests visit both.
+
+### Boundaries
+
+A **boundary** is the value where a rule changes. In the example, a late book costs nothing for up to 3 days and 2 after that, so the boundary sits between 3 and 4. Test the values on both sides of it: 3 and 4. A test at 10 days would pass even if the code said `> 4` or `>= 3`.
+
+The classic boundary bug is an **off-by-one error**: `>` where the rule needs `>=`, or a loop that stops one step early. It is easy to make and easy to miss, because the code is right for almost every value. Only the boundary itself shows it.
+
+### Nothing at all
+
+The other place is empty input: an empty array, an empty string, a cart with nothing in it. Code is often written with a typical case in mind, and the empty case falls through. Run the example: the last line shows what an average of no ratings would be without the check at the top of `averageRating`. `NaN` means "not a number", and it spreads through every sum it touches.
+
+A function can also crash on empty input. When an error is thrown inside a test, `hoist/test` stops that test and counts it as failed, with the error's message. So a crash is caught too, as long as some test reaches it.
+
+### Your cart's edges
+
+`shippingFor` charges `SHIPPING_FEE` (4.95) on goods worth less than `FREE_SHIPPING_FROM` (50), and nothing from 50 up. And the comment above `total` says an empty cart costs nothing. You will test both edges next.

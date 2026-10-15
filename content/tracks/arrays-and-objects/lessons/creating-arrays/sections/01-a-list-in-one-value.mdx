@@ -18,4 +18,14 @@ console.log(colours); // ["red", "green", "blue"]
 
 Every array has a `length` property: how many items it holds. `scores.length` is 3 and `empty.length` is 0. Like the length of a string, it is a count, so it starts at 1 for one item.
 
+Often the items arrive as one string, such as a line someone typed. The string method `split(separator)` cuts the string at every `separator` and gives back an array of the pieces. The array method `join(separator)` goes the other way: it glues the items into one string with `separator` between them.
+
+```js
+const note = "tent, torch, rope";
+const items = note.split(", "); // ["tent", "torch", "rope"]
+console.log(items.join(" | ")); // tent | torch | rope
+```
+
+`console.log(items)` shows brackets and quotes; `join` prints a list as plain text.
+
 An array is one value. You can store it in a variable, pass it to a function as an argument and return it from a function, just like a number. The variable holds the whole list at once. Run the example and change the items to see the lengths change.

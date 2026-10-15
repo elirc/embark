@@ -1,0 +1,17 @@
+Start with one stop.
+
+Look at `main.js`. Lines 1 to 14 are locked: they import `BASE_URL`, set two constants you will use later, and find the page's elements. Below them, `state` holds everything the page shows, and `span(className, text)` makes a `<span>` for you.
+
+The service has two kinds of answer. `/stops` gives the list of stops, each as `{ id, name }`. `/departures?stop=market` gives one stop's departures:
+
+```js
+{ stop: "market", departures: [{ line: "4", to: "Hospital", inMin: 0 }, ...] }
+```
+
+`inMin` is how many minutes are left until the bus leaves.
+
+First write `getJSON(path)`. It fetches `BASE_URL` followed by `path`, throws an `Error` with the message `The service answered 503.` (with the real status) when the answer is not OK, and returns the parsed JSON.
+
+In the second task, write `loadBoard(stop)`. It gets the departures of `stop` and returns a **board**: `{ id, name, departures, problem: "" }`, with the stop's id and name and the departures from the answer. Write `render()`, which empties `boards` and adds a `<section>` with the class `board` for each board in `state.boards`, with the stop's name in an `<h2>`. Then write `start()`. It puts the stops into `state.stops`, loads the board of the first stop, puts it in `state.boards` as a list of one, and renders. Call `start()` on the last line.
+
+In the third task, list the buses. Write `dueText(minutes)`, which gives `Due` for 0 and text such as `7 min` otherwise, and `departureItem(departure)`, which returns an `<li>` with three spans made by `span`: the class `line` with the line, `to` with the destination and `due` with `dueText`. Add a `<ul>` of these items to each board.

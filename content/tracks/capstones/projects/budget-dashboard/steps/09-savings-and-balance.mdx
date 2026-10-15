@@ -1,0 +1,22 @@
+Two questions matter most to someone with a budget: how much of my income am I keeping, and is my balance going up or down? This milestone answers both.
+
+## Requirements
+
+- `totalsByType(transactions)` returns `{ income, spending }`, each the sum of cents of that type.
+- `savingsRate(income, spending)` returns the share of income that was not spent, as a whole percentage, rounded: `(income - spending) / income`, times 100. With no income it returns 0. Spending more than the income gives a negative rate.
+- `#income`, `#spending` and `#savings-rate` show the totals of the month in view in dollars, and the rate with a `%` sign, such as `43%`.
+- `runningBalance(transactions)` sorts a copy oldest first (on the same date, the lower id first) and returns one point per transaction: `{ label, value }`, where `label` is the date and `value` is the balance in dollars just after that transaction. Income adds; spending subtracts. The balance starts at 0.
+- The chart has two views, stored in `state.chartView`: `"balance"` and `"categories"`. **The page now opens on the Balance view**: a line chart of `runningBalance` over every transaction (not just the month), titled `Balance`. The category view is the bar chart from milestone 4.
+- `#chart-view` switches the view, and always shows the view in the state.
+
+## Acceptance checks
+
+- `totalsByType` and `savingsRate` return what is described, including 0 and negative rates.
+- With All months, the page shows `$10,050.00`, `$4,897.95` and `51%`. In March the rate is `43%`.
+- `runningBalance` sorts and adds up three transactions correctly.
+- When the page opens, it shows a line chart titled `Balance` with one point per sample transaction, and `#chart-view` shows Balance.
+- Choosing Spending by category sets `state.chartView` to `"categories"` and draws the bar chart from milestone 4 again.
+
+## Scaffolding
+
+The three new functions are in `state.js`. `renderChart` in `render.js` is ready to choose between the two charts. `createState` sets the starting view, so that is where the new default goes.

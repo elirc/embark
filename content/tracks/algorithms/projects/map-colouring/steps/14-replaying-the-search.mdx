@@ -1,0 +1,23 @@
+The search runs in a moment, so you only ever see its final answer. To see how it got there, split the work in two: **record** what happens while the search runs, then **replay** it slowly.
+
+### Recording frames
+
+A frame is a small object that says what to draw at one moment of the search, such as `{ region: "C", colour: "tomato" }`. The search pushes one frame each time it gives a region a colour, and one with `colour: null` each time it takes a colour back. The recording is just an array.
+
+The stats object is a handy place for it. Only the run you want to watch passes in `frames`; every other call leaves it out. **[Optional chaining](/reference/optional-chaining)** makes that safe: `stats.frames?.push(frame)` does nothing at all when `stats.frames` is `undefined`.
+
+### Replaying on timers
+
+`setTimeout(callback, ms)` runs the callback once, `ms` milliseconds later. To play frames one after another, set one timer per frame, straight away, each with a longer delay:
+
+```js
+frames.forEach((frame, index) => {
+  setTimeout(() => paint(frame), (index + 1) * DELAY);
+});
+```
+
+The loop itself finishes at once. The painting happens later, one frame every `DELAY` milliseconds, in order.
+
+A frame with `colour: null` should paint its region as plain land again. If the painting function already turns a missing colour into `LAND_COLOUR` with `??`, that comes for free.
+
+Run the example. A row of cells fills in gold, one frame at a time; one cell is taken back to silver and then painted red.

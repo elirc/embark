@@ -1,0 +1,12 @@
+A `const` keeps its value for the whole program. A `let` variable can be given a new value later, with `=` and no keyword in front:
+
+```js
+let y = -50;
+y = y + 50;
+```
+
+The second line is a **reassignment**. JavaScript works out the right-hand side first, using the value `y` has now, and then stores the result back in `y`. So after it runs, `y` is `0`.
+
+Run the example. One `let` variable, `y`, places three lines. After each line is drawn, `y` moves up by `gap`, and the same four lines of code draw the next line at the new height. The console shows where `y` ended up.
+
+If you try to reassign a `const`, the program stops with `TypeError: Assignment to constant variable.` That is the sign to use `let` for that name instead.

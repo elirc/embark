@@ -1,0 +1,21 @@
+Bubble sort is one way to sort with compares and swaps. Here are two more.
+
+### Selection sort
+
+**Selection sort** looks for the smallest number in the whole list and swaps it to position 0. Then it looks for the smallest number from position 1 onwards and swaps it to position 1, and so on.
+
+The inner loop only remembers *where* the smallest number is so far, in a variable called `smallest`. The one swap happens after the inner loop. So selection sort makes at most one swap per pass, but it always makes every comparison: it cannot tell that the list is sorted without looking at every number.
+
+### Insertion sort
+
+**Insertion sort** keeps the left part of the list sorted. It takes the next number and walks it left, one swap at a time, until the number to its left is not bigger. Then the left part is sorted again, one item longer.
+
+On a list that is nearly sorted, each number only walks a step or two, so insertion sort is fast there. On a reversed list, every number walks all the way.
+
+### Stability
+
+A sort is **stable** when items that compare as equal keep the order they started in. That matters when you sort records: sort a list of players by score, and a stable sort keeps the players with equal scores in their earlier order, for example alphabetical.
+
+Bubble sort and insertion sort only ever swap neighbours, and only when the left one is strictly bigger, so two equal items never pass each other. Both are stable. Selection sort swaps across long distances: moving the smallest number forward can throw another item far back, past an item equal to it. Selection sort is not stable.
+
+Run the example. Ana and Cy both scored 3. Insertion sort keeps Ana first, as she started. Selection sort puts Cy first.

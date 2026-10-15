@@ -17,7 +17,7 @@ Every instance gets its own copy of each field, set before the constructor's own
 
 To ask whether a value was made by a class, use **[`instanceof`](/reference/instanceof)**. `laps instanceof Counter` is `true`. An object literal with the very same properties gives `false`, because it was not made by `new Counter`.
 
-Three rules catch people out:
+Three rules cause most mistakes:
 
 - **`new` is required.** Calling a class like a plain function stops the program with `TypeError: Class constructor Counter cannot be invoked without 'new'`. The message names the class, so read it as "add `new` in front of this call".
 - **Declare before use.** You can call a function declaration above the line that declares it, but not a class. Using `new Counter()` above the class stops with a ReferenceError: `Cannot access 'Counter' before initialization`. Put classes at the top of the file.

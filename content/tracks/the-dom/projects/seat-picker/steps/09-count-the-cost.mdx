@@ -1,0 +1,9 @@
+Fill in the Your seats panel.
+
+First, two small functions that only work with their arguments, so they are easy to test. `seatPrice(id)` returns the price of one seat: look up the row letter of `id` in `PRICES`. `totalPrice(seats)` adds up the price of every id in the list with `reduce` and `seatPrice`. An empty list costs 0.
+
+Then write `summaryText(seats)`. For an empty list it returns `No seats picked yet.`. Otherwise it returns how many seats there are and the seats in seat order, separated by a comma and a space: `2 seats: A2, C5`, or `1 seat: D4` for a single seat. Sort a copy of the list, never `state.selected` itself.
+
+Finally, in `render`, show `summaryText(state.selected)` in `summary` and the total in `totalLine`, written like `Total: $25`. Inside a template literal, a `$` that is not followed by `{` is plain text, so `$${amount}` gives a dollar sign and then the amount.
+
+Pick seats in the front and back rows and watch the total change. The front rows cost more.

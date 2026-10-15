@@ -121,6 +121,36 @@ test("a link made by encodeShare (finish screen, Visualize) opens in a fresh bro
   }
 });
 
+test("a template or mode switch after opening a link survives a reload (the link is dropped)", async ({
+  page,
+}) => {
+  const files = { "main.js": 'console.log("from the link");\n' };
+  const encoded = await encodeShare({ mode: "console", files, helpers: [] });
+  await openPlayground(page, `/playground#${encoded}`);
+  expect(await getDoc(page, "main.js")).toBe(files["main.js"]);
+
+  // No typing: a template replaces the code, so the address must stop pointing at the link.
+  await useTemplate(page, "pen");
+  await expect(page.getByTestId("playground")).toHaveAttribute("data-mode", "canvas");
+  await expect.poll(() => page.evaluate(() => window.location.hash)).toBe("");
+  await expect
+    .poll(() => page.evaluate(() => localStorage.getItem("hoist-playground-draft") ?? ""))
+    .toContain('"mode":"canvas"');
+  await page.reload();
+  await expect(page.getByTestId("playground")).toHaveAttribute("data-ready", "true", {
+    timeout: 60_000,
+  });
+  await expect(page.getByTestId("playground")).toHaveAttribute("data-mode", "canvas");
+  await expect(page.getByText("Opened a shared program")).toHaveCount(0);
+
+  // Same for a mode switch straight after opening a link.
+  await openPlayground(page, `/playground#${encoded}`);
+  await expect(page.getByTestId("playground")).toHaveAttribute("data-mode", "console");
+  await modeButton(page, "Page").click();
+  await expect(page.getByTestId("playground")).toHaveAttribute("data-mode", "dom");
+  await expect.poll(() => page.evaluate(() => window.location.hash)).toBe("");
+});
+
 test("a damaged link explains itself and leaves a working editor", async ({ page }) => {
   await openPlayground(page, "/playground#v1.this-is-not-a-real-link");
   await expect(page.getByTestId("link-error")).toContainText("This share link could not be opened");

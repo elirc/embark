@@ -97,7 +97,7 @@ export default defineLesson({
             "console.log(plan.days);",
             "",
             'const settings = Object.freeze({ theme: "dark", tags: ["new"] });',
-            "console.log(Object.isFrozen(settings));",
+            "console.log(Object.isFrozen(settings)); // isFrozen asks whether an object is frozen",
             "",
             "// Instead of changing settings, make a new object:",
             'const lighter = { ...settings, theme: "light" };',

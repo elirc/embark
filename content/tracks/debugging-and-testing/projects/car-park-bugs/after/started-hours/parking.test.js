@@ -1,0 +1,26 @@
+// parking.test.js: the car park's tests. Add a test for every bug you fix, so it cannot come back.
+// Hoist runs main.js first, then runs these tests one at a time.
+import { test, expect } from "hoist/test";
+import { toMinutes, stayMinutes, fee, price, takings } from "./parking.js";
+
+// Makes a ticket for a test. Without `extra`, it is a pay-by-phone ticket with no permit.
+function ticket(start, end, extra = {}) {
+  return { plate: "TEST 1", in: start, out: end, ...extra };
+}
+
+// The only test the car park had before the bug reports came in.
+test("a resident pays half the fee", () => {
+  const resident = ticket("10:00", "12:00", { permit: { kind: "resident" } });
+
+  expect(price(resident)).toBe(2.5);
+});
+
+// Write your tests below this line.
+
+test("a stay of exactly 30 minutes is free", () => {
+  expect(fee(30)).toBe(0);
+});
+
+test("a stay of 70 minutes pays for two started hours", () => {
+  expect(fee(70)).toBe(5);
+});

@@ -1,0 +1,11 @@
+The first report: "I stayed exactly 30 minutes and paid. The sign says the first half hour is free."
+
+Run your code. In the report, KX19 RTA stayed from 08:10 to 08:40, 30 minutes, and paid $2.50. The comment above `fee` in `parking.js` says a stay of up to 30 minutes, 30 included, is free. When the code and a comment disagree in this project, the comment is right.
+
+Then open `parking.test.js`. Lines 1 to 18 are locked. They import the five functions, define `ticket`, a helper for making test tickets, and hold the old resident test. Your tests go below the line that says so.
+
+**First task: red.** Write a test that `fee(30)` is 0. `fee` takes a number of minutes, so the test does not need a ticket at all. Give it a name that states the rule, such as `a stay of exactly 30 minutes is free`. Run the code: your test fails with `Expected 2.5 to be 0.` That failing test is your reproduction.
+
+**Second task: green.** Now open `parking.js`. Lines 1 and 2 are locked. Find the `if` at the top of `fee` and compare it with the rule in the comment. Fix it, and run again. The test passes, and KX19 RTA's line in the report says $0.00.
+
+Before you move on, think about the other side of the line: a stay of 31 minutes must still cost $2.50. The free half hour ends at 30.

@@ -1,0 +1,23 @@
+To colour the map, the only thing that matters is which regions touch. Their shapes and sizes do not matter at all. So the next job is to turn the picture into a **[graph](/reference/graph-data-structure)**: each region is a node, and each pair of regions that share a side is joined by an edge.
+
+### An adjacency list
+
+The usual way to store a graph is an **[adjacency list](/reference/adjacency-list)**: an object that maps each node to an array of its neighbours.
+
+```js
+{ P: ["Q", "R", "w"], Q: ["P", "R", "w"], R: ["P", "Q", "w"], w: ["P", "Q", "R"] }
+```
+
+Once you have it, "who are B's neighbours?" is just `borders.B`.
+
+### Finding the edges
+
+Two regions share a border wherever a cell of one sits right next to a cell of the other: to the left, right, above or below. Cells that meet only at a corner do not count, just as two countries that meet at a single point do not share a border.
+
+You do not need to look in all four directions. If every cell looks only **right** and **down**, every shared side between two cells is seen exactly once: the cell on its left or above it sees it. Below the last row there is nothing, so `lines[y + 1]` is `undefined`; `lines[y + 1]?.[x]` gives `undefined` there instead of an error.
+
+### No repeats
+
+Two regions usually touch along many cells, so the same pair turns up again and again. Keep one Set of neighbours per region while you scan, and both sides of every edge: add B to A's Set and A to B's. At the end, turn each Set into a sorted array. Sorting is not needed by the algorithm, but it makes the lists predictable and easy to read.
+
+Run the example: it builds the adjacency list of the farm.

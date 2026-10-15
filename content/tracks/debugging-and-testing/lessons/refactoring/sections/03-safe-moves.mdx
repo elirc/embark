@@ -1,0 +1,32 @@
+Refactorings have names, so teams can talk about them. You have already used two: **rename** and **[extract function](/reference/extract-function)**. Here are three more you will reach for often.
+
+**Replace a conditional with a lookup.** A long `if...else` chain that only maps an input to an answer can become a **[lookup object](/reference/lookup-object)**: an object whose keys are the inputs and whose values are the answers. One property read replaces every branch:
+
+```js
+// Before
+function sizeLabel(code) {
+  if (code === "s") {
+    return "Small";
+  } else if (code === "m") {
+    return "Medium";
+  } else if (code === "l") {
+    return "Large";
+  }
+  return "Unknown size";
+}
+
+// After
+const SIZE_LABELS = { s: "Small", m: "Medium", l: "Large" };
+
+function sizeLabel(code) {
+  return SIZE_LABELS[code] ?? "Unknown size";
+}
+```
+
+Adding a size is now one line of data instead of another branch. Keep the fallback: an input that is not a key gives `undefined`, and `??` turns it into the old final answer.
+
+**Remove duplication.** When two functions are copies with one detail changed, write one function that takes the detail as a parameter, and let the old functions call it. Fixes and improvements then happen in one place.
+
+**Inline a temporary variable.** A variable that holds an expression used only once, and adds no meaning, can be replaced by the expression itself. Be careful here: when an expression moves into a bigger one, operator precedence can change what it means. `const each = price - discount;` followed by `count * each` is not the same as `count * price - discount`. Brackets keep the meaning, and the tests tell you if you forgot them.
+
+The example runs the "after" version of `sizeLabel` against tests that the "before" version passed too. That is the whole idea: same tests, same answers, better code.

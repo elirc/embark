@@ -1,0 +1,25 @@
+**Goal:** the snake glides to the right on its own, one cell per tick.
+
+### Requirements
+
+- A **direction** is a step written as `{ x, y }`: right is `{ x: 1, y: 0 }`, up is `{ x: 0, y: -1 }`. The state gains `direction`, which starts as right.
+- `nextHead(head, direction)` returns the cell one step from `head` in that direction. It is a pure function: it reads its arguments and returns a new object.
+- `moveSnake(snake, direction, grow)` returns a **new** snake array, one step on: a new head in front, and the last cell dropped unless `grow` is true. It never changes the array it is given.
+- A function called by `setInterval` every `START_SPEED` milliseconds moves the snake one step and calls `render()`. This is the **game loop**, and each call is one **tick**.
+- The snake does not move until the first tick.
+
+### Acceptance checks
+
+- `nextHead` gives `(11, 10)` for the head `(10, 10)` moving right, and `(0, 4)` for `(0, 5)` moving up.
+- `moveSnake` with the starting snake, moving up without growing, returns `(10, 9)`, `(10, 10)`, `(9, 10)`.
+- `moveSnake` with `grow` set to true keeps all three old cells behind the new head.
+- Straight after the page loads, the head is still at `(10, 10)`.
+- After 700 ms (three ticks), `state.snake` is `(13, 10)`, `(12, 10)`, `(11, 10)`. The page shows the head at column 13 and exactly three `.snake` cells.
+
+### Scaffolding
+
+Nothing new on the page. For now the snake slides off the right edge after a few seconds and disappears: walls come in milestone 6.
+
+### Design notes
+
+Pure functions are the easiest code in the game to get right, because a check can call them with any snake it likes. Keep the game rules in pure functions and keep the timer, the state and the page in the tick. You will reuse this split in every milestone.

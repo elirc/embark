@@ -1,0 +1,49 @@
+A sort finishes in a fraction of a millisecond. To watch it, you need to slow it down without changing how it works. The trick has two halves.
+
+### 1. The sort reports, the caller decides
+
+Give the sort a second parameter: a **callback** that it calls at every interesting moment.
+
+```js
+function smallestToFront(items, onStep = () => {}) {
+  for (let i = items.length - 1; i > 0; i--) {
+    // ... compare and maybe swap ...
+    onStep(i - 1, i);
+  }
+  return items;
+}
+```
+
+The sort does not know what `onStep` does. It only says "I just looked at these two positions". The default `() => {}` is a function that does nothing, so the sort still works when you call it with one argument.
+
+### 2. Record first, replay later
+
+The caller passes a callback that **records**: it pushes a copy of the list into an array of frames.
+
+```js
+smallestToFront(work, (a, b) => {
+  frames.push({ a, b, items: [...work] });
+});
+```
+
+The copy matters. `[...work]` makes a new array with the same numbers. Without it, every frame would hold the same array, and by the end that array is fully sorted, so every frame would look the same.
+
+Now the frames are just data. A timer can play them back at any speed:
+
+```js
+const timer = setInterval(() => {
+  // show frames[position], then move on
+  position += 1;
+  if (position === frames.length) {
+    clearInterval(timer);
+  }
+}, 700);
+```
+
+`setInterval(fn, ms)` runs `fn` every `ms` milliseconds until `clearInterval` stops it. Keep the id it returns, or you will have no way to stop it.
+
+Run the example. It records first, so the whole sort is done before the first frame is shown.
+
+### How Hoist checks animations
+
+In checks, Hoist freezes the clock. Time only moves when a check says "wait 300 milliseconds", and then exactly the timer ticks that fit into that time happen. So a check can stop the show after exactly two steps and look at the bars.

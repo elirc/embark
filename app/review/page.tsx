@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import { ReviewSession, type ReviewCardContent } from "@/components/review/ReviewSession";
-import { getContent, getTerm } from "@/lib/content/loader";
-import type { GlossaryTerm } from "@/lib/content/schemas";
-import { createMdxRenderer } from "@/lib/mdx/render";
+import { ReviewSession } from "@/components/review/ReviewSession";
+import { getContent } from "@/lib/content/loader";
+import { loadReviewCards } from "./actions";
 
 export const metadata: Metadata = {
   title: "Review",
@@ -13,52 +12,16 @@ export const metadata: Metadata = {
 const ALLOW_TODAY_OVERRIDE =
   process.env.NODE_ENV !== "production" || process.env.HOIST_DEV_HARNESS === "1";
 
-function linkedTerms(texts: string[]): GlossaryTerm[] {
-  const slugs = new Set<string>();
-  for (const text of texts) {
-    for (const m of text.matchAll(/\(\/reference\/([a-z0-9-]+)\)|slug="([a-z0-9-]+)"/g)) {
-      slugs.add(m[1] ?? m[2]!);
-    }
-  }
-  return [...slugs].map((s) => getTerm(s)).filter((t): t is GlossaryTerm => !!t);
-}
-
 /**
- * Every card any lesson can add (quiz questions and predict exercises), rendered on the server;
- * the client picks the due ones from the learner's deck.
+ * The page renders only lesson metadata (titles and links); the client reads the learner's deck
+ * from IndexedDB and fetches the due cards' content through `loadReviewCards` (milestone 12:
+ * the page no longer ships every possible card).
  */
-export default async function Page() {
-  const { lessons } = getContent();
-  const prompts = lessons.flatMap((l) => [
-    ...l.quiz.map((q) => q.prompt),
-    ...l.sections.flatMap((s) =>
-      s.kind === "exercise" && s.exercise.type === "predict" ? [s.exercise.prompt] : [],
-    ),
-  ]);
-  const mdx = await createMdxRenderer({ glossary: linkedTerms(prompts) });
-
-  const cards: Record<string, ReviewCardContent> = {};
+export default function Page() {
   const lessonLinks: Record<string, { title: string; href: string }> = {};
-  for (const lesson of lessons) {
+  for (const lesson of getContent().lessons) {
     const lessonId = `${lesson.track}/${lesson.slug}`;
     lessonLinks[lessonId] = { title: lesson.title, href: `/lessons/${lessonId}` };
-    for (const question of lesson.quiz) {
-      cards[`${lessonId}/${question.id}`] = {
-        kind: "quiz",
-        lessonId,
-        question,
-        prompt: await mdx.render(question.prompt),
-      };
-    }
-    for (const section of lesson.sections) {
-      if (section.kind !== "exercise" || section.exercise.type !== "predict") continue;
-      cards[`${lessonId}/${section.exercise.id}`] = {
-        kind: "predict",
-        lessonId,
-        exercise: section.exercise,
-        prompt: await mdx.render(section.exercise.prompt),
-      };
-    }
   }
 
   return (
@@ -71,7 +34,7 @@ export default async function Page() {
         </p>
       </header>
       <ReviewSession
-        cards={cards}
+        loadCards={loadReviewCards}
         lessons={lessonLinks}
         allowTodayOverride={ALLOW_TODAY_OVERRIDE}
       />

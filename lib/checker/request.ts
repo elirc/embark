@@ -3,16 +3,8 @@
  * challenges. Shared by the lesson player, the workspace, the validator and the dev harness so
  * every caller runs content the same way (seed, fake clock, fixtures, helpers, entry).
  */
-import {
-  DEFAULT_ENTRY,
-  HELPER_MODULES,
-  type Challenge,
-  type Example,
-  type Files,
-  type Fixture,
-  type Project,
-  type RunMode,
-} from "@/lib/content/schemas";
+import { DEFAULT_ENTRY, HELPER_MODULES } from "@/lib/content/constants";
+import type { Challenge, Example, Files, Fixture, Project, RunMode } from "@/lib/content/schemas";
 import type { RunRequest } from "@/lib/runner/types";
 
 let counter = 0;

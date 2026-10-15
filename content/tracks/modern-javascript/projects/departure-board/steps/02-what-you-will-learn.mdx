@@ -1,0 +1,11 @@
+This project puts the newer parts of the language to work together:
+
+1. **Generators.** A `function*` hands out the trains of a service one at a time with `yield`, and works out each one only when it is asked for.
+2. **Lazy tools.** Small functions such as `take` and `startingAt` work on any iterable. Chained together, they make only as many departures as the board shows.
+3. **The iteration protocol.** A `Timetable` class with a `Symbol.iterator` method plugs straight into `for...of`. Inside it, you call `next()` by hand to merge four services into one stream in time order.
+4. **Tag functions.** An `html` tag sees the HTML you wrote and the values from the timetable apart, so it can escape every value and keep a note from turning into page code.
+5. **Intl.** `Intl.DateTimeFormat` writes clock times, and `Intl.RelativeTimeFormat` writes "in 5 minutes".
+6. **Nullish coalescing.** A service with no platform gets "TBA" with `??`.
+7. **A board that moves.** At the end, a timer moves the board's clock forward, and every row follows.
+
+It helps to have finished the lessons on [iterators and generators](/lessons/modern-javascript/iterators-and-generators), [symbols and protocols](/lessons/modern-javascript/symbols-and-protocols) and [tagged templates](/lessons/modern-javascript/tagged-templates). Every idea is explained again when you need it.

@@ -33,8 +33,20 @@ export function QuizView({
   const [chosen, setChosen] = useState<number | null>(null);
   const index = chosen ?? (firstOpen === -1 ? items.length - 1 : firstOpen);
   const [notice, setNotice] = useState<{ text: string; key: number } | null>(null);
+  // What the learner picked on this page view: the question remounts once its completion is
+  // stored, and must keep showing their (possibly wrong) choice rather than clearing it.
+  const [picked, setPicked] = useState<Record<string, string[]>>({});
   const headingRef = useRef<HTMLHeadingElement>(null);
   const nextRef = useRef<HTMLButtonElement>(null);
+  if (items.length === 0) {
+    // Nothing to ask (the schema allows an empty quiz): go straight on to the recap.
+    return (
+      <section className="space-y-4" data-testid="quiz">
+        <p>This lesson has no quiz questions.</p>
+        <Button onClick={onFinished}>See your recap</Button>
+      </section>
+    );
+  }
   const item = items[index]!;
   const done = answeredOf(item.question);
   const answeredCount = items.filter((i) => answeredOf(i.question)).length;
@@ -66,11 +78,17 @@ export function QuizView({
         name={`quiz-${item.question.id}`}
         allowRetry={false}
         answered={
-          done ? { selected: done.xp > 0 ? item.question.correct : [], correct: done.xp > 0 } : null
+          done
+            ? {
+                selected: picked[item.question.id] ?? (done.xp > 0 ? item.question.correct : []),
+                correct: done.xp > 0,
+              }
+            : null
         }
-        onAnswer={async (_selected, correct) => {
+        onAnswer={async (selected, correct) => {
           // Stay on this question to read the explanations; "Next question" moves on.
           setChosen(index);
+          setPicked((p) => ({ ...p, [item.question.id]: selected }));
           const result = await complete({
             itemType: "quiz",
             itemId: `${lessonRef}/${item.question.id}`,

@@ -1,0 +1,11 @@
+Sow the first seeds.
+
+Look at `main.js`. Lines 1 to 21 are locked: they import `size`, `setCell` and `clear` from `hoist/grid`, make the grid 12 by 8, and hold this year's plan, which you will use later.
+
+Below the locked lines, write a class called `Plant`. Its constructor takes `x` and `y`, the plant's cell, and stores them on `this`, together with `age`, which starts at 0. Give it a method `draw()` that colours the plant's cell `sienna`, the colour of a seed in the soil.
+
+Then make an array called `plants` with three plants, at (1, 7), (4, 7) and (7, 7), and draw each one with a `for...of` loop. Three brown cells appear in the bottom row.
+
+In the second task, give `Plant` two more methods. `grow(days)` adds `days` to `age`, and `days` is 1 when it is left out. `describe()` returns text such as `Plant at (4, 7), age 2`. Make the second plant two days older by calling `grow()` twice, and the third five days older with `grow(5)`. Then, in the loop, log `describe()` for every plant as well.
+
+The cells are all still brown, because `draw` does not look at the age yet. That is the next step.

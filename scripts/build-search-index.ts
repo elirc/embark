@@ -12,6 +12,9 @@ import { buildContent } from "@/lib/content/core";
 import { registry } from "@/lib/content/registry.generated";
 import { buildSearchDocs, buildSearchIndex } from "@/lib/search/build";
 import { SEARCH_INDEX_PATH } from "@/lib/search/options";
+import { buildStudioSearchDocs } from "@/lib/search/studio";
+import { STUDIO_CONCEPTS } from "@/content/studio";
+import { PRACTICE_FAMILIES } from "@/lib/practice/metadata";
 
 const { content, issues } = buildContent(registry, path.join(process.cwd(), "content"));
 const errors = issues.filter((i) => i.severity === "error");
@@ -21,7 +24,10 @@ if (errors.length > 0) {
   );
 }
 
-const docs = buildSearchDocs(content);
+const docs = [
+  ...buildSearchDocs(content),
+  ...buildStudioSearchDocs(STUDIO_CONCEPTS, PRACTICE_FAMILIES),
+];
 const json = buildSearchIndex(docs);
 const target = path.join(process.cwd(), SEARCH_INDEX_PATH);
 fs.mkdirSync(path.dirname(target), { recursive: true });
@@ -33,5 +39,7 @@ const counts = docs.reduce<Record<string, number>>((acc, d) => {
 console.log(
   `search index: ${docs.length} document(s) (${Object.entries(counts)
     .map(([t, n]) => `${n} ${t}`)
-    .join(", ")}), ${(json.length / 1024).toFixed(1)} KiB -> ${SEARCH_INDEX_PATH}`,
+    .join(
+      ", ",
+    )}), ${(Buffer.byteLength(json, "utf8") / 1024).toFixed(1)} KiB -> ${SEARCH_INDEX_PATH}`,
 );

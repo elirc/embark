@@ -1,0 +1,13 @@
+Some functions do something, like colouring cells. Others work something out and hand the answer back with **return**:
+
+```js
+function leftover(used) {
+  return width - used;
+}
+```
+
+The value after `return` is the call's **return value**. Wherever the call appears, its value takes its place, so you can print it, store it, or pass it straight to another function: `startFor(8)` uses the answer from `leftover(8)`.
+
+`return` also ends the function at once. Any lines after it in the same block do not run.
+
+Run the example. `leftover(8)` is 12, and `startFor(8)` halves it to 6.

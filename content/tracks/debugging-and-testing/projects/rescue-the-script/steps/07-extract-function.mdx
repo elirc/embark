@@ -1,0 +1,28 @@
+Find every place where `buildReport` works out the amount of a sale. There are seven:
+
+- one in each of the three category loops (kitchen, garden, books);
+- two inside the sort, for `x` and for `y`;
+- one for `bestAmount`;
+- and one in the sizes loop.
+
+Each one repeats the same few lines: price times quantity, then `* 0.9` when there are 10 or more.
+
+### Write saleAmount
+
+Above `buildReport`, write `saleAmount(sale)`. It takes one sale object and returns its amount. Put `export` in front of `function`, so other files can import it. That also lets Hoist's checks call it, through the `export` line in `main.js`.
+
+### Use it everywhere
+
+Then replace each calculation in `buildReport` with a call. A whole block such as
+
+```js
+let amount = sales[i].price * sales[i].qty;
+if (sales[i].qty >= 10) {
+  amount = amount * 0.9;
+}
+s1 = s1 + amount;
+```
+
+becomes `s1 = s1 + saleAmount(sales[i]);`. The sort's comparison becomes one line too, and `bestAmount` can go: call `saleAmount(sales[0])` where it was used.
+
+When you are done, `buildReport` should not contain a single `*`. Run the tests after each replacement.

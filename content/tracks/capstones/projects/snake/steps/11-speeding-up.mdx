@@ -1,0 +1,25 @@
+**Goal:** the snake gets faster as the score grows.
+
+### Requirements
+
+- `speedFor(score)` returns the delay between moves for a score: `START_SPEED`, minus `SPEED_STEP` for every full `POINTS_PER_LEVEL` points, but never less than `MIN_SPEED`.
+- The state gains `speed`, which starts at `START_SPEED` and is the delay the game loop uses.
+- After the snake eats, if `speedFor` gives a different speed for the new score, `state.speed` changes and the loop restarts at the new speed straight away.
+- `#level` shows the level, worded like `Level 2`. Level 1 is a score of 0 to 2, level 2 is 3 to 5, and so on.
+- Restart brings the speed back to `START_SPEED`.
+
+### Acceptance checks
+
+- `speedFor` gives 200 for scores 0 and 2, 180 for 3, 160 for 8, and 80 (the limit) for 40.
+- At the start, `state.speed` is 200 and `#level` reads `Level 1`.
+- Moving straight right, the snake eats its third food at 1.6 seconds. At 1.7 seconds `state.speed` is 180 and `#level` reads `Level 2`.
+- The next move comes 180 ms after that meal: at 1.79 seconds the head is already at `(19, 10)`.
+- After a crash and Restart, `state.speed` is 200.
+
+### Scaffolding
+
+Use the four locked settings. If you change one of them while you play, the whole game should follow.
+
+### Design notes
+
+`setInterval` keeps the delay it was started with. Changing a variable afterwards does nothing to a running interval, so a new speed always means stopping the old loop and starting a new one. If your loop already reads its delay from the state, that is a single call.

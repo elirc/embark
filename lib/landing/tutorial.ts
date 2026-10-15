@@ -7,8 +7,7 @@
  * later task starts from the previous task's `solution`. `tests/unit/landing-tutorial.test.ts`
  * proves every task passes on its reference solution and fails on its starting code.
  */
-import type { CheckInput, Files } from "@/lib/content/schemas";
-import { CheckSchema, type Check } from "@/lib/content/schemas";
+import type { Check, Files } from "@/lib/content/schemas";
 
 export const TUTORIAL_FILE = "main.js";
 
@@ -67,7 +66,12 @@ turn(90);
 move(100);
 `;
 
-const checks = (list: CheckInput[]): Check[] => list.map((c) => CheckSchema.parse(c));
+/**
+ * The checks are written already normalised (`order` filled in), not run through
+ * `CheckSchema.parse` here: that would put zod in the landing page's first load (milestone 12,
+ * performance). tests/unit/landing-tutorial.test.ts asserts each equals its parsed form.
+ */
+const checks = (list: Check[]): Check[] => list;
 
 export const TUTORIAL_TASKS: readonly TutorialTask[] = [
   {
@@ -78,6 +82,7 @@ export const TUTORIAL_TASKS: readonly TutorialTask[] = [
       {
         type: "helperCalls",
         helper: "hoist/pen",
+        order: "inOrder",
         sequence: [{ fn: "move", args: [100] }],
         message: "Make the pen move 100 pixels: the line should read `move(100);`.",
       },
@@ -98,6 +103,7 @@ export const TUTORIAL_TASKS: readonly TutorialTask[] = [
       {
         type: "helperCalls",
         helper: "hoist/pen",
+        order: "inOrder",
         countOf: "move",
         min: 4,
         message: "A square has four sides, so the pen needs to `move` four times.",
@@ -105,6 +111,7 @@ export const TUTORIAL_TASKS: readonly TutorialTask[] = [
       {
         type: "helperCalls",
         helper: "hoist/pen",
+        order: "inOrder",
         predicate: "drawsClosedShape",
         args: [4],
         message:
@@ -127,6 +134,7 @@ export const TUTORIAL_TASKS: readonly TutorialTask[] = [
       {
         type: "helperCalls",
         helper: "hoist/pen",
+        order: "inOrder",
         sequence: [{ fn: "color" }, { fn: "move" }],
         message:
           'Call `color` with a colour name, like `color("tomato");`, above the lines that draw.',
@@ -134,6 +142,7 @@ export const TUTORIAL_TASKS: readonly TutorialTask[] = [
       {
         type: "helperCalls",
         helper: "hoist/pen",
+        order: "inOrder",
         sequence: [{ fn: "width" }, { fn: "move" }],
         message:
           "Call `width` with a number of pixels, like `width(6);`, above the lines that draw.",

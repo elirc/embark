@@ -8,6 +8,7 @@ import type { ValueCheck } from "@/lib/content/schemas";
 import type { RunResult, SerializedValue } from "@/lib/runner/types";
 import { serializedEqual, toSerialized, typeLabel } from "../equal";
 import { describeValue, fail, joinFound, pass, runProblem } from "../feedback";
+import { learnerFile } from "../parse";
 import type { Checker } from "../types";
 
 type From = ValueCheck["from"];
@@ -162,28 +163,50 @@ export function typeHint(actual: SerializedValue, expected: SerializedValue): st
 /**
  * Content tooling pass 3: with `events`, the value is read after replaying them (dom mode, the
  * same replay path as `dom` checks), through an `evalRequest {op: "read"}` of the binding.
+ * Content tooling pass 4: with `file`, the binding is read from that module's exports (through
+ * `read` with `file`), with or without events; `settle: false` skips settling after the events.
  */
 async function valueSource(
   check: ValueCheck,
   ctx: Parameters<Checker<ValueCheck>>[1],
-): Promise<{ source: Pick<RunResult, "exports" | "globals">; run: Pick<RunResult, "errors"> }> {
-  if (!check.events?.length) return { source: ctx.result, run: ctx.result };
+): Promise<{
+  source: Pick<RunResult, "exports" | "globals">;
+  run: Pick<RunResult, "errors">;
+  problem?: string;
+}> {
+  if (!check.events?.length && check.file === undefined) {
+    return { source: ctx.result, run: ctx.result };
+  }
   const head = parseValuePath(check.name)?.name;
-  const after = await ctx.runDomEvents(check.events, head ? { reads: [head] } : {});
-  const found = head ? after.values?.[head] : undefined;
-  const bindings: Record<string, SerializedValue> = found && head ? { [head]: found } : {};
-  return {
-    source:
-      check.from === "export"
-        ? { exports: bindings, globals: {} }
-        : { exports: {}, globals: bindings },
-    run: after,
+  const file = check.file;
+  const asSource = (found: SerializedValue | undefined) => {
+    const bindings: Record<string, SerializedValue> = found && head ? { [head]: found } : {};
+    return check.from === "export" || file !== undefined
+      ? { exports: bindings, globals: {} }
+      : { exports: {}, globals: bindings };
   };
+  if (!check.events?.length) {
+    const read = head ? await ctx.read(head, { file }) : undefined;
+    return {
+      source: asSource(read?.found ? read.value : undefined),
+      run: ctx.result,
+      ...(read && !read.found && read.error ? { problem: read.error } : {}),
+    };
+  }
+  const after = await ctx.runDomEvents(check.events, {
+    ...(head ? { reads: [head] } : {}),
+    ...(file !== undefined ? { file } : {}),
+    ...(check.settle === false ? { settle: false } : {}),
+  });
+  return { source: asSource(head ? after.values?.[head] : undefined), run: after };
 }
 
 export const checkValue: Checker<ValueCheck> = async (check, ctx) => {
-  const { source, run } = await valueSource(check, ctx);
-  const lookup = lookupPath(source, check.name, check.from);
+  if (check.file !== undefined && learnerFile(ctx.files, check.file) === undefined) {
+    return fail(check.message, `there is no file called ${check.file}`);
+  }
+  const { source, run, problem } = await valueSource(check, ctx);
+  const lookup = lookupPath(source, check.name, check.file === undefined ? check.from : "export");
   const expected = toSerialized(check.expected);
   if (!lookup.found) {
     let found: string;
@@ -192,11 +215,13 @@ export const checkValue: Checker<ValueCheck> = async (check, ctx) => {
     } else if (lookup.reason === "no-step") {
       found = `\`${lookup.at}\` is ${describeValue(lookup.holder)}, which has no \`${lookup.step}\``;
     } else {
-      const where = check.from === "export" ? "export" : "variable";
+      const where = check.from === "export" || check.file !== undefined ? "export" : "variable";
       const head = parseValuePath(check.name)?.name ?? check.name;
-      found = `no top-level ${where} called \`${head}\``;
+      found = check.file
+        ? `no export called \`${head}\` in ${check.file}`
+        : `no top-level ${where} called \`${head}\``;
     }
-    return fail(check.message, joinFound(found, runProblem(run)), { expected });
+    return fail(check.message, joinFound(found, problem, runProblem(run)), { expected });
   }
   const actual = lookup.value;
   if (serializedEqual(actual, expected, { tolerance: check.tolerance })) {

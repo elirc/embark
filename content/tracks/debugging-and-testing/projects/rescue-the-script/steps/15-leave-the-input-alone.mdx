@@ -1,0 +1,23 @@
+Look at how `buildReport` finds the best sale:
+
+```js
+sales.sort((x, y) => saleAmount(y) - saleAmount(x));
+```
+
+It sorts the array it was given, biggest amount first, and then reads `sales[0]`. The report is right. But `main.js` passed in `WEEK`, and after the report is built, `WEEK` is in a different order. The tests never noticed, because each test builds its own list and never looks at it again.
+
+Hoist does look. After the run, it reads `WEEK` in `main.js` and compares it with the original order. Right now, the Seed packet that should come first has moved down the list.
+
+### Find the best without sorting
+
+You only need one sale: the one with the biggest amount. `reduce` can find it while only reading the array. Start from the first sale and, for each sale, keep whichever of the two has the bigger amount:
+
+```js
+const best = sales.reduce((top, sale) => (saleAmount(sale) > saleAmount(top) ? sale : top));
+```
+
+Then build the "Best sale" line from `best.item` and `saleAmount(best)`.
+
+Use `>`, not `>=`, so that when two sales have the same amount the first one stays, just as it did with the sort.
+
+`buildReport` already returns early for an empty list, so `reduce` without a starting value always has a first sale to start from.

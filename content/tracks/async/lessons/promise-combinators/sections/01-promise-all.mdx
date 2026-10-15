@@ -1,4 +1,4 @@
-In the lesson on async and await you started two jobs before awaiting them, so their waits overlapped. With three stations, or thirty, writing a variable for each promise gets old fast. JavaScript has helpers that take a whole array of promises and give back one promise. They are called combinators, because they combine promises.
+In the lesson on async and await you started two jobs before awaiting them, so their waits overlapped. With three stations, or thirty, writing a variable for each promise is tedious. JavaScript has helpers that take a whole array of promises and give back one promise. They are called combinators, because they combine promises.
 
 **[`Promise.all(promises)`](/reference/promise-all)** waits for every promise in the array. It fulfils with an array of their values, **in the same order as the promises you passed in**, whichever one finishes first. It pairs naturally with `map`, which turns a list of ids into a list of promises:
 

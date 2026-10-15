@@ -1,0 +1,20 @@
+An array can hold objects, and that is how most real data looks: a list of things, each described by named properties.
+
+```js
+const corners = [
+  { label: "A", x: -100, y: -60 },
+  { label: "B", x: 100, y: -60 },
+];
+```
+
+`corners[0]` is the first object, and `corners[0].x` is that object's `x`. Indexes pick an item, then dot notation picks a property.
+
+To visit every item, a `for...of` loop is the simplest tool. It hands you each item in turn, in order:
+
+```js
+for (const corner of corners) {
+  goto(corner.x, corner.y);
+}
+```
+
+Run the example. It goes to the first corner with the pen lifted, then visits all three corners in a loop, drawing as it goes, and prints where it went.

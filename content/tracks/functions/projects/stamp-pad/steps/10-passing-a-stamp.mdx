@@ -1,0 +1,17 @@
+In JavaScript a function is a value, like a number or a string. You can store it in a variable, and you can pass it to another function as an argument. A function passed this way is called a **callback**, and the function that receives it is a **higher-order function**.
+
+```js
+function everyOther(stamp) {
+  for (let x = 0; x < 10; x += 2) {
+    stamp(x);
+  }
+}
+
+everyOther(redDot);
+```
+
+`everyOther` does not know what it is drawing. It only knows where: every other column. The stamp you pass decides what appears there.
+
+Run the example. The same `everyOther` draws a row of red dots and then a row of blue bars, because it is given two different stamps.
+
+Pass the function's name without brackets. `everyOther(redDot)` hands over the function. `everyOther(redDot())` would call `redDot` once, straight away, and pass its result instead.

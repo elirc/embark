@@ -1,0 +1,11 @@
+Binary search is short, but almost every line can be off by one. Check these when yours misbehaves:
+
+- `hi` starts at `items.length - 1`, the last index, not at `items.length`.
+- The loop runs while `lo <= hi`. With `lo < hi`, the last remaining candidate is never looked at.
+- The bounds move past `mid`: `lo = mid + 1` and `hi = mid - 1`. With `lo = mid`, once `lo` and `hi` sit next to each other `mid` equals `lo` every time, and the loop never ends. Hoist stops such an [infinite loop](/reference/infinite-loop) after 3 seconds.
+
+The precondition matters just as much: the array must be sorted, in the order the comparisons assume. On unsorted data binary search does not crash. It quietly gives wrong answers, often `-1` for a value that is there, as the example shows. Sort first, or use `indexOf`.
+
+**First occurrence.** In `[1, 2, 2, 2, 3]` the plain search may stop on any of the 2s. To find the first one, do not stop when `items[mid] === target`. Record `mid` as the best answer so far, then keep searching the left half with `hi = mid - 1`, in case an earlier copy exists. When the loop ends, the last index you recorded is the first occurrence. Moving `lo = mid + 1` instead finds the last occurrence.
+
+**A rotated array** is a sorted array cut in two and swapped round, such as `[40, 50, 10, 20, 30]`. Binary search still works with one extra check: at every `mid`, one of the two halves is in order, so test whether the target lies between that half's first and last values, and search there or in the other half.

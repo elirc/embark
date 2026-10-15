@@ -4,6 +4,7 @@
  */
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { activateLandingEditor } from "./workspace-helpers";
 
 test.describe.configure({ timeout: 180_000 });
 
@@ -12,7 +13,7 @@ const PAGES = ["/", "/learn", "/tracks/first-steps", "/projects", "/projects/con
 /** Wait until the page's client parts are ready (editor, progress, preview). */
 async function settle(page: Page, route: string) {
   if (route === "/") {
-    await page.waitForFunction(() => !!window.__hoistEditor, null, { timeout: 60_000 });
+    await activateLandingEditor(page); // static until a visitor shows up
     await expect(page.getByTestId("try-it").getByTestId("canvas-description")).toContainText(
       "Pen drew",
       { timeout: 60_000 },

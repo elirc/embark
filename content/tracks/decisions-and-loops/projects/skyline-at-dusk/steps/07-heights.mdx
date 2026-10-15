@@ -1,0 +1,7 @@
+A real street has towers of different sizes. You will decide each tower's height inside the loop, using its number `i`.
+
+First, make the towers take turns: even-numbered towers are 160 tall and odd-numbered towers are 100. Replace the `const height = 120;` line with a `let height;` and an `if` and `else` that give it a value.
+
+Then add two tall towers in the middle of the street. Towers 3 and 4 should both be 220 tall. Put this test first, joining the two comparisons with `||`, and turn the even test into an `else if`. Because the first true test wins, towers 3 and 4 become tall, and the rest keep their heights.
+
+Run it after each change. The skyline should rise towards the middle.

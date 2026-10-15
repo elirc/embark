@@ -31,14 +31,36 @@ describe("review session reducer", () => {
       all: [LATER, card("x/y/z", "2026-10-05")],
       today: "2026-10-02",
     });
-    expect(s).toEqual({ phase: "empty", nextDue: "2026-10-05", total: 2 });
+    expect(s).toEqual({ phase: "empty", nextDue: "2026-10-05", total: 2, blocked: 0 });
     expect(
       sessionReducer(initialSession, { type: "loaded", due: [], all: [], today: "2026-10-02" }),
     ).toEqual({
       phase: "empty",
       nextDue: null,
       total: 0,
+      blocked: 0,
     });
+  });
+
+  it("reports due cards that were left out (content unavailable) as blocked, not 'nothing due'", () => {
+    const s = sessionReducer(initialSession, {
+      type: "loaded",
+      due: [],
+      all: [A, B],
+      today: "2026-10-02",
+      blocked: 2,
+    });
+    expect(s).toEqual({ phase: "empty", nextDue: null, total: 2, blocked: 2 });
+  });
+
+  it("remembers the day the session started on", () => {
+    const s = sessionReducer(initialSession, {
+      type: "loaded",
+      due: [A],
+      all: [A],
+      today: "2026-10-02",
+    });
+    expect(s).toMatchObject({ phase: "active", day: "2026-10-02" });
   });
 
   it("walks through the cards, one answer each, then summarises", () => {
@@ -93,5 +115,23 @@ describe("review session reducer", () => {
       { cardId: "first-steps/printing/q2", kind: "quiz" },
       { cardId: "first-steps/printing/guess", kind: "predict" },
     ]);
+  });
+});
+
+describe("review session: an answer that could not be saved", () => {
+  it("is recorded as unsaved and earns no XP in the summary", () => {
+    let s: SessionState = sessionReducer(initialSession, {
+      type: "loaded",
+      due: [A, B],
+      all: [A, B],
+      today: "2026-10-02",
+    });
+    s = sessionReducer(sessionReducer(s, { type: "answer", correct: true }), { type: "next" });
+    s = sessionReducer(s, { type: "answer", correct: true, saved: false });
+    if (s.phase !== "active") throw new Error("expected an active session");
+    expect(s.answers[1]).toMatchObject({ correct: true, saved: false });
+    const summary = summarize(s.answers);
+    expect(summary.correct).toBe(2);
+    expect(summary.xp).toBe(summarize([s.answers[0]!]).xp);
   });
 });

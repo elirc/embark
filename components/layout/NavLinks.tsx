@@ -1,10 +1,13 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { IntentLink } from "@/components/ui/IntentLink";
 import { isActive, PRIMARY_NAV } from "./nav";
 
-/** Header navigation; marks the current section with aria-current. */
+/**
+ * Header navigation; marks the current section with aria-current. Milestone 12 (performance
+ * round 2): links prefetch on intent (hover, focus, touch), not as soon as the header is in view.
+ */
 export function NavLinks({
   className = "",
   linkClassName = "",
@@ -21,7 +24,7 @@ export function NavLinks({
         const active = isActive(pathname, item.href);
         return (
           <li key={item.href}>
-            <Link
+            <IntentLink
               href={item.href}
               aria-current={active ? "page" : undefined}
               onClick={onNavigate}
@@ -32,7 +35,7 @@ export function NavLinks({
               } ${linkClassName}`}
             >
               {item.label}
-            </Link>
+            </IntentLink>
           </li>
         );
       })}

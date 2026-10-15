@@ -1,0 +1,22 @@
+Read the comments above `applyDiscount` and `discountAmount` in `cart.js`. A discount is an object, and there are two kinds:
+
+```js
+{ kind: "percent", amount: 10 }           // 10% off
+{ kind: "percent", amount: 20, max: 15 }  // 20% off, but never more than $15 off
+{ kind: "fixed", amount: 5 }              // $5 off
+```
+
+`applyDiscount(cart, discount)` gives the cart its discount, and `discountAmount(cart)` says how much it takes off, rounded to the cent and never more than the subtotal.
+
+### A percent discount
+
+Your first test arranges a cart with the honey, applies 10% off and checks the amount taken off. Work it out by hand before you write the expected value: 10% of 19.99 is 1.999, which rounds to 2.00. One test with that awkward price can catch two different bugs: a discount worked out the wrong way, and an amount cut down to 1.99 instead of rounded.
+
+### The limits
+
+Rules with a limit need a test where the limit matters:
+
+- A percent discount with a `max` should stop at its max. Arrange a cart where the percent would come to more than the max.
+- A fixed discount should never take off more than the cart is worth, or the customer would be paid to shop. Arrange a cart worth less than the discount.
+
+A test where the limit does not change the answer passes whether or not the code applies the limit.

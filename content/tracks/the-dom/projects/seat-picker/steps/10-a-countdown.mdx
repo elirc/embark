@@ -1,0 +1,31 @@
+Picked seats are held for two minutes, and the page shows the time left. That needs a timer that ticks once a second.
+
+### setInterval and clearInterval
+
+`setInterval(fn, ms)` calls `fn` every `ms` milliseconds until you stop it. It returns an id, and `clearInterval(id)` stops that interval:
+
+```js
+let timer = null;
+timer = setInterval(tick, 1000);
+// later
+clearInterval(timer);
+timer = null;
+```
+
+Setting the variable back to `null` lets the rest of your code ask "is a countdown running?" with `timer === null`.
+
+### Only one at a time
+
+Every call to `setInterval` starts a new, separate interval. If you start a second one while the first still runs, both call `tick`, and the time drops two seconds at once. So check before you start one.
+
+### Minutes and seconds
+
+To write 75 seconds as `1:15`, divide by 60 and round down for the minutes, and take the remainder for the seconds. `padStart(2, "0")` adds a zero in front of a single digit, so 5 seconds shows as `05`:
+
+```js
+Math.floor(75 / 60); // 1
+75 % 60; // 15
+String(5).padStart(2, "0"); // "05"
+```
+
+Run the example and press Start. Press it again while it runs: the console says no second interval starts. Stop pauses the count, and it ends with "Time is up".

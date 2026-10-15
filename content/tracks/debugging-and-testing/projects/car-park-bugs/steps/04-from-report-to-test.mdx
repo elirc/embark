@@ -1,0 +1,23 @@
+A bug report says what someone saw. Before you can fix it, you need to see it too, every time you run the code. That first step of debugging is called **reproducing** the bug.
+
+### A test is the best reproduction
+
+You could reproduce a bug by running the whole program and reading its output. A test is better:
+
+- It calls just the function that is wrong, with just the data that shows the problem.
+- It says what the right answer is, so nobody has to remember.
+- It runs every time, so you see at once when the bug is fixed, and at once if it ever comes back.
+
+A bug that comes back after it was fixed is called a **[regression](/reference/regression)**. A test written from a bug report is a regression test: it stays in the file for good.
+
+### Red, then green
+
+Write the test **before** you change the code, and run it. It should fail. The console shows ✗ next to its name, and people call this red. Now you know two things: the test really checks the thing that is broken, and the bug is real.
+
+Then fix the code and run again. When the test passes, shown with ✓ and called green, the bug is gone. A test you never saw fail proves less: it might pass whether the bug is there or not.
+
+### Keep the tests that already pass
+
+Fixing one thing can break another. Tests for what already worked catch that. The car park has one old test, for the resident discount. It passes now, and it must still pass after every fix.
+
+Run the example. A museum lets children under 12 in free, but the code says `<= 12`. The first test turns the report into a check, and it fails with `Expected 0 to be 8.` The other two tests pass. Change `<=` to `<` and run again: everything is green.

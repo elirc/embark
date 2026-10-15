@@ -1,0 +1,35 @@
+Some properties are better worked out than stored.
+
+### Getters
+
+A **getter** is a method with `get` in front. You read it like a property, without brackets, and it runs every time:
+
+```js
+get state() {
+  if (this.litres === 0) {
+    return "empty";
+  }
+  return "filling";
+}
+```
+
+`barrel.state` is always up to date, because nothing is stored: it is worked out from `litres` when you ask. A plant's stage and colour work the same way, from its age.
+
+### Setters
+
+A **setter** has `set` in front and one parameter. It runs when the property is assigned, so it is the place to refuse bad values:
+
+```js
+set litres(value) {
+  if (value < 0 || value > 100) {
+    throw new RangeError(`A barrel holds 0 to 100 litres, not ${value}.`);
+  }
+  this._litres = value;
+}
+```
+
+The getter and setter share the name `litres`; the real number lives in `_litres`. The underscore says "for the class's own use". Never assign `this.litres` inside its own setter: that calls the setter again, forever.
+
+Every assignment goes through the setter, even `this.litres = 0` in the constructor and `this.litres += 10` in a method. So one check guards them all.
+
+Run the example. The barrel fills up, refuses 250 litres with a `RangeError`, and keeps its old amount.

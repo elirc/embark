@@ -1,0 +1,85 @@
+// Budget dashboard: main.js connects the page to your modules.
+// Lines 1 and 2 are locked. Everything below is yours to change.
+import { BUDGETS, SAMPLE_TRANSACTIONS } from "./data.js";
+import {
+  addTransaction,
+  budgetRows,
+  buildSummary,
+  categoryTotals,
+  createState,
+  filterTransactions,
+  inMonth,
+  monthsIn,
+  newestFirst,
+  removeTransaction,
+  runningBalance,
+  savingsRate,
+  toDollars,
+  totalsByType,
+  validateTransaction,
+} from "./state.js";
+import { formatMoney } from "./format.js";
+import { renderBudgets, renderChart, renderMonthOptions, renderTransactions } from "./render.js";
+import { loadTransactions, saveTransactions } from "./storage.js";
+
+const form = document.querySelector("#transaction-form");
+const descriptionBox = document.querySelector("#description");
+const amountBox = document.querySelector("#amount");
+const dateBox = document.querySelector("#date");
+const typeSelect = document.querySelector("#type");
+const categorySelect = document.querySelector("#category");
+const message = document.querySelector("#message");
+const monthSelect = document.querySelector("#month");
+const searchBox = document.querySelector("#search");
+const typeFilterSelect = document.querySelector("#type-filter");
+const undoButton = document.querySelector("#undo");
+const incomeText = document.querySelector("#income");
+const spendingText = document.querySelector("#spending");
+const savingsText = document.querySelector("#savings-rate");
+const table = document.querySelector("#transactions");
+const emptyNote = document.querySelector("#empty");
+const budgetList = document.querySelector("#budgets");
+const exportButton = document.querySelector("#export");
+const exportBox = document.querySelector("#export-output");
+const chartViewSelect = document.querySelector("#chart-view");
+
+// The one place the current state lives. Only update() replaces it.
+let state = createState(SAMPLE_TRANSACTIONS);
+
+// Draws the whole page from `state`. Called after every change.
+function draw() {
+  const shown = state.transactions;
+  renderTransactions(table, newestFirst(shown));
+}
+
+// Replaces the state with `next` and draws again.
+function update(next) {
+  state = next;
+  draw();
+}
+
+form.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const transaction = {
+    description: descriptionBox.value.trim(),
+    cents: Math.round(Number(amountBox.value) * 100),
+    date: dateBox.value,
+    type: typeSelect.value,
+    category: categorySelect.value,
+  };
+  const problem = validateTransaction(transaction);
+  message.textContent = problem;
+  if (problem !== "") {
+    return;
+  }
+  form.reset();
+  update(addTransaction(state, transaction));
+});
+
+// Runs once when the page opens.
+function start() {
+  state = createState(loadTransactions() ?? SAMPLE_TRANSACTIONS);
+  draw();
+}
+
+start();

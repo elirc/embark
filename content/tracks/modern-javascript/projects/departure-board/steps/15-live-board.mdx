@@ -1,0 +1,11 @@
+Two tasks bring the board to life.
+
+**First task: the wait.** In `times.js`, replace the placeholder in `formatDue(minutes)`. Above the function, create an `Intl.RelativeTimeFormat` for `"en"` with `numeric: "always"`, in a `const`. In the function, return `"Boarding"` when `minutes` is 0; otherwise return the formatter's phrase for that many minutes, with the unit `"minute"`.
+
+`board.js` already calls `formatDue(departure.time - now)` for each row, so the Due column changes at once: the 09:00 train says Boarding, and the 09:10 train says in 10 minutes.
+
+**Second task: start the clock.** In `main.js`, just above the last `draw();`, call `setInterval` with a callback that adds 1 to `now` and calls `draw()`, every 1000 milliseconds.
+
+Run it and watch. The clock moves on a minute each second. When 09:01 comes, the 09:00 train is gone and R4 moves to the top, due in 9 minutes. Every wait counts down, and every few seconds a new train joins the bottom of the board. Choose a destination or press Show more while it runs: the board keeps your choice, because the menu and `count` are read again on every draw.
+
+If you leave it running long enough, the last trains leave and the board says "No more trains today."

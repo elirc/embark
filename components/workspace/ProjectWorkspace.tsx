@@ -13,10 +13,11 @@ import { Button, buttonClasses } from "@/components/ui/Button";
 import { ConfirmDialog, Dialog } from "@/components/ui/Dialog";
 import { Notice } from "@/components/ui/Notice";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/Tabs";
-import { runTask } from "@/lib/checker/run";
+import { runTask } from "@/lib/checker/lazy";
 import { projectRequest } from "@/lib/checker/request";
 import type { TaskResult } from "@/lib/checker/types";
-import { DEFAULT_ENTRY, type Files, type Project, type Step } from "@/lib/content/schemas";
+import { DEFAULT_ENTRY } from "@/lib/content/constants";
+import type { Files, Project, Step } from "@/lib/content/schemas";
 import { formatCode } from "@/lib/editor/format";
 import { EditorSkeleton, LazyCodeEditor, type CodeEditorHandle } from "@/lib/editor/LazyCodeEditor";
 import { renderInline } from "@/lib/mdx/inline";
@@ -240,6 +241,20 @@ export function ProjectWorkspace({
   const [confirmReveal, setConfirmReveal] = useState(false);
   const [compareOpen, setCompareOpen] = useState(false);
   const [finished, setFinished] = useState(false);
+
+  // Back from the finish screen the result pane is mounted afresh (with a new sandbox): show the
+  // learner's result again, as on first load, instead of an empty pane.
+  const backFromFinish = useRef(false);
+  useEffect(() => {
+    if (finished) {
+      backFromFinish.current = true;
+      return;
+    }
+    if (!backFromFinish.current || project.mode === "console") return;
+    backFromFinish.current = false;
+    run();
+  }, [finished, run, project.mode]);
+
   const headingRef = useRef<HTMLHeadingElement>(null);
   const jumped = useRef(false);
 
@@ -272,6 +287,9 @@ export function ProjectWorkspace({
       Object.entries({ ...saved.files, ...startingFiles }).filter(([p]) => p in startingFiles),
     );
     saved.setFiles(kept);
+    // Each setDoc above scheduled a preview from a render-time snapshot (only the last file
+    // reset); replace it with the whole starting set.
+    if (project.mode !== "console") void preview.schedule(previewRequest(kept));
     say("The step's starting code is back. Undo (Ctrl+Z) in the editor brings yours back.");
   };
 
@@ -385,6 +403,11 @@ export function ProjectWorkspace({
           mode={step.example.mode}
           entry={step.example.entry}
           title="Example for this step"
+          fixtures={project.fixtures}
+          seed={project.seed}
+          fakeClock={project.fakeClock}
+          helpers={project.helpers}
+          storage={project.storage}
         />
       ) : null}
       {step.tasks.length > 0 ? (
@@ -711,8 +734,9 @@ export function ProjectWorkspace({
         </Button>
         <h1 className="min-w-0 flex-1 truncate font-heading text-lg font-bold">
           {project.title}
+          {/* A full phrase: the accessible name gets a space before this hidden span. */}
           <span className="sr-only">
-            : step {stepIndex + 1} of {steps.length}, {step.title}
+            Step {stepIndex + 1} of {steps.length}: {step.title}
           </span>
         </h1>
         <p

@@ -1,0 +1,40 @@
+A maze is easy to type as an array of strings, one string per row:
+
+```js
+const ROOM = [
+  "#######",
+  "#S..#.#",
+  "#.#...#",
+  "#...#G#",
+  "#######",
+];
+```
+
+`#` is a wall, `.` is open floor, `S` is the start and `G` is the goal. Every row has the same length, so the maze is a rectangle.
+
+### From text to a grid
+
+`split("")` cuts a string into an array of single characters, and `map` does that for every row:
+
+```js
+const cells = ROOM.map((line) => line.split(""));
+cells[3][5]; // "G"
+```
+
+The result is an array of arrays: a **grid**. Read it as `cells[y][x]`: first pick the row `y`, then the character `x` along it. That order surprises people, because we usually say "x, y", but the rows are the outer array.
+
+The width is the length of one row, and the height is the number of rows.
+
+### Visiting every cell
+
+Two `forEach` loops, one inside the other, visit every cell with its position. `forEach` passes the index as the second argument, so the outer loop gives you `y` and the inner one gives you `x`:
+
+```js
+cells.forEach((row, y) => {
+  row.forEach((char, x) => {
+    // char is the character at (x, y)
+  });
+});
+```
+
+Run the example. It prints one row, picks out one character, and draws the little room on the grid.

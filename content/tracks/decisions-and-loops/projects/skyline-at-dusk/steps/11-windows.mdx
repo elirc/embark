@@ -1,0 +1,5 @@
+Time to light up the towers. Each tower gets a column of round gold windows down its middle.
+
+The windows go inside the tower loop, after the `fill()` call, so each tower gets its own. Set the colour to gold, then add a second loop that counts `floor` from 1. A window sits every 20 up from the street, so floor 1 is at `street + 20`, floor 2 at `street + 40`, and so on. Keep going while `floor * 20` is less than the tower's `height`, so the top window stays below the roof. The middle of the tower is `x + 20`.
+
+Then leave some windows dark. At the start of the window loop, skip the window with `continue` whenever `(floor + i) % 3` is 0. Because the rule uses the tower's number too, the dark windows land at different floors in each tower.
