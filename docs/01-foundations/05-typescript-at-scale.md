@@ -288,4 +288,4 @@ Write the Zod schema and inferred type for Hoist's full `Check` union from SPEC 
 
 ---
 
-Next: [Designing for change](../02-design/01-designing-for-change.md)
+Next: [Concurrency models and race conditions](06-concurrency-and-race-conditions.md)

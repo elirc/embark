@@ -10,7 +10,7 @@ You can read every chapter in this folder and change nothing about how you work.
 
 The gap is not knowledge. You probably already know you should write a failing test before a fix, or measure before you optimise. The gap is habit. Senior engineers do these things without thinking about them, under pressure, on a Friday afternoon, when the build is red and someone is waiting. Habits are built by doing, not by reading.
 
-So treat this handbook as a training plan, not a library. Each chapter gives you a model of how something works and one small exercise. The [practice set](07-practice/README.md) gives you twelve larger exercises. The rest of this chapter explains how to work through them so the skills stick.
+So treat this handbook as a training plan, not a library. Each chapter gives you a model of how something works and one small exercise. The [practice set](07-practice/README.md) gives you eighteen larger exercises. The rest of this chapter explains how to work through them so the skills stick.
 
 There are four tools:
 
@@ -27,7 +27,7 @@ Deliberate practice is different. It has four parts.
 
 **A specific target.** Not "get better at testing" but "write tests that would fail if the code were wrong". Not "learn security" but "find every way code in a sandboxed iframe could send data out". The "Senior signals" at the end of each chapter are written to be specific targets. Pick one at a time.
 
-**Work at the edge of your ability.** If an exercise feels easy, you are rehearsing, not practising. If it feels impossible, you will give up. The right level is uncomfortable but possible. The exercises are graded in three levels so you can find that edge. If a Level 2 exercise takes you an hour, move to Level 3. If it takes three days and you are still stuck, drop back and read the prerequisites again.
+**Work at the edge of your ability.** If an exercise feels easy, you are rehearsing, not practising. If it feels impossible, you will give up. The right level is uncomfortable but possible. The exercises are graded in four levels so you can find that edge. If a Level 2 exercise takes you an hour, move to Level 3. If it takes three days and you are still stuck, drop back and read the prerequisites again. Level 4 is design work; leave it until you have read the [system design](08-system-design/01-approaching-a-design.md) chapters it draws on.
 
 **Fast, honest feedback.** You need to know quickly whether you got it right. Tests give you some of this. Each exercise also has acceptance criteria, which are binary: met or not met. And each has a rubric that describes what "working" looks like and what "senior" looks like. Be strict when you score yourself. A score you inflate teaches you nothing.
 
@@ -46,11 +46,11 @@ Choose one of these per week. Do it every time that week, even when it feels slo
 
 ### Using Hoist as a practice ground
 
-Hoist is a good place to practise because its problems are real and its spec is precise. `SPEC.md` states what the system must do and how to prove it, down to "done when" tests for each milestone and acceptance criteria at the end. You can practise against that spec even before the code exists.
+Hoist is a good place to practise because its problems are real and its spec is precise. `SPEC.md` states what the system must do and how to prove it, down to "done when" tests for each milestone and acceptance criteria at the end. You can practise against that spec first, then check your answer against the code that implements it.
 
 For example, the spec says the host and the sandbox talk only through a typed, versioned `postMessage` protocol and that every message is validated. Before reading [API design and versioned protocols](02-design/03-api-design-and-versioned-protocols.md), spend twenty minutes sketching that protocol yourself. Then read the chapter and compare. What did you miss? What did you do differently, and is your version worse or just different? That comparison teaches you more than the chapter alone.
 
-When the real code lands in `lib/runner/`, do the same thing again. Compare the real implementation with the chapter's sketch and with your own. Code written under real constraints often differs from the clean version in a book. Working out why is one of the most useful skills you can build.
+Then open the real code in `lib/runner/` and do the same thing again. Compare the real implementation with the chapter's sketch and with your own. Code written under real constraints often differs from the clean version in a book. Working out why is one of the most useful skills you can build.
 
 ## Writing to learn
 
@@ -140,21 +140,21 @@ If you have no senior engineer nearby, you still have options. Open-source proje
 Every chapter follows the same shape, so you know where to look.
 
 - **The header** gives reading time, prerequisites and a one-sentence summary. If you have not read the prerequisites, read them first, or at least skim their "Key takeaways".
-- **The body** explains a topic using Hoist as the main example. Code snippets are illustrative sketches. They are short and correct, but they are not copied from the repository, because the repository is being built as these chapters are written.
+- **The body** explains a topic using Hoist as the main example. Claims about Hoist point at real files, such as `lib/progress/merge.ts`, or at the records in `SPEC.md`, `PROGRESS.md` and `DECISIONS.md`. A code block that simplifies the real code is marked as an illustrative sketch, so you always know whether you are reading the repository or a teaching version of it.
 - **Key takeaways** are the five things to remember. If you forget everything else, keep these.
 - **Try it** is one small exercise, usually under an hour. Do it the same day you read the chapter, while it is fresh.
 - **Senior signals** are three things a senior engineer does on this topic that you could watch them do. Use them as goals for yourself and as feedback language for others.
 
 ## A suggested rhythm
 
-The [12-week path in the README](README.md) suggests what to read and build each week. Inside each week, a rhythm like this works for most people:
+The [18-week path in the README](README.md#an-18-week-path) suggests what to read and build each week. Weeks 1 to 12 are the core, weeks 13 and 14 go deeper, and weeks 15 to 18 cover [system design](08-system-design/01-approaching-a-design.md). Inside each week, a rhythm like this works for most people:
 
 1. **Early in the week:** read the chapters. Take short notes. Do each "Try it".
 2. **Mid-week:** start the weekly exercise. Get to a first working version, even a rough one.
 3. **Late in the week:** finish the exercise, score yourself on the rubric, and ask for a review if you can.
 4. **End of the week:** write your [weekly self-review](templates/weekly-self-review.md). Update your decision log. Choose next week's single focus.
 
-Keep the total to something you can sustain: five to seven hours a week is plenty. Twelve weeks of steady work beats two weeks of heroics followed by nothing.
+Keep the total to something you can sustain: five to seven hours a week is plenty. Eighteen weeks of steady work beats two weeks of heroics followed by nothing.
 
 ## What "senior" means here
 
@@ -172,7 +172,7 @@ You will not move every row at once. Pick two at a time. Practise them on purpos
 
 ## Try it
 
-Set up your learning system before you start chapter one. Create three files wherever you keep notes: a decision log, a weekly self-review (copy the [template](templates/weekly-self-review.md)), and a notes file for chapter summaries. Then score yourself honestly on every row of the [skills matrix](README.md) as junior, mid or senior, with one sentence of evidence per row. Save it. You will compare against it in week 12. Finally, name one person you could ask for a review this month, and write down the specific piece of work you will ask them to look at.
+Set up your learning system before you start chapter one. Create three files wherever you keep notes: a decision log, a weekly self-review (copy the [template](templates/weekly-self-review.md)), and a notes file for chapter summaries. Then score yourself honestly on every row of the [skills matrix](README.md) as junior, mid or senior, with one sentence of evidence per row. Save it. You will compare against it in weeks 12 and 18. Finally, name one person you could ask for a review this month, and write down the specific piece of work you will ask them to look at.
 
 ## Senior signals
 

@@ -181,4 +181,4 @@ Take a piece of work you have in progress and write three "done when" statements
 
 ---
 
-Next: [Communicating technical ideas](../06-people/01-communicating-technical-ideas.md)
+Next: [Zero-downtime migrations and progressive rollouts](07-zero-downtime-migrations-and-progressive-rollouts.md)

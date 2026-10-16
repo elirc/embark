@@ -157,4 +157,4 @@ Pick one screen in your current product, or Hoist's project workspace as describ
 
 ---
 
-Next: [Practice set](../07-practice/README.md)
+Next: [Leading a technical project](08-leading-a-technical-project.md)

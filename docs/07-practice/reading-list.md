@@ -200,6 +200,70 @@ William Zinsser, 1976.
 
 A classic guide to clear non-fiction writing, focused on simplicity, cutting clutter and writing for a reader. It is not about software, but engineers write constantly: pull request descriptions, design docs, postmortems, messages. Its advice on removing unnecessary words is directly applicable to technical writing. Read it with [Communicating technical ideas](../06-people/01-communicating-technical-ideas.md).
 
+## System design
+
+These go with the [system design](../08-system-design/01-approaching-a-design.md) section and the Level 4 exercises. If you have not read *Designing Data-Intensive Applications*, listed under Design above, start there. Most of the section builds on the ideas it explains.
+
+### *Understanding Distributed Systems*
+
+Roberto Vitillo, 2021; second edition 2022.
+
+A compact introduction to what goes wrong when a system runs on more than one machine: communication, coordination, scaling and resilience. It is shorter and more direct than most books on the subject, which makes it a good first read for an application engineer. Each part maps closely to a chapter in this section. Read it alongside [Approaching a system design](../08-system-design/01-approaching-a-design.md) and [Resilience patterns](../08-system-design/09-resilience-patterns.md).
+
+### *Database Internals*
+
+Alex Petrov, 2019.
+
+A book in two halves: how a storage engine lays data out on disk and finds it again, and how distributed databases replicate data and agree on it. The first half explains why one index makes a query fast and another does not. The second gives you the vocabulary to read a database's consistency claims critically. It pairs with [Databases for application engineers](../04-systems/07-databases-for-application-engineers.md) and [Data at scale](../08-system-design/03-data-at-scale.md).
+
+### *Building Microservices*
+
+Sam Newman, 2015; second edition 2021.
+
+A practical book about splitting a system into independently deployed services, and about the costs that come with doing so. It is balanced about when not to split, which is the question most teams should ask first. The chapters on boundaries, contracts and migrating away from a monolith are the most useful for Hoist. Read it with [Service boundaries and contracts](../08-system-design/07-service-boundaries-and-contracts.md) and [Domain modelling and boundaries](../02-design/07-domain-modelling-and-boundaries.md).
+
+### *System Design Interview: An Insider's Guide*
+
+Alex Xu, 2020.
+
+A collection of common interview design problems, each worked through with diagrams. It is useful for learning the shape of an interview round and the building blocks interviewers expect you to know. Treat each worked design as one possible answer under stated assumptions, not as a template to memorise. It pairs with [Approaching a system design](../08-system-design/01-approaching-a-design.md) and [Interviewing and hiring as an engineer](../06-people/09-interviewing-and-hiring.md).
+
+### *The Site Reliability Workbook*
+
+Edited by Betsy Beyer, Niall Richard Murphy, David K. Rensin, Kent Kawahara and Stephen Thorne, 2018.
+
+The practical companion to *Site Reliability Engineering*, listed above. Its chapters on choosing service level objectives and on using error budgets to make decisions are the parts to read first, because they show worked examples rather than principles alone. Read them with [Capacity, cost and SLOs](../08-system-design/10-capacity-cost-and-slos.md) and [Operating what you ship](../05-delivery/08-operating-what-you-ship.md).
+
+### *Dynamo: Amazon's Highly Available Key-value Store*
+
+Giuseppe DeCandia and co-authors, SOSP 2007.
+
+A paper describing a storage system built to keep accepting writes when parts of it fail, and the techniques it combines to do so: partitioning by hashing, replication, versioning and conflict resolution on read. Many later databases borrowed from it. It is a good example of a design that states which guarantees it gives up and why. It pairs with [Data at scale](../08-system-design/03-data-at-scale.md) and [Exercise 18: Design sync for a million learners across regions](18-design-sync-across-regions.md).
+
+### *Consistency Tradeoffs in Modern Distributed Database System Design*
+
+Daniel Abadi, 2012.
+
+A short article that argues the trade-off between latency and consistency matters more day to day than the one CAP describes, which applies only during a network partition. It is the source of the PACELC framing. Read it before you describe any system as "CP" or "AP". It pairs with [Consistency and coordination](../08-system-design/06-consistency-and-coordination.md).
+
+### *Life beyond Distributed Transactions: an Apostate's Opinion*
+
+Pat Helland, CIDR 2007.
+
+A paper about building systems that grow too large for one transaction to cover, and what you have to design for instead: entities with clear identities, messages between them, and operations that are safe to repeat. It explains why idempotency keeps appearing in this handbook. It pairs with [Asynchronous work: queues, workers and the outbox](../08-system-design/05-asynchronous-work.md).
+
+### *The Tail at Scale*
+
+Jeffrey Dean and Luiz André Barroso, 2013.
+
+A short article about why the slowest few percent of responses come to dominate once a request fans out to many servers, and about techniques that reduce their effect. It changes how you read a latency percentile. It pairs with [Resilience patterns](../08-system-design/09-resilience-patterns.md) and [Capacity, cost and SLOs](../08-system-design/10-capacity-cost-and-slos.md).
+
+### *The Log: What every software engineer should know about real-time data's unifying abstraction*
+
+Jay Kreps, 2013 (blog post).
+
+A long post that treats an ordered, append-only log as the common idea behind database replication, messaging and stream processing. It is the clearest way into event-driven designs, and it also helps you see when a plain table is enough. Read it with [Event-driven architecture and streaming](../08-system-design/08-event-driven-architecture.md).
+
 ## Papers
 
 ### *On the Criteria To Be Used in Decomposing Systems into Modules*

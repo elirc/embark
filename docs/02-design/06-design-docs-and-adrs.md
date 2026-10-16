@@ -249,4 +249,4 @@ Take one decision from the Hoist spec that you think is costly to reverse, such 
 
 ---
 
-Next: [Testing strategy and the pyramid](../03-quality/01-testing-strategy.md)
+Next: [Domain modelling and boundaries](07-domain-modelling-and-boundaries.md)

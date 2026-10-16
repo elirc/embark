@@ -3673,3 +3673,63 @@ development or in a build made with `NEXT_PUBLIC_HOIST_DEV_HARNESS=1`, never oth
 `npm run typecheck` and `npm run lint` clean; Prettier clean; the new unit test 3/3; full unit
 suite 125 files, 4,054 tests passed. All servers started for the run were stopped; `tsconfig.json` was restored
 after Next appended the `.next/e2e` type entries.
+
+## Handbook expansion — system design and senior-engineer chapters
+
+Date: 2026-10-16. The `docs/` engineering handbook (SPEC section 11) grew from 36 to 60 chapters
+in 8 sections, 12 to 18 practice exercises and 7 to 8 templates, about 134,000 new words (the
+folder went from about 118,000 to 252,000 words), with half of the new material on system
+design. The work ran as one workflow: an Opus planner read the whole handbook
+and fixed the outline; one Opus writer per piece; one fresh Fable reviewer per piece checked
+facts against the code, shape, links and voice and edited in place; an Opus integrator rewired
+the indexes and reading path; a critic verified completeness. See DECISIONS.md, "Handbook
+expansion".
+
+### New section 8, System design (12 chapters)
+
+Approaching a system design (requirements, constraints, back-of-envelope estimates, the interview
+and the real-world method); From one box to many (stateless services, load balancing, sessions,
+SQLite to Postgres); Data at scale (storage models, indexing, partitioning, replication,
+consistency models); Caching layers and invalidation; Asynchronous work: queues, workers and the
+outbox; Consistency and coordination (CAP and PACELC, transactions, locks, clocks, conflict
+resolution with Hoist's merge, tombstones and clock clamp); Service boundaries and contracts;
+Event-driven architecture and streaming; Resilience patterns; Capacity, cost and SLOs; Security
+and multi-tenancy at scale; and Four worked case studies (short share links, a notification
+system, a collaborative playground, a remote code-execution service for Hoist).
+
+### New chapters in the existing sections (12)
+
+Foundations: Concurrency models and race conditions; Networking for application engineers.
+Design: Domain modelling and boundaries; Registries and plugin contracts. Quality: Debugging
+production issues; Managing technical debt. Systems: Databases for application engineers; Build
+systems and bundling (with the landing editor chunk-order bug as the worked example). Delivery:
+Zero-downtime migrations and progressive rollouts (the `code_deletions` migration); Operating
+what you ship. People: Leading a technical project; Interviewing and hiring as an engineer.
+
+### Practice and templates
+
+Exercises 13 and 14 (Level 3): Profile and fix a slow page; Expand, migrate, contract a schema
+change. Exercises 15 to 18 (new Level 4, Design): Design a rate limiter for the Hoist API; Design
+search and recommendations over 18,000 practice variants; Design the content release pipeline;
+Design sync for a million learners across regions. Template: System design doc.
+
+### Integration
+
+`docs/README.md` has a section 8 table, the new rows in every section, an 18-week reading path
+(12 core, 2 going deeper, 4 system design; every chapter and exercise appears exactly once), a
+"System design" row in the skills matrix and a corrected intro (the code exists now; chapters
+cite real paths). `00-how-to-use-this.md` and `07-practice/README.md` describe eighteen
+exercises in four levels; the reading list gained a System design block; the "Next:" chain runs
+through every new chapter.
+
+### Verification
+
+- Every reviewer verdict was "ready after edits" (1 to 8 edits each; no rewrites). Reviewers
+  opened the cited Hoist files for every claim (sync constants, merge rules, rate limiter,
+  migrations, offline strategies, validator scope, build hints).
+- Link check over `docs/`: 91 files, 1,144 relative links and anchors, 0 broken; every numbered
+  chapter has the header blockquote, five key takeaways and three senior signals; every
+  backticked repository path in the new files exists.
+- Chapters are 3,900 to 5,500 words, longer than the 2,500 to 3,500 the briefs asked for;
+  reviewers judged the extra length earned (worked estimates and Hoist walk-throughs) and the
+  reading times in the headers match the real lengths. Prettier clean.

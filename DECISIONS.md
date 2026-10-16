@@ -3652,3 +3652,35 @@ Numbers and the file list are in PROGRESS.md (same heading). The decisions:
 - **Performance verdicts are only recorded from runs on AC power** with OneDrive idle; the
   2026-10-15 numbers were measured on battery at 1.0 GHz and are reported but not treated as a
   regression (PROGRESS.md, "Full end-to-end run").
+
+## Handbook expansion — system design (2026-10-16)
+
+- The user asked for more upskilling content with half of it on system design. SPEC section 11
+  names no size, so the expansion was fixed at 24 chapters (12 in a new section 8, System
+  design, and 12 filling gaps in sections 1 to 6), six exercises (four of them design) and one
+  template: 17 of 31 pieces, 55%, are system design.
+- **Hoist is the running case study for system design.** Every chapter works from the real
+  code (sync queue, guest merge, tombstones, clock clamp, rate limiter, service worker, search
+  index, validator) and names the trade-off it would choose for Hoist and why, rather than
+  describing textbook systems in the abstract. The case studies use Hoist's own share links,
+  notifications, playground and code runner.
+- **Replacements made by the planner:** "Technical leadership without a title" became "Leading a
+  technical project", because influence without authority and ownership already have chapters;
+  the suggested "design a remote code-execution service" exercise became "Design the content
+  release pipeline", because chapter 11 and case study 4 already cover remote execution; the
+  "18,000 challenges" of the request are the 300 practice families times 60 variants, so
+  exercise 16 says "practice variants".
+- **Exercise levels.** The practice set's numbers show difficulty, so the two non-design
+  exercises are 13 and 14 at Level 3 and the four design exercises are 15 to 18 under a new
+  Level 4, Design. Level 3 now spans exercises 8 to 14.
+- **The reading path grew from 12 to 18 weeks** (core, going deeper, system design) instead of
+  squeezing the new chapters into the existing weeks; the stretched pace is 36 weeks.
+- **Length.** The briefs asked for 2,500 to 3,500 words; the chapters came in at 3,900 to
+  5,500 because each works through an estimate and a Hoist walk-through. The reviewers were
+  told to fix, not pad or restructure, and judged the length earned; the reading times were set
+  from the real word counts rather than trimming.
+- **The handbook's intro no longer says the code is being built.** The earliest chapters still
+  describe the `SPEC.md` design; every chapter cites real paths and marks simplified code as an
+  illustrative sketch.
+- "Deep dive" is kept as the standard name of an interview step; two "moving parts" and one
+  "rule of thumb" were reworded by the orchestrator after the critic flagged them.

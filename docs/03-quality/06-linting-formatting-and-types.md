@@ -184,4 +184,4 @@ Pick one invariant in a codebase you work on that currently lives only in people
 
 ---
 
-Next: [Performance engineering](../04-systems/01-performance.md)
+Next: [Debugging production issues](07-debugging-production-issues.md)

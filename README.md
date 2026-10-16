@@ -271,7 +271,7 @@ tests/
   perf/                  Playwright against a production server (npm run perf)
   fixtures/              sample and deliberately broken content trees, fake sandboxes
 drizzle/                 generated SQL migrations
-docs/                    engineering handbook (SPEC 11); not part of the product
+docs/                    engineering handbook (SPEC 11): 60 chapters in 8 sections, 18 graded exercises, 8 templates; not part of the product
 SECURITY.md              threat model, sandbox review, headers, how to report
 ```
 

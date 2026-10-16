@@ -1,20 +1,21 @@
 # Practice set
 
-Reading about engineering builds vocabulary. Practice builds judgment. The twelve exercises in this folder turn the chapters of this handbook into work you can finish, show to someone, and score. Each one is small enough to do in an evening or a weekend, and each one is shaped like a real task from the Hoist build described in `SPEC.md`.
+Reading about engineering builds vocabulary. Practice builds judgment. The eighteen exercises in this folder turn the chapters of this handbook into work you can finish, show to someone, and score. Most are small enough to do in an evening or a weekend; the design exercises at Level 4 take longer. Each one is shaped like a real task from the Hoist build described in `SPEC.md`, or from running and scaling it afterwards.
 
-You do not need the Hoist repository to do them. The app may not exist yet, or you may be reading this from somewhere else entirely. Every exercise can be done in a scratch project (usually Node with TypeScript and Vitest), in a plain HTML page, or on paper. Where an exercise needs a piece of Hoist, it tells you how to build a small stand-in.
+You do not need the Hoist repository for most of them, in case you are reading this from somewhere else entirely. They can be done in a scratch project (usually Node with TypeScript and Vitest), in a plain HTML page, or on paper. Where an exercise needs a piece of Hoist, it tells you how to build a small stand-in. The one exception is [Exercise 13](13-profile-and-fix-a-slow-page.md), which profiles a real Hoist page and needs a copy of the repository. The Level 4 exercises read Hoist's real code and records, so keep a copy open beside you, but you build their prototypes in a scratch project.
 
 Back to the [Hoist engineering handbook](../README.md).
 
 ## How the exercises are graded
 
-The exercises come in three levels. The level describes how much ambiguity you have to handle, not how much code you write.
+The exercises come in four levels. The level describes how much ambiguity you have to handle, not how much code you write.
 
 - **Level 1 Foundation (exercises 1 to 3).** The problem is well defined. You practice a core skill with a clear right answer: bisecting, mapping inputs to outputs, validating messages.
 - **Level 2 Intermediate (exercises 4 to 7).** The problem has edge cases you have to find yourself, or a choice you have to defend. You write tests that would convince a reviewer, and you explain your trade-offs.
-- **Level 3 Advanced (exercises 8 to 12).** The problem is partly about deciding what the problem is. You write rules that did not exist before, model failure, and produce documents other people would act on.
+- **Level 3 Advanced (exercises 8 to 14).** The problem is partly about deciding what the problem is. You write rules that did not exist before, model failure, and produce documents other people would act on.
+- **Level 4 Design (exercises 15 to 18).** The problem is a system that does not exist yet, at a scale Hoist does not have yet. The main deliverable is a [system design doc](../templates/system-design-doc.md) a team could build from. A small prototype, simulation or calculation makes its numbers trustworthy. There is no single right answer; you are graded on whether your requirements, estimates and trade-offs hold together.
 
-Do them in order if you are early in your career. If you are already comfortable with the Level 1 skills, skim those exercises, try the stretch goals, and move on.
+Do them in order if you are early in your career. If you are already comfortable with the Level 1 skills, skim those exercises, try the stretch goals, and move on. Leave Level 4 until you have read the [system design](../08-system-design/01-approaching-a-design.md) chapters each exercise draws on; the [18-week path](../README.md#an-18-week-path) gives one order.
 
 ## The shape of every exercise
 
@@ -73,17 +74,24 @@ Whoever reviews, make the request specific. "Is my backoff logic correct, and wo
 | 10 | [Threat-model the sandbox](10-threat-model-the-sandbox.md) | 3 Advanced | 6 to 10 hours | [Threat modelling the Hoist sandbox](../04-systems/03-threat-modelling-the-sandbox.md), [Security fundamentals for web engineers](../04-systems/02-web-security-fundamentals.md), [Testing strategy and the pyramid](../03-quality/01-testing-strategy.md) |
 | 11 | [Cut a 12-step project to 6](11-cut-a-project-in-half.md) | 3 Advanced | 2 to 4 hours | [Estimating, scoping and cutting](../05-delivery/06-estimating-scoping-and-cutting.md), [Working with product and design](../06-people/07-working-with-product-and-design.md) |
 | 12 | [Run an incident drill and write the postmortem](12-incident-drill-and-postmortem.md) | 3 Advanced | 3 to 5 hours | [Incident response and postmortems](../05-delivery/05-incident-response-and-postmortems.md), [Communicating technical ideas](../06-people/01-communicating-technical-ideas.md), [Ownership and judgment](../06-people/05-ownership-and-judgment.md) |
+| 13 | [Profile and fix a slow page](13-profile-and-fix-a-slow-page.md) | 3 Advanced | 6 to 10 hours | [Performance engineering](../04-systems/01-performance.md), [Build systems and bundling](../04-systems/08-build-systems-and-bundling.md), [Networking for application engineers](../01-foundations/07-networking-for-application-engineers.md) |
+| 14 | [Expand, migrate, contract a schema change](14-expand-migrate-contract.md) | 3 Advanced | 8 to 12 hours | [Zero-downtime migrations and progressive rollouts](../05-delivery/07-zero-downtime-migrations-and-progressive-rollouts.md), [Databases for application engineers](../04-systems/07-databases-for-application-engineers.md), [Data modelling and schema design](../02-design/02-data-modelling-and-schema-design.md), [CI/CD and release discipline](../05-delivery/02-ci-cd-and-release-discipline.md) |
+| 15 | [Design a rate limiter for the Hoist API](15-design-a-rate-limiter.md) | 4 Design | 6 to 10 hours | [Service boundaries and contracts](../08-system-design/07-service-boundaries-and-contracts.md), [Resilience patterns](../08-system-design/09-resilience-patterns.md), [From one box to many](../08-system-design/02-from-one-box-to-many.md), [Security fundamentals for web engineers](../04-systems/02-web-security-fundamentals.md) |
+| 16 | [Design search and recommendations over 18,000 practice variants](16-design-search-and-recommendations.md) | 4 Design | 8 to 12 hours | [Approaching a system design](../08-system-design/01-approaching-a-design.md), [Data at scale](../08-system-design/03-data-at-scale.md), [Caching layers and invalidation](../08-system-design/04-caching-and-invalidation.md), [Performance engineering](../04-systems/01-performance.md) |
+| 17 | [Design the content release pipeline](17-design-the-content-release-pipeline.md) | 4 Design | 8 to 12 hours | [Asynchronous work: queues, workers and the outbox](../08-system-design/05-asynchronous-work.md), [Caching layers and invalidation](../08-system-design/04-caching-and-invalidation.md), [Zero-downtime migrations and progressive rollouts](../05-delivery/07-zero-downtime-migrations-and-progressive-rollouts.md), [Registries and plugin contracts](../02-design/08-registries-and-plugin-contracts.md) |
+| 18 | [Design sync for a million learners across regions](18-design-sync-across-regions.md) | 4 Design | 10 to 15 hours | [Consistency and coordination](../08-system-design/06-consistency-and-coordination.md), [Data at scale](../08-system-design/03-data-at-scale.md), [Capacity, cost and SLOs](../08-system-design/10-capacity-cost-and-slos.md), [State management and local-first sync](../02-design/04-state-management-and-local-first-sync.md), [TDD and property-based thinking](../03-quality/02-tdd-and-property-thinking.md) |
 
-The time estimates assume you have read the chapters first. Your first attempt at a Level 3 exercise may take longer. That is fine; note how long it actually took, because comparing estimates with actuals is itself a skill (see [Estimating, scoping and cutting](../05-delivery/06-estimating-scoping-and-cutting.md)).
+The time estimates assume you have read the chapters first. Your first attempt at a Level 3 or Level 4 exercise may take longer. That is fine; note how long it actually took, because comparing estimates with actuals is itself a skill (see [Estimating, scoping and cutting](../05-delivery/06-estimating-scoping-and-cutting.md)).
 
 ## Templates you will use
 
 Several exercises ask for a written deliverable. Use the templates so your output looks like something a team would recognize:
 
-- [Template: design doc](../templates/design-doc.md) for exercise 8 if you write up your merge rules formally.
+- [Template: design doc](../templates/design-doc.md) for exercise 8 if you write up your merge rules formally, and for the phase plan in exercise 14.
+- [Template: system design doc](../templates/system-design-doc.md) for exercises 15 to 18.
 - [Template: architecture decision record](../templates/adr.md) for exercise 7.
 - [Template: postmortem](../templates/postmortem.md) for exercise 12.
-- [Template: pull request description](../templates/pr-description.md) for any exercise you submit as a pull request.
+- [Template: pull request description](../templates/pr-description.md) for any exercise you submit as a pull request, including the write-up for exercise 13.
 
 ## Going further
 
