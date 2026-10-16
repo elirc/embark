@@ -117,6 +117,7 @@ None are required. Everything below has a safe default.
 | `HOIST_PUBLIC_URL`                 | unset                   | The deployment's public origin, used for password-reset links and the CSRF Origin check. **Set it in production**; without it the request's Host header is trusted.                                                                                                        |
 | `HOIST_MAILER`                     | unset                   | `console` makes production log outgoing mail (reset links) to the server console like development does. Without it production uses a `NullMailer` that drops mail; install a real `Mailer` (`lib/mail`) to send it.                                                        |
 | `HOIST_DEV_HARNESS`                | unset                   | `1` serves the development harness pages (`/dev/sandbox`, `/dev/check`, `/dev/exercises`, `/dev/visualizer`), `/api/dev/outbox` and the `/review?today=` override in a production build. **Never set it on a public deployment** (it hands out reset links).               |
+| `NEXT_PUBLIC_HOIST_DEV_HARNESS`    | unset                   | `1` at build time installs the editor test hook (`window.__hoistEditor`) in a production build so the end-to-end suite can drive editors (`lib/editor/test-hook.ts`). **Never set it for a public build.**                                                                 |
 | `HOIST_VALIDATE_URL`               | unset                   | A running app the content validator should use for its execution pass instead of finding or starting a dev server (`lib/content/playwright-host.ts`).                                                                                                                      |
 | `HOIST_VALIDATE_CONCURRENCY`       | `4`                     | Browser pages the validator runs in parallel.                                                                                                                                                                                                                              |
 | `NEXT_PUBLIC_ENABLE_SW`            | unset                   | `1` registers the service worker in development too (production always registers it). `localStorage["hoist:sw"] = "1"` opts a single page in, which the offline e2e test does.                                                                                             |
@@ -333,6 +334,23 @@ The short version:
   across two browsers, the visualizer, challenges, playground share links, review, reference,
   search, gating, certificates, accessibility (axe on every route, light and dark, 360 px) and
   offline. One spec at a time: `npx playwright test tests/e2e/review-session.spec.ts`.
+  To run the suite against a production build instead (the service worker, offline journey and
+  production headers only exist there), build and serve with the harness switched on, then point
+  Playwright at the server:
+
+  ```sh
+  HOIST_DIST_DIR=.next/e2e HOIST_DEV_HARNESS=1 NEXT_PUBLIC_HOIST_DEV_HARNESS=1 npm run build
+  HOIST_DIST_DIR=.next/e2e HOIST_DEV_HARNESS=1 HOIST_DB_PATH=data/e2e.db PORT=3200 npm run start
+  PLAYWRIGHT_BASE_URL=http://localhost:3200 HOIST_E2E_PRODUCTION=1 npx playwright test --workers=3
+  ```
+
+  Without `HOIST_DEV_HARNESS` the `/dev/*` pages and the `/review?today=` override are missing,
+  and without `NEXT_PUBLIC_HOIST_DEV_HARNESS` the editor test hook is absent, so every test that
+  drives an editor waits until it times out. The six billing tests (`gating-billing.spec.ts`,
+  `pricing-page.spec.ts` "with billing on") switch billing with an override cookie that production
+  deliberately ignores, so they fail on a production build by design and are verified against
+  `next dev`.
+
 - **Content validation** (`npm run validate:content`) is a test suite of its own over the whole
   curriculum; it runs in headless Chromium through the `/dev/check` harness.
 - **Performance** (`npm run perf`): see the next section.

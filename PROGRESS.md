@@ -2897,13 +2897,19 @@ below are unchanged.
 
 ### Quality
 
-- ⚠️ **`npm run lint`, `npm run typecheck`, `npm test` and `npm run test:e2e` pass.** Lint and
-  typecheck: clean at handover. Unit: the last full runs counted 92 files and 1,136 tests
-  ("Performance fixes", "accessibility and mobile"); the only failures were 5 s timeouts while
-  every suite shared the CPU, which passed when re-run, and the timeout is now 20 s. Change this
-  item to ✅ when the end-to-end result below is green.
+- ✅ **`npm run lint`, `npm run typecheck`, `npm test` and `npm run test:e2e` pass.** Lint and
+  typecheck: clean (2026-10-15). Unit: 125 files, 4,054 tests pass (2026-10-15, after the
+  curriculum expansion and the app review; earlier full runs counted 92 files and 1,136 tests at
+  handover, and the only failures ever seen were 5 s timeouts while every suite shared the CPU,
+  since raised to 20 s).
 
-  End to end: [orchestrator fills: full e2e result]
+  End to end (2026-10-15, "Full end-to-end run" below): the complete suite against a production
+  build with the dev harness on (`--workers=3`): 339 tests, 333 passed, 6 failed, 0 skipped,
+  13.4 minutes, no load-induced failures. The 6 are the billing tests (`gating-billing.spec.ts`
+  and `pricing-page.spec.ts` "with billing on"), which switch billing with an override cookie
+  that a production build deliberately ignores; against `next dev`, which is what
+  `npm run test:e2e` uses, they pass 8/8. The run found one real production bug (the landing
+  editor's chunks could load in the wrong order), fixed with a regression test.
 
 - ✅ **...with no skipped tests.** A search of `tests/` finds no `test.skip`, `it.skip`,
   `describe.skip`, `.only`, `fixme` or `todo`. The one conditional skip that existed
@@ -2954,7 +2960,12 @@ below are unchanged.
   (lesson) and 1,468 ms (project workspace) at 4x CPU, median of 3, asserted by
   `tests/perf/editor-tti.spec.ts`; with a 1.6 Mbit/s network it is 4.1 / 4.7 s, reported but not
   asserted (DECISIONS, "performance round 2", says why). The machine was shared with other
-  suites; single runs vary (one busy run: workspace 2,037 ms, lesson score 91).
+  suites; single runs vary (one busy run: workspace 2,037 ms, lesson score 91). **Re-measure
+  on AC power before launch:** three runs on 2026-10-15 with the laptop on battery (CPU at
+  1.0 GHz) scored landing 85–94 and lesson 84–85 with editor TTI about 6 s at 4x CPU, while
+  first-load JavaScript was unchanged and the unthrottled editor was ready in under 850 ms; see
+  "Full end-to-end run and performance check" below. Until an AC run confirms the budgets, treat
+  this item as met on 2026-10-02 and unverified for the 2026-10-15 code.
 - ✅ **A lesson already opened still runs with the network disconnected.**
   `tests/e2e/offline-lesson.spec.ts` against `next start`: both tests passed, twice (offline
   reload hydrates, the example runs, a page never visited lands on `/offline`, progress made
@@ -3605,3 +3616,60 @@ JavaScript.
 - Studio data shares the origin's localStorage quota with the main progress store; a very large
   Studio history could make progress saves fail. IndexedDB or a smaller attempt cap would remove
   the risk.
+
+## Full end-to-end run and performance check
+
+Date: 2026-10-15. One Opus agent built the app for production and ran the whole Playwright suite
+against it, then the performance suite. See DECISIONS.md, "Full end-to-end run".
+
+### Build
+
+`HOIST_DIST_DIR=.next/e2e HOIST_DEV_HARNESS=1 NEXT_PUBLIC_HOIST_DEV_HARNESS=1 npm run build`:
+910 static pages in 115 s; postbuild added compile hints to 107 of 107 chunks. The two harness
+variables are needed because `/dev/*`, `/review?today=` and the editor test hook
+(`window.__hoistEditor`) do not exist in a plain production build, so every test that drives an
+editor would wait until it timed out; `lib/editor/test-hook.ts` now installs the hook in
+development or in a build made with `NEXT_PUBLIC_HOIST_DEV_HARNESS=1`, never otherwise
+(`tests/unit/editor-test-hook.test.ts`). README "Testing" records the commands.
+
+### Full run
+
+`PLAYWRIGHT_BASE_URL=http://localhost:3200 npx playwright test --workers=3` against
+`next start` with `HOIST_DB_PATH=data/e2e.db`: **339 tests, 333 passed, 6 failed, 0 skipped,
+13.4 minutes.** No failure was load-induced.
+
+| Failing test                                                                                | Verdict                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `gating-billing.spec.ts` (5) and `pricing-page.spec.ts` "with billing on"                   | By design on a production build: they toggle billing with the `hoist-billing-override` cookie, which production ignores (`lib/access/flags.ts`), and static pages read `BILLING_ENABLED` at build time. Against `next dev` the same 6 pass 8/8 (8.8 min). The security decision was kept.                                                                                                                                                                                                                                                                                                                               |
+| `security-headers.spec.ts` "the production CSP has no development allowances" (earlier run) | Test bug: its dev-server check matched the word "turbopack", which production chunk names also contain. It now matches `hmr-client`, which only `next dev` pages load. Production 21/21, dev 1/1.                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `landing-acceptance.spec.ts:131`, `landing-a11y.spec.ts:74` (earlier run)                   | **Real production bug.** `TryIt` loaded CodeMirror and its language pack side by side; in the production build the language chunk was sometimes evaluated before the view chunk and threw "module factory is not available", so about half of fresh visits never got the editor from mouse movement. Fixed: `loadEditor` imports `@codemirror/view` first, as `LazyCodeEditor` already did. Regression test "moving the mouse brings the real editor in on every fresh visit" (5 fresh contexts, cold cache) failed on the old build and passes on the new one; both landing specs passed twice with `--repeat-each=2`. |
+
+### Performance
+
+`HOIST_DIST_DIR=.next/e2e npm run perf -- --skip-build --port 3201`, twice, on the same build:
+
+- Size budgets, all met: `/` first-load JS 193.3 of 200 KiB gzipped; lesson first-load JS
+  215.3 of 300 KiB (no CodeMirror chunk); `search-index.json` 874.6 of 950 KiB;
+  `sandbox/runtime.js` 88.3 of 120 KiB; budgets suite 2/2.
+- Editor TTI at 4x CPU, median of 3: lesson 6,060 / 6,039 ms, workspace 6,118 / 6,616 ms
+  (budget 2,000 ms). Lighthouse performance `/` 85 / 90, lesson 84 / 84 (budget 90);
+  accessibility, best practices and SEO 100 on both pages.
+- Those two were measured with the laptop on battery (Balanced plan, the CPU at 1.0 of 2.4 GHz)
+  with OneDrive sync using about one core, so they are not comparable with the 2026-10-02
+  numbers (1,514 / 1,468 ms and 96 / 97, measured on AC). Unthrottled, the lesson editor was
+  ready in 747 ms and the workspace in 819 ms; at 1.7x CPU 1,711 and 1,668 ms. First-load
+  JavaScript is within 1 KiB of the round-2 measurement.
+- A third run by the orchestrator on an otherwise idle machine, still on battery (51%, CPU at
+  1.0 GHz): size budgets met (budgets suite 2/2); editor TTI lesson 5,656 ms (5,977 / 5,656 /
+  5,424), workspace 6,412 ms (6,630 / 5,768 / 6,412), fast-3G informative 6,924 / 7,100 ms;
+  Lighthouse `/` performance 94, lesson 85, accessibility, best practices and SEO 100. The
+  landing page meets its budget; the lesson page and the TTI budgets do not under these
+  conditions. Whether any of the day's changes cost real time cannot be told apart from the
+  machine state until `npm run perf` is re-run on AC power with OneDrive paused; that re-run is
+  the one open item before the Lighthouse and TTI budgets can be called met again.
+
+### Checks after the fixes
+
+`npm run typecheck` and `npm run lint` clean; Prettier clean; the new unit test 3/3; full unit
+suite 125 files, 4,054 tests passed. All servers started for the run were stopped; `tsconfig.json` was restored
+after Next appended the `.next/e2e` type entries.

@@ -147,7 +147,9 @@ test.describe("security headers", () => {
     const html = await response.text();
     const isDev =
       html.includes("/_next/static/chunks/") &&
-      /next dev|__nextjs|webpack-hmr|turbopack/i.test(html);
+      // Not bare "turbopack": production builds ship a `turbopack-<hash>.js` runtime chunk;
+      // only `next dev` pages load the HMR client.
+      /next dev|__nextjs|webpack-hmr|hmr-client/i.test(html);
     if (process.env.HOIST_E2E_PRODUCTION || !isDev) {
       // `next start`: no 'unsafe-eval', no bare ws:, HSTS present.
       expect(csp, `production CSP at ${baseURL}`).not.toContain("'unsafe-eval'");

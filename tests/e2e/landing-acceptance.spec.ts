@@ -149,3 +149,27 @@ test("the tutorial keeps the visitor's place across a reload", async ({ page }) 
   await expect(page.getByTestId("hint")).toHaveCount(1);
   await expect(page.getByTestId("hint")).toContainText(/corner/);
 });
+
+// Regression (production build): the editor and its language were imported side by side, and
+// the language's chunk could be evaluated before the CodeMirror view's chunk had arrived ("module
+// factory is not available"). The load failed about half the time, the page had already stopped
+// listening for visitors, and moving the mouse never brought the editor in. Each attempt is a
+// fresh context (cold cache), so the race is run again every time.
+test("moving the mouse brings the real editor in on every fresh visit", async ({ browser }) => {
+  for (let attempt = 1; attempt <= 5; attempt++) {
+    const context = await browser.newContext();
+    const page = await context.newPage();
+    const errors = trackConsoleErrors(page);
+    await page.goto("/");
+    const editor = page.getByTestId("landing-editor");
+    let step = 0;
+    await expect(async () => {
+      step++;
+      await editor.hover({ position: { x: 10 + (step % 5) * 7, y: 10 + (step % 3) * 7 } });
+      await expect(editor).toHaveAttribute("data-editor", "ready", { timeout: 5_000 });
+    }, `attempt ${attempt}: the editor arrives`).toPass({ timeout: 60_000 });
+    await expect(editor.locator(".cm-content")).toBeAttached();
+    expect(errors, `attempt ${attempt}`).toEqual([]);
+    await context.close();
+  }
+});

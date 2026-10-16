@@ -54,12 +54,24 @@ import { renderInline } from "@/lib/mdx/inline";
 import { useReducedMotion } from "@/lib/settings/use-settings";
 import { useCheckSandboxes, usePreviewRunner } from "@/lib/workspace/use-runner";
 
-/** CodeMirror and the JavaScript language together, so the editor's first paint is coloured. */
+/**
+ * CodeMirror and the JavaScript language together, so the editor's first paint is coloured.
+ *
+ * The view (with the state package) comes first, as in lib/editor/LazyCodeEditor.tsx: the
+ * production build's language chunk expects the view's chunk to be there already, and loaded
+ * side by side the language could be evaluated first and fail ("module factory is not
+ * available"), about half the time when a visitor moved the mouse during page load. A failed
+ * load is retried by the next click, focus or key on the editor.
+ */
 function loadEditor(): Promise<ComponentType<CodeEditorProps>> {
-  return Promise.all([
-    import("@/lib/editor/CodeEditor"),
-    import("@/lib/editor/languages").then((m) => m.loadLanguagesFor([TUTORIAL_FILE])),
-  ]).then(([mod]) => mod.default);
+  return import("@codemirror/view")
+    .then(() =>
+      Promise.all([
+        import("@/lib/editor/CodeEditor"),
+        import("@/lib/editor/languages").then((m) => m.loadLanguagesFor([TUTORIAL_FILE])),
+      ]),
+    )
+    .then(([mod]) => mod.default);
 }
 
 /** What brings the editor in without a click on it: any sign of a visitor using the page. */

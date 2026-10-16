@@ -11,7 +11,8 @@
  * visible note says so (SPEC 5.18). Ctrl/Cmd+Enter runs, Ctrl/Cmd+Shift+Enter checks,
  * Ctrl/Cmd+/ toggles a comment.
  *
- * Development builds expose `window.__hoistEditor` for end-to-end tests (see `testHook`).
+ * Development builds expose `window.__hoistEditor` for end-to-end tests (see `testHook`); so do
+ * production builds made with `NEXT_PUBLIC_HOIST_DEV_HARNESS=1` (lib/editor/test-hook.ts).
  */
 import { EditorState, type Extension, type StateEffect } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
@@ -38,6 +39,7 @@ import {
   type EditorCallbacks,
   type EditorPrefs,
 } from "./setup";
+import { editorTestHookEnabled } from "./test-hook";
 import { fontSizeTheme } from "./theme";
 
 export interface CodeEditorHandle {
@@ -81,7 +83,7 @@ export interface CodeEditorProps {
    */
   errorLine?: { file: string; line: number; message: string; kind?: "error" | "trace" } | null;
   handleRef?: MutableRefObject<CodeEditorHandle | null>;
-  /** Register `window.__hoistEditor` (development builds only). */
+  /** Register `window.__hoistEditor` (development and dev-harness builds only). */
   testHook?: boolean;
   className?: string;
   /** CSS height of the editing area; defaults to filling the parent. */
@@ -329,7 +331,7 @@ export default function CodeEditor({
   }, [handle, handleRef]);
 
   useEffect(() => {
-    if (!testHook || process.env.NODE_ENV === "production") return;
+    if (!testHook || !editorTestHookEnabled()) return;
     const hook: EditorTestHook = {
       setDoc: handle.setDoc,
       getDoc: handle.getDoc,

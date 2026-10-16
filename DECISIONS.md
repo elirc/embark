@@ -835,7 +835,10 @@ Written first, while milestone 2 was in progress, then reconciled with what it s
 - Vim (`@replit/codemirror-vim`) is imported only when the setting asks for it. Font size, tab
   width, Vim, read-only flag and labels live in compartments and apply live.
 - **Test hook**: development builds expose `window.__hoistEditor = { setDoc, getDoc, activeFile }`
-  for the editor that asked for it (`testHook`); production builds never install it.
+  for the editor that asked for it (`testHook`); production builds never install it, unless the
+  build was made with `NEXT_PUBLIC_HOIST_DEV_HARNESS=1` (`lib/editor/test-hook.ts`, added on
+  2026-10-15 so the end-to-end suite can drive editors on a production build; see "Full
+  end-to-end run" below). A public build must never set it.
 - CodeMirror is loaded with `next/dynamic` (`ssr: false`) behind a skeleton shaped like the
   editor; prose renders on the server and is visible at once.
 - Format uses `prettier/standalone` loaded on demand (babel + estree for JS; html with babel and
@@ -3629,3 +3632,23 @@ Numbers and the file list are in PROGRESS.md (same heading). The decisions:
 - **Local keys win on import merges** for ratings as they already did for notes.
 - **Curriculum counts in Studio copy derive from the content registry** (`getContent()` on the
   server page), so they cannot go stale again.
+
+## Full end-to-end run (2026-10-15)
+
+- **The end-to-end suite runs against a production build only with the dev harness on.** The
+  build needs `HOIST_DEV_HARNESS=1` (for `/dev/*` and `/review?today=`, and `/review` is static
+  so the variable matters at build time) and `NEXT_PUBLIC_HOIST_DEV_HARNESS=1` (its browser-side
+  twin, which only installs the editor test hook that reads and replaces text in the learner's
+  own editor); the server needs `HOIST_DEV_HARNESS=1`. A plain production build still never ships
+  the hook. Neither variable may be set for a public build.
+- **The billing override stays disabled in production.** The six billing tests therefore fail on
+  a production build by design and are verified against `next dev`, which `npm run test:e2e`
+  uses by default; loosening the override for the harness was judged not worth the risk, and a
+  second build per billing state was judged not worth the time.
+- **The landing editor loads `@codemirror/view` before its language pack**, as the lazy editor
+  already did, so chunk evaluation order cannot throw in a production build.
+- **The development-server check in `security-headers.spec.ts` matches `hmr-client`**, not the
+  word "turbopack", because production chunk names also contain it.
+- **Performance verdicts are only recorded from runs on AC power** with OneDrive idle; the
+  2026-10-15 numbers were measured on battery at 1.0 GHz and are reported but not treated as a
+  regression (PROGRESS.md, "Full end-to-end run").
