@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { Button } from "@/components/ui/Button";
+import { Button, buttonClasses } from "@/components/ui/Button";
 import { STUDIO_MODES } from "@/lib/studio/modes";
 import type { StudioAttempt, StudioConcept, StudioModeId } from "@/lib/studio/types";
 import { ConceptPlayer } from "./ConceptPlayer";
@@ -35,7 +35,7 @@ export function FocusTimer() {
     }
   }
   return (
-    <div className="flex flex-wrap items-center gap-2 text-sm">
+    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
       <span className="text-muted">Focus timer</span>
       <span
         className="min-w-12 font-mono tabular-nums"
@@ -44,19 +44,30 @@ export function FocusTimer() {
       >
         {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, "0")}
       </span>
-      <Button variant="ghost" size="sm" disabled={seconds === 0} onClick={toggle}>
-        {deadline === null ? "Start timer" : "Pause"}
-      </Button>
-      <Button
-        variant="ghost"
-        size="sm"
-        onClick={() => {
-          setDeadline(null);
-          setSeconds(15 * 60);
-        }}
-      >
-        Reset timer
-      </Button>
+      {/* Short visible labels keep the timer on one line at 360 px; the buttons stay together
+          if it ever wraps. Accessible names start with the visible text (label in name). */}
+      <span className="flex items-center">
+        <Button
+          variant="ghost"
+          size="sm"
+          disabled={seconds === 0}
+          aria-label={deadline === null ? "Start timer" : "Pause timer"}
+          onClick={toggle}
+        >
+          {deadline === null ? "Start" : "Pause"}
+        </Button>
+        <Button
+          variant="ghost"
+          size="sm"
+          aria-label="Reset timer"
+          onClick={() => {
+            setDeadline(null);
+            setSeconds(15 * 60);
+          }}
+        >
+          Reset
+        </Button>
+      </span>
       {seconds === 0 && (
         <span role="status" className="text-success-text">
           Time for a break. Continue whenever you’re ready.
@@ -99,7 +110,7 @@ export function SessionRunner({ entries }: { entries: SessionEntry[] }) {
     return (
       <div className="mx-auto max-w-xl px-4 py-16">
         <h1 className="text-3xl font-bold">Your session is empty</h1>
-        <Link href="/studio?tab=planner" className="mt-5 inline-block text-accent-text underline">
+        <Link href="/studio?tab=planner" className={buttonClasses("primary", "md", "mt-5")}>
           Build a study session
         </Link>
       </div>
@@ -153,16 +164,10 @@ export function SessionRunner({ entries }: { entries: SessionEntry[] }) {
           })}
         </ul>
         <div className="flex flex-wrap gap-3">
-          <Link
-            href="/studio?tab=planner"
-            className="rounded-control bg-accent px-5 py-3 font-medium text-on-accent"
-          >
+          <Link href="/studio?tab=planner" className={buttonClasses("primary")}>
             Plan another session
           </Link>
-          <Link
-            href="/studio?tab=notebook"
-            className="rounded-control border border-control-border px-5 py-3"
-          >
+          <Link href="/studio?tab=notebook" className={buttonClasses("secondary")}>
             Open my notebook
           </Link>
         </div>

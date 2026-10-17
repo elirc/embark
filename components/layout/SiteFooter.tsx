@@ -11,11 +11,12 @@ export function SiteFooter() {
             {FOOTER_NAV.map((item) => (
               <li key={item.href}>
                 {/* Milestone 12 (performance round 2): footer pages are rarely next, so they are
-                    not prefetched when the footer scrolls into view. */}
+                    not prefetched when the footer scrolls into view. Each link is at least
+                    24 px tall (WCAG 2.5.8) and pulled out by its padding so the text stays put. */}
                 <Link
                   href={item.href}
                   prefetch={false}
-                  className="rounded-control underline-offset-4 hover:text-foreground hover:underline"
+                  className="-mx-1.5 inline-flex min-h-6 items-center rounded-control px-1.5 py-0.5 underline-offset-4 hover:bg-surface hover:text-foreground hover:underline"
                 >
                   {item.label}
                 </Link>

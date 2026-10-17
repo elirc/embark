@@ -61,6 +61,19 @@ export function useSavedFiles(
   /** True once the stored copy has loaded: saves before that are dropped (see above). */
   const loaded = useRef(false);
   const depsRef = useRef(options.deps ?? DEFAULT_DEPS);
+  /**
+   * Review pass (performance): the stored copy's read starts in the first client render (the
+   * hydrating one on a page load) instead of in the effect, which runs only after hydration has
+   * committed and painted. The guest store's reads are a few IndexedDB requests in a row; they
+   * now overlap the rest of hydration. Never on the server; the effect below takes it over.
+   */
+  const [early] = useState(() => {
+    if (typeof window === "undefined") return null;
+    const promise = (options.deps ?? DEFAULT_DEPS).load(scope, scopeId);
+    promise.catch(() => {}); // handled by the effect; this keeps an unused one quiet
+    return { key: `${scope}\u0000${scopeId}`, promise };
+  });
+  const earlyTaken = useRef(false);
 
   useEffect(() => {
     stepRef.current = options.stepId;
@@ -80,7 +93,15 @@ export function useSavedFiles(
       loaded.current = true;
       setState({ ready: true, files, restored: saved });
     };
-    depsRef.current.load(scope, scopeId).then(done, () => done(undefined));
+    // The read started during render, once, for the scope it was started for; any other run
+    // (another scope, strict mode's second mount) reads afresh.
+    const key = `${scope}\u0000${scopeId}`;
+    const read =
+      early && early.key === key && !earlyTaken.current
+        ? early.promise
+        : depsRef.current.load(scope, scopeId);
+    earlyTaken.current = true;
+    read.then(done, () => done(undefined));
     return () => {
       cancelled = true;
     };

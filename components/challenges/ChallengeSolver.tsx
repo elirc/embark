@@ -30,6 +30,7 @@ import { HighlightedCode } from "@/lib/mdx/highlight-client";
 import { itemKey, useProgress } from "@/lib/progress/store";
 import { XP } from "@/lib/progress/xp";
 import { formatConsoleEntry } from "@/lib/runner/format";
+import { useSettings } from "@/lib/settings/use-settings";
 import { useCheckSandboxes } from "@/lib/workspace/use-runner";
 import { useSavedFiles } from "@/lib/workspace/use-saved-files";
 import { DifficultyBadge } from "./badges";
@@ -71,6 +72,10 @@ export function ChallengeSolver({
   const handle = useRef<CodeEditorHandle | null>(null);
   const solutionRef = useRef<HTMLHeadingElement>(null);
   const solved = !!completion;
+  const settings = useSettings();
+  // A practice variant (review pass) is not under Challenges: its crumbs and back link are the
+  // track's (the practice bank's).
+  const inChallenges = track.href.startsWith("/challenges");
 
   useEffect(() => {
     void loadProgress();
@@ -171,12 +176,14 @@ export function ChallengeSolver({
     >
       <nav aria-label="Breadcrumb" className="text-sm text-muted">
         <ol className="flex flex-wrap gap-1">
-          <li>
-            <Link href="/challenges" className="underline underline-offset-2">
-              Challenges
-            </Link>
-            <span aria-hidden> / </span>
-          </li>
+          {inChallenges ? (
+            <li>
+              <Link href="/challenges" className="underline underline-offset-2">
+                Challenges
+              </Link>
+              <span aria-hidden> / </span>
+            </li>
+          ) : null}
           <li>
             <Link href={track.href} className="underline underline-offset-2">
               {track.title}
@@ -189,7 +196,7 @@ export function ChallengeSolver({
         <div className="flex flex-wrap items-center gap-3 text-sm text-muted">
           <DifficultyBadge difficulty={challenge.difficulty} />
           <span>{XP.challenge[challenge.difficulty]} XP</span>
-          <span aria-hidden>·</span>
+          {/* No "·" between: wrapped, it was left dangling at the end of a line. */}
           <span>{challenge.concepts.map(conceptLabel).join(", ")}</span>
           {solved ? (
             <span
@@ -216,10 +223,12 @@ export function ChallengeSolver({
               {challenge.visibleTests.map((t, i) => (
                 <li
                   key={i}
-                  className="rounded-card border border-border bg-surface px-3 py-2 font-mono text-code break-all"
+                  // Long values break anywhere if they must, but at spaces first (review pass:
+                  // break-all split "returns" and short words mid-word).
+                  className="rounded-card border border-border bg-surface px-3 py-2 font-mono text-code [overflow-wrap:anywhere]"
                 >
                   {describeCall(challenge.functionName, t.args.map(toSerialized))}
-                  <span className="px-2 font-sans text-muted">returns</span>
+                  <span className="px-2 font-sans whitespace-nowrap text-muted">returns</span>
                   {describeValue(toSerialized(t.expected))}
                 </li>
               ))}
@@ -232,15 +241,28 @@ export function ChallengeSolver({
         </section>
 
         <section aria-labelledby="code-heading" className="min-w-0 space-y-3">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 id="code-heading" className="text-lg font-bold">
+          {/* Reset and Visualize sit here rather than in the action bar, which is sticky below
+              1024 px and wrapped to two rows on a phone (review pass). */}
+          <div className="flex flex-wrap items-center gap-x-1 gap-y-2">
+            <h2 id="code-heading" className="mr-auto text-lg font-bold">
               Your code
             </h2>
             <Button
               variant="ghost"
               size="sm"
+              onClick={() => setConfirmReset(true)}
+              disabled={!saved.ready}
+            >
+              Reset
+            </Button>
+            <VisualizeButton files={visualizeFiles} mode="console" />
+            {/* Keyboard shortcuts mean nothing on a touch-only device. */}
+            <Button
+              variant="ghost"
+              size="sm"
               onClick={() => setShortcutsOpen(true)}
               aria-keyshortcuts="?"
+              className="not-any-pointer-fine:hidden"
             >
               Shortcuts
             </Button>
@@ -259,7 +281,12 @@ export function ChallengeSolver({
               height="18rem"
             />
           ) : (
-            <EditorSkeleton height="18rem" lines={8} />
+            // Shaped like the starter, as LazyCodeEditor's own skeleton and the editor are.
+            <EditorSkeleton
+              code={challenge.starter}
+              fontSize={settings.editorFontSize}
+              tabWidth={settings.tabWidth}
+            />
           )}
           <div className="sticky bottom-0 z-10 -mx-4 flex flex-wrap items-center gap-2 border-t border-border bg-background px-4 py-3 lg:static lg:mx-0 lg:border-0 lg:bg-transparent lg:px-0 lg:py-0">
             <Button
@@ -279,10 +306,6 @@ export function ChallengeSolver({
             >
               Submit
             </Button>
-            <Button variant="ghost" onClick={() => setConfirmReset(true)} disabled={!saved.ready}>
-              Reset
-            </Button>
-            <VisualizeButton files={visualizeFiles} mode="console" />
           </div>
 
           <div role="status" aria-live="polite" className="space-y-1" data-testid="verdict">
@@ -343,8 +366,11 @@ export function ChallengeSolver({
           <HighlightedCode code={challenge.alternative.code} label="Alternative solution" />
           <p className="max-w-prose">{challenge.alternative.note}</p>
           <p>
-            <Link href="/challenges" className="font-medium underline underline-offset-2">
-              Back to all challenges
+            <Link
+              href={inChallenges ? "/challenges" : track.href}
+              className="font-medium underline underline-offset-2"
+            >
+              {inChallenges ? "Back to all challenges" : `Back to ${track.title}`}
             </Link>
           </p>
         </section>

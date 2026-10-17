@@ -3,6 +3,7 @@
  * track list with counts, featured projects and the final call to action.
  */
 import Link from "next/link";
+import { Fragment } from "react";
 import { ProjectCard, type ProjectCardData } from "@/components/catalogue/ProjectCard";
 import { buttonClasses } from "@/components/ui/Button";
 import { formatMinutes, plural, type TrackCounts } from "@/lib/content/queries";
@@ -44,6 +45,21 @@ export interface TrackSummary {
   counts: TrackCounts;
 }
 
+/**
+ * A track card's meta line as separate items, so each one stays on one line (the line breaks only
+ * between items). Zero counts are left out: the capstones track has projects only, and "0 lessons"
+ * reads like missing content.
+ */
+export function trackMeta(counts: TrackCounts): string[] {
+  const items = [
+    counts.lessons > 0 ? plural(counts.lessons, "lesson") : null,
+    counts.projects > 0 ? plural(counts.projects, "project") : null,
+    counts.challenges > 0 ? plural(counts.challenges, "challenge") : null,
+    counts.minutes > 0 ? `about ${formatMinutes(counts.minutes)}` : null,
+  ];
+  return items.filter((item): item is string => item !== null);
+}
+
 export function TrackList({ tracks }: { tracks: readonly TrackSummary[] }) {
   if (tracks.length === 0) {
     return (
@@ -72,8 +88,15 @@ export function TrackList({ tracks }: { tracks: readonly TrackSummary[] }) {
           </h3>
           <p className="mt-1 text-sm">{t.summary}</p>
           <p className="mt-2 text-sm text-muted" data-testid="track-counts">
-            {plural(t.counts.lessons, "lesson")} · {plural(t.counts.projects, "project")} ·{" "}
-            {plural(t.counts.challenges, "challenge")} · about {formatMinutes(t.counts.minutes)}
+            {trackMeta(t.counts).map((item, i, all) => (
+              <Fragment key={item}>
+                {i > 0 ? " " : null}
+                <span className="whitespace-nowrap">
+                  {item}
+                  {i < all.length - 1 ? " ·" : null}
+                </span>
+              </Fragment>
+            ))}
           </p>
         </li>
       ))}

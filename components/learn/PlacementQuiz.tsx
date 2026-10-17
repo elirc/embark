@@ -104,7 +104,9 @@ export function PlacementQuiz({
                     value={o.id}
                     checked={chosen === o.id}
                     onChange={() => setAnswers((a) => ({ ...a, [q.id]: o.id }))}
-                    className="mt-1 accent-[var(--hoist-focus)]"
+                    // A token-drawn radio: Chrome's dark-scheme native one is a dark grey disc
+                    // that looks disabled on the navy surface. Forced colours keep the native one.
+                    className="mt-1 h-4 w-4 shrink-0 cursor-pointer appearance-none rounded-pill border-2 border-control-border bg-surface checked:border-focus checked:bg-focus checked:shadow-[inset_0_0_0_3px_var(--hoist-surface)] focus-visible:outline-none forced-colors:appearance-auto"
                   />
                   <span className={o.id === NOT_SURE ? "text-muted" : ""}>
                     {renderInline(o.text)}
@@ -113,7 +115,7 @@ export function PlacementQuiz({
               ))}
             </div>
           </fieldset>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
             <Button type="submit" disabled={!chosen} data-testid="placement-next">
               {last ? "See my starting track" : "Next question"}
             </Button>
@@ -159,14 +161,14 @@ export function PlacementQuiz({
           {result.correct} of {result.total} answered correctly. This is a suggestion: every track
           stays open.
         </p>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
           {result.start ? (
             <Link href={`/tracks/${result.start.slug}`} className={buttonClasses("primary", "md")}>
               Go to {result.start.title}
             </Link>
           ) : null}
           <Button
-            variant="ghost"
+            variant="secondary"
             onClick={() => {
               setAnswers({});
               go({ kind: "quiz", index: 0 });
@@ -175,7 +177,7 @@ export function PlacementQuiz({
             Take the quiz again
           </Button>
           <Button
-            variant="ghost"
+            variant="secondary"
             onClick={() => {
               onClear();
               go({ kind: "intro" });

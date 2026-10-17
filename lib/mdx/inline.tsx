@@ -23,7 +23,11 @@ function inline(text: string, keyBase: string): ReactNode[] {
     const k = `${keyBase}-${key++}`;
     if (match[1] !== undefined) {
       out.push(
-        <code key={k} className="rounded border border-border bg-surface px-1 text-code">
+        // box-decoration-clone: a chip that wraps keeps its border and padding on every line.
+        <code
+          key={k}
+          className="rounded border border-border bg-surface box-decoration-clone px-1 text-code"
+        >
           {match[2]!.replace(/^ (.*) $/, "$1")}
         </code>,
       );

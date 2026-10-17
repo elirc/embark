@@ -3684,3 +3684,44 @@ Numbers and the file list are in PROGRESS.md (same heading). The decisions:
   illustrative sketch.
 - "Deep dive" is kept as the standard name of an interview step; two "moving parts" and one
   "rule of thumb" were reworded by the orchestrator after the critic flagged them.
+
+## UI and performance pass (2026-10-16 to 17)
+
+- **Performance verdicts come from interleaved runs against a reference build**, not from
+  absolute numbers on one day. The 2026-10-15 "regression" was the machine (battery, OneDrive,
+  Defender, a compiling dev server; Lighthouse benchmark index 900 to 1,060 against 1,017 to
+  1,640 later). The reference build from 2026-10-02 is kept in `.next/perf` for that purpose.
+  A Lighthouse lesson score of 86 followed by 99 on the identical build, with blocking time
+  400 → 100 ms, is treated as noise; a budget is called missed only when it misses on two
+  consecutive runs of the same build.
+- **The workspace starts its saved-code read in the first client render** (a `useState`
+  initializer in `useSavedFiles`) instead of in a post-hydration effect, so the editor no longer
+  waits on three serial IndexedDB reads; the save-drop rule until the load completes is
+  unchanged.
+- **The dashboard sends tracks only.** Titles for the few items it lists come from a server
+  action rather than the whole content index in the page's RSC data; the API routes keep the
+  full index.
+- **Below-the-fold landing sections use `content-visibility: auto`** with per-breakpoint
+  intrinsic sizes, so the first layout covers the hero and tutorial; find-in-page, anchors, the
+  landing pixel tests and axe still pass.
+- **The landing editor re-arms its visitor listeners after a failed load**, so a later mouse
+  move, scroll or touch retries; before, only a click, focus or key on the editor did.
+- **Challenge list URL updates are coalesced** to one `replaceState` per animation frame
+  (Safari throttles rapid calls); the UX is unchanged.
+- **UI fixes used tokens only.** No new hard-coded colours; dark mode via the existing tokens
+  plus one alias (`--hoist-overlay`) for the modal scrim; 24 px minimum targets; the shell's
+  focus-visible ring everywhere. Project summaries in cards are rendered through a small
+  formatter that drops tables and keeps inline code, instead of showing raw markdown.
+- **Strict ownership held.** Each fixing agent owned one area's files; cross-area needs went to
+  a shell follow-up; items whose fix lives in a file nobody owned (TestResults.tsx, the editor's
+  fixed height, the visualizer dialog scrim, a practice loading skeleton, Studio prompt
+  templates in content/studio) were skipped with the reason recorded and queued for a follow-up
+  pass rather than edited out of turn.
+- **The Studio cards and check pages keep their full static payload** (129 and 83 KiB gzipped):
+  loading per-topic slices on demand would break offline use through the service worker, which
+  the SPEC values more than the saving.
+- **A failing axe rule on a loading skeleton counts as real.** The editor skeleton's transparent
+  placeholder text is now an invisible inner span so the pulsing bars keep their shape without a
+  contrast violation before CodeMirror loads.
+- **Dev-server end-to-end runs with two workers produce load timeouts**; a failure counts only
+  if it fails alone. Two timeouts in this pass passed alone.

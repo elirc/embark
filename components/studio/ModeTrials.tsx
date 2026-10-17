@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { buttonClasses } from "@/components/ui/Button";
 import { modeStats } from "@/lib/studio/data";
 import { modeTrialPlan } from "@/lib/studio/discovery";
 import { STUDIO_MODES } from "@/lib/studio/modes";
@@ -100,7 +101,7 @@ export function ModeTrials({
           <Link
             prefetch={false}
             href={sessionHref(plan)}
-            className="mt-4 inline-flex rounded-control bg-accent px-4 py-3 font-medium text-on-accent"
+            className={buttonClasses("primary", "md", "mt-4")}
           >
             Try both modes · {plan.length} activities →
           </Link>

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { CheckoutButton } from "@/components/access/CheckoutButton";
+import { TEXT_LINK } from "@/components/ui/text-link";
 import { billingEnabled } from "@/lib/access/server";
 import { formatPrice, pricing } from "@/lib/billing/config";
 
@@ -32,8 +33,14 @@ export default async function Page() {
   const { plan, freeTier } = pricing;
   const days = plan.guarantee.refundDays;
 
+  // While billing is off everything is free (the notice above says so); the configured free tier
+  // is what stays free once paid plans start.
+  const freeAnswer = billing
+    ? freeTier
+    : `Everything, for now. Once paid plans start, ${freeTier[0]!.toLowerCase()}${freeTier.slice(1)}`;
+
   const faq: { q: string; a: ReactNode }[] = [
-    { q: "What can I use for free?", a: freeTier },
+    { q: "What can I use for free?", a: freeAnswer },
     {
       q: "Can I get my money back?",
       a: (
@@ -41,7 +48,7 @@ export default async function Page() {
           Yes. Ask within {days} days of paying and you get the full amount back, whatever the
           reason. After {days} days, payments are not refunded, but you can cancel so the plan does
           not renew. The details are in the{" "}
-          <Link href="/terms" className="underline underline-offset-4">
+          <Link href="/terms" className={TEXT_LINK}>
             terms
           </Link>
           .
@@ -66,7 +73,7 @@ export default async function Page() {
         <>
           No. Checkout happens on the payment provider&apos;s page; Hoist keeps only which plan your
           account is on. See the{" "}
-          <Link href="/privacy" className="underline underline-offset-4">
+          <Link href="/privacy" className={TEXT_LINK}>
             privacy page
           </Link>{" "}
           for everything Hoist stores.
@@ -151,11 +158,11 @@ export default async function Page() {
 
       <p className="mt-8 text-sm text-muted">
         Read the{" "}
-        <Link href="/terms" className="font-medium text-foreground underline underline-offset-4">
+        <Link href="/terms" className={TEXT_LINK}>
           terms
         </Link>{" "}
         and the{" "}
-        <Link href="/privacy" className="font-medium text-foreground underline underline-offset-4">
+        <Link href="/privacy" className={TEXT_LINK}>
           privacy page
         </Link>{" "}
         before you buy.

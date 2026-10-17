@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { CATALOGUE_PAGE } from "@/components/catalogue/layout";
+import { markdownSummary } from "@/components/catalogue/summary";
 import { PrintButton } from "@/components/reference/PrintButton";
 import { TermExample } from "@/components/reference/TermExample";
-import { plainText } from "@/lib/challenges/filters";
 import {
   getCheatSheet,
   getCheatSheets,
@@ -42,8 +43,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const found = resolve(slug);
   if (!found) return { title: "Not found", description: "This reference page does not exist." };
   if ("term" in found) {
-    const text = plainText(found.term.definition);
-    const description = text.length > 155 ? `${text.slice(0, 154).trimEnd()}…` : text;
+    const description = markdownSummary(found.term.definition, 155);
     return {
       title: `${found.term.title} (glossary)`,
       description,
@@ -106,78 +106,80 @@ async function TermPage({ term }: { term: GlossaryTerm }) {
   const related = relatedTerms(term);
 
   return (
-    <article className="mx-auto max-w-3xl space-y-8 px-4 py-8 sm:py-12" data-testid="term-page">
-      <header className="space-y-2">
-        <nav aria-label="Breadcrumb" className="text-sm text-muted">
-          <Link href="/reference" className="underline underline-offset-2">
-            Reference
-          </Link>
-          <span aria-hidden> / </span>
-          <span>Glossary</span>
-        </nav>
-        <h1 className="text-3xl font-bold sm:text-4xl">{term.title}</h1>
-        <div className="text-lg [&_p]:my-2" data-testid="term-definition">
-          {definition}
-        </div>
-      </header>
+    <div className={CATALOGUE_PAGE}>
+      <article className="max-w-3xl space-y-8" data-testid="term-page">
+        <header className="space-y-2">
+          <nav aria-label="Breadcrumb" className="text-sm text-muted">
+            <Link href="/reference" className="underline underline-offset-2">
+              Reference
+            </Link>
+            <span aria-hidden> / </span>
+            <span>Glossary</span>
+          </nav>
+          <h1 className="text-3xl font-bold sm:text-4xl">{term.title}</h1>
+          <div className="text-lg [&_p]:my-2" data-testid="term-definition">
+            {definition}
+          </div>
+        </header>
 
-      <section aria-labelledby="example-heading" className="space-y-3">
-        <h2 id="example-heading" className="text-xl font-bold">
-          Try it
-        </h2>
-        <p className="text-sm text-muted">Run the example, change it, and run it again.</p>
-        <TermExample example={term.example} title={term.title} />
-      </section>
-
-      <section aria-labelledby="mistakes-heading" className="space-y-3">
-        <h2 id="mistakes-heading" className="text-xl font-bold">
-          Common mistakes
-        </h2>
-        <ul className="list-disc space-y-2 pl-6 [&_p]:my-0">
-          {mistakes.map((m, i) => (
-            <li key={i}>{m}</li>
-          ))}
-        </ul>
-      </section>
-
-      {lessons.length > 0 ? (
-        <section aria-labelledby="lessons-heading" className="space-y-3">
-          <h2 id="lessons-heading" className="text-xl font-bold">
-            Lessons that teach it
+        <section aria-labelledby="example-heading" className="space-y-3">
+          <h2 id="example-heading" className="text-xl font-bold">
+            Try it
           </h2>
-          <ul className="space-y-1" data-testid="term-lessons">
-            {lessons.map((l) => (
-              <li key={l.href}>
-                <Link href={l.href} className="font-medium underline underline-offset-2">
-                  {l.title}
-                </Link>{" "}
-                <span className="text-sm text-muted">· {l.track}</span>
-              </li>
+          <p className="text-sm text-muted">Run the example, change it, and run it again.</p>
+          <TermExample example={term.example} title={term.title} />
+        </section>
+
+        <section aria-labelledby="mistakes-heading" className="space-y-3">
+          <h2 id="mistakes-heading" className="text-xl font-bold">
+            Common mistakes
+          </h2>
+          <ul className="list-disc space-y-2 pl-6 [&_p]:my-0">
+            {mistakes.map((m, i) => (
+              <li key={i}>{m}</li>
             ))}
           </ul>
         </section>
-      ) : null}
 
-      {related.length > 0 ? (
-        <section aria-labelledby="related-heading" className="space-y-3">
-          <h2 id="related-heading" className="text-xl font-bold">
-            Related terms
-          </h2>
-          <ul className="flex flex-wrap gap-2">
-            {related.map((t) => (
-              <li key={t.slug}>
-                <Link
-                  href={`/reference/${t.slug}`}
-                  className="inline-flex h-9 items-center rounded-pill border border-border px-3 text-sm hover:border-accent"
-                >
-                  {t.title}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
-    </article>
+        {lessons.length > 0 ? (
+          <section aria-labelledby="lessons-heading" className="space-y-3">
+            <h2 id="lessons-heading" className="text-xl font-bold">
+              Lessons that teach it
+            </h2>
+            <ul className="space-y-1" data-testid="term-lessons">
+              {lessons.map((l) => (
+                <li key={l.href}>
+                  <Link href={l.href} className="font-medium underline underline-offset-2">
+                    {l.title}
+                  </Link>{" "}
+                  <span className="text-sm text-muted">· {l.track}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
+
+        {related.length > 0 ? (
+          <section aria-labelledby="related-heading" className="space-y-3">
+            <h2 id="related-heading" className="text-xl font-bold">
+              Related terms
+            </h2>
+            <ul className="flex flex-wrap gap-2">
+              {related.map((t) => (
+                <li key={t.slug}>
+                  <Link
+                    href={`/reference/${t.slug}`}
+                    className="inline-flex h-9 items-center rounded-pill border border-border px-3 text-sm hover:border-accent"
+                  >
+                    {t.title}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
+      </article>
+    </div>
   );
 }
 
@@ -186,38 +188,36 @@ async function SheetPage({ sheet }: { sheet: CheatSheet }) {
   const body = await mdx.render(sheet.body);
   const track = getTrack(sheet.track);
   return (
-    <article
-      className="mx-auto max-w-4xl space-y-6 px-4 py-8 sm:py-12"
-      data-print-root
-      data-testid="cheatsheet-page"
-    >
-      <header className="space-y-2">
-        <nav aria-label="Breadcrumb" className="text-sm text-muted" data-print-hide>
-          <Link href="/reference" className="underline underline-offset-2">
-            Reference
-          </Link>
-          <span aria-hidden> / </span>
-          <span>Cheat sheets</span>
-        </nav>
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <h1 className="text-3xl font-bold sm:text-4xl">{sheet.title}</h1>
-          <PrintButton />
-        </div>
-        {track ? (
-          <p className="text-muted">
-            Track:{" "}
-            <Link href={`/tracks/${track.slug}`} className="underline underline-offset-2">
-              {track.title}
+    <div className={`${CATALOGUE_PAGE} print:p-0`}>
+      <article className="max-w-4xl space-y-6" data-print-root data-testid="cheatsheet-page">
+        <header className="space-y-2">
+          <nav aria-label="Breadcrumb" className="text-sm text-muted" data-print-hide>
+            <Link href="/reference" className="underline underline-offset-2">
+              Reference
             </Link>
-          </p>
-        ) : null}
-      </header>
-      <div
-        className="cheatsheet max-w-none [&_h2]:mt-8 [&_h2]:border-b [&_h2]:border-border [&_h2]:pb-1 [&_h2]:text-2xl [&_h2]:font-bold"
-        data-testid="cheatsheet-body"
-      >
-        {body}
-      </div>
-    </article>
+            <span aria-hidden> / </span>
+            <span>Cheat sheets</span>
+          </nav>
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <h1 className="text-3xl font-bold sm:text-4xl">{sheet.title}</h1>
+            <PrintButton />
+          </div>
+          {track ? (
+            <p className="text-muted">
+              Track:{" "}
+              <Link href={`/tracks/${track.slug}`} className="underline underline-offset-2">
+                {track.title}
+              </Link>
+            </p>
+          ) : null}
+        </header>
+        <div
+          className="cheatsheet max-w-none [&_h2]:mt-8 [&_h2]:border-b [&_h2]:border-border [&_h2]:pb-1 [&_h2]:text-2xl [&_h2]:font-bold [&_td_code]:whitespace-nowrap"
+          data-testid="cheatsheet-body"
+        >
+          {body}
+        </div>
+      </article>
+    </div>
   );
 }

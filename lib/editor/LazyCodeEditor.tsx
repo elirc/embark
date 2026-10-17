@@ -12,6 +12,7 @@ import {
   useSyncExternalStore,
   type ComponentType,
 } from "react";
+import { useSettings } from "@/lib/settings/use-settings";
 import type { CodeEditorProps } from "./CodeEditor";
 import { EditorSkeleton } from "./EditorSkeleton";
 import { languagesReadyFor, loadLanguage, loadLanguagesFor, subscribeLanguages } from "./languages";
@@ -71,6 +72,7 @@ if (typeof window !== "undefined") {
  * time between CodeMirror being ready and the editor being on screen.
  */
 export function LazyCodeEditor(props: CodeEditorProps) {
+  const settings = useSettings();
   const pathsKey = Object.keys(props.files).join("|"); // file paths never contain "|"
   const languagesReady = useSyncExternalStore(
     subscribeLanguages,
@@ -105,7 +107,18 @@ export function LazyCodeEditor(props: CodeEditorProps) {
     };
   }, [pathsKey]);
   if ((languagesReady || failed) && !shown) setShown(true);
-  if (!Editor || (!shown && !languagesReady && !failed)) return <EditorSkeleton />;
+  if (!Editor || (!shown && !languagesReady && !failed)) {
+    // Shaped like the code the editor opens with, so nothing below moves when it arrives.
+    return (
+      <EditorSkeleton
+        code={props.files[props.activeFile] ?? ""}
+        height={props.height ?? "100%"}
+        fontSize={settings.editorFontSize}
+        tabWidth={settings.tabWidth}
+        caption={!props.readOnly}
+      />
+    );
+  }
   return <Editor {...props} />;
 }
 

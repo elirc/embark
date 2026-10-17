@@ -66,6 +66,28 @@ interface Workspace {
 
 type Message = { text: string; key: number; tone?: "neutral" | "success" };
 
+/** Plain-language versions of the share decoder's reasons (lib/share/encode.ts). */
+const PLAIN_REASONS: Record<string, string> = {
+  "the link is not valid base64url": "the link has characters that do not belong in it",
+  "the link contains stray characters": "the link has characters that do not belong in it",
+};
+
+/** A decoder reason as the second sentence of the message: plain words, capitalised. */
+export function linkErrorReason(message: string): string {
+  const reason = (PLAIN_REASONS[message.replace(/\.$/, "")] ?? message).replace(/\.?$/, ".");
+  return reason.charAt(0).toUpperCase() + reason.slice(1);
+}
+
+/**
+ * Files a mode does not use (the page's index.html and style.css in console and canvas modes).
+ * They stay in the workspace, so switching back to Page restores them, but get no tab
+ * (review pass: Canvas mode showed the page's files).
+ */
+export function visibleFiles(files: Files, mode: RunMode): string[] {
+  const unused = MODES.flatMap((m) => MODE_FILES[m]).filter((p) => !MODE_FILES[mode].includes(p));
+  return orderFiles(files, mode).filter((p) => !unused.includes(p));
+}
+
 /**
  * What the playground opens with: the shared program in `hash` (`v1.…`), else this device's
  * working copy, else the blank template. A bad link is reported, never thrown.
@@ -85,8 +107,7 @@ export async function initialWorkspace(hash: string): Promise<{
         linkError: null,
       };
     } catch (error) {
-      const reason =
-        error instanceof ShareDecodeError ? ` ${error.message.replace(/\.?$/, ".")}` : "";
+      const reason = error instanceof ShareDecodeError ? ` ${linkErrorReason(error.message)}` : "";
       linkError = `This share link could not be opened.${reason} It may have been cut short when it was copied. Ask for the link again; meanwhile the editor below works as usual.`;
     }
   }
@@ -113,7 +134,7 @@ export async function initialWorkspace(hash: string): Promise<{
 }
 
 const firstFile = (files: Files, mode: RunMode) =>
-  MODE_FILES[mode].find((p) => p in files) ?? orderFiles(files, mode)[0] ?? "main.js";
+  MODE_FILES[mode].find((p) => p in files) ?? visibleFiles(files, mode)[0] ?? "main.js";
 
 export function Playground() {
   useReducedMotionAttribute();
@@ -319,7 +340,8 @@ export function Playground() {
   }, []);
 
   const files = ws?.files ?? {};
-  const tabs = ws ? orderFiles(ws.files, ws.mode) : [];
+  const tabs = ws ? visibleFiles(ws.files, ws.mode) : [];
+  const shownFile = ws && !tabs.includes(active) ? firstFile(ws.files, ws.mode) : active;
   const errorLine = errorLineOf(runner.state.errors, files, entryFor(files, mode));
 
   return (
@@ -387,11 +409,6 @@ export function Playground() {
         >
           Run
         </Button>
-        {mode === "canvas" && runner.state.status === "done" ? (
-          <Button variant="ghost" onClick={() => runner.replay()}>
-            Replay
-          </Button>
-        ) : null}
         <Button variant="secondary" onClick={() => void share()} disabled={!ws} data-testid="share">
           Share
         </Button>
@@ -424,11 +441,13 @@ export function Playground() {
           Templates
         </Button>
         {ws ? <VisualizeButton files={ws.files} mode={ws.mode} /> : null}
+        {/* Keyboard shortcuts mean nothing on a touch-only device. */}
         <Button
           variant="ghost"
           size="sm"
           onClick={() => setDialog("shortcuts")}
           aria-keyshortcuts="?"
+          className="not-any-pointer-fine:hidden"
         >
           Shortcuts
         </Button>
@@ -468,8 +487,8 @@ export function Playground() {
                 <Button
                   key={p}
                   size="sm"
-                  variant={p === active ? "secondary" : "ghost"}
-                  aria-pressed={p === active}
+                  variant={p === shownFile ? "secondary" : "ghost"}
+                  aria-pressed={p === shownFile}
                   onClick={() => setActive(p)}
                 >
                   {p}
@@ -481,8 +500,8 @@ export function Playground() {
             <LazyCodeEditor
               key={ws.version}
               files={ws.files}
-              activeFile={active in ws.files ? active : firstFile(ws.files, ws.mode)}
-              label={`Playground editor, ${active}`}
+              activeFile={shownFile}
+              label={`Playground editor, ${shownFile}`}
               onChange={onEdit}
               onRun={run}
               onCheck={run}
@@ -509,6 +528,17 @@ export function Playground() {
               runner={runner}
               mode={mode}
               emptyText={mode === "dom" ? "Your page appears here." : "Your drawing appears here."}
+              // Replay sits with the drawing it replays, not in the toolbar where it appeared
+              // between Run and Share after a run and moved every button after it (review pass).
+              actions={
+                mode === "canvas" ? (
+                  runner.state.status === "done" ? (
+                    <Button size="sm" variant="ghost" onClick={() => runner.replay()}>
+                      Replay
+                    </Button>
+                  ) : null
+                ) : undefined
+              }
             />
           ) : null}
           <ConsolePanel

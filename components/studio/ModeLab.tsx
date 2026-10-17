@@ -2,9 +2,8 @@
 
 import { Button } from "@/components/ui/Button";
 import { modeStats } from "@/lib/studio/data";
-import { STUDIO_MODES } from "@/lib/studio/modes";
+import { RATING_LABELS, RATING_ORDER, STUDIO_MODES } from "@/lib/studio/modes";
 import { useStudio } from "@/lib/studio/store";
-import type { ModeRating } from "@/lib/studio/types";
 
 export function ModeLab() {
   const studio = useStudio();
@@ -55,15 +54,15 @@ export function ModeLab() {
                   Your verdict on {mode.title}
                 </legend>
                 <div className="flex gap-2">
-                  {(["keep", "tune", "hide"] as ModeRating[]).map((rating) => (
+                  {RATING_ORDER.map((rating) => (
                     <button
                       key={rating}
                       type="button"
                       aria-pressed={studio.data.ratings[mode.id] === rating}
                       onClick={() => studio.setRating(mode.id, rating)}
-                      className={`min-h-10 flex-1 rounded-control border px-2 text-sm capitalize ${studio.data.ratings[mode.id] === rating ? "border-accent bg-accent text-on-accent" : "border-control-border hover:bg-background"}`}
+                      className={`min-h-10 flex-1 rounded-control border px-2 text-sm transition-colors duration-150 ${studio.data.ratings[mode.id] === rating ? "border-accent bg-accent text-on-accent" : "border-control-border hover:bg-background"}`}
                     >
-                      {rating}
+                      {RATING_LABELS[rating]}
                     </button>
                   ))}
                 </div>

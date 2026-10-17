@@ -40,7 +40,7 @@ export function MobileMenu() {
         </svg>
       </Dialog.Trigger>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-foreground/40 xl:hidden" />
+        <Dialog.Overlay className="fixed inset-0 z-50 bg-scrim xl:hidden" />
         <Dialog.Content className="fixed inset-y-0 right-0 z-50 flex w-[min(20rem,100%)] flex-col gap-6 overflow-y-auto border-l border-border bg-background p-4 text-foreground shadow-xl xl:hidden">
           <div className="flex items-center justify-between">
             <Dialog.Title className="font-heading text-lg font-semibold">Menu</Dialog.Title>
@@ -63,10 +63,12 @@ export function MobileMenu() {
             </Dialog.Close>
           </div>
           <Dialog.Description className="sr-only">Site navigation</Dialog.Description>
-          <nav aria-label="Main">
+          {/* -ml-3 hangs the rows out by their padding, so the link text lines up with the title. */}
+          <nav aria-label="Main" className="-ml-3">
             <NavLinks
               className="flex flex-col gap-1"
               linkClassName="text-body"
+              variant="drawer"
               onNavigate={close}
             />
           </nav>

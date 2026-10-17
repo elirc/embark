@@ -6,11 +6,13 @@
  * fresh hidden sandbox, hints, solution reveal and comparison, autosave per file, reset step and
  * the finish screen. Keyboard shortcuts follow SPEC 8.
  */
+import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Button, buttonClasses } from "@/components/ui/Button";
 import { ConfirmDialog, Dialog } from "@/components/ui/Dialog";
+import { MENU_ITEM_HIGHLIGHT } from "@/components/ui/menu";
 import { Notice } from "@/components/ui/Notice";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/Tabs";
 import { runTask } from "@/lib/checker/lazy";
@@ -33,7 +35,7 @@ import { useCheckSandboxes, usePreviewRunner } from "@/lib/workspace/use-runner"
 import { useSavedFiles } from "@/lib/workspace/use-saved-files";
 import { useStorageShim } from "@/lib/workspace/use-storage-shim";
 import { checkError } from "@/components/exercises/CodeExercise";
-import { CheckFeedback, CheckList, PassMark, type CheckStatus } from "./CheckFeedback";
+import { CheckFeedback, CheckList, FailMark, PassMark, type CheckStatus } from "./CheckFeedback";
 import { ConsolePanel } from "./ConsolePanel";
 import { errorLineOf } from "./ErrorCard";
 import { ExampleRunner } from "./ExampleRunner";
@@ -50,6 +52,9 @@ const DiffView = dynamic(() => import("@/lib/editor/DiffView"), {
 
 export type WorkspaceStep = Omit<Step, "body">;
 export type WorkspaceProject = Omit<Project, "steps" | "pitch"> & { steps: WorkspaceStep[] };
+
+const MENU_ITEM_CLASSES =
+  "flex cursor-pointer items-center gap-2 rounded-control px-2 py-2 text-sm outline-none select-none data-[disabled]:cursor-not-allowed data-[disabled]:opacity-60";
 
 const KIND_LABEL: Record<Step["kind"], string> = {
   intro: "Introduction",
@@ -183,6 +188,12 @@ export function ProjectWorkspace({
   const [notice, setNotice] = useState<{ text: string; key: number } | null>(null);
   const [resultTab, setResultTab] = useState(project.mode === "console" ? "console" : "preview");
   const nextRef = useRef<HTMLButtonElement>(null);
+  const stickyNextRef = useRef<HTMLButtonElement>(null);
+  /**
+   * Below 900 px, the last check's verdict in the sticky bar (review pass): from the Code or
+   * Result tab the Instructions tab, where the feedback lives, is hidden.
+   */
+  const [lastCheck, setLastCheck] = useState<{ pass: boolean; text: string } | null>(null);
 
   const say = (text: string) => setNotice({ text, key: Date.now() });
 
@@ -194,6 +205,9 @@ export function ProjectWorkspace({
     }
     if (checks[task.id]?.status === "checking") return;
     const files = saved.files;
+    // A new check replaces the last verdict: an earlier "+10 XP" must not sit under a failure.
+    setNotice(null);
+    setLastCheck(null);
     setChecks((c) => ({ ...c, [task.id]: { status: "checking", result: null } }));
     void preview.run(previewRequest(files));
     let result: TaskResult;
@@ -209,6 +223,7 @@ export function ProjectWorkspace({
     setChecks((c) => ({ ...c, [task.id]: { status: "done", result } }));
     if (!result.pass) {
       setAttempts((a) => ({ ...a, [task.id]: (a[task.id] ?? 0) + 1 }));
+      setLastCheck({ pass: false, text: result.firstFailure?.message ?? "Not yet." });
       return;
     }
     const revealed = !!reveals[taskKey(task.id)];
@@ -218,16 +233,17 @@ export function ProjectWorkspace({
       xp: taskXp(revealed, XP.task),
     });
     const lastTask = step.tasks.every((t) => t.id === task.id || taskDone(t.id));
-    say(
-      `${outcome.xpAwarded > 0 ? `+${outcome.xpAwarded} XP. ` : ""}${
-        lastTask
-          ? stepIndex < steps.length - 1
-            ? "Step complete: the next step is unlocked."
-            : "Step complete."
-          : "Task complete: on to the next task."
-      }`,
-    );
-    if (lastTask) requestAnimationFrame(() => nextRef.current?.focus());
+    const passText = `${outcome.xpAwarded > 0 ? `+${outcome.xpAwarded} XP. ` : ""}${
+      lastTask
+        ? stepIndex < steps.length - 1
+          ? "Step complete: the next step is unlocked."
+          : "Step complete."
+        : "Task complete: on to the next task."
+    }`;
+    say(passText);
+    setLastCheck({ pass: true, text: passText });
+    // Below 900 px the step's Next (or Finish) button is the sticky bar's.
+    if (lastTask) requestAnimationFrame(() => (narrow ? stickyNextRef : nextRef).current?.focus());
   };
 
   // ---------------------------------------------------------------------------
@@ -262,11 +278,13 @@ export function ProjectWorkspace({
     if (index < 0 || index >= steps.length || index > furthest) return;
     setChosen(index);
     setTab("instructions");
+    setLastCheck(null);
     void saved.flush({ stepId: steps[index]!.id });
     if (focus) requestAnimationFrame(() => headingRef.current?.focus());
   };
   const canNext = passed && stepIndex < steps.length - 1;
   const isLast = stepIndex === steps.length - 1;
+  const finishLabel = projectDone ? "See your finished project" : "Finish the project";
   const allPassed = steps.every(stepPassed);
 
   const finish = async () => {
@@ -384,7 +402,7 @@ export function ProjectWorkspace({
     <div className="space-y-5 p-4" data-testid="instructions">
       <div>
         <p className="text-sm text-muted">
-          Step {stepIndex + 1} of {steps.length} Â· {KIND_LABEL[step.kind]}
+          Step {stepIndex + 1} of {steps.length} · {KIND_LABEL[step.kind]}
         </p>
         <h2
           ref={headingRef}
@@ -462,7 +480,9 @@ export function ProjectWorkspace({
                 hints={currentTask.hints}
                 failedAttempts={attempts[currentTask.id] ?? 0}
                 solutionShown={revealedStep}
-                onShowSolution={() => void revealSolution()}
+                // One action, one name, one dialog with the toolbar's (review pass).
+                onShowSolution={() => setConfirmReveal(true)}
+                confirmSolution={false}
                 solutionLabel="Reveal the solution"
                 resetKey={currentTask.id}
                 assistantContext={() => ({
@@ -495,14 +515,17 @@ export function ProjectWorkspace({
         >
           Previous step
         </Button>
+        {/* Below 900 px Next step and Finish live in the sticky bar only (review pass: two
+            identical primary buttons showed at once). */}
         {isLast ? (
           <Button
             ref={nextRef}
             disabled={!allPassed}
             onClick={() => void finish()}
+            className="max-[899px]:hidden"
             data-testid="finish"
           >
-            {projectDone ? "See your finished project" : "Finish the project"}
+            {finishLabel}
           </Button>
         ) : (
           <Button
@@ -511,6 +534,7 @@ export function ProjectWorkspace({
             disabled={!canNext}
             onClick={() => goToStep(stepIndex + 1)}
             aria-keyshortcuts="Alt+ArrowRight"
+            className="max-[899px]:hidden"
             data-testid="next-step"
           >
             Next step
@@ -524,6 +548,7 @@ export function ProjectWorkspace({
   );
 
   const practice = step.kind === "practice";
+  const canCompare = passed || revealedStep;
   const editor = (
     <div className="flex h-full min-h-[24rem] flex-col gap-2 p-4" data-testid="editor-pane">
       <div className="flex flex-wrap items-center gap-2">
@@ -544,32 +569,66 @@ export function ProjectWorkspace({
         ) : (
           <p className="font-mono text-sm text-muted">{active}</p>
         )}
-        <div className="ml-auto flex flex-wrap gap-1">
+        {/* One row at every width (review pass): the less frequent actions sit in a menu. */}
+        <div className="ml-auto flex shrink-0 gap-1">
           <Button size="sm" variant="ghost" onClick={() => void format()} disabled={!saved.ready}>
             Format
           </Button>
           {practice ? (
-            <>
-              <Button size="sm" variant="ghost" onClick={() => setConfirmReset(true)}>
-                Reset step
-              </Button>
-              <Button
-                size="sm"
-                variant="ghost"
-                disabled={!(passed || revealedStep)}
-                onClick={() => setCompareOpen(true)}
-                title={
-                  passed || revealedStep ? undefined : "Pass the step or reveal its solution first"
-                }
+            <DropdownMenu.Root>
+              <DropdownMenu.Trigger
+                className={buttonClasses("ghost", "sm")}
+                aria-label="More actions"
+                data-testid="editor-more"
               >
-                Compare with solution
-              </Button>
-              {!passed && !revealedStep ? (
-                <Button size="sm" variant="ghost" onClick={() => setConfirmReveal(true)}>
-                  Reveal solution
-                </Button>
-              ) : null}
-            </>
+                More
+                <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden fill="none">
+                  <path
+                    d="M6 9l6 6 6-6"
+                    stroke="currentColor"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </DropdownMenu.Trigger>
+              <DropdownMenu.Portal>
+                <DropdownMenu.Content
+                  align="end"
+                  sideOffset={4}
+                  className="z-50 min-w-52 rounded-card border border-border bg-surface p-1 text-foreground shadow-lg"
+                >
+                  <DropdownMenu.Item
+                    className={`${MENU_ITEM_CLASSES} ${MENU_ITEM_HIGHLIGHT}`}
+                    onSelect={() => setConfirmReset(true)}
+                  >
+                    Reset step
+                  </DropdownMenu.Item>
+                  <DropdownMenu.Item
+                    className={`${MENU_ITEM_CLASSES} ${MENU_ITEM_HIGHLIGHT}`}
+                    disabled={!canCompare}
+                    onSelect={() => setCompareOpen(true)}
+                  >
+                    <span>
+                      Compare with solution
+                      {canCompare ? null : (
+                        <span className="block text-xs text-muted">
+                          Pass the step or reveal its solution first
+                        </span>
+                      )}
+                    </span>
+                  </DropdownMenu.Item>
+                  {!canCompare ? (
+                    <DropdownMenu.Item
+                      className={`${MENU_ITEM_CLASSES} ${MENU_ITEM_HIGHLIGHT}`}
+                      onSelect={() => setConfirmReveal(true)}
+                    >
+                      Reveal the solution
+                    </DropdownMenu.Item>
+                  ) : null}
+                </DropdownMenu.Content>
+              </DropdownMenu.Portal>
+            </DropdownMenu.Root>
           ) : null}
         </div>
       </div>
@@ -598,36 +657,53 @@ export function ProjectWorkspace({
   const result = (
     <div className="flex h-full min-h-[24rem] flex-col gap-2 p-4" data-testid="result-pane">
       <Tabs value={resultTab} onValueChange={setResultTab} className="flex min-h-0 flex-1 flex-col">
-        <div className="flex flex-wrap items-center gap-2">
-          <TabsList aria-label="Result" className="flex-1">
+        <div className="flex items-center gap-2">
+          <TabsList aria-label="Result" className="min-w-0 flex-1">
             {project.mode !== "console" ? <TabsTrigger value="preview">Preview</TabsTrigger> : null}
             <TabsTrigger value="console">
               Console
               {preview.state.errors.length > 0 ? (
                 <span className="text-error">
-                  â—<span className="sr-only"> has errors</span>
+                  ●<span className="sr-only"> has errors</span>
                 </span>
               ) : null}
             </TabsTrigger>
             <TabsTrigger value="tests">Tests</TabsTrigger>
           </TabsList>
-          <Button size="sm" variant="secondary" onClick={run} aria-keyshortcuts="Control+Enter">
+          <Button
+            size="sm"
+            variant="secondary"
+            onClick={run}
+            aria-keyshortcuts="Control+Enter"
+            className="shrink-0"
+          >
             Run
           </Button>
-          {project.mode === "canvas" ? (
-            <Button
-              size="sm"
-              variant="ghost"
-              onClick={() => preview.replay()}
-              disabled={preview.state.status !== "done"}
-            >
-              Replay
-            </Button>
-          ) : null}
         </div>
         {project.mode !== "console" ? (
-          <TabsContent value="preview" forceMount className="mt-3 data-[state=inactive]:hidden">
-            <Preview runner={preview} mode={project.mode} emptyText="Your result appears here." />
+          <TabsContent
+            value="preview"
+            forceMount
+            className={`mt-3 data-[state=inactive]:hidden ${project.mode === "dom" ? "flex flex-1 flex-col" : ""}`}
+          >
+            {/* A page fills the pane (review pass: a square cut the page off above empty space);
+                the canvas keeps its 400 x 400 stage. Replay sits with the drawing it replays. */}
+            <Preview
+              runner={preview}
+              mode={project.mode}
+              emptyText="Your result appears here."
+              size={project.mode === "dom" ? "fill" : "square"}
+              className={project.mode === "dom" ? "flex-1" : ""}
+              actions={
+                project.mode === "canvas" ? (
+                  preview.state.status === "done" ? (
+                    <Button size="sm" variant="ghost" onClick={() => preview.replay()}>
+                      Replay
+                    </Button>
+                  ) : null
+                ) : undefined
+              }
+            />
           </TabsContent>
         ) : null}
         <TabsContent value="console" className="mt-3">
@@ -649,7 +725,12 @@ export function ProjectWorkspace({
                 return (
                   <li key={task.id}>
                     <p className="flex items-start gap-2 font-medium">
-                      {taskDone(task.id) ? <PassMark /> : null}
+                      {/* The icon slot is kept for a task not passed yet, so headings line up. */}
+                      {taskDone(task.id) ? (
+                        <PassMark />
+                      ) : (
+                        <span aria-hidden className="w-[18px] shrink-0" />
+                      )}
                       <span>{renderInline(task.text)}</span>
                     </p>
                     {state?.result ? (
@@ -667,39 +748,88 @@ export function ProjectWorkspace({
             </ul>
           )}
           {latest?.status === "checking" ? (
-            <p className="mt-2 text-sm text-muted">Checkingâ€¦</p>
+            <p className="mt-2 text-sm text-muted">Checking…</p>
           ) : null}
         </TabsContent>
       </Tabs>
     </div>
   );
 
+  const checking = taskState?.status === "checking";
+  // Below 900 px (review pass): the check shows it is busy, its verdict shows here while the
+  // Instructions tab is hidden, the last step finishes from here, and on a step with its own
+  // example the big Run says whose code it runs.
   const stickyAction = (
-    <div className="flex items-center gap-2 border-t border-border bg-background p-2">
-      {currentTask && !passed ? (
-        <Button className="flex-1" onClick={() => void doCheck()} data-testid="sticky-check">
-          Check
-        </Button>
-      ) : (
-        <Button
-          className="flex-1"
-          variant={canNext ? "secondary" : "primary"}
-          onClick={() => {
-            run();
-            setTab("result");
-          }}
-          data-testid="sticky-run"
-        >
-          Run
-        </Button>
-      )}
-      <Button
-        variant={canNext && (!currentTask || passed) ? "primary" : "secondary"}
-        disabled={!canNext}
-        onClick={() => goToStep(stepIndex + 1)}
-      >
-        Next step
-      </Button>
+    <div className="border-t border-border bg-background p-2">
+      <div role="status" aria-live="polite" data-testid="sticky-verdict">
+        {lastCheck && tab !== "instructions" ? (
+          <div className="mb-2 flex items-start gap-2 px-1 text-sm">
+            {lastCheck.pass ? <PassMark className="hoist-pass" /> : <FailMark />}
+            <p
+              className={`line-clamp-2 min-w-0 flex-1 ${lastCheck.pass ? "font-medium text-success-text" : ""}`}
+            >
+              {lastCheck.pass ? lastCheck.text : <>Not yet: {renderInline(lastCheck.text)}</>}
+            </p>
+            {lastCheck.pass ? null : (
+              <Button
+                size="sm"
+                variant="ghost"
+                className="-my-2 shrink-0"
+                onClick={() => setTab("instructions")}
+              >
+                Details
+              </Button>
+            )}
+          </div>
+        ) : null}
+      </div>
+      <div className="flex items-center gap-2">
+        {currentTask && !passed ? (
+          <Button
+            className={`flex-1 ${checking ? "opacity-60" : ""}`}
+            onClick={() => void doCheck()}
+            // Not `disabled`: the button keeps keyboard focus; doCheck ignores a second press.
+            aria-disabled={checking || undefined}
+            aria-busy={checking || undefined}
+            data-testid="sticky-check"
+          >
+            {checking ? "Checking…" : "Check"}
+          </Button>
+        ) : (
+          <Button
+            className="flex-1"
+            variant={canNext || (isLast && allPassed) ? "secondary" : "primary"}
+            onClick={() => {
+              run();
+              setTab("result");
+            }}
+            data-testid="sticky-run"
+          >
+            {step.example ? "Run my code" : "Run"}
+          </Button>
+        )}
+        {isLast ? (
+          <Button
+            ref={stickyNextRef}
+            variant={allPassed ? "primary" : "secondary"}
+            disabled={!allPassed}
+            onClick={() => void finish()}
+            data-testid="sticky-finish"
+          >
+            {finishLabel}
+          </Button>
+        ) : (
+          <Button
+            ref={stickyNextRef}
+            variant={canNext && (!currentTask || passed) ? "primary" : "secondary"}
+            disabled={!canNext}
+            onClick={() => goToStep(stepIndex + 1)}
+            aria-keyshortcuts="Alt+ArrowRight"
+          >
+            Next step
+          </Button>
+        )}
+      </div>
     </div>
   );
 
@@ -769,7 +899,8 @@ export function ProjectWorkspace({
           { id: "code", label: "Code", content: editor },
           { id: "result", label: "Result", content: result },
         ]}
-        footer={narrow ? stickyAction : undefined}
+        // Always rendered (PaneLayout hides it from 900 px), so it is in the server HTML.
+        footer={stickyAction}
       />
 
       <Dialog
@@ -831,7 +962,7 @@ export function ProjectWorkspace({
         onOpenChange={setConfirmReveal}
         title="Reveal the solution?"
         description="You will see this step's solution next to your code. The tasks you have not passed yet will earn half the XP."
-        confirmLabel="Reveal solution"
+        confirmLabel="Reveal the solution"
         onConfirm={() => void revealSolution()}
       />
       <Dialog

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Button } from "@/components/ui/Button";
+import { Button, buttonClasses } from "@/components/ui/Button";
 import { latestAttempts, MAX_COLLECTIONS } from "@/lib/studio/data";
 import { STUDIO_MODES } from "@/lib/studio/modes";
 import { sessionHref, type ConceptSummary } from "@/lib/studio/planner";
@@ -222,7 +222,7 @@ export function Collections({ concepts }: { concepts: ConceptSummary[] }) {
                 <Link
                   prefetch={false}
                   href={sessionHref(plan)}
-                  className="mt-4 inline-flex rounded-control bg-accent px-4 py-3 font-medium text-on-accent"
+                  className={buttonClasses("primary", "md", "mt-4")}
                 >
                   {remaining.length
                     ? `Study ${plan.length} remaining activities`

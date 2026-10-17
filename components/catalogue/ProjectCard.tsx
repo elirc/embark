@@ -10,6 +10,7 @@ import {
 } from "@/lib/content/queries";
 import type { Access, Project, Track } from "@/lib/content/schemas";
 import { AccessBadge } from "./AccessBadge";
+import { trackLabel } from "./labels";
 
 /** What a project card shows (plain data, passed from server pages to client filters). */
 export interface ProjectCardData {
@@ -73,10 +74,7 @@ export function ProjectCard({
       data-status={status}
     >
       <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
-        <span>
-          Track {project.track.order === Number.MAX_SAFE_INTEGER ? "" : `${project.track.order}: `}
-          {project.track.title}
-        </span>
+        <span>{trackLabel(project.track)}</span>
         <AccessBadge access={project.access} billing={billing} />
         {status ? <StatusMark status={status} showLabel className="ml-auto" /> : null}
       </div>
@@ -88,8 +86,12 @@ export function ProjectCard({
           {project.title}
         </Link>
       </Heading>
-      <p className="text-sm">{compact ? firstSentence(project.pitch) : project.pitch}</p>
-      <p className="mt-auto text-sm text-muted">
+      {/* Clamped to a fixed number of lines so the meta row and chips line up across a row of
+          cards; the full pitch is on the project page. */}
+      <p className={`text-sm ${compact ? "line-clamp-2 min-h-[2lh]" : "line-clamp-3 min-h-[3lh]"}`}>
+        {compact ? firstSentence(project.pitch) : project.pitch}
+      </p>
+      <p className="text-sm text-muted">
         {formatMinutes(project.minutes)} · {plural(project.steps, "step")} ·{" "}
         {plural(project.tasks, "task")}
       </p>

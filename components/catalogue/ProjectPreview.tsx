@@ -26,6 +26,7 @@ export function ProjectPreview({ project }: { project: PreviewProject }) {
   const runner = usePreviewRunner(project.mode);
   const host = useRef<HTMLDivElement>(null);
   const started = useRef(false);
+  const dom = project.mode === "dom";
 
   useEffect(() => {
     const el = host.current;
@@ -78,8 +79,11 @@ export function ProjectPreview({ project }: { project: PreviewProject }) {
         <Preview
           runner={runner}
           mode={project.mode}
-          emptyText="Loading the previewâ€¦"
-          className="mx-auto w-full max-w-md"
+          emptyText="Loading the preview…"
+          // A page (dom mode) is taller than the 400 x 400 canvas stage: give it room, and it
+          // scrolls inside the frame for the rest.
+          size={dom ? "fill" : "square"}
+          className={dom ? "h-[28rem] w-full sm:h-[36rem]" : "mx-auto w-full max-w-md"}
         />
       ) : null}
       {project.mode === "console" ? (
@@ -93,7 +97,9 @@ export function ProjectPreview({ project }: { project: PreviewProject }) {
         />
       ) : null}
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs text-muted">The finished project, running live.</p>
+        <p className="text-xs text-muted">
+          The finished project, running live.{dom ? " Scroll inside it to see all of it." : ""}
+        </p>
         <Button
           variant="ghost"
           size="sm"

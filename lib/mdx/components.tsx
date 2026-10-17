@@ -114,7 +114,10 @@ export function mdxComponents(terms: Map<string, TermInfo>) {
       props.className ? (
         <code {...props} />
       ) : (
-        <code className="rounded border border-border bg-surface px-1 text-code" {...props} />
+        <code
+          className="rounded border border-border bg-surface box-decoration-clone px-1 text-code"
+          {...props}
+        />
       ),
     a: ({ href = "", children, ...rest }: ComponentProps<"a">) => {
       const m = REFERENCE.exec(href);

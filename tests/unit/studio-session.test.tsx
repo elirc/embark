@@ -150,7 +150,7 @@ describe("studio focus timer", () => {
       vi.advanceTimersByTime(10_000);
     });
     expect(screen.getByRole("timer")).toHaveTextContent("14:50");
-    fireEvent.click(screen.getByRole("button", { name: "Pause" }));
+    fireEvent.click(screen.getByRole("button", { name: "Pause timer" }));
     act(() => {
       vi.advanceTimersByTime(60_000);
     });

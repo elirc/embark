@@ -51,17 +51,33 @@ export function ConsolePanel({
     explainer && status === "done" && errors.length === 0
       ? explainer.explainOutputHints(entries)
       : [];
+  // Review pass: a program that threw before printing anything shows the error card at once;
+  // an empty output box between the check feedback and the card was only noise.
+  const onlyErrors = entries.length === 0 && errors.length > 0 && status !== "running";
   return (
     <div className="flex min-h-0 flex-col gap-2" data-testid="console-panel">
       <div
         role="log"
         aria-live="polite"
         aria-label={label}
-        className="min-h-16 rounded-card border border-border bg-surface p-3 font-mono text-code"
+        className={
+          onlyErrors
+            ? "text-sm text-muted"
+            : "min-h-16 rounded-card border border-border bg-surface p-3 font-mono text-code"
+        }
         data-testid="console-output"
       >
         {status === "running" && entries.length === 0 ? (
-          <p className="text-muted">Running…</p>
+          // The same type as the other placeholders, so the box does not change font on Run.
+          <p className="flex items-center gap-2 font-sans text-sm text-muted">
+            <span
+              aria-hidden
+              className="inline-block size-3 shrink-0 animate-spin rounded-pill border-2 border-border border-t-muted"
+            />
+            Running…
+          </p>
+        ) : onlyErrors ? (
+          <p>Nothing was printed before the error.</p>
         ) : entries.length === 0 ? (
           <p className="font-sans text-sm text-muted">
             {status === "done" ? "The program printed nothing." : emptyText}

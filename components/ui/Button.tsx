@@ -18,13 +18,16 @@ const base =
 const variants: Record<ButtonVariant, string> = {
   primary: "bg-accent text-on-accent hover:brightness-95",
   secondary: "border border-control-border bg-surface text-foreground hover:bg-background",
-  ghost: "text-foreground hover:bg-surface",
+  // The border token, not surface: ghost buttons also sit on surface cards and dialogs, where a
+  // surface hover changed nothing.
+  ghost: "text-foreground hover:bg-border/60",
 };
 
 const sizes: Record<ButtonSize, string> = {
   sm: "h-9 px-3 text-sm",
   md: "h-11 px-4 text-body",
-  icon: "h-10 w-10 p-0",
+  // shrink-0: an icon button keeps its 40 px target in a tight flex row.
+  icon: "h-10 w-10 shrink-0 p-0",
 };
 
 export function buttonClasses(

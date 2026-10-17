@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { buttonClasses } from "@/components/ui/Button";
 import { STUDIO_MODES } from "@/lib/studio/modes";
 import {
   buildStudyPlan,
@@ -161,7 +162,7 @@ export function StudyPlanner({
           <Link
             href={sessionHref(plan)}
             prefetch={false}
-            className="mt-5 flex min-h-12 items-center justify-center rounded-control bg-accent px-5 font-medium text-on-accent"
+            className={buttonClasses("primary", "md", "mt-5 w-full")}
           >
             Start this session →
           </Link>

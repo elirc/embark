@@ -21,6 +21,7 @@ export function HintPanel({
   solutionShown,
   onShowSolution,
   solutionLabel = "Show solution",
+  confirmSolution = true,
   assistantContext,
   resetKey,
 }: {
@@ -29,6 +30,11 @@ export function HintPanel({
   solutionShown: boolean;
   onShowSolution?: () => void;
   solutionLabel?: string;
+  /**
+   * False when the caller asks for confirmation itself (the project workspace: its toolbar and
+   * this button share one "Reveal the solution?" dialog, review pass).
+   */
+  confirmSolution?: boolean;
   assistantContext?: () => AssistantContext;
   /** Change to start over (another task or exercise). */
   resetKey: string;
@@ -81,12 +87,18 @@ export function HintPanel({
           </Button>
         ) : null}
         {onShowSolution && !solutionShown ? (
-          <Button variant="ghost" size="sm" onClick={() => setConfirming(true)}>
+          <Button
+            variant="ghost"
+            size="sm"
+            // Alone (every hint shown), the label lines up with the hint cards above.
+            className={shown < hints.length ? "" : "-ml-3"}
+            onClick={() => (confirmSolution ? setConfirming(true) : onShowSolution())}
+          >
             {solutionLabel}
           </Button>
         ) : null}
       </div>
-      {onShowSolution ? (
+      {onShowSolution && confirmSolution ? (
         <ConfirmDialog
           open={confirming}
           onOpenChange={setConfirming}

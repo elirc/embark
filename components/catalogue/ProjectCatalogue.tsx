@@ -9,6 +9,8 @@ import { useId, useState } from "react";
 import { useProgressLookup } from "@/components/tracks/use-progress";
 import { Button } from "@/components/ui/Button";
 import { conceptLabel, itemStatus, plural, type ItemStatus } from "@/lib/content/queries";
+import { trackLabel } from "./labels";
+import { NoMatch } from "./NoMatch";
 import { ProjectCard, type ProjectCardData } from "./ProjectCard";
 
 export type StatusFilter = "all" | ItemStatus;
@@ -119,7 +121,7 @@ export function ProjectCatalogue({
           onChange={(track) => setFilters((f) => ({ ...f, track }))}
           options={[
             { value: "all", label: "All tracks" },
-            ...tracks.map((t) => ({ value: t.slug, label: `${t.order}. ${t.title}` })),
+            ...tracks.map((t) => ({ value: t.slug, label: trackLabel(t) })),
           ]}
           testId="filter-track"
         />
@@ -162,27 +164,19 @@ export function ProjectCatalogue({
         ) : null}
       </div>
       {shown.length === 0 ? (
-        <div
-          className="rounded-card border border-border bg-surface p-4"
-          data-testid="catalogue-no-match"
-        >
-          <p className="font-medium">No projects match these filters.</p>
-          <p className="mt-1 text-sm text-muted">
-            {filters.status === "done"
+        <NoMatch
+          title="No projects match these filters."
+          hint={
+            filters.status === "done"
               ? "Finished projects appear here. Start one and it will join this list when you complete it."
               : filters.status === "started"
                 ? "Projects you have started appear here."
-                : "Try another track or concept, or clear the filters."}
-          </p>
-          <Button
-            variant="secondary"
-            size="sm"
-            className="mt-3"
-            onClick={() => setFilters(NO_FILTERS)}
-          >
-            Show all projects
-          </Button>
-        </div>
+                : "Try another track or concept, or clear the filters."
+          }
+          actionLabel="Show all projects"
+          onAction={() => setFilters(NO_FILTERS)}
+          testId="catalogue-no-match"
+        />
       ) : (
         <ul className="grid gap-4 md:grid-cols-2" data-testid="catalogue-list">
           {shown.map((p) => (

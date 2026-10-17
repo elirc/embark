@@ -3733,3 +3733,80 @@ through every new chapter.
 - Chapters are 3,900 to 5,500 words, longer than the 2,500 to 3,500 the briefs asked for;
   reviewers judged the extra length earned (worked estimates and Hoist walk-throughs) and the
   reading times in the headers match the real lengths. Prettier clean.
+
+## UI and performance pass
+
+Date: 2026-10-16 to 17. One workflow: a performance investigation, six route-group UI audits
+with screenshots at 1280 and 360 px in light and dark, a refutation pass on every medium and
+high finding, one fixing agent per ownership area, a shell follow-up for cross-area token and
+layout requests, and a final check. Every subagent ran on Opus. See DECISIONS.md, "UI and
+performance pass".
+
+### Performance: no regression, and the budgets have headroom again
+
+- The 2026-10-15 numbers (lesson editor 2,034 ms, workspace 2,759 ms, Lighthouse 82 / 90 on AC)
+  were measurement conditions, not code. The investigator served the 2026-10-02 round-2 build
+  side by side with the current build and measured them in alternation: Lighthouse landing 96
+  vs 96 and lesson 94 vs 97 inside a 92 to 97 run-to-run spread; editor time-to-interactive
+  (nine samples each) lesson 1,838 vs 1,800 ms and workspace 2,012 vs 1,962 ms; the same
+  scripts in the same order, first-load JS within 0.9 KiB, identical inline RSC data, TTFB
+  6 to 14 ms. Lighthouse's CPU benchmark index was 900 to 1,060 during the bad runs (OneDrive
+  sync, Defender, a compiling dev server, battery at 1.0 GHz) against 1,017 to 1,640 later.
+- Four real improvements came out of it, all fixed: the workspace editor no longer waits on
+  three serial IndexedDB reads before it mounts (the saved-code read starts in the first client
+  render); the dashboard no longer serialises the whole 300-challenge and 300-family content
+  index into its HTML (it sends tracks only and resolves titles through a server action; HTML
+  91.6 KiB → about 47 KiB); the below-the-fold landing sections use `content-visibility: auto`
+  with intrinsic sizes so the first layout covers the hero and tutorial only; the landing
+  editor re-arms its visitor listeners after a failed load.
+- Final numbers on a fresh production build (`npm run perf`, two runs): every size budget met
+  (landing 194.9 / 200 KiB, lesson 216.1 / 300 KiB, search index 874.6 / 950 KiB, sandbox
+  88.3 / 120 KiB); editor time-to-interactive at 4x CPU lesson 1,622 and 1,663 ms, workspace
+  1,688 and 1,783 ms (budget 2,000); Lighthouse landing 96 and 95, lesson 86 then 99 on the
+  identical build (blocking time 400 → 100 ms: noise, see DECISIONS); accessibility, best
+  practices and SEO 100. The Lighthouse acceptance item is met again on the 2026-10-17 code.
+- Not yet done, recorded for the next pass: the perf script should record Lighthouse's
+  benchmark index and the run-to-run spread with every result, accept a `--baseline <distDir>`
+  to alternate against a reference build, and default to a port other than 3100; a build made
+  with plain `next build` ships without V8 compile hints (0 of 107 chunks, about 380 ms of
+  blocking time on the lesson page) and nothing checks for them yet.
+
+### UI audit and fixes
+
+Six audit agents took 1,447 screenshots across every route and state (header menus, search
+palette, mobile menu, offline banner, every exercise type and state, workspace steps and the
+finish screen, challenges, playground modes, dashboard with and without progress, review with
+due cards, settings, a real certificate and its print layout, every Studio tab and mode,
+practice pages) and reported 147 findings; 45 medium or high ones were each re-tested by a
+separate agent and 43 reproduced. 140 items were fixed, each re-screenshotted at the same
+viewport and theme, with tests where a regression could creep back.
+
+| Area          | Fixed | Examples                                                                                                                                                                                                                                                                                                                                                                                     |
+| ------------- | ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Lesson player | 18    | a stale verdict stayed visible after an edit or Run; Check stayed primary after a pass and Show solution stayed on offer; the answered quiz pick was disabled instead of marked; order-exercise lines overflowed under their move buttons at 360 px; the visualizer's close button shrank and its controls scrolled out of view; recap chips used slugs instead of titles                    |
+| Shell         | 22    | modal scrim did not darken the page in dark mode; the theme menu and account menu had inconsistent item heights and focus rings; the pricing FAQ contradicted the free tier while billing is off; the mobile menu and search palette lacked loading and empty states; skip link and footer spacing at 360 px; focus-visible rings on header controls                                         |
+| Progress      | 17    | dashboard and settings skeletons did not match the loaded layout (layout shift); cards overflowed at 360 px; the "Saved" confirmation rendered off screen; review summary and certificate print layout alignment                                                                                                                                                                             |
+| Catalogue     | 20    | project summaries rendered raw markdown tables and backticks in cards (a new summary formatter with 11 unit tests); filter chips wrapped badly; URL updates coalesced to one `replaceState` per frame; glossary and cheat-sheet lists at 360 px; daily challenge badge contrast in dark mode                                                                                                 |
+| Landing       | 9     | the visualizer demo card jumped in height when the visualizer loaded; section spacing and the track list at 360 px; the compact read-only editor showed a keyboard note that does not apply; focus order of the hero controls                                                                                                                                                                |
+| Studio        | 25    | section navigation became one scrolling row at 360 px with the selected tab in view; progress bar and back link components unified; mode cards and knowledge-check options had uneven heights; code in cards and worksheets was formatted consistently (new formatter with tests); several dark-mode contrast slips                                                                          |
+| Workspace     | 29    | three double-encoded characters (mojibake) in the step header, with a test that scans app/, components/ and lib/ for any recurrence; the sticky Check bar overlapped the console at 360 px; touch-only controls hidden on pointer devices; the finish screen's layout at 360 px; shortcuts help contrast; playground mode switch alignment; indentation preserved on soft wrap in the editor |
+
+Skipped with a reason: items whose fix lives in a file outside every area owner's list
+(components/challenges/TestResults.tsx: long test values break the table, the Details toggle,
+a repeated sentence, stacked cards at 360 px; lib/editor: a fixed editor height is ignored by
+the flex layout; components/visualizer: the dialog scrim alias; app/practice/[id]/loading.tsx:
+a 0.16 layout shift), the Studio recall prompts built from templates in content/studio, a
+contact link the pricing FAQ cannot offer because the app has no contact route, and the
+Studio cards and check payload (loading per-topic slices would break offline use). These are
+listed for the follow-up pass.
+
+### Verification
+
+- `npm run lint` clean, `npm run typecheck` clean, Prettier clean on the 153 changed files.
+- `npm test`: 134 files, 4,112 tests passed.
+- End-to-end against the dev server, 17 specs with `--workers=2`: 188 tests, 185 passed; two
+  timeouts passed alone (busy dev server); one real failure, the editor skeleton's transparent
+  placeholder text tripping axe's colour-contrast rule before CodeMirror loads, fixed with an
+  invisible inner span and re-run green.
+- `npm run perf` on a fresh production build: all budgets met (numbers above); tsconfig.json
+  restored after the build.

@@ -28,7 +28,9 @@ export function ShortcutHelp({
         <tbody>
           {shortcuts.map(([keys, action]) => (
             <tr key={action} className="border-b border-border last:border-0">
-              <td className="py-2 pr-4 whitespace-nowrap">
+              {/* Keys may wrap between keys (a key name has no space), so on a phone the action
+                  keeps the width it needs (review pass: it wrapped one word per line). */}
+              <td className="py-2 pr-4">
                 {keys.map((k, i) => (
                   <span key={`${k}-${i}`}>
                     {/* Real spaces around the separator: a screen reader reads "Esc then Tab",

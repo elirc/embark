@@ -15,7 +15,16 @@ export interface ExerciseComponentProps<E extends Exercise = Exercise> {
   onCompleted(): void;
 }
 
-/** "Completed" line with the quiet XP notice. */
+/**
+ * For an exercise's `space-y-*` column: an idle CheckFeedback (an empty live region, kept mounted
+ * so its first verdict is announced) takes no gap of its own, so the rhythm stays even.
+ */
+export const EMPTY_FEEDBACK_NO_GAP = "[&>[data-testid=check-feedback]:empty]:mb-0";
+
+/**
+ * "Completed" line with the quiet XP notice. Before completion it collapses to nothing (no
+ * height, no gap) but keeps the notice's live region mounted.
+ */
 export function CompletedLine({
   completed,
   xpNotice,
@@ -26,7 +35,10 @@ export function CompletedLine({
   revealed: boolean;
 }) {
   return (
-    <div className="flex flex-wrap items-center gap-3 text-sm">
+    <div
+      className={`flex flex-wrap items-center gap-3 text-sm ${completed || xpNotice ? "" : "mb-0 [&>p]:min-h-0"}`}
+      data-testid="completed-line"
+    >
       {completed ? (
         <p className="font-medium text-success-text" data-testid="exercise-complete">
           Exercise complete{revealed ? " (solution shown, half XP)" : ""}.

@@ -24,7 +24,7 @@ import {
   type OrderAction,
 } from "@/lib/workspace/order";
 import { checkError } from "./CodeExercise";
-import { CompletedLine, type ExerciseComponentProps } from "./shared";
+import { CompletedLine, EMPTY_FEEDBACK_NO_GAP, type ExerciseComponentProps } from "./shared";
 import { useExerciseItem } from "./useExerciseItem";
 
 function IconButton({
@@ -175,7 +175,7 @@ export function OrderExercise({
           e.stopPropagation();
           onDrop(e, index, list);
         }}
-        className={`flex items-center gap-1 rounded-control border bg-surface p-1 ${
+        className={`flex flex-wrap items-center gap-1 rounded-control border bg-surface p-1 ${
           grabbed ? "border-accent ring-2 ring-accent" : "border-border"
         }`}
         data-line={line}
@@ -188,7 +188,9 @@ export function OrderExercise({
           onKeyDown={(e) => onLineKey(e, line)}
           aria-pressed={grabbed}
           aria-describedby={`${itemId}-order-help`}
-          className="min-w-0 flex-1 cursor-grab rounded-control px-2 py-1 text-left font-mono text-code whitespace-pre-wrap"
+          // In a narrow pane (under 30rem) the code takes the whole row and the buttons move to a
+          // second row; overflow-wrap keeps a line with no spaces inside the button.
+          className="min-w-0 flex-1 basis-full cursor-grab rounded-control px-2 py-1 text-left font-mono text-code whitespace-pre-wrap [overflow-wrap:anywhere] @[30rem]:basis-0"
           style={indentable ? { paddingLeft: `${0.5 + level * 1.5}rem` } : undefined}
           data-testid="order-line"
         >
@@ -199,60 +201,62 @@ export function OrderExercise({
           </span>
           {highlightNodes(text(line), "javascript")}
         </button>
-        {list === "program" ? (
-          <>
+        <div className="ml-auto flex shrink-0 gap-1">
+          {list === "program" ? (
+            <>
+              <IconButton
+                label={`Move "${text(line)}" up`}
+                onClick={() => dispatch({ type: "move", line, delta: -1 })}
+                disabled={index === 0}
+              >
+                <path d="M12 19V5M6 11l6-6 6 6" />
+              </IconButton>
+              <IconButton
+                label={`Move "${text(line)}" down`}
+                onClick={() => dispatch({ type: "move", line, delta: 1 })}
+                disabled={index === state.program.length - 1}
+              >
+                <path d="M12 5v14M6 13l6 6 6-6" />
+              </IconButton>
+              {indentable ? (
+                <>
+                  <IconButton
+                    label={`Indent "${text(line)}" less`}
+                    onClick={() => dispatch({ type: "indent", line, delta: -1 })}
+                    disabled={level === 0}
+                  >
+                    <path d="M20 6H10M20 12H10M20 18H10M7 9l-3 3 3 3" />
+                  </IconButton>
+                  <IconButton
+                    label={`Indent "${text(line)}" more`}
+                    onClick={() => dispatch({ type: "indent", line, delta: 1 })}
+                  >
+                    <path d="M20 6H10M20 12H10M20 18H10M4 9l3 3-3 3" />
+                  </IconButton>
+                </>
+              ) : null}
+              <IconButton
+                label={`Set "${text(line)}" aside`}
+                onClick={() => dispatch({ type: "remove", line })}
+              >
+                <path d="M6 6l12 12M18 6L6 18" />
+              </IconButton>
+            </>
+          ) : (
             <IconButton
-              label={`Move "${text(line)}" up`}
-              onClick={() => dispatch({ type: "move", line, delta: -1 })}
-              disabled={index === 0}
+              label={`Put "${text(line)}" back in the program`}
+              onClick={() => dispatch({ type: "add", line })}
             >
-              <path d="M12 19V5M6 11l6-6 6 6" />
+              <path d="M12 5v14M5 12h14" />
             </IconButton>
-            <IconButton
-              label={`Move "${text(line)}" down`}
-              onClick={() => dispatch({ type: "move", line, delta: 1 })}
-              disabled={index === state.program.length - 1}
-            >
-              <path d="M12 5v14M6 13l6 6 6-6" />
-            </IconButton>
-            {indentable ? (
-              <>
-                <IconButton
-                  label={`Indent "${text(line)}" less`}
-                  onClick={() => dispatch({ type: "indent", line, delta: -1 })}
-                  disabled={level === 0}
-                >
-                  <path d="M20 6H10M20 12H10M20 18H10M7 9l-3 3 3 3" />
-                </IconButton>
-                <IconButton
-                  label={`Indent "${text(line)}" more`}
-                  onClick={() => dispatch({ type: "indent", line, delta: 1 })}
-                >
-                  <path d="M20 6H10M20 12H10M20 18H10M4 9l3 3-3 3" />
-                </IconButton>
-              </>
-            ) : null}
-            <IconButton
-              label={`Set "${text(line)}" aside`}
-              onClick={() => dispatch({ type: "remove", line })}
-            >
-              <path d="M6 6l12 12M18 6L6 18" />
-            </IconButton>
-          </>
-        ) : (
-          <IconButton
-            label={`Put "${text(line)}" back in the program`}
-            onClick={() => dispatch({ type: "add", line })}
-          >
-            <path d="M12 5v14M5 12h14" />
-          </IconButton>
-        )}
+          )}
+        </div>
       </li>
     );
   };
 
   return (
-    <div className="space-y-4" data-exercise-type="order">
+    <div className={`@container space-y-4 ${EMPTY_FEEDBACK_NO_GAP}`} data-exercise-type="order">
       <p id={`${itemId}-order-help`} className="text-sm text-muted">
         Focus a line and press Space to pick it up, the arrow keys to move it and Space to drop it.
         {indentable
@@ -291,7 +295,9 @@ export function OrderExercise({
         {announcement}
       </p>
       <div className="flex flex-wrap gap-2">
-        <Button onClick={() => void doCheck()}>Check</Button>
+        <Button variant={item.completed ? "secondary" : "primary"} onClick={() => void doCheck()}>
+          Check
+        </Button>
       </div>
       <CheckFeedback status={check.status} result={check.result} passText="That order works." />
       <CompletedLine completed={item.completed} xpNotice={item.xpNotice} revealed={item.revealed} />
@@ -300,19 +306,24 @@ export function OrderExercise({
         failedAttempts={item.failedAttempts}
         solutionShown={item.revealed}
         resetKey={itemId}
-        onShowSolution={() => {
-          void item.reveal();
-          const accepted = exercise.accepted[0]!;
-          const indents = Object.fromEntries(
-            accepted.map((line) => [
-              line,
-              Math.round(
-                (exercise.lines[line]!.length - exercise.lines[line]!.trimStart().length) / unit,
-              ),
-            ]),
-          );
-          dispatchRaw({ type: "set", program: accepted, indents });
-        }}
+        onShowSolution={
+          item.completed
+            ? undefined
+            : () => {
+                void item.reveal();
+                const accepted = exercise.accepted[0]!;
+                const indents = Object.fromEntries(
+                  accepted.map((line) => [
+                    line,
+                    Math.round(
+                      (exercise.lines[line]!.length - exercise.lines[line]!.trimStart().length) /
+                        unit,
+                    ),
+                  ]),
+                );
+                dispatchRaw({ type: "set", program: accepted, indents });
+              }
+        }
       />
     </div>
   );

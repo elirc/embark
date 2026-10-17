@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { CATALOGUE_PAGE } from "@/components/catalogue/layout";
 import { ProjectCatalogue } from "@/components/catalogue/ProjectCatalogue";
 import { toCardData } from "@/components/catalogue/ProjectCard";
 import { billingEnabled } from "@/lib/access/server";
@@ -28,7 +29,7 @@ export default async function Page() {
     .map((t) => ({ slug: t.slug, title: t.title, order: t.order }));
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-10 sm:py-14">
+    <div className={CATALOGUE_PAGE}>
       <h1 className="text-3xl font-bold sm:text-4xl">Projects</h1>
       <p className="mt-3 max-w-2xl text-lg text-muted">
         Each project builds one finished program in small steps, and every task changes something

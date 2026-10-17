@@ -80,22 +80,39 @@ export function QuestionView({
               key={option.id}
               className="rounded-card border border-border bg-surface has-[:checked]:border-accent"
             >
-              <label className="flex cursor-pointer items-start gap-3 p-3">
+              <label
+                className={`flex items-start gap-3 p-3 ${locked ? "cursor-default" : "cursor-pointer"}`}
+              >
+                {/* Answered: aria-disabled, not disabled, so the learner's pick keeps the accent
+                    colour instead of the browser's pale disabled grey (toggle ignores clicks). */}
                 <input
                   type={question.multi ? "checkbox" : "radio"}
                   name={name}
                   value={option.id}
                   checked={checked}
                   onChange={() => toggle(option.id)}
-                  disabled={locked}
+                  aria-disabled={locked || undefined}
                   className="mt-1 accent-[var(--hoist-accent)]"
                 />
-                <span className="flex-1">{renderInline(option.text)}</span>
-                {locked && isCorrect ? (
-                  <span className="flex items-center gap-1 text-sm text-success-text">
-                    <PassMark /> Correct answer
-                  </span>
-                ) : null}
+                <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
+                  {renderInline(option.text)}
+                  {/* Under the option text, so a long option never pushes the tags off a phone. */}
+                  {result !== null && (checked || (locked && isCorrect)) ? (
+                    <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+                      {checked ? (
+                        // Visual only: the checked state already tells screen readers.
+                        <span className="text-muted" data-testid="your-answer" aria-hidden>
+                          Your answer
+                        </span>
+                      ) : null}
+                      {locked && isCorrect ? (
+                        <span className="flex items-center gap-1 text-success-text">
+                          <PassMark /> Correct answer
+                        </span>
+                      ) : null}
+                    </span>
+                  ) : null}
+                </span>
               </label>
               {showExplanation ? (
                 <p

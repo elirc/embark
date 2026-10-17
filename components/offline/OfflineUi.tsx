@@ -4,10 +4,11 @@
  * Offline support mounted once in the root layout (SPEC 5.18):
  * - registers the service worker (lib/offline/register.ts) once the page has settled (below);
  * - shows a quiet banner while the browser is offline, worded for the page type ("this lesson
- *   still works");
+ *   still works"), except on /offline, whose own heading already says so;
  * - shows an "Update available" notice when a new worker is waiting; Reload applies it.
  *
- * Both messages are polite live regions: they inform without moving focus.
+ * Both messages are polite live regions: they inform without moving focus. They stick just below
+ * the sticky header, so a learner who goes offline while scrolled down still sees the banner.
  */
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -62,6 +63,11 @@ export function offlineSubject(pathname: string | null): string | null {
   return null;
 }
 
+/** The /offline page explains being offline itself; a banner above it would repeat it. */
+export function showsOfflineBanner(pathname: string | null): boolean {
+  return pathname !== "/offline";
+}
+
 export function offlineMessage(pathname: string | null): string {
   const subject = offlineSubject(pathname);
   return subject
@@ -99,9 +105,13 @@ export function OfflineUi() {
     warmCurrentPage({ includePage: true });
   }, [pathname]);
 
+  const banner = !online && showsOfflineBanner(pathname);
+  const update = applyUpdate !== null && !dismissed;
+  if (!banner && !update) return null;
+  // top-16: the header is exactly h-16 (border included), so the banner sits right under it.
   return (
-    <>
-      {online ? null : (
+    <div className="sticky top-16 z-30">
+      {banner ? (
         <div
           role="status"
           data-testid="offline-banner"
@@ -109,8 +119,8 @@ export function OfflineUi() {
         >
           {offlineMessage(pathname)}
         </div>
-      )}
-      {applyUpdate && !dismissed ? (
+      ) : null}
+      {applyUpdate && update ? (
         <div
           role="status"
           data-testid="update-notice"
@@ -125,6 +135,6 @@ export function OfflineUi() {
           </Button>
         </div>
       ) : null}
-    </>
+    </div>
   );
 }

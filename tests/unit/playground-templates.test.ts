@@ -1,7 +1,11 @@
 import "fake-indexeddb/auto";
 import { IDBFactory } from "fake-indexeddb";
 import { beforeEach, describe, expect, it } from "vitest";
-import { initialWorkspace } from "@/components/playground/Playground";
+import {
+  initialWorkspace,
+  linkErrorReason,
+  visibleFiles,
+} from "@/components/playground/Playground";
 import { inferHelpers } from "@/lib/checker/request";
 import { DRAFT_KEY, loadDraft, saveDraft } from "@/lib/playground/draft";
 import {
@@ -107,6 +111,9 @@ describe("opening the playground", () => {
     const broken = await initialWorkspace("v1.@@@not-base64");
     expect(broken.fromLink).toBe(false);
     expect(broken.linkError).toMatch(/could not be opened/);
+    // Review pass: the reason is its own sentence, in plain words.
+    expect(broken.linkError).toMatch(/opened\. The link has characters that do not belong in it\./);
+    expect(broken.linkError).not.toMatch(/base64/);
     expect(broken.workspace.files).toEqual(getTemplate("blank")!.files);
 
     saveDraft({
@@ -215,5 +222,31 @@ describe("snippets", () => {
     expect(
       (await saveSnippet({ name: "y", mode: "console", files: {}, fetcher: offline })).synced,
     ).toBe(false);
+  });
+});
+
+describe("playground copy and files per mode (review pass)", () => {
+  it("capitalises the decoder's reason and words it plainly", () => {
+    expect(linkErrorReason("the link's data is damaged")).toBe("The link's data is damaged.");
+    expect(linkErrorReason("the link is not valid base64url")).toBe(
+      "The link has characters that do not belong in it.",
+    );
+    expect(linkErrorReason("this is not a Hoist share link.")).toBe(
+      "This is not a Hoist share link.",
+    );
+  });
+
+  it("gives the page's files no tab in canvas or console mode, and keeps them", () => {
+    const files = filesForMode(filesForMode({ "main.js": "draw()" }, "dom"), "canvas");
+    expect(Object.keys(files).sort()).toEqual(["index.html", "main.js", "style.css"]);
+    expect(visibleFiles(files, "canvas")).toEqual(["main.js"]);
+    expect(visibleFiles(files, "console")).toEqual(["main.js"]);
+    expect(visibleFiles(files, "dom")).toEqual(["index.html", "style.css", "main.js"]);
+    // Files no mode owns (from a share link) and fixtures keep their tabs.
+    expect(visibleFiles({ ...files, "data.js": "", [FIXTURES_FILE]: "[]" }, "canvas")).toEqual([
+      "main.js",
+      "data.js",
+      FIXTURES_FILE,
+    ]);
   });
 });

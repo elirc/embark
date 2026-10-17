@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { buttonClasses } from "@/components/ui/Button";
 import { SessionRunner } from "@/components/studio/SessionRunner";
 import { STUDIO_CONCEPTS } from "@/content/studio";
 import { parsePlan } from "@/lib/studio/planner";
@@ -27,10 +28,7 @@ export default async function SessionPage({
           Choose a topic, teaching mode, and session size. Your plan will be ready to work through
           here.
         </p>
-        <Link
-          href="/studio?tab=planner"
-          className="mt-6 inline-block rounded-control bg-accent px-5 py-3 font-medium text-on-accent"
-        >
+        <Link href="/studio?tab=planner" className={buttonClasses("primary", "md", "mt-6")}>
           Open study planner →
         </Link>
       </div>

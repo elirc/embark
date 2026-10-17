@@ -13,7 +13,7 @@ import { useReducedMotion } from "@/lib/settings/use-settings";
 import { usePreviewRunner } from "@/lib/workspace/use-runner";
 import { Preview } from "@/components/workspace/Preview";
 import { checkError } from "./CodeExercise";
-import { CompletedLine, type ExerciseComponentProps } from "./shared";
+import { CompletedLine, EMPTY_FEEDBACK_NO_GAP, type ExerciseComponentProps } from "./shared";
 import { useExerciseItem } from "./useExerciseItem";
 
 /**
@@ -61,7 +61,7 @@ export function PredictExercise({
   const files = Object.entries(exercise.starter);
 
   return (
-    <div className="space-y-4" data-exercise-type="predict">
+    <div className={`space-y-4 ${EMPTY_FEEDBACK_NO_GAP}`} data-exercise-type="predict">
       {files.map(([path, code]) => (
         <div key={path}>
           {files.length > 1 ? <p className="mb-1 font-mono text-sm text-muted">{path}</p> : null}
@@ -125,7 +125,11 @@ export function PredictExercise({
             <p className="text-xs text-muted">Ctrl or Cmd + Enter runs it.</p>
           </div>
         )}
-        <Button type="submit" disabled={checking || answer.trim() === "" || answered}>
+        <Button
+          type="submit"
+          variant={answered ? "secondary" : "primary"}
+          disabled={checking || answer.trim() === "" || answered}
+        >
           Run it
         </Button>
       </form>

@@ -6,6 +6,7 @@
  */
 import Link from "next/link";
 import { useId, useState } from "react";
+import { SearchField } from "@/components/catalogue/SearchField";
 
 export interface GlossaryEntry {
   slug: string;
@@ -58,14 +59,13 @@ export function GlossaryIndex({ entries }: { entries: GlossaryEntry[] }) {
         <label htmlFor={`${id}-filter`} className="block font-medium">
           Filter terms
         </label>
-        <input
+        <SearchField
           id={`${id}-filter`}
-          type="search"
           value={query}
-          onChange={(e) => setQuery(e.target.value)}
+          onChange={setQuery}
           placeholder="for example: string, const, error"
-          className="h-10 w-full rounded-control border border-control-border bg-surface px-3 text-foreground placeholder:text-muted"
-          data-testid="glossary-filter"
+          clearLabel="Clear the filter"
+          testId="glossary-filter"
         />
       </div>
       <p

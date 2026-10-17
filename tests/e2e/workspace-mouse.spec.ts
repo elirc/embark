@@ -124,8 +124,9 @@ test("hints reveal one at a time and revealing the solution halves the XP", asyn
     });
   }
   await expect(page.getByText(`${step.tasks.length * 5} XP`, { exact: true })).toBeVisible();
-  // Compare stays available after passing.
-  await page.getByRole("button", { name: "Compare with solution" }).click();
+  // Compare stays available after passing (in the editor's "More" menu).
+  await page.getByRole("button", { name: "More actions" }).click();
+  await page.getByRole("menuitem", { name: "Compare with solution" }).click();
   await expect(page.getByTestId("diff-view")).toBeVisible();
 });
 
@@ -167,8 +168,10 @@ test("a ReferenceError is explained and its line highlighted", async ({ page }) 
     .poll(() => page.evaluate(() => window.__hoistEditor!.getDoc("main.js")))
     .toBe(`${header}import { move } from "hoist/pen";\nmove(40);\n`);
 
-  // Reset step asks first, then restores the step's starting files (undoable).
-  await page.getByRole("button", { name: "Reset step" }).click();
+  // Reset step (in the editor's "More" menu) asks first, then restores the step's starting
+  // files (undoable).
+  await page.getByRole("button", { name: "More actions" }).click();
+  await page.getByRole("menuitem", { name: "Reset step" }).click();
   await page
     .getByRole("dialog", { name: "Reset this step?" })
     .getByRole("button", { name: "Reset step" })

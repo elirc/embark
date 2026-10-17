@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { Button } from "@/components/ui/Button";
+import { Button, buttonClasses } from "@/components/ui/Button";
 import { EMPTY_STUDIO } from "@/lib/studio/data";
 import {
   buildStudyPlan,
@@ -14,6 +14,7 @@ import { studioHref } from "@/lib/studio/modes";
 import { useStudio } from "@/lib/studio/store";
 import type { StudioConcept } from "@/lib/studio/types";
 import { CodePanel } from "./activities/shared";
+import { BackLink } from "./BackLink";
 
 /** Only the fields a check uses: the page sends this for all concepts in its first load. */
 export type CheckConcept = Pick<ConceptSummary, "id" | "title" | "track" | "level"> &
@@ -69,9 +70,7 @@ export function KnowledgeCheck({
   }
   return (
     <div className="mx-auto max-w-4xl px-4 py-8 sm:py-12">
-      <Link href="/studio" className="text-sm font-medium text-muted">
-        ← Learning Studio
-      </Link>
+      <BackLink href="/studio">Learning Studio</BackLink>
       <h1 className="mt-6 font-heading text-3xl font-bold sm:text-4xl">
         Find your next learning step
       </h1>
@@ -191,7 +190,7 @@ export function KnowledgeCheck({
                 href={sessionHref(
                   misses.map((item) => ({ conceptId: item.id, modeId: "walkthrough" })),
                 )}
-                className="rounded-control bg-accent px-4 py-3 font-medium text-on-accent"
+                className={buttonClasses("primary")}
               >
                 Study the {misses.length} gaps →
               </Link>

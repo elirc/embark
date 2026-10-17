@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { buttonClasses } from "@/components/ui/Button";
 import {
   LEARNING_PATHS,
   pathActivities,
@@ -11,6 +12,7 @@ import {
 import { sessionHref, type ConceptSummary } from "@/lib/studio/planner";
 import { studioHref } from "@/lib/studio/modes";
 import { useStudio } from "@/lib/studio/store";
+import { ProgressBar } from "./ProgressBar";
 
 export function LearningPaths({
   concepts,
@@ -34,6 +36,16 @@ export function LearningPaths({
             .filter((concept) => concept.track === track.id)
             .map((concept) => concept.id),
         }));
+  const progressById = new Map(paths.map((path) => [path.id, pathProgress(path, data)]));
+  // One primary action per screen (SPEC 8): the path already under way, else the first with
+  // work left, gets the accent button; every other path offers a secondary one.
+  const started = paths.find((path) => {
+    const progress = progressById.get(path.id)!;
+    return progress.done > 0 && progress.next.length > 0;
+  });
+  const recommendedId = (
+    started ?? paths.find((path) => progressById.get(path.id)!.next.length > 0)
+  )?.id;
   return (
     <section aria-labelledby="paths-heading">
       <div className="flex flex-wrap items-start justify-between gap-4">
@@ -62,7 +74,7 @@ export function LearningPaths({
       </div>
       <div className="mt-6 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
         {paths.map((path) => {
-          const progress = pathProgress(path, data);
+          const progress = progressById.get(path.id)!;
           const plan = progress.next.length
             ? progress.next
             : pathActivities(path, data).slice(0, 6);
@@ -82,11 +94,11 @@ export function LearningPaths({
               <p className="mt-5 text-xs text-muted">
                 {progress.done} / {progress.total} enabled activities finished
               </p>
-              <progress
-                className="mt-2 h-2 w-full accent-accent"
-                max={progress.total || 1}
+              <ProgressBar
+                className="mt-2"
+                max={progress.total}
                 value={progress.done}
-                aria-label={`${path.title} progress`}
+                label={`${path.title} progress`}
               />
               <details className="my-4 text-sm">
                 <summary className="cursor-pointer font-medium">See the route</summary>
@@ -104,7 +116,11 @@ export function LearningPaths({
                 <Link
                   prefetch={false}
                   href={sessionHref(plan)}
-                  className="mt-auto rounded-control bg-accent px-4 py-3 text-center font-medium text-on-accent"
+                  className={buttonClasses(
+                    path.id === recommendedId ? "primary" : "secondary",
+                    "md",
+                    "mt-auto w-full",
+                  )}
                 >
                   {progress.next.length
                     ? progress.done

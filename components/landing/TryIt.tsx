@@ -50,6 +50,7 @@ import {
   tutorialFiles,
   type TutorialSave,
 } from "@/lib/landing/tutorial";
+import { lazyActivation, type LazyActivation } from "@/lib/landing/visitor";
 import { renderInline } from "@/lib/mdx/inline";
 import { useReducedMotion } from "@/lib/settings/use-settings";
 import { useCheckSandboxes, usePreviewRunner } from "@/lib/workspace/use-runner";
@@ -61,7 +62,8 @@ import { useCheckSandboxes, usePreviewRunner } from "@/lib/workspace/use-runner"
  * production build's language chunk expects the view's chunk to be there already, and loaded
  * side by side the language could be evaluated first and fail ("module factory is not
  * available"), about half the time when a visitor moved the mouse during page load. A failed
- * load is retried by the next click, focus or key on the editor.
+ * load is retried by the next sign of a visitor, or click, focus or key on the editor
+ * (lib/landing/visitor.ts).
  */
 function loadEditor(): Promise<ComponentType<CodeEditorProps>> {
   return import("@codemirror/view")
@@ -73,9 +75,6 @@ function loadEditor(): Promise<ComponentType<CodeEditorProps>> {
     )
     .then(([mod]) => mod.default);
 }
-
-/** What brings the editor in without a click on it: any sign of a visitor using the page. */
-const VISITOR_EVENTS = ["pointermove", "pointerdown", "keydown", "focusin", "touchstart", "wheel"];
 
 function readSave(): TutorialSave | null {
   try {
@@ -146,36 +145,24 @@ export function TryIt({
   // The real editor once loaded; until then the static one (or a skeleton, for saved code).
   const [Editor, setEditor] = useState<ComponentType<CodeEditorProps> | null>(null);
   const activation = useRef({
-    started: false,
     /** Where focus goes once the editor exists: the click's coordinates, or just focus. */
     focus: null as { x?: number; y?: number } | null,
     /** Characters typed into the static editor before the real one arrived. */
     typed: "",
   });
-  const activate = useCallback(() => {
-    if (activation.current.started) return;
-    activation.current.started = true;
-    loadEditor().then(
-      (component) => setEditor(() => component),
-      () => {
-        activation.current.started = false; // offline or a failed chunk: the next try retries
-      },
-    );
-  }, []);
+  const loader = useRef<LazyActivation | null>(null);
+  const activate = useCallback(() => loader.current?.start(), []);
 
-  // A visitor is here: bring the editor in.
+  // When a visitor shows up, bring the editor in. A failed load (offline, or a chunk that did
+  // not arrive) waits for the next sign of a visitor, or a click, focus or key on the editor.
   useEffect(() => {
-    const onVisitor = () => {
-      for (const type of VISITOR_EVENTS) window.removeEventListener(type, onVisitor, true);
-      activate();
-    };
-    for (const type of VISITOR_EVENTS) {
-      window.addEventListener(type, onVisitor, { capture: true, passive: true });
-    }
+    const current = lazyActivation(window, loadEditor, (component) => setEditor(() => component));
+    loader.current = current;
     return () => {
-      for (const type of VISITOR_EVENTS) window.removeEventListener(type, onVisitor, true);
+      current.dispose();
+      if (loader.current === current) loader.current = null;
     };
-  }, [activate]);
+  }, []);
 
   // Restore the visitor's place. Saved code other than the starter is shown and drawn at once.
   useEffect(() => {
@@ -297,14 +284,19 @@ export function TryIt({
   const firstError = preview.state.errors[0];
   const lastPassed = done > 0 ? TUTORIAL_TASKS[done - 1]! : null;
 
+  // Three columns from lg: the tutorial (tasks, then Check and hints), the editor, the canvas.
+  // Below lg one column, in the order a visitor works: the task, the code, its drawing, then
+  // Check and hints, so a failed check's message sits just under the code it is about. The DOM
+  // keeps the desktop order (Check before the editor) for keyboard and screen reader users.
   return (
-    <div
-      className="grid gap-4 rounded-card border border-border bg-surface p-3 sm:p-4 lg:grid-cols-[16rem_minmax(0,1fr)_17rem] xl:grid-cols-[17rem_minmax(0,1fr)_20rem]"
+    <section
+      aria-labelledby="tutorial-heading"
+      className="grid gap-4 rounded-card border border-border bg-surface p-3 sm:p-4 lg:grid-cols-[16rem_minmax(0,1fr)_17rem] lg:grid-rows-[auto_1fr] xl:grid-cols-[15rem_minmax(0,1fr)_19rem]"
       data-testid="try-it"
       data-done={done}
     >
-      {/* The tutorial: three tasks with ticks, the current task, Check, hints. */}
-      <section aria-labelledby="tutorial-heading" className="min-w-0 space-y-4 lg:order-1">
+      {/* The tutorial: three tasks with ticks and the current task. */}
+      <div className="min-w-0 space-y-4 lg:col-start-1 lg:row-start-1">
         <div>
           <h2 id="tutorial-heading" className="text-lg font-bold">
             Try it: three small tasks
@@ -344,16 +336,22 @@ export function TryIt({
         </ol>
 
         {task ? (
-          <div className="space-y-3">
-            <p
-              className="rounded-card border border-border bg-background p-3 text-sm"
-              data-testid="tutorial-task-text"
-            >
-              <span className="mb-1 block text-xs font-medium text-muted">
-                Task {done + 1} of {TUTORIAL_TASKS.length}
-              </span>
-              {renderInline(task.text)}
-            </p>
+          <p
+            className="rounded-card border border-border bg-background p-3 text-sm"
+            data-testid="tutorial-task-text"
+          >
+            <span className="mb-1 block text-xs font-medium text-muted">
+              Task {done + 1} of {TUTORIAL_TASKS.length}
+            </span>
+            {renderInline(task.text)}
+          </p>
+        ) : null}
+      </div>
+
+      {/* Check, its feedback and hints; or, once all three pass, the next step. */}
+      <div className="order-last min-w-0 lg:order-none lg:col-start-1 lg:row-start-2">
+        {task ? (
+          <div className="space-y-3" data-testid="tutorial-check-area">
             <div className="flex flex-wrap items-center gap-2">
               <Button
                 onClick={() => void doCheck()}
@@ -420,36 +418,43 @@ export function TryIt({
             </div>
           </div>
         )}
-      </section>
+      </div>
 
-      {/* The editor: static until a visitor shows up (see the comment at the top). */}
+      {/* The editor: static until a visitor shows up (see the comment at the top). Its box is at
+          least as tall as the canvas next to it (17rem, 19rem from xl; plus the 1.25rem note
+          below) and grows with the code. A grid, so the editor's 100% height resolves. */}
       <div
-        className="min-w-0 lg:order-2"
+        className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1"
         data-testid="landing-editor"
         data-editor={Editor ? "ready" : "static"}
         onPointerDown={onStaticPointerDown}
         onFocus={onStaticFocus}
         onKeyDown={onStaticKeyDown}
       >
-        {Editor ? (
-          <Editor
-            key={editorKey}
-            files={files}
-            activeFile={TUTORIAL_FILE}
-            label="Code editor, main.js"
-            onChange={onChange}
-            onRun={run}
-            onCheck={() => void doCheck()}
-            errorLine={errorLine}
-            testHook
-            height="17rem"
-            onReady={onEditorReady}
-          />
-        ) : loaded && loaded.code !== TUTORIAL_STARTER ? (
-          <EditorSkeleton height="17rem" lines={8} />
-        ) : (
-          staticEditor
-        )}
+        <div
+          className="grid min-h-[18.25rem] *:h-full xl:min-h-[20.25rem]"
+          data-testid="landing-editor-box"
+        >
+          {Editor ? (
+            <Editor
+              key={editorKey}
+              files={files}
+              activeFile={TUTORIAL_FILE}
+              label="Code editor, main.js"
+              onChange={onChange}
+              onRun={run}
+              onCheck={() => void doCheck()}
+              errorLine={errorLine}
+              testHook
+              height="100%"
+              onReady={onEditorReady}
+            />
+          ) : loaded && loaded.code !== TUTORIAL_STARTER ? (
+            <EditorSkeleton height="100%" lines={8} />
+          ) : (
+            staticEditor
+          )}
+        </div>
         {firstError ? (
           <div className="mt-3">
             <ErrorCard error={firstError} files={files} />
@@ -458,7 +463,7 @@ export function TryIt({
       </div>
 
       {/* The canvas: the most colourful thing on the page is the visitor's own drawing. */}
-      <div className="min-w-0 lg:order-3">
+      <div className="min-w-0 lg:col-start-3 lg:row-span-2 lg:row-start-1">
         <Preview
           runner={preview}
           mode="canvas"
@@ -467,6 +472,6 @@ export function TryIt({
           className="mx-auto w-full max-w-[22rem]"
         />
       </div>
-    </div>
+    </section>
   );
 }

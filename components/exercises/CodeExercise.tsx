@@ -16,7 +16,7 @@ import { useReducedMotion } from "@/lib/settings/use-settings";
 import { usePreviewRunner } from "@/lib/workspace/use-runner";
 import { useSavedFiles } from "@/lib/workspace/use-saved-files";
 import { useStorageShim } from "@/lib/workspace/use-storage-shim";
-import { CompletedLine, type ExerciseComponentProps } from "./shared";
+import { CompletedLine, EMPTY_FEEDBACK_NO_GAP, type ExerciseComponentProps } from "./shared";
 import { useExerciseItem } from "./useExerciseItem";
 
 export function checkError(error: unknown): TaskResult {
@@ -60,7 +60,15 @@ export function CodeExercise({
     };
   };
 
-  const run = () => void runner.run(previewRequest(saved.files));
+  // A verdict describes the code it checked: once the code changes or runs again it is hidden
+  // (the result is kept for the assistant context), so it never contradicts newer output.
+  const staleCheck = () =>
+    setCheck((c) => (c.status === "done" ? { status: "idle", result: c.result } : c));
+
+  const run = () => {
+    staleCheck();
+    void runner.run(previewRequest(saved.files));
+  };
 
   const doCheck = async () => {
     if (check.status === "checking") return;
@@ -81,6 +89,7 @@ export function CodeExercise({
   };
 
   const onChange = (path: string, text: string) => {
+    if (text !== saved.files[path]) staleCheck();
     saved.setFile(path, text);
     if (exercise.mode !== "console") {
       void runner.schedule(previewRequest({ ...saved.files, [path]: text }));
@@ -109,7 +118,7 @@ export function CodeExercise({
   const errorLine = errorLineOf(runner.state.errors, saved.files, entry);
 
   return (
-    <div className="space-y-4" data-exercise-type={exercise.type}>
+    <div className={`space-y-4 ${EMPTY_FEEDBACK_NO_GAP}`} data-exercise-type={exercise.type}>
       {paths.length > 1 ? (
         <div className="flex flex-wrap gap-1" role="group" aria-label="Files">
           {paths.map((p) => (
@@ -141,8 +150,12 @@ export function CodeExercise({
       ) : (
         <EditorSkeleton height="14rem" />
       )}
+      {/* Same size and Reset style as the example runner's row (SPEC 8: one primary action;
+          Check steps back once the exercise is passed so Continue is the only primary). */}
       <div className="flex flex-wrap items-center gap-2">
         <Button
+          size="sm"
+          variant={item.completed ? "secondary" : "primary"}
           onClick={() => void doCheck()}
           aria-keyshortcuts="Control+Shift+Enter"
           disabled={!saved.ready}
@@ -150,6 +163,7 @@ export function CodeExercise({
           Check
         </Button>
         <Button
+          size="sm"
           variant="secondary"
           onClick={run}
           aria-keyshortcuts="Control+Enter"
@@ -158,11 +172,13 @@ export function CodeExercise({
           Run
         </Button>
         <Button
+          size="sm"
           variant="ghost"
+          aria-label="Reset code"
           onClick={() => replaceFiles(exercise.starter)}
           disabled={!saved.ready}
         >
-          Reset code
+          Reset
         </Button>
       </div>
       <CheckFeedback status={check.status} result={check.result} passText="Correct. Well done." />
@@ -186,7 +202,7 @@ export function CodeExercise({
         hints={exercise.hints}
         failedAttempts={item.failedAttempts}
         solutionShown={item.revealed}
-        onShowSolution={() => void showSolution()}
+        onShowSolution={item.completed ? undefined : () => void showSolution()}
         resetKey={itemId}
         assistantContext={() => ({
           kind: "exercise",

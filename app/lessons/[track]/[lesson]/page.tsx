@@ -12,7 +12,7 @@ import {
   getTrackLessons,
   getTracks,
 } from "@/lib/content/loader";
-import { formatMinutes, plural } from "@/lib/content/queries";
+import { conceptLabel, formatMinutes, plural } from "@/lib/content/queries";
 import type { GlossaryTerm, Lesson } from "@/lib/content/schemas";
 import { createMdxRenderer } from "@/lib/mdx/render";
 
@@ -136,6 +136,11 @@ export default async function Page({ params }: { params: Promise<Params> }) {
         summary: lesson.summary,
         minutes: lesson.minutes,
         concepts: lesson.concepts,
+        // A concept that is also a glossary term shows the term's title ("console.log", not
+        // "console log"); the others fall back to the readable slug.
+        conceptTitles: Object.fromEntries(
+          lesson.concepts.map((slug) => [slug, getTerm(slug)?.title ?? conceptLabel(slug)]),
+        ),
         terms: lesson.glossary
           .map((s) => getTerm(s))
           .filter((t): t is GlossaryTerm => !!t)

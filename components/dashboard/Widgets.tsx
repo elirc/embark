@@ -92,9 +92,15 @@ export function ContinueCard({ target }: { target: ContinueTarget | null }) {
 export const STREAK_ACTIVITIES =
   "a task, exercise, quiz answer, challenge, review card, lesson or project";
 
-export function StreakCard({ streak }: { streak: DashboardModel["streak"] }) {
+export function StreakCard({
+  streak,
+  className,
+}: {
+  streak: DashboardModel["streak"];
+  className?: string;
+}) {
   return (
-    <Card title="Streak" testId="streak-card">
+    <Card title="Streak" testId="streak-card" className={className}>
       <p className="font-heading text-3xl font-bold" data-testid="streak-days">
         {plural(streak.current, "day")}
       </p>
@@ -147,11 +153,17 @@ export function LevelCard({ xp, level }: Pick<DashboardModel, "xp" | "level">) {
   );
 }
 
-export function GoalRing({ goal }: { goal: DashboardModel["goal"] }) {
+export function GoalRing({
+  goal,
+  className,
+}: {
+  goal: DashboardModel["goal"];
+  className?: string;
+}) {
   const r = 34;
   const circumference = 2 * Math.PI * r;
   return (
-    <Card title="Daily goal" testId="goal-card">
+    <Card title="Daily goal" testId="goal-card" className={className}>
       <div className="flex items-center gap-4">
         <div
           role="progressbar"
@@ -171,16 +183,20 @@ export function GoalRing({ goal }: { goal: DashboardModel["goal"] }) {
               stroke="var(--hoist-border)"
               strokeWidth="8"
             />
-            <circle
-              cx="40"
-              cy="40"
-              r={r}
-              fill="none"
-              stroke="var(--hoist-accent)"
-              strokeWidth="8"
-              strokeLinecap="round"
-              strokeDasharray={`${goal.ratio * circumference} ${circumference}`}
-            />
+            {/* No arc at 0%: a round cap on a zero-length dash still draws a dot. */}
+            {goal.ratio > 0 ? (
+              <circle
+                cx="40"
+                cy="40"
+                r={r}
+                fill="none"
+                stroke="var(--hoist-accent)"
+                strokeWidth="8"
+                strokeLinecap="round"
+                strokeDasharray={`${goal.ratio * circumference} ${circumference}`}
+                data-testid="goal-arc"
+              />
+            ) : null}
           </svg>
           <span className="absolute inset-0 flex items-center justify-center text-sm font-bold">
             {Math.round(goal.ratio * 100)}%
@@ -279,9 +295,12 @@ function cellLabel(cell: GridCell): string {
   return `${dayLabel(cell.day)}: ${plural(cell.minutes, "active minute")}, ${cell.xp} XP`;
 }
 
+/** Size of one activity square (the dashboard skeleton reserves the grid it makes). */
+export const ACTIVITY_CELL = "h-5 w-5";
+
 export function ActivityGrid({ grid }: { grid: GridCell[][] }) {
   return (
-    <Card title="Activity, last 12 weeks" testId="activity-card" className="sm:col-span-2">
+    <Card title="Activity, last 12 weeks" testId="activity-card">
       <div className="overflow-x-auto">
         <ol
           aria-label="Activity by day, oldest first"
@@ -294,13 +313,26 @@ export function ActivityGrid({ grid }: { grid: GridCell[][] }) {
                 aria-label={cellLabel(cell)}
                 title={cellLabel(cell)}
                 data-level={cell.level}
-                className={`block h-3.5 w-3.5 rounded-sm border border-border ${cell.future ? "opacity-30" : ""} ${LEVEL_CLASSES[cell.level]}`}
+                className={`block ${ACTIVITY_CELL} rounded-sm border border-border ${cell.future ? "opacity-30" : ""} ${LEVEL_CLASSES[cell.level]}`}
               />
             </li>
           ))}
         </ol>
       </div>
-      <p className="mt-2 text-xs text-muted">Each square is a day; darker means more practice.</p>
+      {/* Theme-neutral: the scale ends in bright yellow in dark mode, so not "darker". */}
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs text-muted">
+        <p>Each square is a day; a stronger colour means more practice.</p>
+        <p aria-hidden className="flex items-center gap-1" data-testid="activity-legend">
+          Less
+          {LEVEL_CLASSES.map((level) => (
+            <span
+              key={level}
+              className={`inline-block h-3 w-3 rounded-sm border border-border ${level}`}
+            />
+          ))}
+          More
+        </p>
+      </div>
     </Card>
   );
 }
@@ -309,13 +341,15 @@ export function AchievementsCard({
   recent,
   total,
   earned,
+  className,
 }: {
   recent: DashboardModel["recent"];
   total: number;
   earned: number;
+  className?: string;
 }) {
   return (
-    <Card title="Achievements" testId="achievements-card" className="sm:col-span-2">
+    <Card title="Achievements" testId="achievements-card" className={className}>
       <p className="text-sm text-muted">
         {earned} of {total} earned
       </p>

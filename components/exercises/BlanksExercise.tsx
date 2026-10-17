@@ -14,7 +14,7 @@ import { useReducedMotion } from "@/lib/settings/use-settings";
 import { usePreviewRunner } from "@/lib/workspace/use-runner";
 import { useSavedFiles } from "@/lib/workspace/use-saved-files";
 import { checkError } from "./CodeExercise";
-import { CompletedLine, type ExerciseComponentProps } from "./shared";
+import { CompletedLine, EMPTY_FEEDBACK_NO_GAP, type ExerciseComponentProps } from "./shared";
 import { useExerciseItem } from "./useExerciseItem";
 
 const MARKER = /\{\{([A-Za-z0-9_-]+)\}\}/g;
@@ -81,6 +81,8 @@ export function BlanksExercise({
   const order = exercise.blanks.map((b) => b.id);
 
   const setValue = (id: string, value: string) => {
+    // The last verdict described other answers: hide it (SPEC 5.7 feedback is about this code).
+    setCheck((c) => (c.status === "done" ? { status: "idle", result: c.result } : c));
     const next = { ...values, [id]: value };
     setEdited(next);
     saved.setFiles(fillBlanks(exercise.starter, next));
@@ -114,7 +116,7 @@ export function BlanksExercise({
   const paths = Object.keys(exercise.starter);
 
   return (
-    <div className="space-y-4" data-exercise-type="blanks">
+    <div className={`space-y-4 ${EMPTY_FEEDBACK_NO_GAP}`} data-exercise-type="blanks">
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -157,7 +159,9 @@ export function BlanksExercise({
         ))}
         <p className="text-sm text-muted">Press Enter in a blank to check.</p>
         <div className="flex flex-wrap items-center gap-2">
-          <Button type="submit">Check</Button>
+          <Button type="submit" variant={item.completed ? "secondary" : "primary"}>
+            Check
+          </Button>
         </div>
       </form>
       <CheckFeedback status={check.status} result={check.result} passText="Correct. Well done." />
@@ -177,12 +181,16 @@ export function BlanksExercise({
         failedAttempts={item.failedAttempts}
         solutionShown={item.revealed}
         resetKey={itemId}
-        onShowSolution={() => {
-          void item.reveal();
-          const answers = Object.fromEntries(exercise.blanks.map((b) => [b.id, b.answer]));
-          setEdited(answers);
-          saved.setFiles(fillBlanks(exercise.starter, answers));
-        }}
+        onShowSolution={
+          item.completed
+            ? undefined
+            : () => {
+                void item.reveal();
+                const answers = Object.fromEntries(exercise.blanks.map((b) => [b.id, b.answer]));
+                setEdited(answers);
+                saved.setFiles(fillBlanks(exercise.starter, answers));
+              }
+        }
       />
     </div>
   );

@@ -128,6 +128,24 @@ describe("design tokens", () => {
     });
   }
 
+  it("has a modal scrim that darkens the page in both themes", () => {
+    // Composite the 8-digit hex scrim over the page background: it must come out darker (the
+    // foreground colour at 40% used to lighten the dark theme's page to grey).
+    const over = (scrim: string, page: string) => {
+      const [r, g, b, a] = [0, 2, 4, 6].map((i) => parseInt(scrim.slice(1 + i, 3 + i), 16));
+      const base = parseInt(page.slice(1), 16);
+      const mix = (c: number, p: number) => Math.round(c * (a! / 255) + p * (1 - a! / 255));
+      const out = [mix(r!, (base >> 16) & 255), mix(g!, (base >> 8) & 255), mix(b!, base & 255)];
+      return `#${out.map((c) => c.toString(16).padStart(2, "0")).join("")}`;
+    };
+    for (const tokens of [light, darkAttr]) {
+      expect(tokens.scrim).toMatch(/^#[0-9a-f]{8}$/);
+      expect(luminance(over(tokens.scrim!, tokens.background!))).toBeLessThan(
+        luminance(tokens.background!),
+      );
+    }
+  });
+
   it("computes known reference ratios", () => {
     expect(contrast("#000000", "#ffffff")).toBeCloseTo(21, 5);
     expect(contrast("#ffffff", "#ffffff")).toBeCloseTo(1, 5);

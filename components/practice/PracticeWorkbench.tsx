@@ -135,12 +135,15 @@ export function PracticeWorkbench({
             </Button>
           )}
           {revealError ? <p role="alert">{revealError}</p> : null}
-          <Link
-            href={`/practice/${next}`}
-            className="inline-block text-sm font-medium underline underline-offset-2"
-          >
-            Apply it to the next variant →
-          </Link>
+          {/* A block of its own: beside the inline Reveal button it read as one fused control. */}
+          <p>
+            <Link
+              href={`/practice/${next}`}
+              className="inline-flex min-h-6 items-center text-sm font-medium underline underline-offset-2"
+            >
+              Apply it to the next variant →
+            </Link>
+          </p>
         </div>
       </section>
     </>

@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { CATALOGUE_PAGE } from "@/components/catalogue/layout";
+import { markdownSummary } from "@/components/catalogue/summary";
 import { ChallengeList } from "@/components/challenges/ChallengeList";
 import { billingEnabled } from "@/lib/access/server";
 import { sortChallenges, toSummary } from "@/lib/challenges/filters";
@@ -13,9 +15,15 @@ export const metadata: Metadata = {
 export default async function Page() {
   const billing = await billingEnabled();
   const tracks = new Map(getTracks().map((t) => [t.slug, t]));
-  const challenges = sortChallenges(getChallenges().map((c) => toSummary(c, tracks.get(c.track))));
+  // The card blurb is the statement's first paragraph, readable as a sentence (no example table).
+  const challenges = sortChallenges(
+    getChallenges().map((c) => ({
+      ...toSummary(c, tracks.get(c.track)),
+      blurb: markdownSummary(c.statement, 200),
+    })),
+  );
   return (
-    <div className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:py-12">
+    <div className={`${CATALOGUE_PAGE} space-y-6`}>
       <header className="max-w-prose space-y-2">
         <h1 className="text-3xl font-bold sm:text-4xl">Challenges</h1>
         <p className="text-muted">

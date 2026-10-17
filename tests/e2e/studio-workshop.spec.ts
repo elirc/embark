@@ -124,7 +124,7 @@ test("recall decks support keyboard assessment, bounded retries, and saved outco
   await page.getByRole("combobox", { name: "Deck topic" }).selectOption("foundations");
   await page.getByRole("button", { name: "Start deck" }).click();
   await page.keyboard.press("Space");
-  await expect(page.getByRole("button", { name: "Again (1)" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Need another look (1)" })).toBeVisible();
   await page.keyboard.press("1");
   await expect(page.getByRole("status")).toContainText("Card 2 of 7");
   for (let index = 1; index < 7; index++) {

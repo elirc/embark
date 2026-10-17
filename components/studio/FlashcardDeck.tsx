@@ -4,10 +4,12 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { selectCards, type CardFocus } from "@/lib/studio/cards";
+import { RECALL_LABELS } from "@/lib/studio/modes";
 import { useStudio } from "@/lib/studio/store";
 import type { ConceptSummary } from "@/lib/studio/planner";
 import type { StudioConcept } from "@/lib/studio/types";
 import { CodePanel } from "./activities/shared";
+import { BackLink } from "./BackLink";
 
 /** Only the fields a deck renders: the page sends this for all concepts in its first load. */
 export type FlashCard = Pick<ConceptSummary, "id" | "title" | "track"> &
@@ -80,15 +82,14 @@ export function FlashcardDeck({
   });
   return (
     <div className="mx-auto max-w-4xl space-y-6 px-4 py-10">
-      <Link href="/studio?tab=workshop" className="text-sm underline">
-        ← Study workshop
-      </Link>
+      <BackLink href="/studio?tab=workshop">Study workshop</BackLink>
       <header>
         <p className="text-sm font-medium text-accent-text">Recall across ideas</p>
         <h1 className="mt-2 text-3xl font-bold">Flashcard decks</h1>
         <p className="mt-3 text-muted">
-          Build a deck, retrieve the answer, then assess your recall. Cards marked Again return once
-          at the end. Results save as self-assessed recall; a reload starts a new deck.
+          Build a deck, retrieve the answer, then assess your recall. Cards marked “
+          {RECALL_LABELS.again}” return once at the end. Results save as self-assessed recall; a
+          reload starts a new deck.
         </p>
       </header>
       {studio.storageError && (
@@ -221,15 +222,15 @@ export function FlashcardDeck({
               </p>
               <div className="flex flex-wrap gap-3">
                 <Button variant="secondary" onClick={() => assess(false)}>
-                  Again (1)
+                  {RECALL_LABELS.again} (1)
                 </Button>
-                <Button onClick={() => assess(true)}>Recalled (2)</Button>
+                <Button onClick={() => assess(true)}>{RECALL_LABELS.recalled} (2)</Button>
               </div>
             </>
           )}
           <p className="text-xs text-muted">
-            Keyboard: Space reveals the answer, 1 marks Again, 2 marks Recalled. Shortcuts are
-            inactive while a control has focus.
+            Keyboard: Space reveals the answer, 1 marks {RECALL_LABELS.again}, 2 marks
+            {RECALL_LABELS.recalled}. Shortcuts are inactive while a control has focus.
           </p>
           <Button variant="ghost" onClick={() => setQueue(null)}>
             End deck

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { LockedPreview } from "@/components/access/LockedPreview";
 import { UpgradeCard } from "@/components/access/UpgradeCard";
+import { CATALOGUE_PAGE } from "@/components/catalogue/layout";
 import { AccessBadge } from "@/components/catalogue/AccessBadge";
 import { ProjectPreview } from "@/components/catalogue/ProjectPreview";
 import { Prerequisites, ProjectStart, StepList } from "@/components/catalogue/ProjectProgress";
@@ -60,7 +61,7 @@ export default async function Page({ params }: { params: Promise<Params> }) {
   const prerequisites = prerequisitesOf(content, project);
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-10 sm:py-14">
+    <div className={CATALOGUE_PAGE}>
       <nav aria-label="Breadcrumb" className="text-sm text-muted">
         <Link href="/projects" className="underline underline-offset-4 hover:text-foreground">
           Projects
@@ -151,8 +152,19 @@ export default async function Page({ params }: { params: Promise<Params> }) {
         </div>
       </div>
 
+      {/* "Before you start" comes first in the document (and on phones, where it would
+          otherwise sit under every step); from `lg` it is the right-hand column. */}
       <div className="mt-12 grid gap-10 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-        <section aria-labelledby="steps-heading" className="min-w-0">
+        <aside aria-labelledby="prereq-heading" className="min-w-0 lg:col-start-2 lg:row-start-1">
+          <h2 id="prereq-heading" className="text-xl font-bold">
+            Before you start
+          </h2>
+          <p className="mt-1 mb-4 text-sm text-muted">
+            These lessons teach what the project uses. They are recommended, not required.
+          </p>
+          <Prerequisites items={prerequisites} />
+        </aside>
+        <section aria-labelledby="steps-heading" className="min-w-0 lg:col-start-1 lg:row-start-1">
           <h2 id="steps-heading" className="text-xl font-bold">
             The steps
           </h2>
@@ -162,15 +174,6 @@ export default async function Page({ params }: { params: Promise<Params> }) {
           </p>
           <StepList slug={project.slug} steps={steps} />
         </section>
-        <aside aria-labelledby="prereq-heading" className="min-w-0">
-          <h2 id="prereq-heading" className="text-xl font-bold">
-            Before you start
-          </h2>
-          <p className="mt-1 mb-4 text-sm text-muted">
-            These lessons teach what the project uses. They are recommended, not required.
-          </p>
-          <Prerequisites items={prerequisites} />
-        </aside>
       </div>
     </div>
   );

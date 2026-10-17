@@ -15,8 +15,9 @@ import { useLocalToday } from "@/lib/challenges/today";
 import type { ExerciseOf, Question } from "@/lib/content/schemas";
 import { answerCard, DEFAULT_SESSION_SIZE, getAllCards, getDueCards } from "@/lib/progress/review";
 import { useCheckSandboxes } from "@/lib/workspace/use-runner";
+import { SkeletonBar, SkeletonCard } from "@/components/dashboard/Skeleton";
 import { PredictCard } from "./PredictCard";
-import { initialSession, sessionReducer, summarize } from "./session";
+import { initialSession, nextDuePhrase, sessionReducer, summarize } from "./session";
 
 export type ReviewCardContent =
   | { kind: "quiz"; lessonId: string; question: Question; prompt: ReactNode }
@@ -34,15 +35,6 @@ export interface ReviewSessionProps {
 
 /** Due cards asked for beyond the session size, in case some no longer have content. */
 const SPARE_CARDS = 15;
-
-const formatDay = (day: string) => {
-  const [y, m, d] = day.split("-").map(Number) as [number, number, number];
-  return new Date(y, m - 1, d).toLocaleDateString(undefined, {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-  });
-};
 
 export function ReviewSession({ loadCards, lessons, allowTodayOverride }: ReviewSessionProps) {
   const today = useLocalToday(allowTodayOverride);
@@ -134,7 +126,7 @@ export function ReviewSession({ loadCards, lessons, allowTodayOverride }: Review
     return (
       <section
         role="alert"
-        className="rounded-card border border-border bg-surface p-6"
+        className="rounded-card border border-border bg-surface p-4 sm:p-6"
         data-testid="review-error"
       >
         <h2 className="text-xl font-bold">Something went wrong</h2>
@@ -155,9 +147,25 @@ export function ReviewSession({ loadCards, lessons, allowTodayOverride }: Review
 
   if (state.phase === "loading") {
     return (
-      <div className="space-y-3" aria-busy="true" data-testid="review-loading">
-        <p className="text-muted">Loading your review deck…</p>
-        <div className="h-40 animate-pulse rounded-card bg-border" aria-hidden />
+      // Shaped like a card (heading row, session bar, bordered question with options), in the
+      // dashboard's skeleton style (audit progress-9).
+      <div className="space-y-4" aria-busy="true" data-testid="review-loading">
+        <p role="status" className="sr-only">
+          Loading your review deck…
+        </p>
+        <div className="flex flex-wrap items-baseline justify-between gap-2" aria-hidden>
+          <SkeletonBar className="h-7 w-36" />
+          <SkeletonBar className="h-4 w-56 max-w-full" />
+        </div>
+        <SkeletonBar className="h-2 w-full" />
+        <SkeletonCard heading={false} className="sm:p-6">
+          <SkeletonBar className="h-5 w-3/4" />
+          <div className="mt-4 space-y-2">
+            {[0, 1, 2, 3].map((i) => (
+              <SkeletonBar key={i} className="h-11 w-full" />
+            ))}
+          </div>
+        </SkeletonCard>
       </div>
     );
   }
@@ -165,7 +173,7 @@ export function ReviewSession({ loadCards, lessons, allowTodayOverride }: Review
   if (state.phase === "empty") {
     return (
       <section
-        className="rounded-card border border-border bg-surface p-6"
+        className="rounded-card border border-border bg-surface p-4 sm:p-6"
         data-testid="review-empty"
       >
         {state.total === 0 ? (
@@ -198,7 +206,7 @@ export function ReviewSession({ loadCards, lessons, allowTodayOverride }: Review
             <h2 className="text-xl font-bold">Nothing to review today</h2>
             <p className="mt-2 text-muted" data-testid="next-due">
               {state.nextDue
-                ? `Your next cards are due on ${formatDay(state.nextDue)}.`
+                ? `Your next cards are due ${nextDuePhrase(state.nextDue, today ?? state.nextDue)}.`
                 : "No cards are scheduled."}{" "}
               You have {state.total} card{state.total === 1 ? "" : "s"} in your deck.
             </p>
@@ -216,7 +224,7 @@ export function ReviewSession({ loadCards, lessons, allowTodayOverride }: Review
     return (
       <section
         aria-labelledby="summary-heading"
-        className="space-y-4 rounded-card border border-border bg-surface p-6"
+        className="space-y-4 rounded-card border border-border bg-surface p-4 sm:p-6"
         data-testid="review-summary"
       >
         <h2
@@ -325,7 +333,7 @@ export function ReviewSession({ loadCards, lessons, allowTodayOverride }: Review
         aria-valuemin={0}
         aria-valuemax={state.cards.length}
         aria-valuenow={state.answers.length}
-        className="h-2 max-w-md overflow-hidden rounded-pill bg-border"
+        className="h-2 overflow-hidden rounded-pill bg-border"
       >
         <div
           className="h-full bg-accent"

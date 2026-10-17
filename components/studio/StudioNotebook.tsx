@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { STUDIO_MODES, studioHref } from "@/lib/studio/modes";
 import type { ConceptSummary } from "@/lib/studio/planner";
@@ -11,6 +11,7 @@ import { MAX_IMPORT_BYTES } from "@/lib/studio/data";
 export function StudioNotebook({ concepts }: { concepts: ConceptSummary[] }) {
   const studio = useStudio();
   const [notice, setNotice] = useState("");
+  const fileInput = useRef<HTMLInputElement>(null);
   const entries = concepts.filter((concept) => Object.hasOwn(studio.data.notes, concept.id));
   function download() {
     studio.flush();
@@ -42,34 +43,43 @@ export function StudioNotebook({ concepts }: { concepts: ConceptSummary[] }) {
           <Button variant="secondary" onClick={download} disabled={!studio.ready}>
             Export Studio data
           </Button>
-          <label className="max-w-64 text-sm font-medium">
-            Import Studio data
-            <input
-              type="file"
-              disabled={!studio.ready}
-              accept=".json,application/json"
-              className="mt-1 block w-full text-xs file:mr-2 file:rounded-control file:border file:border-control-border file:bg-surface file:px-3 file:py-2 file:text-foreground"
-              onChange={async (event) => {
-                const file = event.target.files?.[0];
-                event.target.value = "";
-                if (!file) return;
-                if (file.size > MAX_IMPORT_BYTES) {
-                  setNotice("Choose a Studio JSON export under 32 MB.");
-                  return;
-                }
-                try {
-                  studio.importData(await file.text());
-                  setNotice(
-                    "Imported. Your existing notes and preferences were kept, and activity history was merged.",
-                  );
-                } catch (error) {
-                  setNotice(
-                    error instanceof Error ? error.message : "This file could not be imported.",
-                  );
-                }
-              }}
-            />
-          </label>
+          {/* The native file input is hidden behind a Button of the same size as Export; the
+              chosen file's name and the result appear in the status line below. */}
+          <Button
+            variant="secondary"
+            disabled={!studio.ready}
+            onClick={() => fileInput.current?.click()}
+          >
+            Import Studio data…
+          </Button>
+          <input
+            ref={fileInput}
+            type="file"
+            hidden
+            tabIndex={-1}
+            aria-label="Import Studio data"
+            disabled={!studio.ready}
+            accept=".json,application/json"
+            onChange={async (event) => {
+              const file = event.target.files?.[0];
+              event.target.value = "";
+              if (!file) return;
+              if (file.size > MAX_IMPORT_BYTES) {
+                setNotice(`${file.name} is too large. Choose a Studio JSON export under 32 MB.`);
+                return;
+              }
+              try {
+                studio.importData(await file.text());
+                setNotice(
+                  `Imported ${file.name}. Your existing notes and preferences were kept, and activity history was merged.`,
+                );
+              } catch (error) {
+                setNotice(
+                  `${file.name}: ${error instanceof Error ? error.message : "this file could not be imported."}`,
+                );
+              }
+            }}
+          />
         </div>
       </div>
       {notice && (

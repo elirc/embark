@@ -24,10 +24,13 @@ export function VariablesPanel({
   step,
   lookup,
   reducedMotion,
+  finished = false,
 }: {
   step: TraceStep | undefined;
   lookup: HeapLookup;
   reducedMotion: boolean;
+  /** The last step: nothing more will be declared, so empty scopes drop the "yet". */
+  finished?: boolean;
 }) {
   const titleId = useId();
   return (
@@ -36,7 +39,7 @@ export function VariablesPanel({
         Variables
       </h3>
       {!step || step.scopes.length === 0 ? (
-        <p className="text-sm text-muted">No variables yet.</p>
+        <p className="text-sm text-muted">{finished ? "No variables." : "No variables yet."}</p>
       ) : (
         <div className="space-y-2">
           {step.scopes.map((scope, i) => (
@@ -49,7 +52,9 @@ export function VariablesPanel({
             >
               <h4 className="text-xs font-semibold text-muted">{scopeTitle(scope)}</h4>
               {scope.vars.length === 0 ? (
-                <p className="mt-1 text-sm text-muted">Nothing declared here yet.</p>
+                <p className="mt-1 text-sm text-muted">
+                  {finished ? "Nothing declared here." : "Nothing declared here yet."}
+                </p>
               ) : (
                 <dl className="mt-1 grid grid-cols-[minmax(0,auto)_minmax(0,1fr)] gap-x-3 gap-y-0.5 font-mono text-code">
                   {scope.vars.map((v) => (

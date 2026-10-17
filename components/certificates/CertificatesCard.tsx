@@ -6,6 +6,7 @@
  */
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { SkeletonBar } from "@/components/dashboard/Skeleton";
 import { Card } from "@/components/dashboard/Widgets";
 import { api, useAuth } from "@/lib/auth/client";
 import { formatIssueDate } from "./format";
@@ -43,11 +44,16 @@ export function CertificatesCard() {
 
   if (status !== "user") return null;
   return (
-    <Card title="Certificates" testId="certificates-card" className="sm:col-span-2">
+    // Full width at lg: the dashboard's last row (audit progress-2), so it never sits alone in
+    // half a row.
+    <Card title="Certificates" testId="certificates-card" className="sm:col-span-2 lg:col-span-4">
       {state.status === "loading" ? (
-        <p className="text-sm text-muted" aria-busy="true">
-          Loading your certificates…
-        </p>
+        // One row in the shape of a certificate line (audit progress-21), same height as the text.
+        <div aria-busy="true" className="flex h-5 items-center gap-2">
+          <span className="sr-only">Loading your certificates…</span>
+          <SkeletonBar className="h-4 w-40" />
+          <SkeletonBar className="h-4 w-28" />
+        </div>
       ) : state.status === "error" ? (
         <p className="text-sm text-muted">Your certificates could not be loaded. Try a reload.</p>
       ) : state.rows.length === 0 ? (

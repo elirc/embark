@@ -2,11 +2,13 @@
 
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import { useSyncExternalStore } from "react";
+import { MENU_ITEM_HIGHLIGHT } from "@/components/ui/menu";
 import {
   isThemePreference,
   readStoredTheme,
   setThemePreference,
   subscribeTheme,
+  THEME_PREFERENCES,
   type ThemePreference,
 } from "@/lib/theme/theme";
 
@@ -16,8 +18,10 @@ const LABELS: Record<ThemePreference, string> = {
   system: "Match system",
 };
 
-function ThemeIcon({ theme }: { theme: ThemePreference }) {
+function ThemeIcon({ theme, marked = false }: { theme: ThemePreference; marked?: boolean }) {
   const common = {
+    // In the button, all three icons render and CSS shows the stored preference's one.
+    "data-theme-icon": marked ? theme : undefined,
     width: 20,
     height: 20,
     viewBox: "0 0 24 24",
@@ -54,7 +58,8 @@ function ThemeIcon({ theme }: { theme: ThemePreference }) {
 /** Light / dark / system menu. Persists to localStorage; the head script applies it on load. */
 export function ThemeToggle() {
   // The server renders "system"; the client reads localStorage. The page itself is already
-  // themed by the inline head script, so only this icon updates after hydration.
+  // themed by the inline head script, and the icon follows its data-theme-pref attribute from the
+  // first paint; only the label waits for hydration.
   const theme = useSyncExternalStore(subscribeTheme, readStoredTheme, () => "system" as const);
 
   const choose = (value: string) => {
@@ -67,7 +72,9 @@ export function ThemeToggle() {
         className="inline-flex h-10 w-10 items-center justify-center rounded-control text-foreground hover:bg-surface"
         aria-label={`Theme: ${LABELS[theme]}. Change theme`}
       >
-        <ThemeIcon theme={theme} />
+        {THEME_PREFERENCES.map((value) => (
+          <ThemeIcon key={value} theme={value} marked />
+        ))}
       </DropdownMenu.Trigger>
       <DropdownMenu.Portal>
         <DropdownMenu.Content
@@ -81,7 +88,7 @@ export function ThemeToggle() {
               <DropdownMenu.RadioItem
                 key={value}
                 value={value}
-                className="flex cursor-pointer items-center gap-2 rounded-control px-2 py-2 text-sm outline-none select-none data-[highlighted]:bg-background"
+                className={`flex cursor-pointer items-center gap-2 rounded-control px-2 py-2 text-sm outline-none select-none ${MENU_ITEM_HIGHLIGHT}`}
               >
                 <ThemeIcon theme={value} />
                 <span className="flex-1">{LABELS[value]}</span>

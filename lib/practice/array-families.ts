@@ -333,8 +333,18 @@ export const arrayFamilies: Record<string, (variant: number) => VariantSpec> = {
     return {
       parameter: "changes",
       statement: `Start a balance at ${initial}. Apply each numeric change in order and return the balance after every change. Do not include the starting balance by itself. An empty list returns [].`,
-      body: `let balance = ${initial};\n  return changes.map(change => { balance += change; return balance; });`,
-      alternative: `const result = [];\n  let balance = ${initial};\n  for (const change of changes) { balance += change; result.push(balance); }\n  return result;`,
+      body: `let balance = ${initial};
+  return changes.map(change => {
+    balance += change;
+    return balance;
+  });`,
+      alternative: `const result = [];
+  let balance = ${initial};
+  for (const change of changes) {
+    balance += change;
+    result.push(balance);
+  }
+  return result;`,
       explanation:
         "The accumulator carries information from one item to the next. Add the current change before saving the new balance.",
       hint: "Unlike a regular map transformation, each result depends on the previous balance.",

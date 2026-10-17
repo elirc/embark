@@ -27,6 +27,7 @@ import {
 } from "react";
 import type { Files } from "@/lib/content/schemas";
 import { useSettings } from "@/lib/settings/use-settings";
+import { EDITOR_NOTE_CLASSES } from "./EditorSkeleton";
 import { highlightErrorLine } from "./error-line";
 import { languageExtension, loadLanguagesFor, subscribeLanguages } from "./languages";
 import { bypassReadOnly, setReadOnlyLines, type ReadOnlyLines } from "./read-only";
@@ -153,7 +154,7 @@ export default function CodeEditor({
         readOnly: latest.current.readOnly,
         readOnlyLines: latest.current.readOnlyLines?.[path] ?? [],
         label: latest.current.label,
-        describedBy: noteId,
+        describedBy: latest.current.readOnly ? undefined : noteId,
         compartments,
         callbacks,
       }),
@@ -174,7 +175,9 @@ export default function CodeEditor({
     compartments.font.reconfigure(fontSizeTheme(prefsRef.current.fontSize)),
     compartments.tab.reconfigure(tabExtensions(prefsRef.current.tabWidth)),
     compartments.editable.reconfigure(editableExtensions(latest.current.readOnly)),
-    compartments.aria.reconfigure(ariaExtensions(latest.current.label, noteId)),
+    compartments.aria.reconfigure(
+      ariaExtensions(latest.current.label, latest.current.readOnly ? undefined : noteId),
+    ),
     compartments.language.reconfigure(languageExtension(path)),
     setReadOnlyLines.of(latest.current.readOnlyLines?.[path] ?? []),
   ];
@@ -355,9 +358,12 @@ export default function CodeEditor({
         style={{ height }}
         data-file={activeFile}
       />
-      <p id={noteId} className="mt-1 text-xs text-muted">
-        Press Escape then Tab to leave the editor.
-      </p>
+      {/* A read-only editor (the visualizer's) has nothing to leave; touch screens have no Tab. */}
+      {readOnly ? null : (
+        <p id={noteId} className={EDITOR_NOTE_CLASSES}>
+          Press Escape then Tab to leave the editor.
+        </p>
+      )}
     </div>
   );
 }

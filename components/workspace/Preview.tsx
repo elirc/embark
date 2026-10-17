@@ -16,6 +16,7 @@ export function Preview({
   size = "square",
   emptyText,
   placeholder,
+  actions,
 }: {
   runner: PreviewRunner;
   mode: RunMode;
@@ -29,6 +30,12 @@ export function Preview({
    * as soon as a run starts.
    */
   placeholder?: { content: ReactNode; description: string };
+  /**
+   * Canvas runs: controls beside the description (Replay, review pass). Passed at all (even
+   * `null` until a run has finished), the row keeps a button's height from the start, so a
+   * control that appears after a run moves nothing.
+   */
+  actions?: ReactNode;
 }) {
   const { state, attachFrame } = runner;
   const descriptionId = useId();
@@ -68,13 +75,18 @@ export function Preview({
         ) : null}
       </div>
       {mode === "canvas" ? (
-        <figcaption
-          id={descriptionId}
-          className="text-sm text-muted"
-          data-testid="canvas-description"
+        <div
+          className={`flex items-start justify-between gap-2 ${actions !== undefined ? "min-h-9" : ""}`}
         >
-          {description ?? "Run the code to draw."}
-        </figcaption>
+          <figcaption
+            id={descriptionId}
+            className="min-w-0 text-sm text-muted"
+            data-testid="canvas-description"
+          >
+            {description ?? "Run the code to draw."}
+          </figcaption>
+          {actions ? <div className="flex shrink-0 gap-1">{actions}</div> : null}
+        </div>
       ) : null}
     </figure>
   );

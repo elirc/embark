@@ -4,6 +4,7 @@ import {
   initialSession,
   lessonCards,
   nextDueDate,
+  nextDuePhrase,
   sessionReducer,
   summarize,
   type SessionState,
@@ -133,5 +134,18 @@ describe("review session: an answer that could not be saved", () => {
     const summary = summarize(s.answers);
     expect(summary.correct).toBe(2);
     expect(summary.xp).toBe(summarize([s.answers[0]!]).xp);
+  });
+});
+
+describe("next due wording (audit progress-20)", () => {
+  it("says tomorrow, then a weekday within the week, then the full date", () => {
+    expect(nextDuePhrase("2026-10-17", "2026-10-16")).toBe("tomorrow");
+    // Across a month end too.
+    expect(nextDuePhrase("2026-11-01", "2026-10-31")).toBe("tomorrow");
+    const weekday = new Date(2026, 9, 18).toLocaleDateString(undefined, { weekday: "long" });
+    expect(nextDuePhrase("2026-10-18", "2026-10-16")).toBe(`on ${weekday}`);
+    const later = nextDuePhrase("2026-10-30", "2026-10-16");
+    expect(later).toMatch(/^on /);
+    expect(later).toContain("30");
   });
 });

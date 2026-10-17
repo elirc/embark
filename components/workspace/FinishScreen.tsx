@@ -124,7 +124,7 @@ export function FinishScreen({
             <Link href={track.href} className={buttonClasses("secondary")}>
               Back to {track.title}
             </Link>
-            <button type="button" className={buttonClasses("ghost")} onClick={onBack}>
+            <button type="button" className={buttonClasses("secondary")} onClick={onBack}>
               Back to the steps
             </button>
           </div>

@@ -174,7 +174,12 @@ describe("loadLatestCode", () => {
   it("keeps the device's newer file over the account's older copy", async () => {
     await replaceLocalData(emptyProgress(), sessionUser.id);
     accountWrites({ "main.js": "older on the account" }, 5);
-    await saveCode({ scope: "project", scopeId: "map", files: { "main.js": "newer here" }, at: 50 });
+    await saveCode({
+      scope: "project",
+      scopeId: "map",
+      files: { "main.js": "newer here" },
+      at: 50,
+    });
     const latest = await loadLatestCode("project", "map", options());
     expect(latest?.files["main.js"]).toBe("newer here");
   });
@@ -273,6 +278,31 @@ describe("useSavedFiles", () => {
     await act(() => result.current.flush());
     expect(getCode(db, sessionUser.id, "project", "map")?.files["main.js"]).toBe("from browser A");
     expect((await loadCode("project", "map"))?.files["main.js"]).toBe("from browser A");
+  });
+
+  it("starts the read in the first render and uses it, once per scope", async () => {
+    // Review pass (performance): the read overlaps hydration instead of waiting for effects.
+    const deps = heldDeps(undefined);
+    let renders = 0;
+    const { result, rerender } = renderHook(
+      ({ id }: { id: string }) => {
+        renders++;
+        const saved = useSavedFiles("project", id, initial, { deps });
+        // The read began during the very first render, before any effect ran.
+        if (renders === 1) expect(deps.load).toHaveBeenCalledTimes(1);
+        return saved;
+      },
+      { initialProps: { id: "map" } },
+    );
+    expect(deps.load).toHaveBeenCalledTimes(1);
+    expect(deps.load).toHaveBeenCalledWith("project", "map");
+    deps.release();
+    await waitFor(() => expect(result.current.ready).toBe(true));
+    expect(deps.load).toHaveBeenCalledTimes(1);
+    // Another scope on the same component reads afresh.
+    rerender({ id: "other" });
+    await waitFor(() => expect(deps.load).toHaveBeenCalledTimes(2));
+    expect(deps.load).toHaveBeenLastCalledWith("project", "other");
   });
 
   it("keeps the guest path: device copy over the starting files", async () => {

@@ -8,7 +8,7 @@
  *
  * Progress lives in the guest store (lib/progress); exercise code autosaves per exercise.
  */
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/Button";
 import { EXERCISE_LABELS, ExerciseView } from "@/components/exercises/ExerciseView";
 import { ExampleRunner } from "@/components/workspace/ExampleRunner";
@@ -41,6 +41,8 @@ export interface LessonPlayerProps {
     summary: string;
     minutes: number;
     concepts: string[];
+    /** Display titles by concept slug (from the content registry); missing ones use the slug. */
+    conceptTitles?: Record<string, string>;
     terms: { slug: string; title: string }[];
   };
   track: RecapLink;
@@ -83,6 +85,8 @@ export function LessonPlayer({ lesson, track, sections, quiz, next, project }: L
   const [tab, setTab] = useState("read");
   const headingRef = useRef<HTMLHeadingElement>(null);
   const continueRef = useRef<HTMLButtonElement>(null);
+  const navRef = useRef<HTMLElement>(null);
+  const [navFade, setNavFade] = useState({ start: false, end: false });
   const ref = lesson.ref;
 
   // Load progress, then open the first unfinished section (resume).
@@ -134,6 +138,32 @@ export function LessonPlayer({ lesson, track, sections, quiz, next, project }: L
       );
     }
   }, [loaded, lessonDone, lessonCompletion, complete, ref, quiz, sections]);
+
+  // Section pills overflow sideways on phones: fade the edge that has more pills, and keep the
+  // current pill in view (scrollLeft only, so the page itself never jumps).
+  const updateNavFade = useCallback(() => {
+    const nav = navRef.current;
+    if (!nav) return;
+    const start = nav.scrollLeft > 1;
+    const end = nav.scrollLeft + nav.clientWidth < nav.scrollWidth - 1;
+    setNavFade((f) => (f.start === start && f.end === end ? f : { start, end }));
+  }, []);
+  useEffect(() => {
+    const nav = navRef.current;
+    const pill = nav?.querySelector<HTMLElement>("[aria-current=step]");
+    if (nav && pill) {
+      const n = nav.getBoundingClientRect();
+      const p = pill.getBoundingClientRect();
+      const margin = 32;
+      if (p.left < n.left) nav.scrollLeft -= n.left - p.left + margin;
+      else if (p.right > n.right) nav.scrollLeft += p.right - n.right + margin;
+    }
+    updateNavFade();
+  }, [chosen, loaded, updateNavFade]);
+  useEffect(() => {
+    window.addEventListener("resize", updateNavFade);
+    return () => window.removeEventListener("resize", updateNavFade);
+  }, [updateNavFade]);
 
   const goTo = (index: number) => {
     setChosen(index);
@@ -251,7 +281,10 @@ export function LessonPlayer({ lesson, track, sections, quiz, next, project }: L
     body = (
       <RecapCard
         complete={!!lessonCompletion}
-        concepts={lesson.concepts}
+        concepts={lesson.concepts.map((slug) => ({
+          slug,
+          title: lesson.conceptTitles?.[slug] ?? slug.replace(/-/g, " "),
+        }))}
         terms={lesson.terms}
         next={next}
         project={project}
@@ -297,7 +330,22 @@ export function LessonPlayer({ lesson, track, sections, quiz, next, project }: L
           </p>
         </div>
       </header>
-      <nav aria-label="Lesson sections" className="mt-4 overflow-x-auto">
+      <nav
+        ref={navRef}
+        aria-label="Lesson sections"
+        className="mt-4 overflow-x-auto"
+        onScroll={updateNavFade}
+        style={
+          navFade.start || navFade.end
+            ? {
+                // An alpha mask (not a colour): the clipped edge fades out to hint at more pills.
+                maskImage: `linear-gradient(to right, ${navFade.start ? "transparent, #000 2rem" : "#000"}, ${navFade.end ? "#000 calc(100% - 2rem), transparent" : "#000"})`,
+              }
+            : undefined
+        }
+        data-fade-start={navFade.start ? "true" : undefined}
+        data-fade-end={navFade.end ? "true" : undefined}
+      >
         <ol className="flex gap-1 pb-1">
           {navItems.map((item) => {
             const locked = item.index > reachable;

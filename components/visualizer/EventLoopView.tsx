@@ -49,6 +49,12 @@ function Column({
 }
 
 /**
+ * Log entries are sentences: "the script (...) is ready to run." starts with a capital. Entries
+ * that start with code ("await (line 3) ...", "setTimeout ...") keep the code's own case.
+ */
+export const sentence = (text: string) => text.replace(/^the /, "The ");
+
+/**
  * The event loop at the current step (SPEC 5.11): the call stack, the microtask queue (with the
  * callbacks still waiting for their promises), the task queue (timers, in the order they are
  * due), and a log that explains each move.
@@ -137,7 +143,7 @@ export function EventLoopView({
               data-testid="loop-log-entry"
               data-kind={entry.kind}
             >
-              {entry.text}
+              {sentence(entry.text)}
             </li>
           ))}
         </ol>

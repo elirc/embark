@@ -59,6 +59,11 @@ export interface VisualizerProps {
   compact?: boolean;
   /** Height of the code view. */
   codeHeight?: string;
+  /**
+   * Keep the playback controls pinned to the top of the scrolling container (the dialog), so
+   * the learner can step while watching panes further down.
+   */
+  stickyControls?: boolean;
 }
 
 const STYLES = `
@@ -73,6 +78,23 @@ const STYLES = `
 }
 :root[data-reduced-motion="on"] .hoist-trace-flash,
 :root[data-reduced-motion="on"] .hoist-trace-pulse { animation: none; }
+.hoist-scrubber { appearance: none; -webkit-appearance: none; background: transparent; height: 1.5rem; cursor: pointer; }
+.hoist-scrubber:disabled { cursor: default; opacity: 0.6; }
+.hoist-scrubber::-webkit-slider-runnable-track {
+  height: 6px; border-radius: var(--hoist-radius-pill);
+  background: linear-gradient(to right, var(--hoist-accent) var(--fill, 0%), var(--hoist-border) var(--fill, 0%));
+}
+.hoist-scrubber::-moz-range-track { height: 6px; border-radius: var(--hoist-radius-pill); background: var(--hoist-border); }
+.hoist-scrubber::-moz-range-progress { height: 6px; border-radius: var(--hoist-radius-pill); background: var(--hoist-accent); }
+.hoist-scrubber::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none; width: 18px; height: 18px; margin-top: -6px;
+  border-radius: 50%; background: var(--hoist-accent); border: 2px solid var(--hoist-surface);
+  box-shadow: 0 0 0 1px var(--hoist-control-border);
+}
+.hoist-scrubber::-moz-range-thumb {
+  width: 14px; height: 14px; border-radius: 50%; background: var(--hoist-accent);
+  border: 2px solid var(--hoist-surface); box-shadow: 0 0 0 1px var(--hoist-control-border);
+}
 `;
 
 export function Visualizer(props: VisualizerProps) {
@@ -129,6 +151,7 @@ function Replay({
   autoPlay = false,
   compact = false,
   codeHeight = "18rem",
+  stickyControls = false,
   result,
   recording,
 }: VisualizerProps & { result: RunResult; recording: TraceRecording }) {
@@ -227,7 +250,14 @@ function Replay({
         Left and Right arrow keys step back and forward, Space plays or pauses, Home and End go to
         the first and last step.
       </p>
-      <Controls state={state} dispatch={dispatch} lineOf={lineOf} compact={compact} />
+      <div
+        className={
+          stickyControls ? "sticky top-0 z-10 border-b border-border bg-surface pt-1 pb-3" : ""
+        }
+        data-sticky={stickyControls ? "true" : undefined}
+      >
+        <Controls state={state} dispatch={dispatch} lineOf={lineOf} compact={compact} />
+      </div>
       <p className="min-h-6 text-sm font-medium" data-testid="trace-step-description">
         {describeStep(step, lookup)}
       </p>
@@ -266,23 +296,29 @@ function Replay({
         </div>
         <div className="flex min-w-0 flex-col gap-4">
           <div className={compact ? "" : "grid min-w-0 gap-4 sm:grid-cols-2"}>
-            <VariablesPanel step={step} lookup={lookup} reducedMotion={reduced} />
+            <VariablesPanel
+              step={step}
+              lookup={lookup}
+              reducedMotion={reduced}
+              finished={state.step === total - 1}
+            />
             {compact ? null : <CallStackPanel step={step} />}
           </div>
-          {compact ? null : (
-            <Tabs defaultValue={async ? "loop" : "memory"} className="min-w-0">
+          {compact ? null : !async ? (
+            // One view only: a plain heading (like Variables and Call stack), not a one-tab bar.
+            <MemoryView step={step} lookup={lookup} reducedMotion={reduced} />
+          ) : (
+            <Tabs defaultValue="loop" className="min-w-0">
               <TabsList aria-label="More views">
                 <TabsTrigger value="memory">Memory</TabsTrigger>
-                {async ? <TabsTrigger value="loop">Event loop</TabsTrigger> : null}
+                <TabsTrigger value="loop">Event loop</TabsTrigger>
               </TabsList>
               <TabsContent value="memory" className="pt-3">
                 <MemoryView step={step} lookup={lookup} reducedMotion={reduced} hideHeading />
               </TabsContent>
-              {async ? (
-                <TabsContent value="loop" className="pt-3">
-                  <EventLoopView index={index} step={step} hideHeading />
-                </TabsContent>
-              ) : null}
+              <TabsContent value="loop" className="pt-3">
+                <EventLoopView index={index} step={step} hideHeading />
+              </TabsContent>
             </Tabs>
           )}
         </div>

@@ -36,10 +36,11 @@ describe("PlanStatus", () => {
     }
   });
 
-  it("billing on, Pro, no provider page: says management is not configured yet", () => {
+  it("billing on, Pro, no provider page: says how to change or cancel, in user-facing words", () => {
     render(<PlanStatus plan="pro" billingEnabled manageAvailable={false} />);
     expect(screen.getByTestId("manage-not-configured")).toHaveTextContent(MANAGE_NOT_CONFIGURED);
-    expect(MANAGE_NOT_CONFIGURED).toBe("Subscription management is not configured yet.");
+    expect(MANAGE_NOT_CONFIGURED).not.toMatch(/configured/);
+    expect(screen.getByRole("link", { name: "Read the terms" })).toHaveAttribute("href", "/terms");
     expect(screen.queryByRole("button", { name: "Manage subscription" })).toBeNull();
     expect(screen.queryByRole("link", { name: "See plans" })).toBeNull();
   });

@@ -4,9 +4,16 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/Button";
-import { STUDIO_MODES, isStudioMode, studioHref } from "@/lib/studio/modes";
+import {
+  RATING_LABELS,
+  RATING_ORDER,
+  STUDIO_MODES,
+  isStudioMode,
+  studioHref,
+} from "@/lib/studio/modes";
+import { plural } from "@/lib/studio/format";
 import { useStudio } from "@/lib/studio/store";
-import type { ModeRating, StudioAttempt, StudioConcept, StudioModeId } from "@/lib/studio/types";
+import type { StudioAttempt, StudioConcept, StudioModeId } from "@/lib/studio/types";
 import { BuildActivity, ExplainActivity } from "./activities/Apply";
 import {
   AnnotateActivity,
@@ -54,6 +61,7 @@ import {
   SpokenRehearsalActivity,
 } from "./activities/Wave4Guided";
 import { Wave4CanvasActivity } from "./activities/Wave4Canvas";
+import { BackLink } from "./BackLink";
 
 interface ConceptPlayerProps {
   concept: StudioConcept;
@@ -200,14 +208,7 @@ function PlayerContent({
     <div
       className={embedded ? "space-y-6" : "mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6 sm:py-12"}
     >
-      {!embedded && (
-        <Link
-          href="/studio"
-          className="inline-flex text-sm font-medium text-muted hover:text-foreground"
-        >
-          ← Learning Studio
-        </Link>
-      )}
+      {!embedded && <BackLink href="/studio">Learning Studio</BackLink>}
       <header className="flex flex-col justify-between gap-5 sm:flex-row sm:items-start">
         <div className="max-w-3xl">
           <div className="mb-3 flex flex-wrap items-center gap-2 text-xs font-medium uppercase tracking-wider text-muted">
@@ -314,8 +315,8 @@ function PlayerContent({
               />
             </label>
             <p className="mt-3 text-xs leading-relaxed text-muted">
-              Notes stay with this concept across all {STUDIO_MODES.length} modes. {modesTried}{" "}
-              modes tried so far.
+              Notes stay with this concept across all {STUDIO_MODES.length} modes.{" "}
+              {plural(modesTried, "mode")} tried so far.
             </p>
           </section>
           <section className="rounded-card border border-border bg-surface p-5">
@@ -331,13 +332,7 @@ function PlayerContent({
               role="group"
               aria-label={`Rate ${mode.title}`}
             >
-              {(
-                [
-                  ["keep", "Keep"],
-                  ["tune", "Needs work"],
-                  ["hide", "Hide"],
-                ] as [ModeRating, string][]
-              ).map(([rating, label]) => (
+              {RATING_ORDER.map((rating) => (
                 <Button
                   key={rating}
                   size="sm"
@@ -346,7 +341,7 @@ function PlayerContent({
                   disabled={!studio.ready}
                   onClick={() => studio.setRating(modeId, rating)}
                 >
-                  {label}
+                  {RATING_LABELS[rating]}
                 </Button>
               ))}
             </div>

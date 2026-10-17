@@ -16,6 +16,8 @@
 import type { ReactNode } from "react";
 import { highlightLines } from "@/lib/mdx/highlight";
 import type { CodeLanguage } from "@/lib/mdx/code-language";
+import { EDITOR_NOTE_CLASSES } from "./EditorSkeleton";
+import { leadingColumns } from "./indent";
 
 /** Line numbers gutter (20 px) + error gutter (16 px); the gutters' 1 px border comes after. */
 const GUTTER_PX = 36;
@@ -39,6 +41,7 @@ export function StaticCodeEditor({
   fontSize?: number;
 }) {
   const lines = highlightLines(code, language);
+  const texts = code.split("\n");
   return (
     <div className="flex min-h-0 flex-col" data-testid="static-editor">
       <div
@@ -61,14 +64,19 @@ export function StaticCodeEditor({
           />
           <div className="relative py-2">
             {lines.map((spans, i) => (
-              <Line key={i} number={i + 1} active={i === 0}>
+              <Line
+                key={i}
+                number={i + 1}
+                active={i === 0}
+                indent={leadingColumns(texts[i] ?? "", 2)}
+              >
                 {spans}
               </Line>
             ))}
           </div>
         </div>
       </div>
-      <p id={noteId} className="mt-1 text-xs text-muted">
+      <p id={noteId} className={EDITOR_NOTE_CLASSES}>
         Press Escape then Tab to leave the editor.
       </p>
     </div>
@@ -78,10 +86,13 @@ export function StaticCodeEditor({
 function Line({
   number,
   active,
+  indent,
   children,
 }: {
   number: number;
   active: boolean;
+  /** Leading columns: wrapped rows hang under the first character (lib/editor/wrap-indent.ts). */
+  indent: number;
   children: ReactNode[];
 }) {
   return (
@@ -95,7 +106,12 @@ function Line({
       </span>
       <span
         className={`min-w-0 flex-1 [overflow-wrap:anywhere] break-words whitespace-break-spaces ${active ? "bg-[color-mix(in_srgb,var(--hoist-foreground)_4%,transparent)]" : ""}`}
-        style={{ marginLeft: 1, paddingLeft: 6, paddingRight: 2 }}
+        style={{
+          marginLeft: 1,
+          paddingLeft: indent > 0 ? `calc(${indent}ch + 6px)` : 6,
+          textIndent: indent > 0 ? `-${indent}ch` : undefined,
+          paddingRight: 2,
+        }}
       >
         {children.length > 0 ? children : "​"}
       </span>

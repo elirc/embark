@@ -24,7 +24,7 @@ export function PassMark({ className = "" }: { className?: string }) {
   );
 }
 
-function FailMark() {
+export function FailMark() {
   return (
     <svg
       width="18"
@@ -80,7 +80,7 @@ export function CheckFeedback({
             </p>
             {result.results.length > 1 ? (
               <details className="mt-2 pl-6">
-                <summary className="cursor-pointer text-muted">
+                <summary className="min-h-6 w-fit cursor-pointer py-0.5 text-muted">
                   All checks ({result.results.filter((r) => r.pass).length} of{" "}
                   {result.results.length} passing)
                 </summary>

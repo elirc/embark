@@ -28,6 +28,7 @@ export function WalkthroughActivity({ concept, onResult }: ActivityProps) {
           Previous idea
         </Button>
         <Button
+          variant="secondary"
           disabled={step === concept.explanation.length - 1}
           onClick={() => setStep(step + 1)}
         >
@@ -114,7 +115,11 @@ export function VisualActivity({ concept, onResult }: ActivityProps) {
         <Button variant="secondary" disabled={step === 0} onClick={() => setStep(step - 1)}>
           Previous step
         </Button>
-        <Button disabled={step === concept.steps.length - 1} onClick={() => setStep(step + 1)}>
+        <Button
+          variant="secondary"
+          disabled={step === concept.steps.length - 1}
+          onClick={() => setStep(step + 1)}
+        >
           Next step
         </Button>
       </div>

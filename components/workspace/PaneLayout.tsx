@@ -218,38 +218,38 @@ export function PaneLayout({
 
   return (
     <div className={`flex min-h-0 flex-col ${className}`}>
-      {narrow ? (
-        <div
-          role="tablist"
-          aria-label={tabsLabel}
-          className="flex shrink-0 gap-1 border-b border-border bg-background px-2"
-        >
-          {panes.map((pane, i) => {
-            const selected = pane.id === activeTab;
-            return (
-              <button
-                key={pane.id}
-                ref={(el) => {
-                  tabRefs.current[i] = el;
-                }}
-                type="button"
-                role="tab"
-                id={`${baseId}-tab-${pane.id}`}
-                aria-selected={selected}
-                aria-controls={`${baseId}-pane-${pane.id}`}
-                tabIndex={selected ? 0 : -1}
-                onClick={() => onTabChange(pane.id)}
-                onKeyDown={(e) => onTabKey(e, i)}
-                className={`-mb-px h-11 flex-1 border-b-2 px-2 text-sm font-medium ${
-                  selected ? "border-accent text-foreground" : "border-transparent text-muted"
-                }`}
-              >
-                {pane.label}
-              </button>
-            );
-          })}
-        </div>
-      ) : null}
+      {/* Rendered at every width and hidden by CSS from 900 px (review pass): rendered only once
+          JavaScript knew the width, the tabs pushed the panes down 44 px after hydration. */}
+      <div
+        role="tablist"
+        aria-label={tabsLabel}
+        className="flex shrink-0 gap-1 border-b border-border bg-background px-2 min-[900px]:hidden"
+      >
+        {panes.map((pane, i) => {
+          const selected = pane.id === activeTab;
+          return (
+            <button
+              key={pane.id}
+              ref={(el) => {
+                tabRefs.current[i] = el;
+              }}
+              type="button"
+              role="tab"
+              id={`${baseId}-tab-${pane.id}`}
+              aria-selected={selected}
+              aria-controls={`${baseId}-pane-${pane.id}`}
+              tabIndex={selected ? 0 : -1}
+              onClick={() => onTabChange(pane.id)}
+              onKeyDown={(e) => onTabKey(e, i)}
+              className={`-mb-px h-11 flex-1 border-b-2 px-2 text-sm font-medium ${
+                selected ? "border-accent text-foreground" : "border-transparent text-muted"
+              }`}
+            >
+              {pane.label}
+            </button>
+          );
+        })}
+      </div>
       <div ref={container} className="flex min-h-0 flex-1 flex-col min-[900px]:flex-row">
         {panes.map((pane, i) => {
           const active = pane.id === activeTab;
@@ -259,11 +259,22 @@ export function PaneLayout({
               id={`${baseId}-pane-${pane.id}`}
               data-pane={pane.id}
               data-active={active ? "true" : "false"}
+              // A tab panel is focusable (ARIA tabs pattern): it scrolls, and a step's panel
+              // may hold no other focusable control below 900 px, where Next step is the
+              // sticky bar's (review pass).
               {...(narrow
-                ? { role: "tabpanel", "aria-labelledby": `${baseId}-tab-${pane.id}` }
+                ? {
+                    role: "tabpanel",
+                    "aria-labelledby": `${baseId}-tab-${pane.id}`,
+                    tabIndex: 0,
+                  }
                 : { role: "region", "aria-label": pane.label })}
               style={{ ["--pane-size" as string]: `${sizes[i]}%` }}
-              className={`min-h-0 min-w-0 flex-1 overflow-auto data-[active=false]:max-[899px]:hidden min-[900px]:[flex:1_1_var(--pane-size)] ${pane.className ?? ""}`}
+              // `relative`: the pane is the containing block of anything absolutely positioned
+              // inside it (.sr-only text), which otherwise escaped the pane's scrolling and
+              // stretched the page (review pass). `overscroll-contain`: scrolling past a pane's
+              // end does not scroll the page under the workspace.
+              className={`relative min-h-0 min-w-0 flex-1 overflow-auto overscroll-contain focus-visible:-outline-offset-2 data-[active=false]:max-[899px]:hidden min-[900px]:[flex:1_1_var(--pane-size)] ${pane.className ?? ""}`}
             >
               {pane.content}
             </div>,
@@ -283,7 +294,9 @@ export function PaneLayout({
                 onPointerMove={onPointerMove}
                 onPointerUp={onPointerUp}
                 onPointerCancel={onPointerUp}
-                className="group relative hidden w-2 shrink-0 cursor-col-resize touch-none items-stretch justify-center min-[900px]:flex"
+                // The line stays 1 px; the target is 24 px wide (WCAG 2.5.8): the separator's
+                // 16 px plus 4 px over each pane's edge.
+                className="group relative z-10 hidden w-4 shrink-0 cursor-col-resize touch-none items-stretch justify-center before:absolute before:inset-y-0 before:-inset-x-1 before:content-[''] min-[900px]:flex"
                 data-testid="pane-separator"
               >
                 <span className="w-px bg-border group-hover:w-1 group-hover:bg-control-border group-focus-visible:w-1 group-focus-visible:bg-focus" />

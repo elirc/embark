@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button, buttonClasses } from "@/components/ui/Button";
 import { useStudio } from "@/lib/studio/store";
 import { STUDIO_MODES, studioHref } from "@/lib/studio/modes";
@@ -17,6 +17,7 @@ import {
   worksheetHref,
 } from "@/lib/studio/workspace";
 import type { StudioModeId } from "@/lib/studio/types";
+import { ProgressBar } from "./ProgressBar";
 import {
   MAX_REFLECTIONS,
   type StudioCourse,
@@ -42,6 +43,16 @@ export function StudyWorkshop(props: Props) {
   const params = useSearchParams();
   const requested = params?.get("tool");
   const tool = tools.some((t) => t.id === requested) ? requested : "courses";
+  const navRef = useRef<HTMLElement>(null);
+  // On phones the tool nav is one scrolling row: bring the current tool into view.
+  useEffect(() => {
+    const nav = navRef.current;
+    const current = nav?.querySelector<HTMLElement>("[aria-current=page]");
+    if (!nav || !current || nav.scrollWidth <= nav.clientWidth) return;
+    const left = current.offsetLeft - nav.offsetLeft;
+    if (left < nav.scrollLeft || left + current.offsetWidth > nav.scrollLeft + nav.clientWidth)
+      nav.scrollLeft = Math.max(0, left - 16);
+  }, [tool]);
   return (
     <section aria-labelledby="workshop-heading" className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
@@ -58,14 +69,19 @@ export function StudyWorkshop(props: Props) {
           Open flashcard decks
         </Link>
       </div>
-      <nav aria-label="Study workshop tools" className="flex flex-wrap gap-2">
+      <nav
+        ref={navRef}
+        aria-label="Study workshop tools"
+        className="-mx-4 flex snap-x scroll-px-4 gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0"
+      >
         {tools.map((item) => (
           <Link
             key={item.id}
             href={`/studio?tab=workshop&tool=${item.id}`}
             prefetch={false}
             aria-current={tool === item.id ? "page" : undefined}
-            className={`min-h-11 rounded-control border px-4 py-2 text-sm ${tool === item.id ? "border-accent bg-accent text-on-accent" : "border-control-border bg-surface"}`}
+            // Same selected pill as the Studio section nav above it, so both navs read alike.
+            className={`inline-flex min-h-11 shrink-0 snap-start items-center rounded-control border px-4 py-2 text-sm whitespace-nowrap transition-colors duration-150 ${tool === item.id ? "border-foreground bg-foreground font-medium text-background" : "border-control-border bg-surface text-foreground hover:bg-background"}`}
           >
             {item.title}
           </Link>
@@ -77,7 +93,10 @@ export function StudyWorkshop(props: Props) {
         </p>
       )}
       {!studio.ready ? (
-        <p role="status">Loading your saved workshop…</p>
+        // Fill the screen while the store loads, so the footer does not jump (CLS).
+        <p role="status" className="min-h-screen">
+          Loading your saved workshop…
+        </p>
       ) : (
         <div key={tool}>
           {tool === "courses" && <CourseBuilder {...props} />}
@@ -275,6 +294,12 @@ function CourseBuilder(props: Props) {
             </select>
           </label>
           <h4 className="font-medium">Your concept order</h4>
+          {selected.length === 0 && (
+            <p className="rounded-control border border-dashed border-control-border p-4 text-sm text-muted">
+              Tick concepts in the concept list to add them here, then use the arrows to set the
+              order you want to study them in.
+            </p>
+          )}
           <ol aria-label="Course concept order" className="max-h-60 space-y-2 overflow-y-auto">
             {selected.map((id, index) => (
               <li
@@ -367,11 +392,11 @@ function CourseBuilder(props: Props) {
                 {schedule.completed} / {schedule.total} enabled activities completed ·{" "}
                 {schedule.days.length} study days remaining
               </p>
-              <progress
-                className="mt-3 w-full accent-accent"
+              <ProgressBar
+                className="mt-3"
                 value={schedule.completed}
-                max={Math.max(1, schedule.total)}
-                aria-label={`${course.name} activity progress`}
+                max={schedule.total}
+                label={`${course.name} activity progress`}
               />
               <div className="mt-4 flex flex-wrap gap-3">
                 {schedule.days[0] && (
@@ -596,12 +621,23 @@ function MistakeJournal({ concepts }: Props) {
   );
 }
 
+/** Topics shown before "Show all topics": enough to scan without a 17,000 px phone page. */
+const TOPIC_PAGE = 9;
+
 function TopicExplorer({ concepts, tracks }: Props) {
   const studio = useStudio();
   const [selected, setSelected] = useState(concepts[0]?.id ?? "");
   const [query, setQuery] = useState("");
+  const [showAll, setShowAll] = useState(false);
   const concept = concepts.find((c) => c.id === selected);
   const evidence = topicEvidence(concepts, studio.data);
+  const matching = evidence.filter((row) =>
+    (tracks.find((t) => t.id === row.track)?.title ?? row.track)
+      .toLowerCase()
+      .includes(query.toLowerCase()),
+  );
+  // A search always shows every match; otherwise start with a short list.
+  const rows = showAll || query.trim() ? matching : matching.slice(0, TOPIC_PAGE);
   return (
     <div className="space-y-6">
       <div>
@@ -621,38 +657,43 @@ function TopicExplorer({ concepts, tracks }: Props) {
         />
       </label>
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-        {evidence
-          .filter((row) =>
-            (tracks.find((t) => t.id === row.track)?.title ?? row.track)
-              .toLowerCase()
-              .includes(query.toLowerCase()),
-          )
-          .map((row) => (
-            <article key={row.track} className={card}>
-              <h4 className="font-bold">
-                {tracks.find((t) => t.id === row.track)?.title ?? row.track}
-              </h4>
-              <p className="mt-2 text-sm">
-                {row.explored} / {row.total} concepts explored
-              </p>
-              <progress
-                aria-label={`${row.track} exploration`}
-                value={row.explored}
-                max={row.total}
-                className="mt-2 w-full accent-accent"
-              />
-              <p className="mt-2 text-xs text-muted">
-                {row.checked} with a checked success · {row.revisit} with an activity to revisit
-              </p>
-              <button
-                className="mt-3 min-h-11 text-sm underline"
-                onClick={() => setSelected(concepts.find((c) => c.track === row.track)!.id)}
-              >
-                Explore a concept in this topic
-              </button>
-            </article>
-          ))}
+        {rows.map((row) => (
+          <article key={row.track} className={card}>
+            <h4 className="font-bold">
+              {tracks.find((t) => t.id === row.track)?.title ?? row.track}
+            </h4>
+            <p className="mt-2 text-sm">
+              {row.explored} / {row.total} concepts explored
+            </p>
+            <ProgressBar
+              label={`${tracks.find((t) => t.id === row.track)?.title ?? row.track} exploration`}
+              value={row.explored}
+              max={row.total}
+              className="mt-2"
+            />
+            <p className="mt-2 text-xs text-muted">
+              {row.checked} with a checked success · {row.revisit} with an activity to revisit
+            </p>
+            <button
+              type="button"
+              className="mt-3 inline-flex min-h-11 items-center text-sm font-medium text-accent-text underline-offset-4 hover:underline"
+              onClick={() => setSelected(concepts.find((c) => c.track === row.track)!.id)}
+            >
+              Explore a concept in this topic →
+            </button>
+          </article>
+        ))}
       </div>
+      {rows.length < matching.length && (
+        <div className="flex flex-wrap items-center gap-4">
+          <Button variant="secondary" onClick={() => setShowAll(true)}>
+            Show all {matching.length} topics
+          </Button>
+          <p className="text-sm text-muted">
+            Showing {rows.length} of {matching.length}. Search to find a topic by name.
+          </p>
+        </div>
+      )}
       <div className={`${card} space-y-4`}>
         <label className="block text-sm">
           Find related concepts for
@@ -757,20 +798,30 @@ function ExperimentBoard({ concepts }: Props) {
         <ModePicker value={modes} onChange={setModes} />
       </div>
       {notice && <p role="status">{notice}</p>}
-      <label className="block max-w-sm text-sm">
-        Show experiments
-        <select
-          className={`${control} mt-1`}
-          value={filter}
-          onChange={(e) => setFilter(e.target.value)}
-        >
-          {["all", "trying", "keep", "change", "drop"].map((value) => (
-            <option key={value} value={value}>
-              {value === "all" ? "All decisions" : value}
-            </option>
-          ))}
-        </select>
-      </label>
+      {studio.data.workspace.experiments.length === 0 ? (
+        <div className="rounded-card border border-dashed border-control-border p-6 text-center">
+          <p className="font-medium">No experiments yet.</p>
+          <p className="mx-auto mt-2 max-w-xl text-sm text-muted">
+            Name one above, write the question you want answered, and pick the teaching modes to try
+            in order. It will appear here with a session link and space for your observations.
+          </p>
+        </div>
+      ) : (
+        <label className="block max-w-sm text-sm">
+          Show experiments
+          <select
+            className={`${control} mt-1`}
+            value={filter}
+            onChange={(e) => setFilter(e.target.value)}
+          >
+            {["all", "trying", "keep", "change", "drop"].map((value) => (
+              <option key={value} value={value}>
+                {value === "all" ? "All decisions" : value}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       <div className="grid gap-4 lg:grid-cols-2">
         {studio.data.workspace.experiments
           .filter((e) => filter === "all" || e.verdict === filter)

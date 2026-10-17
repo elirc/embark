@@ -4,6 +4,9 @@
  * The stored value lives in localStorage under THEME_STORAGE_KEY. The root layout inlines
  * THEME_INIT_SCRIPT in <head> so the right theme applies before first paint (no flash).
  * "system" removes the data-theme attribute and lets the CSS media query decide.
+ *
+ * `data-theme-pref` on <html> always names the preference ("system" included), so CSS can show
+ * the matching icon in the theme menu's button before React hydrates (app/globals.css).
  */
 export const THEME_STORAGE_KEY = "hoist-theme";
 export const THEME_PREFERENCES = ["light", "dark", "system"] as const;
@@ -20,6 +23,7 @@ export function applyTheme(
 ): void {
   if (preference === "system") root.removeAttribute("data-theme");
   else root.setAttribute("data-theme", preference);
+  root.setAttribute("data-theme-pref", preference);
 }
 
 export function readStoredTheme(): ThemePreference {
@@ -42,9 +46,9 @@ export function storeTheme(preference: ThemePreference): void {
 }
 
 /** Inline, dependency-free version of readStoredTheme + applyTheme for <head>. */
-export const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem(${JSON.stringify(
+export const THEME_INIT_SCRIPT = `(function(){var d=document.documentElement,p="system";try{var t=localStorage.getItem(${JSON.stringify(
   THEME_STORAGE_KEY,
-)});if(t==="light"||t==="dark"){document.documentElement.setAttribute("data-theme",t)}}catch(e){}})();`;
+)});if(t==="light"||t==="dark"){d.setAttribute("data-theme",t);p=t}}catch(e){}d.setAttribute("data-theme-pref",p)})();`;
 
 // A tiny external store so components can read the preference with useSyncExternalStore.
 const listeners = new Set<() => void>();

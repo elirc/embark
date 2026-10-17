@@ -10,13 +10,21 @@ export const metadata: Metadata = {
   referrer: "no-referrer",
 };
 
-export default function Page() {
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<{ token?: string | string[] }>;
+}) {
+  // Without a token there is nothing to do here, so the form's notice stands alone.
+  const { token } = await searchParams;
   return (
     <div className="mx-auto max-w-md px-4 py-10 sm:py-16">
       <h1 className="text-3xl font-bold sm:text-4xl">Choose a new password</h1>
-      <p className="mt-2 text-muted">
-        After this, every device signed in to your account is logged out.
-      </p>
+      {token ? (
+        <p className="mt-2 text-balance text-muted">
+          After this, every device signed in to your account is logged out.
+        </p>
+      ) : null}
       <Suspense>
         <ResetPasswordForm />
       </Suspense>

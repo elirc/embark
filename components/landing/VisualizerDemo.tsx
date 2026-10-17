@@ -11,23 +11,58 @@ import { useEffect, useRef, useState } from "react";
 import { traceExample } from "@/lib/tracer/examples";
 
 const example = traceExample("loop");
-const CODE = example.files["main.js"]!.trimEnd().split("\n");
+const CODE = example.files["main.js"]!.trimEnd();
+const LINES = CODE.split("\n");
+// Without the file's trailing newline, so the replay shows the same 8 lines as the placeholder.
+const FILES = { ...example.files, "main.js": CODE };
 
-/** The example as plain numbered lines: before the demo scrolls into view, and while it loads. */
-function StaticCode() {
+/** Grey stand-in for a control that is not there yet (SPEC 8 "Loading states"). */
+const SHAPE = "animate-pulse rounded-control bg-border";
+
+/**
+ * The compact visualizer's shape before it exists: before the demo scrolls into view and while
+ * it loads. A controls row and slider, the step line, the example's numbered lines in a box shaped
+ * like the code view (at least 13rem, wrapping as it does) and the Variables panel, so the code
+ * stays in place and only the controls fill in.
+ */
+function Placeholder() {
   return (
-    <figure className="min-w-0" aria-label="Example code">
-      <ol className="space-y-0.5 font-mono text-code">
-        {CODE.map((line, i) => (
-          <li key={i} className="flex gap-3 px-2">
-            <span aria-hidden className="w-4 shrink-0 text-right text-muted">
-              {i + 1}
-            </span>
-            <span className="whitespace-pre">{line}</span>
-          </li>
-        ))}
-      </ol>
-    </figure>
+    <div className="flex min-w-0 flex-col gap-3" data-testid="visualizer-placeholder">
+      <div aria-hidden className="flex flex-col gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <div className={`${SHAPE} h-10 w-10`} />
+          <div className={`${SHAPE} h-9 w-24`} />
+          <div className={`${SHAPE} h-10 w-10`} />
+          <div className={`${SHAPE} ml-auto h-9 w-28`} />
+        </div>
+        <div className="flex h-6 items-center">
+          <div className={`${SHAPE} h-1.5 flex-1`} />
+        </div>
+      </div>
+      <div aria-hidden className="h-6" />
+      <div className="grid min-w-0 gap-3 md:grid-cols-2">
+        <figure className="min-w-0" aria-label="Example code">
+          <ol className="min-h-[13rem] rounded-control border border-border bg-surface py-2 font-mono text-code leading-[1.6]">
+            {LINES.map((line, i) => (
+              <li key={i} className="flex">
+                <span aria-hidden className="w-9 shrink-0 pr-4 text-right text-muted select-none">
+                  {i + 1}
+                </span>
+                <span className="min-w-0 flex-1 border-l border-border pr-0.5 pl-1.5 break-words whitespace-pre-wrap">
+                  {line || "​"}
+                </span>
+              </li>
+            ))}
+          </ol>
+        </figure>
+        <div aria-hidden className="space-y-2">
+          <div className={`${SHAPE} h-6 w-24`} />
+          <div className="h-[4.5rem] rounded-card border border-border bg-surface p-2">
+            <div className={`${SHAPE} h-3 w-28`} />
+          </div>
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -35,7 +70,7 @@ function StaticCode() {
 // scrolls into view, not in the landing page's first load.
 const Visualizer = dynamic(
   () => import("@/components/visualizer/Visualizer").then((m) => m.Visualizer),
-  { ssr: false, loading: StaticCode },
+  { ssr: false, loading: Placeholder },
 );
 
 export default function VisualizerDemo() {
@@ -68,17 +103,18 @@ export default function VisualizerDemo() {
       className="grid gap-4 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]"
       data-testid="visualizer-demo"
     >
-      <div className="min-w-0 rounded-card border border-border bg-surface p-4">
+      {/* The card keeps the loaded visualizer's tallest size (over every step of the replay) at
+          each width from the first paint, so the placeholder, the recording state and the replay
+          never move what is below. Measured: 702 px at 320, 679 from 336, 591 from 392, 477
+          from 768, 438 from 920 and 394 from 1096 (the controls row and step line wrap less). */}
+      <div
+        className="min-h-[44rem] min-w-0 rounded-card border border-border bg-surface p-4 min-[21rem]:min-h-[42.5rem] min-[24.5rem]:min-h-[37rem] md:min-h-[30rem] min-[57.5rem]:min-h-[27.5rem] min-[68.5rem]:min-h-[24.75rem]"
+        data-testid="visualizer-demo-card"
+      >
         {visible ? (
-          <Visualizer
-            files={example.files}
-            mode={example.mode}
-            compact
-            autoPlay
-            codeHeight="13rem"
-          />
+          <Visualizer files={FILES} mode={example.mode} compact autoPlay codeHeight="13rem" />
         ) : (
-          <StaticCode />
+          <Placeholder />
         )}
       </div>
       <div className="min-w-0 space-y-3 text-sm">

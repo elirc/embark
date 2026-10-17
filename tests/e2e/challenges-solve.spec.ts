@@ -45,7 +45,9 @@ test("the list shows the daily challenge, filters by difficulty and status, and 
   await expect(page.getByTestId("daily-link")).toHaveAttribute("href", dailyHref!);
 
   const list = page.getByTestId("challenge-list");
-  const total = await list.locator("li[data-challenge]").count();
+  // The list shows a page of cards at a time; the count line has the whole catalogue.
+  await expect(page.getByTestId("challenge-count")).toHaveText(/^\d+ challenges$/);
+  const total = Number((await page.getByTestId("challenge-count").textContent())!.split(" ")[0]);
   expect(total).toBeGreaterThanOrEqual(15);
 
   await page.getByLabel("Difficulty").selectOption("hard");

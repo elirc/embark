@@ -11,6 +11,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
 import { Field, FormMessage } from "@/components/auth/Field";
+import { SkeletonBar, SkeletonCard } from "@/components/dashboard/Skeleton";
 import { Button } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";
 import { Notice } from "@/components/ui/Notice";
@@ -157,8 +158,8 @@ function PasswordForm() {
     }
   };
   return (
-    <form onSubmit={submit} noValidate className="flex flex-col gap-3">
-      <h3 className="font-medium">Change password</h3>
+    <form onSubmit={submit} noValidate className="flex flex-col gap-3 border-t border-border pt-5">
+      <h3 className="font-heading text-lg font-bold">Change password</h3>
       {errors.form ? <FormMessage tone="error">{errors.form}</FormMessage> : null}
       <Field
         label="Current password"
@@ -305,8 +306,42 @@ export function SettingsView({
     setSaved({ text: "Saved.", key: Date.now() });
   };
 
+  // Until the session check settles, a skeleton taller than the screen: the Profile section only
+  // exists for a signed-in learner, so drawing the form first made it jump in above everything
+  // (CLS 0.55 at 360 px), and the theme radios showed the server's "Match system" until
+  // hydration (audit progress-3).
+  if (status === "loading") {
+    return (
+      <div className="mt-6 flex flex-col gap-6" data-testid="settings" data-auth={status}>
+        <p role="status" className="sr-only">
+          Loading your settings…
+        </p>
+        {[5, 1, 2].map((rows, i) => (
+          <SkeletonCard key={i} className="sm:p-5">
+            <div className="mt-1 flex flex-col gap-5">
+              {Array.from({ length: rows }, (_, row) => (
+                <div key={row}>
+                  <SkeletonBar className="h-5 w-28" />
+                  <SkeletonBar className="mt-2 h-10 w-full max-w-sm" />
+                </div>
+              ))}
+            </div>
+          </SkeletonCard>
+        ))}
+      </div>
+    );
+  }
+
   return (
     <div className="mt-6 flex flex-col gap-6" data-testid="settings" data-auth={status}>
+      {/* One "Saved." for every preference, pinned to the bottom of the screen so it shows
+          whichever control changed (audit progress-4). Out of the flow, so the gaps between
+          sections stay even; transparent while empty, but still a live region. */}
+      <Notice
+        message={saved}
+        tone="success"
+        className="pointer-events-none fixed inset-x-0 bottom-4 z-40 mx-auto w-fit rounded-pill border border-border bg-surface px-4 py-2 font-medium shadow-lg empty:opacity-0"
+      />
       {status === "guest" ? (
         <p className="text-sm text-muted">
           These settings are saved on this device.{" "}
@@ -412,8 +447,6 @@ export function SettingsView({
           onChange={(value) => update({ dailyGoalMinutes: value })}
         />
       </Section>
-
-      <Notice message={saved} tone="success" />
 
       <Section title="Your data" id="settings-data">
         <p className="text-sm text-muted">

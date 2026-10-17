@@ -10,9 +10,9 @@ import "./globals.css";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SkipLink } from "@/components/layout/SkipLink";
+import { ThemeScript } from "@/components/layout/ThemeScript";
 import { OfflineUi } from "@/components/offline/OfflineUi";
 import { billingEnabled } from "@/lib/access/server";
-import { THEME_INIT_SCRIPT } from "@/lib/theme/theme";
 
 export const metadata: Metadata = {
   title: {
@@ -40,7 +40,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     // The head script may set data-theme before hydration, hence suppressHydrationWarning.
     <html lang="en" className={FONT_CLASSES} suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+        <ThemeScript />
       </head>
       <body className="flex min-h-dvh flex-col" data-billing={billing ? "on" : undefined}>
         <SkipLink />

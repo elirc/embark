@@ -21,7 +21,7 @@ test("discover, bookmark, answer, take notes, and return with saved Studio progr
     page.getByRole("button", { name: `Remove bookmark for ${concept.title}`, exact: true }),
   ).toBeVisible();
   await page.getByLabel("Open concepts in").selectOption("predict");
-  await page.getByRole("link", { name: `Study ${concept.title}`, exact: true }).click();
+  await page.getByRole("link", { name: concept.title, exact: true }).click();
   await expect(
     page.getByRole("heading", { name: "Predict the output", exact: true }),
   ).toBeVisible();
@@ -56,8 +56,8 @@ test("mode preferences shape custom sessions and can be restored", async ({ page
   const analogy = page
     .getByRole("article")
     .filter({ has: page.getByRole("heading", { name: "Everyday analogy", exact: true }) });
-  await analogy.getByRole("button", { name: "hide", exact: true }).click();
-  await expect(analogy.getByRole("button", { name: "hide", exact: true })).toHaveAttribute(
+  await analogy.getByRole("button", { name: "Hide", exact: true }).click();
+  await expect(analogy.getByRole("button", { name: "Hide", exact: true })).toHaveAttribute(
     "aria-pressed",
     "true",
   );
@@ -72,7 +72,7 @@ test("mode preferences shape custom sessions and can be restored", async ({ page
   await expect(page.getByRole("heading", { name: "A little more connected." })).toBeVisible();
   await page.goto("/studio?tab=modes");
   await page.getByRole("button", { name: "Restore all modes" }).click();
-  await expect(page.getByRole("button", { name: "hide", exact: true }).first()).toHaveAttribute(
+  await expect(page.getByRole("button", { name: "Hide", exact: true }).first()).toHaveAttribute(
     "aria-pressed",
     "false",
   );

@@ -19,6 +19,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { buttonClasses } from "@/components/ui/Button";
+import { MENU_ITEM_HIGHLIGHT } from "@/components/ui/menu";
 import { ApiError, useAuth } from "@/lib/auth/client";
 import { useOnlineStatus } from "@/lib/offline/use-online-status";
 
@@ -74,7 +75,9 @@ export function AuthLinks() {
           >
             {initials(user.displayName)}
           </span>
-          <span className="max-w-32 truncate">{user.displayName}</span>
+          <span className="max-w-32 truncate" title={user.displayName}>
+            {user.displayName}
+          </span>
         </DropdownMenu.Trigger>
         <DropdownMenu.Portal>
           <DropdownMenu.Content
@@ -82,8 +85,10 @@ export function AuthLinks() {
             sideOffset={6}
             className="z-50 min-w-48 rounded-card border border-border bg-surface p-1 text-foreground shadow-lg"
           >
-            <DropdownMenu.Label className="truncate px-2 py-1 text-xs text-muted">
-              {user.email}
+            {/* The full name (the button truncates it), then the email. */}
+            <DropdownMenu.Label className="max-w-72 px-2 py-1">
+              <span className="block text-sm font-medium break-words">{user.displayName}</span>
+              <span className="block truncate text-xs text-muted">{user.email}</span>
             </DropdownMenu.Label>
             {[
               { href: "/dashboard", label: "Dashboard" },
@@ -92,7 +97,7 @@ export function AuthLinks() {
               <DropdownMenu.Item key={item.href} asChild>
                 <Link
                   href={item.href}
-                  className="block rounded-control px-2 py-2 text-sm outline-none data-[highlighted]:bg-background"
+                  className={`block rounded-control px-2 py-2 text-sm outline-none ${MENU_ITEM_HIGHLIGHT}`}
                 >
                   {item.label}
                 </Link>
@@ -102,7 +107,7 @@ export function AuthLinks() {
             <DropdownMenu.Item
               onSelect={() => void doLogOut()}
               disabled={!online}
-              className="cursor-pointer rounded-control px-2 py-2 text-sm outline-none data-[disabled]:cursor-not-allowed data-[disabled]:text-muted data-[highlighted]:bg-background"
+              className={`cursor-pointer rounded-control px-2 py-2 text-sm outline-none data-[disabled]:cursor-not-allowed data-[disabled]:text-muted ${MENU_ITEM_HIGHLIGHT}`}
             >
               {online ? "Log out" : "Log out (needs a connection)"}
             </DropdownMenu.Item>

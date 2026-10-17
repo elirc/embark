@@ -33,7 +33,12 @@ export function VisualizerDialog({
   return (
     <RadixDialog.Root open={open} onOpenChange={onOpenChange}>
       <RadixDialog.Portal>
-        <RadixDialog.Overlay className="fixed inset-0 z-50 bg-foreground/40" />
+        {/* Dims in both themes: --hoist-overlay once the shell defines it, else the dark token
+            of each theme (foreground in light, background in dark) instead of a light sheet. */}
+        <RadixDialog.Overlay
+          className="fixed inset-0 z-50 bg-[color:var(--hoist-overlay,light-dark(color-mix(in_srgb,var(--hoist-foreground)_40%,transparent),color-mix(in_srgb,var(--hoist-background)_75%,transparent)))]"
+          data-testid="visualizer-overlay"
+        />
         <RadixDialog.Content
           ref={content}
           className="fixed inset-0 z-50 flex flex-col overflow-hidden bg-surface p-3 shadow-xl sm:inset-4 sm:rounded-card sm:border sm:border-border sm:p-5 lg:inset-x-[max(1rem,calc((100vw-80rem)/2))] lg:inset-y-6"
@@ -66,7 +71,12 @@ export function VisualizerDialog({
               </RadixDialog.Description>
             </div>
             <RadixDialog.Close asChild>
-              <Button variant="ghost" size="icon" aria-label="Close the visualizer">
+              <Button
+                variant="ghost"
+                size="icon"
+                className="shrink-0"
+                aria-label="Close the visualizer"
+              >
                 <svg
                   width="18"
                   height="18"
@@ -83,7 +93,7 @@ export function VisualizerDialog({
             </RadixDialog.Close>
           </div>
           <div className="mt-3 min-h-0 flex-1 overflow-y-auto overflow-x-hidden pb-2">
-            {open ? <Visualizer files={files} mode={mode} entry={entry} /> : null}
+            {open ? <Visualizer files={files} mode={mode} entry={entry} stickyControls /> : null}
           </div>
         </RadixDialog.Content>
       </RadixDialog.Portal>

@@ -8,8 +8,9 @@
  * - Billing on, Pro, and the BillingProvider has `manageSubscriptionUrl`: a "Manage
  *   subscription" button that posts to `/api/billing/manage` and goes to the URL it returns
  *   (the provider's page, where the learner can cancel); a failure is shown inline.
- * - Billing on, Pro, no `manageSubscriptionUrl`: "Subscription management is not configured
- *   yet." (no dead button).
+ * - Billing on, Pro, no `manageSubscriptionUrl`: how to change or cancel anyway (contact us, as
+ *   the terms say), with a link to the terms; no dead button. It used to read "Subscription
+ *   management is not configured yet.", which is developer talk (audit progress-13).
  */
 import Link from "next/link";
 import { useState } from "react";
@@ -17,7 +18,8 @@ import { Button, buttonClasses } from "@/components/ui/Button";
 import type { Plan } from "@/lib/access/entitlement";
 import { api, ApiError } from "@/lib/auth/client";
 
-export const MANAGE_NOT_CONFIGURED = "Subscription management is not configured yet.";
+export const MANAGE_NOT_CONFIGURED =
+  "To change your payment details or cancel, contact us. Pro stays on until the end of the period you paid for.";
 
 async function fetchManageUrl(): Promise<string> {
   const { url } = await api<{ url: string }>("/api/billing/manage", { method: "POST", body: {} });
@@ -61,7 +63,7 @@ export function PlanStatus({
 
   return (
     <>
-      <p data-testid="plan-status">
+      <p className="text-sm" data-testid="plan-status">
         <span className="font-medium">{pro ? "Pro" : "Free"}</span>
         <span className="text-muted">
           {pro
@@ -73,7 +75,7 @@ export function PlanStatus({
       </p>
       {billingEnabled && !pro ? (
         <div>
-          <Link href="/pricing" className={buttonClasses("secondary", "sm")}>
+          <Link href="/pricing" className={buttonClasses("secondary", "md")}>
             See plans
           </Link>
         </div>
@@ -85,7 +87,7 @@ export function PlanStatus({
           </p>
           <Button
             variant="secondary"
-            size="sm"
+            size="md"
             onClick={() => void manage()}
             disabled={busy}
             aria-describedby="manage-subscription-help"
@@ -100,7 +102,11 @@ export function PlanStatus({
       ) : null}
       {billingEnabled && pro && !manageAvailable ? (
         <p className="text-sm text-muted" data-testid="manage-not-configured">
-          {MANAGE_NOT_CONFIGURED}
+          {MANAGE_NOT_CONFIGURED}{" "}
+          <Link href="/terms" className="underline underline-offset-2">
+            Read the terms
+          </Link>
+          .
         </p>
       ) : null}
     </>

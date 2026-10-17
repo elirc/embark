@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, type ReactNode } from "react";
+import { useId, type CSSProperties, type ReactNode } from "react";
 import { Button } from "@/components/ui/Button";
 import { SPEEDS, type PlayerAction, type PlayerState } from "./player";
 
@@ -159,7 +159,10 @@ export function Controls({
           onChange={(e) => dispatch({ type: "seek", step: Number(e.target.value) - 1 })}
           aria-label="Step"
           aria-valuetext={valueText}
-          className="min-w-0 flex-1 accent-accent"
+          // Styled in Visualizer's STYLES: a 6 px token track with an accent fill, an 18 px
+          // thumb and a 24 px tall hit area (SPEC 8 minimum target).
+          className="hoist-scrubber min-w-0 flex-1"
+          style={{ "--fill": `${total > 1 ? (step / (total - 1)) * 100 : 0}%` } as CSSProperties}
           data-testid="trace-scrubber"
         />
         <span className="shrink-0 text-sm text-muted tabular-nums" data-testid="trace-position">

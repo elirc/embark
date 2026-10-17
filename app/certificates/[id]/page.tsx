@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { formatIssueDate } from "@/components/certificates/format";
@@ -67,7 +68,17 @@ const PRINT_CSS = `
 @media print {
   body { min-height: 0 !important; }
   main { flex: none !important; }
-  .hoist-certificate-page { padding: 0 !important; margin: 0 !important; max-width: none !important; }
+  /* Fill the sheet and centre the certificate on it (audit progress-12); a hair under the page
+     height so rounding never spills onto a second page. */
+  .hoist-certificate-page {
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: none !important;
+    min-height: calc(100vh - 2px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
   .hoist-certificate {
     break-inside: avoid;
     page-break-inside: avoid;
@@ -79,6 +90,22 @@ const PRINT_CSS = `
   .hoist-certificate-inner { border-color: #3d4654 !important; }
 }
 `;
+
+/**
+ * JetBrains Mono draws "//" as a ligature, which left a gap on screen and came out of the PDF's
+ * text layer as "http: /" (audit progress-11): ids and URLs are typed back, so no ligatures.
+ */
+const NO_LIGATURES = "[font-variant-ligatures:none]";
+
+/**
+ * The URL with line-break opportunities after "//" and each later "/", so a narrow screen
+ * wraps it between path parts instead of inside the host or port (audit progress-11).
+ */
+function breakableUrl(url: string): ReactNode[] {
+  return url
+    .split(/(?<=\/)(?!\/)/)
+    .flatMap((part, i) => (i === 0 ? [part] : [<wbr key={i} />, part]));
+}
 
 export default async function Page({ params }: { params: Promise<Params> }) {
   const { id } = await params;
@@ -141,13 +168,17 @@ export default async function Page({ params }: { params: Promise<Params> }) {
             </div>
             <div>
               <dt className="text-muted">Certificate id</dt>
-              <dd className="font-mono font-medium" data-testid="certificate-id">
+              <dd className={`font-mono font-medium ${NO_LIGATURES}`} data-testid="certificate-id">
                 {certificate.id}
               </dd>
             </div>
           </dl>
-          <p className="mt-8 text-xs break-all text-muted" data-testid="certificate-verify">
-            Verify this certificate at <span className="font-mono text-foreground">{url}</span>
+          <p
+            className="mt-8 text-xs [overflow-wrap:anywhere] text-muted"
+            data-testid="certificate-verify"
+          >
+            Verify this certificate at{" "}
+            <span className={`font-mono text-foreground ${NO_LIGATURES}`}>{breakableUrl(url)}</span>
           </p>
         </div>
       </article>

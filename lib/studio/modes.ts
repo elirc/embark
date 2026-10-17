@@ -1,4 +1,4 @@
-import type { StudioMode, StudioModeId } from "./types";
+import type { ModeRating, StudioMode, StudioModeId } from "./types";
 
 /** One registry controls discovery, sessions, preferences, and activity rendering. */
 export const STUDIO_MODES: readonly StudioMode[] = [
@@ -394,3 +394,18 @@ export const isStudioMode = (value: unknown): value is StudioModeId =>
 export function studioHref(conceptId: string, modeId: StudioModeId = "walkthrough") {
   return `/studio/${encodeURIComponent(conceptId)}?mode=${modeId}`;
 }
+
+/** Mode ratings read the same in Mode lab and the concept sidebar. */
+export const RATING_LABELS: Record<ModeRating, string> = {
+  keep: "Keep",
+  tune: "Needs work",
+  hide: "Hide",
+};
+export const RATING_ORDER: readonly ModeRating[] = ["keep", "tune", "hide"];
+
+/** Recall self-assessment labels, shared by recall mode and the flashcard decks. */
+export const RECALL_LABELS = {
+  again: "Need another look",
+  almost: "Almost there",
+  recalled: "Recalled it",
+} as const;

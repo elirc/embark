@@ -8,7 +8,8 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useSyncExternalStore, useState, type FormEvent, type ReactNode } from "react";
-import { Button } from "@/components/ui/Button";
+import { Button, buttonClasses } from "@/components/ui/Button";
+import { STANDALONE_TEXT_LINK, TEXT_LINK } from "@/components/ui/text-link";
 import { api, ApiError, useAuth, type ClientUser } from "@/lib/auth/client";
 import { safeRedirect } from "@/lib/auth/request";
 import { signInMerge, startSync } from "@/lib/progress/sync";
@@ -119,10 +120,7 @@ export function LoginForm() {
       footer={
         <p className="text-muted">
           New to Hoist?{" "}
-          <Link
-            href={withRedirect("/signup", raw)}
-            className="font-medium text-foreground underline"
-          >
+          <Link href={withRedirect("/signup", raw)} className={TEXT_LINK}>
             Create a free account
           </Link>
         </p>
@@ -152,7 +150,7 @@ export function LoginForm() {
           <Button type="submit" disabled={f.busy}>
             {f.busy ? "Logging in…" : "Log in"}
           </Button>
-          <Link href="/login/forgot" className="text-sm text-muted underline hover:text-foreground">
+          <Link href="/login/forgot" className={`${STANDALONE_TEXT_LINK} text-sm`}>
             Forgot your password?
           </Link>
         </div>
@@ -196,10 +194,7 @@ export function SignupForm() {
       footer={
         <p className="text-muted">
           Already have an account?{" "}
-          <Link
-            href={withRedirect("/login", raw)}
-            className="font-medium text-foreground underline"
-          >
+          <Link href={withRedirect("/login", raw)} className={TEXT_LINK}>
             Log in
           </Link>
         </p>
@@ -276,7 +271,7 @@ export function ForgotPasswordForm() {
   return (
     <FormShell
       footer={
-        <Link href="/login" className="text-muted underline hover:text-foreground">
+        <Link href="/login" className={STANDALONE_TEXT_LINK}>
           Back to log in
         </Link>
       }
@@ -312,17 +307,17 @@ export function ResetPasswordForm() {
   const [password, setPassword] = useState("");
   const [done, setDone] = useState(false);
 
+  // Nothing to fill in without a token: the notice and a way forward, no empty form card.
   if (!token) {
     return (
-      <FormShell>
+      <div className="mt-6 flex flex-col items-start gap-4" data-testid="reset-missing-token">
         <FormMessage tone="error">
-          This reset link is incomplete. Open the link from the email again, or{" "}
-          <Link href="/login/forgot" className="underline">
-            ask for a new one
-          </Link>
-          .
+          This reset link is incomplete. Open the link from the email again, or ask for a new one.
         </FormMessage>
-      </FormShell>
+        <Link href="/login/forgot" className={buttonClasses("primary", "md")}>
+          Ask for a new link
+        </Link>
+      </div>
     );
   }
 
@@ -351,7 +346,7 @@ export function ResetPasswordForm() {
       <FormShell>
         <FormMessage tone="success">
           Your password is changed and every device was logged out.{" "}
-          <Link href="/login" className="font-medium underline">
+          <Link href="/login" className="font-medium underline underline-offset-4">
             Log in with your new password
           </Link>
           .

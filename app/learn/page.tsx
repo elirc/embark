@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { CATALOGUE_PAGE } from "@/components/catalogue/layout";
 import { LearnView } from "@/components/learn/LearnView";
 import { StudioIntro } from "@/components/studio/StudioIntro";
 import type { SkillMapTrack } from "@/components/learn/SkillMap";
@@ -28,15 +29,17 @@ export default function Page() {
     }));
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-10 sm:py-14">
-      <h1 className="text-3xl font-bold sm:text-4xl">Skill map</h1>
-      <p className="mt-3 text-lg text-muted">
-        The tracks in the order we recommend. Nothing is locked: start at the beginning, or jump to
-        whatever you want to learn next.
-      </p>
-      <StudioIntro />
-      <div className="mt-8">
-        <LearnView tracks={tracks} />
+    <div className={CATALOGUE_PAGE}>
+      <div className="max-w-3xl">
+        <h1 className="text-3xl font-bold sm:text-4xl">Skill map</h1>
+        <p className="mt-3 text-lg text-muted">
+          The tracks in the order we recommend. Nothing is locked: start at the beginning, or jump
+          to whatever you want to learn next.
+        </p>
+        <StudioIntro />
+        <div className="mt-8">
+          <LearnView tracks={tracks} />
+        </div>
       </div>
     </div>
   );

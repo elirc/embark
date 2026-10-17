@@ -9,6 +9,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useState, type KeyboardEvent } from "react";
 import { AccessBadge } from "@/components/catalogue/AccessBadge";
+import { SkeletonBar } from "@/components/dashboard/Skeleton";
 import {
   flattenGroups,
   loadSearchIndex,
@@ -204,6 +205,22 @@ export function SearchPalette({ onNavigate }: { onNavigate(): void }) {
       >
         {statusText}
       </p>
+      {state.status === "loading" && !showRecent ? (
+        // Result-shaped rows while the index loads (audit shell-12), outside the listbox, which
+        // may only hold options.
+        <div aria-hidden className="mt-2" data-testid="search-skeleton">
+          <SkeletonBar className="mx-2 mt-1 mb-2 h-3 w-16" />
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className="flex items-start gap-3 px-2 py-2">
+              <SkeletonBar className="mt-0.5 h-[18px] w-[18px] shrink-0" />
+              <div className="min-w-0 flex-1">
+                <SkeletonBar className={`h-4 ${i % 2 === 0 ? "w-48" : "w-36"} max-w-full`} />
+                <SkeletonBar className="mt-1.5 h-3 w-full" />
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : null}
       <div
         id={listId}
         role="listbox"

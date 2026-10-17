@@ -29,27 +29,31 @@ export function TrackContinue({ title, items }: { title: string; items: readonly
   const p = trackProgress(items, progress);
   if (!target) return null;
   return (
+    // The ring and the status share a row; the button sits under them (full width on phones,
+    // beside the ring from `sm`) and wraps its label rather than cutting the lesson title off.
     <div
-      className="flex flex-wrap items-center gap-4"
+      className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-2"
       data-testid="track-continue"
       data-loaded={loaded ? "true" : "false"}
     >
-      <ProgressRing done={p.done} total={p.total} label={title} size={56} />
-      <div className="min-w-0 space-y-2">
-        <p className="text-sm text-muted">
-          {p.done === 0 ? "Not started yet." : `${p.done} of ${p.total} done.`}
-        </p>
-        <Link
-          href={target.item.href}
-          className={buttonClasses("primary", "md", "max-w-full")}
-          data-testid="continue-button"
-          data-target={target.item.id}
-        >
-          <span className="truncate">
-            {target.started ? "Continue" : "Start"}: {target.item.title}
-          </span>
-        </Link>
+      <div className="sm:row-span-2">
+        <ProgressRing done={p.done} total={p.total} label={title} size={56} />
       </div>
+      <p className="text-sm text-muted sm:self-end">
+        {p.done === 0 ? "Not started yet." : `${p.done} of ${p.total} done.`}
+      </p>
+      <Link
+        href={target.item.href}
+        className={buttonClasses(
+          "primary",
+          "md",
+          "col-span-2 h-auto! min-h-11 py-2 text-center whitespace-normal! sm:col-span-1 sm:col-start-2 sm:justify-self-start",
+        )}
+        data-testid="continue-button"
+        data-target={target.item.id}
+      >
+        {target.started ? "Continue" : "Start"}: {target.item.title}
+      </Link>
     </div>
   );
 }

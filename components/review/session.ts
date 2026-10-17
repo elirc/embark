@@ -139,3 +139,27 @@ export function lessonCards(
     ...predictIds.map((id) => ({ cardId: `${lessonId}/${id}`, kind: "predict" as const })),
   ];
 }
+
+const DAY_MS = 86_400_000;
+
+/** Days from `from` to `to` (both `YYYY-MM-DD`), counted on the calendar, not in hours. */
+function daysBetween(from: string, to: string): number {
+  const utc = (day: string) => {
+    const [y, m, d] = day.split("-").map(Number) as [number, number, number];
+    return Date.UTC(y, m - 1, d);
+  };
+  return Math.round((utc(to) - utc(from)) / DAY_MS);
+}
+
+/**
+ * When the next cards are due, worded for the empty review screen (audit progress-20):
+ * "tomorrow", "on Sunday" within the week, then "on Saturday, October 17".
+ */
+export function nextDuePhrase(next: string, today: string): string {
+  const days = daysBetween(today, next);
+  if (days === 1) return "tomorrow";
+  const [y, m, d] = next.split("-").map(Number) as [number, number, number];
+  const date = new Date(y, m - 1, d);
+  if (days > 1 && days < 7) return `on ${date.toLocaleDateString(undefined, { weekday: "long" })}`;
+  return `on ${date.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })}`;
+}

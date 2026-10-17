@@ -27,9 +27,11 @@ export function Wordmark() {
 }
 
 export function SiteHeader() {
+  // h-16 on the header itself, border included: the header is exactly 4rem tall, which the
+  // offline banner (top-16) and the project workspace (100dvh - 4rem) rely on.
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-background">
-      <div className="mx-auto flex h-16 max-w-7xl items-center gap-2 px-4 sm:gap-4">
+    <header className="sticky top-0 z-40 h-16 border-b border-border bg-background">
+      <div className="mx-auto flex h-full max-w-7xl items-center gap-2 px-4 sm:gap-4">
         <Wordmark />
         <nav aria-label="Main" className="hidden xl:block">
           <NavLinks className="flex items-center gap-1" />

@@ -31,6 +31,7 @@ import { errorLineExtension } from "./error-line";
 import { readOnlyRegions, type ReadOnlyLines } from "./read-only";
 import { languageExtension } from "./languages";
 import { fontSizeTheme, hoistEditorTheme, hoistHighlightStyle } from "./theme";
+import { wrappedLineIndent } from "./wrap-indent";
 
 export { languageOf, type EditorLanguage } from "./language-of";
 
@@ -76,10 +77,11 @@ export function editableExtensions(readOnly: boolean): Extension {
   return [EditorState.readOnly.of(readOnly)];
 }
 
-export function ariaExtensions(label: string, describedBy: string): Extension {
+/** `describedBy` is the "Escape then Tab" note; a read-only editor has none. */
+export function ariaExtensions(label: string, describedBy: string | undefined): Extension {
   return EditorView.contentAttributes.of({
     "aria-label": label,
-    "aria-describedby": describedBy,
+    ...(describedBy ? { "aria-describedby": describedBy } : {}),
     "aria-multiline": "true",
   });
 }
@@ -93,7 +95,7 @@ export interface StateOptions {
   readOnly: boolean;
   readOnlyLines: readonly ReadOnlyLines[];
   label: string;
-  describedBy: string;
+  describedBy: string | undefined;
   compartments: EditorCompartments;
   callbacks: { current: EditorCallbacks };
 }
@@ -140,6 +142,7 @@ export function stateExtensions(o: StateOptions): Extension {
     o.compartments.language.of(languageExtension(o.path)),
     readOnlyRegions(o.readOnlyLines),
     EditorView.lineWrapping,
+    wrappedLineIndent,
     EditorView.updateListener.of((update) => {
       if (update.docChanged) o.callbacks.current.change(o.path, update.state.doc.toString());
     }),

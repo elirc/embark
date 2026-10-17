@@ -6,6 +6,8 @@ import { learningActivity, recommendations } from "@/lib/studio/discovery";
 import { studioHref } from "@/lib/studio/modes";
 import type { ConceptSummary } from "@/lib/studio/planner";
 import { useStudio } from "@/lib/studio/store";
+import { formatDayKey, formatMonthKey, formatShortDayKey, plural } from "@/lib/studio/format";
+import { ProgressBar } from "./ProgressBar";
 
 const control =
   "mt-2 min-h-11 w-full min-w-0 rounded-control border border-control-border bg-surface px-3 py-2 text-sm";
@@ -15,7 +17,13 @@ export function StudyInsights({ concepts }: { concepts: ConceptSummary[] }) {
   const studio = useStudio();
   const [query, setQuery] = useState("");
   const [onlyUnsure, setOnlyUnsure] = useState(false);
-  if (!studio.ready) return <p role="status">Loading your study history…</p>;
+  // Fill the screen while the store loads, so the footer does not jump when the history renders.
+  if (!studio.ready)
+    return (
+      <p role="status" className="min-h-screen">
+        Loading your study history…
+      </p>
+    );
   const activity = learningActivity(concepts, studio.data);
   const picks = recommendations(concepts, studio.data);
   const shown = concepts.filter(
@@ -44,15 +52,16 @@ export function StudyInsights({ concepts }: { concepts: ConceptSummary[] }) {
               / {studio.data.weeklyGoal} activities
             </span>
           </p>
-          <progress
-            className="mt-4 h-3 w-full accent-accent"
-            aria-label="Weekly activities completed"
+          <ProgressBar
+            size="md"
+            className="mt-4"
+            label="Weekly activities completed"
             max={studio.data.weeklyGoal}
-            value={Math.min(activity.weeklyFinished, studio.data.weeklyGoal)}
+            value={activity.weeklyFinished}
           />
           <p className="mt-2 text-sm text-muted">
-            Week beginning {activity.weekStart}. Each concept/mode counts once this week after a
-            correct answer or completed self-assessment.
+            Week of {formatDayKey(activity.weekStart)}. Each concept/mode counts once this week
+            after a correct answer or completed self-assessment.
           </p>
           <label className="mt-4 block text-sm font-medium">
             Weekly activity goal
@@ -77,24 +86,33 @@ export function StudyInsights({ concepts }: { concepts: ConceptSummary[] }) {
         <div className="rounded-card border border-border bg-surface p-5">
           <h3 className="text-lg font-bold">Your last 28 days</h3>
           <p className="mt-2 text-sm text-muted">
-            {activity.activeDays} days with activity. Numbers show distinct concept/mode responses
-            each day; repeats on the same day count once.
+            {plural(activity.activeDays, "day")} with activity
+            {activity.days.length > 0 &&
+              `, ${formatShortDayKey(activity.days[0]!.date)} to ${formatShortDayKey(activity.days.at(-1)!.date)}`}
+            . Numbers show distinct concept/mode responses each day; repeats on the same day count
+            once.
           </p>
           <ol
             className="mt-5 grid grid-cols-7 gap-2"
             aria-label="Daily study activity, oldest first"
           >
-            {activity.days.map((day) => (
-              <li
-                key={day.date}
-                aria-label={`${day.date}: ${day.tried} activities tried, ${day.finished} finished`}
-                title={`${day.date}: ${day.tried} tried, ${day.finished} finished`}
-                className={`flex min-h-12 flex-col items-center justify-center rounded-control border text-xs ${day.tried > 0 ? "border-accent bg-accent/15" : "border-border bg-background text-muted"}`}
-              >
-                <span>{day.date.slice(-2)}</span>
-                <span className="mt-1 font-bold">{day.tried}</span>
-              </li>
-            ))}
+            {activity.days.map((day, index) => {
+              const dayOfMonth = Number(day.date.slice(-2));
+              // Name the month on the first day shown and wherever a new month starts.
+              const month = index === 0 || dayOfMonth === 1 ? formatMonthKey(day.date) : null;
+              return (
+                <li
+                  key={day.date}
+                  aria-label={`${formatDayKey(day.date)}: ${day.tried} activities tried, ${day.finished} finished`}
+                  title={`${formatDayKey(day.date)}: ${day.tried} tried, ${day.finished} finished`}
+                  className={`flex min-h-12 flex-col items-center justify-center rounded-control border text-xs ${day.tried > 0 ? "border-accent bg-accent/15" : "border-border bg-background text-muted"}`}
+                >
+                  {month && <span className="font-medium text-accent-text">{month}</span>}
+                  <span>{dayOfMonth}</span>
+                  <span className="mt-1 font-bold">{day.tried}</span>
+                </li>
+              );
+            })}
           </ol>
         </div>
       </div>

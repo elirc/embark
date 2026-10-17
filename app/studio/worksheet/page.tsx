@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getStudioConcept } from "@/content/studio";
+import { BackLink } from "@/components/studio/BackLink";
 import { PrintSheetButton } from "@/components/studio/PrintSheetButton";
+import { buttonClasses } from "@/components/ui/Button";
 import { worksheetHref } from "@/lib/studio/workspace";
 
 export const metadata: Metadata = {
@@ -24,26 +26,35 @@ export default async function WorksheetPage({
     return c ? [c] : [];
   });
   const answers = params.answers === "1";
+  const builder = "/studio?tab=workshop&tool=sheets";
+  if (!concepts.length)
+    // No sheet to print: say so and offer the one next step, instead of sheet instructions.
+    return (
+      <div className="mx-auto max-w-2xl px-4 py-16">
+        <h1 className="text-3xl font-bold">Build a study sheet first</h1>
+        <p className="mt-4 text-muted">
+          Choose one to six concepts in the study sheet builder. It makes a question sheet to work
+          through on paper and a separate reference sheet to check your answers.
+        </p>
+        <Link href={builder} className={buttonClasses("primary", "md", "mt-6")}>
+          Open the study sheet builder
+        </Link>
+      </div>
+    );
   return (
     <div className="mx-auto max-w-4xl space-y-6 px-4 py-10" data-print-root>
       <div data-print-hide className="flex flex-wrap items-center gap-4">
-        <Link href="/studio?tab=workshop&tool=sheets" className="underline">
-          ← Study sheet builder
+        <BackLink href={builder}>Study sheet builder</BackLink>
+        <PrintSheetButton />
+        <Link
+          className="underline"
+          href={worksheetHref(
+            concepts.map((c) => c.id),
+            !answers,
+          )}
+        >
+          {answers ? "Open question sheet" : "Open reference sheet"}
         </Link>
-        {concepts.length > 0 && (
-          <>
-            <PrintSheetButton />
-            <Link
-              className="underline"
-              href={worksheetHref(
-                concepts.map((c) => c.id),
-                !answers,
-              )}
-            >
-              {answers ? "Open question sheet" : "Open reference sheet"}
-            </Link>
-          </>
-        )}
       </div>
       <header>
         <p className="text-sm text-muted">Hoist · Independent practice</p>
@@ -56,9 +67,7 @@ export default async function WorksheetPage({
             : "Write your explanation and predict each output before consulting the separate reference sheet."}
         </p>
       </header>
-      {!concepts.length && (
-        <p>Select one to six concepts in the study sheet builder to create a worksheet.</p>
-      )}
+
       {concepts.map((concept, index) => (
         <section key={concept.id} className="space-y-4 border-t border-border pt-6">
           <h2 className="text-xl font-bold">

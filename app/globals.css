@@ -16,6 +16,8 @@
  *   success-text:   success used as text (light success misses 4.5:1 for small text).
  *   control-border: borders of inputs and buttons (3:1 against background and surface).
  *   focus:          focus ring (3:1 against background and surface).
+ *   scrim:          the backdrop behind modal dialogs (8-digit hex, alpha included). It darkens
+ *                   the page in both themes; the foreground colour at 40% lightened it in dark.
  *   syntax-*:       code highlighting, AA (4.5:1) against surface and background.
  */
 
@@ -35,6 +37,10 @@
   --hoist-border: #e4ded4;
   --hoist-control-border: #857a6b;
   --hoist-focus: #9a6b00;
+  --hoist-scrim: #17202e66;
+  /* Older name for the scrim, still read by some dialogs. Resolved on :root, so it follows the
+     dark scrim too; new code uses bg-scrim. */
+  --hoist-overlay: var(--hoist-scrim);
 
   --hoist-syntax-keyword: #8a5a00;
   --hoist-syntax-string: #1a7550;
@@ -102,6 +108,7 @@
     --hoist-border: #243650;
     --hoist-control-border: #5f7899;
     --hoist-focus: #f7c948;
+    --hoist-scrim: #00000099;
 
     --hoist-syntax-keyword: #f7c948;
     --hoist-syntax-string: #6fd39e;
@@ -130,6 +137,7 @@
   --hoist-border: #243650;
   --hoist-control-border: #5f7899;
   --hoist-focus: #f7c948;
+  --hoist-scrim: #00000099;
 
   --hoist-syntax-keyword: #f7c948;
   --hoist-syntax-string: #6fd39e;
@@ -157,6 +165,7 @@
   --color-border: var(--hoist-border);
   --color-control-border: var(--hoist-control-border);
   --color-focus: var(--hoist-focus);
+  --color-scrim: var(--hoist-scrim);
   --color-syntax-keyword: var(--hoist-syntax-keyword);
   --color-syntax-string: var(--hoist-syntax-string);
   --color-syntax-number: var(--hoist-syntax-number);
@@ -223,6 +232,19 @@
     font-size: var(--hoist-text-code);
   }
 
+  /*
+   * No programming ligatures: JetBrains Mono would draw `!==` or `=>` as one glyph, and
+   * beginners have to see (and type) the characters the code really contains.
+   */
+  code,
+  kbd,
+  pre,
+  samp,
+  .font-mono,
+  .cm-editor {
+    font-variant-ligatures: none;
+  }
+
   ::selection {
     background: color-mix(in srgb, var(--hoist-accent) 35%, transparent);
   }
@@ -257,6 +279,29 @@
   animation-iteration-count: 1 !important;
   transition-duration: 0.01ms !important;
   scroll-behavior: auto !important;
+}
+
+/*
+ * The theme menu's button shows the icon of the stored preference from the first paint: it
+ * renders all three icons and the head script's `data-theme-pref` on <html> picks one (no
+ * attribute, as without scripts, means "system").
+ */
+[data-theme-icon] {
+  display: none;
+}
+
+:root:not([data-theme-pref="light"]):not([data-theme-pref="dark"]) [data-theme-icon="system"],
+:root[data-theme-pref="light"] [data-theme-icon="light"],
+:root[data-theme-pref="dark"] [data-theme-icon="dark"] {
+  display: block;
+}
+
+/*
+ * The project workspace (/projects/[project]/build) fills the viewport below the header, so the
+ * footer is dropped there: without it the page has no document scroll for a stray touch to move.
+ */
+body:has([data-testid="workspace"]) > footer {
+  display: none;
 }
 
 /* Quiet success pulse for a passed task or exercise (under 200 ms, SPEC 8). */

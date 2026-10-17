@@ -5,7 +5,7 @@
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { listablePaths } from "@/components/offline/CachedPages";
-import { offlineMessage, offlineSubject } from "@/components/offline/OfflineUi";
+import { offlineMessage, offlineSubject, showsOfflineBanner } from "@/components/offline/OfflineUi";
 import { currentPageWarmUrls, shouldRegister } from "@/lib/offline/register";
 import { useOnlineStatus } from "@/lib/offline/use-online-status";
 
@@ -88,6 +88,14 @@ describe("offline banner wording", () => {
     expect(offlineMessage("/learn")).toMatch(
       /^You're offline\. Pages you have already visited still work/,
     );
+  });
+});
+
+describe("offline banner placement", () => {
+  it("is not shown on /offline, whose heading already says it", () => {
+    expect(showsOfflineBanner("/offline")).toBe(false);
+    expect(showsOfflineBanner("/learn")).toBe(true);
+    expect(showsOfflineBanner(null)).toBe(true);
   });
 });
 

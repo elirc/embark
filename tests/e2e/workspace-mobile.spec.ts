@@ -33,18 +33,28 @@ test("the workspace works at 360 px with tabs and a sticky Check", async ({ page
   await expect(page.getByTestId("editor-pane")).toBeHidden();
   await noHorizontalScroll(page);
 
-  // Steps through the sticky bar's Next button.
-  for (let i = 0; i < practice; i++)
-    await page.getByRole("button", { name: "Next step" }).last().click();
+  // Steps through the sticky bar's Next button, the only one shown below 900 px (review pass).
+  for (let i = 0; i < practice; i++) {
+    await expect(page.getByRole("button", { name: "Next step" })).toHaveCount(1);
+    await page.getByRole("button", { name: "Next step" }).click();
+  }
   await expect(page.getByTestId("step-title")).toHaveText(step.title);
 
   await tabs.getByRole("tab", { name: "Code" }).click();
   await expect(page.getByTestId("editor-pane")).toBeVisible();
   await expect(page.getByTestId("instructions")).toBeHidden();
-  await setDoc(page, "main.js", step.filesAfter["main.js"]!);
 
+  // Review pass: a check from the Code tab says it is busy, then shows its verdict in the bar.
   const sticky = page.getByTestId("sticky-check");
   await expect(sticky).toBeVisible();
+  await sticky.click();
+  await expect(page.getByTestId("sticky-verdict")).toContainText("Not yet:", { timeout: 60_000 });
+  await expect(sticky).toHaveText("Check");
+  await page.getByTestId("sticky-verdict").getByRole("button", { name: "Details" }).click();
+  await expect(page.getByTestId("first-failure")).toBeVisible();
+  await tabs.getByRole("tab", { name: "Code" }).click();
+
+  await setDoc(page, "main.js", step.filesAfter["main.js"]!);
   for (const task of step.tasks) {
     await sticky.click();
     await expect(page.locator(`[data-task="${task.id}"]`)).toHaveAttribute("data-done", "true", {

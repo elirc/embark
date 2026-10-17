@@ -17,7 +17,7 @@ export function RecapCard({
   xp,
 }: {
   complete: boolean;
-  concepts: string[];
+  concepts: { slug: string; title: string }[];
   terms: { slug: string; title: string }[];
   next: RecapLink | null;
   project: RecapLink | null;
@@ -48,8 +48,8 @@ export function RecapCard({
         <h3 className="font-bold">Concepts you practised</h3>
         <ul className="mt-2 flex flex-wrap gap-2">
           {concepts.map((c) => (
-            <li key={c} className="rounded-pill border border-border px-3 py-1 text-sm">
-              {c.replace(/-/g, " ")}
+            <li key={c.slug} className="rounded-pill border border-border px-3 py-1 text-sm">
+              {c.title}
             </li>
           ))}
         </ul>

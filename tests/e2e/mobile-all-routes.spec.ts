@@ -181,6 +181,55 @@ test.describe("360 px", () => {
     });
   }
 
+  test("the landing page reads in working order and its demo does not move the page", async ({
+    page,
+  }) => {
+    await open(page, "/");
+    // The tutorial: task, code, drawing, then Check (with its message under the drawing).
+    const top = (testId: string) =>
+      page.getByTestId(testId).evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
+    const task = await top("tutorial-task-text");
+    const editor = await top("landing-editor");
+    const canvas = await top("canvas-description");
+    const check = await top("tutorial-check");
+    expect(task).toBeLessThan(editor);
+    expect(editor).toBeLessThan(canvas);
+    expect(canvas).toBeLessThan(check);
+
+    // Track meta lines break between items only ("about / 19 h" never happens).
+    const brokenItems = await page
+      .getByTestId("track-counts")
+      .locator("span.whitespace-nowrap")
+      .evaluateAll((spans) =>
+        spans
+          .filter((s) => new Set([...s.getClientRects()].map((r) => Math.round(r.top))).size > 1)
+          .map((s) => s.textContent),
+      );
+    expect(brokenItems).toEqual([]);
+    await expect(page.getByTestId("track-counts").filter({ hasText: /(^|\s)0 / })).toHaveCount(0);
+
+    // The visualizer demo keeps one size from its placeholder to the loaded replay.
+    const card = page.getByTestId("visualizer-demo-card");
+    const before = await card.evaluate((el) => {
+      const sizes = new Set<number>();
+      new ResizeObserver(() => sizes.add(Math.round(el.getBoundingClientRect().height))).observe(
+        el,
+      );
+      (window as unknown as { __demoSizes: Set<number> }).__demoSizes = sizes;
+      return Math.round(el.getBoundingClientRect().height);
+    });
+    await card.scrollIntoViewIfNeeded();
+    const visualizer = card.getByTestId("visualizer");
+    await expect(visualizer).toBeVisible({ timeout: 150_000 });
+    await expect(card.locator(".cm-content")).toBeAttached({ timeout: 150_000 });
+    const total = Number(await visualizer.getAttribute("data-total"));
+    await expect(visualizer).toHaveAttribute("data-step", String(total - 1), { timeout: 60_000 });
+    const sizes = await page.evaluate(() => [
+      ...(window as unknown as { __demoSizes: Set<number> }).__demoSizes,
+    ]);
+    expect(sizes.filter((size) => size !== before)).toEqual([]);
+  });
+
   test("the menu, search, steps drawer and shortcut list fit the screen", async ({ page }) => {
     await open(page, "/reference/first-steps");
     await page.getByRole("button", { name: "Open menu" }).tap();
@@ -213,6 +262,90 @@ test.describe("360 px", () => {
     await expect(shortcuts).toBeHidden();
   });
 
+  test("the offline banner stays in view under the header when scrolled", async ({
+    page,
+    context,
+  }) => {
+    await open(page, "/pricing");
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await context.setOffline(true);
+    try {
+      const banner = page.getByTestId("offline-banner");
+      await expect(banner).toBeVisible();
+      const box = (await banner.boundingBox())!;
+      const header = (await page.locator("body > header").boundingBox())!;
+      expect(box.y, "banner top").toBeGreaterThanOrEqual(header.y + header.height - 1);
+      expect(box.y + box.height, "banner bottom").toBeLessThanOrEqual(page.viewportSize()!.height);
+    } finally {
+      await context.setOffline(false);
+    }
+  });
+
+  test("the drawer's links line up with its title and mark the current page", async ({ page }) => {
+    await open(page, "/learn");
+    await page.getByRole("button", { name: "Open menu" }).tap();
+    const menu = await fitsViewport(page, "Menu");
+    const textLeft = (selector: string) =>
+      menu
+        .locator(selector)
+        .first()
+        .evaluate((el) => {
+          const range = document.createRange();
+          range.selectNodeContents(el);
+          return Math.round(range.getBoundingClientRect().left);
+        });
+    expect(await textLeft("nav a")).toBe(await textLeft("h2"));
+    const current = menu.locator("nav a[aria-current=page]");
+    await expect(current).toHaveText("Learn");
+    await expect(current).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  });
+
+  test("order lines keep their code clear of the move buttons", async ({ page }) => {
+    await open(page, "/dev/exercises");
+    await page.getByRole("tab", { name: "Try", exact: true }).tap();
+    await page.getByRole("button", { name: 'Indent "console.log("big");" more' }).tap();
+    const rows = await page.locator("li[data-line]").evaluateAll((items) =>
+      items.map((li) => {
+        const code = li.querySelector<HTMLElement>("[data-testid=order-line]")!;
+        const first = li.querySelector("button[aria-label]")!.getBoundingClientRect();
+        const box = code.getBoundingClientRect();
+        return {
+          text: code.textContent,
+          overflow: code.scrollWidth - code.clientWidth,
+          // The buttons sit beside the code (to its right) or on their own row below it.
+          clear: first.left >= box.right - 1 || first.top >= box.bottom - 1,
+        };
+      }),
+    );
+    for (const row of rows) {
+      expect(row.overflow, `${row.text} overflows its button`).toBeLessThanOrEqual(0);
+      expect(row.clear, `${row.text} runs under the move buttons`).toBe(true);
+    }
+    await noHorizontalScroll(page);
+  });
+
+  test("the visualizer's controls stay in view and its close button keeps its size", async ({
+    page,
+  }) => {
+    await open(page, "/lessons/async/async-await");
+    await page.getByRole("tab", { name: "Try", exact: true }).tap();
+    await page.getByTestId("visualize").first().tap();
+    const dialog = page.getByTestId("visualizer-dialog");
+    await expect(dialog.getByTestId("visualizer")).toBeVisible({ timeout: 300_000 });
+    const close = (await dialog
+      .getByRole("button", { name: "Close the visualizer" })
+      .boundingBox())!;
+    expect(close.width).toBeGreaterThanOrEqual(MIN_TARGET);
+    const scrubber = (await dialog.getByTestId("trace-scrubber").boundingBox())!;
+    expect(scrubber.height).toBeGreaterThanOrEqual(MIN_TARGET);
+    const body = dialog.locator(".overflow-y-auto").first();
+    await body.evaluate((el) => (el.scrollTop = el.scrollHeight));
+    const top = (await body.boundingBox())!.y;
+    const controls = (await dialog.getByTestId("visualizer-controls").boundingBox())!;
+    expect(controls.y, "controls scrolled out of the dialog").toBeGreaterThanOrEqual(top - 1);
+    expect(await smallTargets(page), "visualizer controls under 24 x 24 px").toEqual([]);
+  });
+
   test("the challenge solver's test table scrolls inside its box", async ({ page }) => {
     await open(page, "/challenges/shout");
     await page.getByTestId("run-tests").tap();
@@ -223,6 +356,25 @@ test.describe("360 px", () => {
       .getByRole("region", { name: /test/i })
       .filter({ has: page.getByTestId("test-table") });
     await expect(region).toHaveCSS("overflow-x", "auto");
+  });
+
+  test("the workspace's tabs are in the first paint and its bars stay on one row", async ({
+    page,
+  }) => {
+    // Review pass: the tabs came only after hydration and pushed the panes down 44 px.
+    const html = await (await page.request.get("/projects/constellation-map/build")).text();
+    expect(html).toMatch(/role="tablist" aria-label="Workspace"/);
+    await open(page, "/projects/constellation-map/build");
+    // One Next step below 900 px (the sticky bar's), not one in the pane as well.
+    await expect(page.getByRole("button", { name: "Next step" })).toHaveCount(1);
+    // The editor's toolbar is one row: Format and a "More" menu.
+    await page.getByRole("tablist", { name: "Workspace" }).getByRole("tab", { name: "Code" }).tap();
+    const toolbar = page.getByTestId("editor-pane").locator("> div").first();
+    expect((await toolbar.boundingBox())!.height).toBeLessThanOrEqual(44);
+    // The challenge solver's sticky bar is one row too.
+    await open(page, "/challenges/caesar-shift");
+    const bar = page.getByTestId("run-tests").locator("..");
+    expect((await bar.boundingBox())!.height).toBeLessThanOrEqual(72);
   });
 });
 

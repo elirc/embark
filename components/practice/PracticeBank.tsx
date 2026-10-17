@@ -6,6 +6,7 @@ import { DifficultyBadge } from "@/components/challenges/badges";
 import { Button, buttonClasses } from "@/components/ui/Button";
 import { useLocalToday } from "@/lib/challenges/today";
 import { useUrlQuery } from "@/lib/challenges/url-query";
+import { formatDayKey, tagLabel } from "@/lib/studio/format";
 import {
   filterPracticeFamilies,
   PRACTICE_COUNT,
@@ -78,7 +79,7 @@ export function PracticeBank() {
         data-testid="daily-practice"
       >
         <p className="text-sm font-medium text-accent-text">
-          Daily practice{today ? ` · ${today}` : ""}
+          Daily practice{today ? ` · ${formatDayKey(today)}` : ""}
         </p>
         <div className="mt-2 flex flex-wrap items-end justify-between gap-4">
           <div className="space-y-2">
@@ -221,7 +222,9 @@ export function PracticeBank() {
                   </div>
                   <h3 className="mt-3 text-lg font-bold">{family.title}</h3>
                   <p className="mt-2 flex-1 text-sm text-muted">{family.description}</p>
-                  <p className="mt-3 text-xs text-muted">{family.concepts.join(" · ")}</p>
+                  <p className="mt-3 text-xs text-muted">
+                    {family.concepts.map(tagLabel).join(" · ")}
+                  </p>
                   <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-4">
                     <Link
                       href={`/practice/${next}`}

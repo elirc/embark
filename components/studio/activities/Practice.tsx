@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
+import { RECALL_LABELS } from "@/lib/studio/modes";
 import { canReorder, reconstructionPieces, scrambledOrder } from "@/lib/studio/reconstruct";
 import { CodePanel, Feedback, inputClass, type ActivityProps } from "./shared";
 
@@ -226,6 +227,11 @@ export function OrderActivity({ concept, onResult }: ActivityProps) {
 export function RecallActivity({ concept, onResult }: ActivityProps) {
   const [revealed, setRevealed] = useState(false);
   const [grade, setGrade] = useState<string | null>(null);
+  const answerRef = useRef<HTMLParagraphElement>(null);
+  // The reveal button disappears once used, so move focus to the answer it revealed.
+  useEffect(() => {
+    if (revealed) answerRef.current?.focus();
+  }, [revealed]);
   return (
     <div className="space-y-6">
       <div className="flex min-h-52 flex-col justify-center rounded-card border border-border bg-background p-6 text-center">
@@ -234,26 +240,29 @@ export function RecallActivity({ concept, onResult }: ActivityProps) {
         </span>
         <p className="font-heading text-2xl leading-relaxed">{concept.recall.prompt}</p>
       </div>
-      <Button disabled={revealed} onClick={() => setRevealed(true)}>
-        Reveal the answer
-      </Button>
+      {/* Once revealed, the self-assessment buttons are the only actions (as in the decks). */}
+      {!revealed && <Button onClick={() => setRevealed(true)}>Reveal the answer</Button>}
       {revealed && (
         <div className="space-y-5">
-          <p className="rounded-card border border-border p-5 leading-relaxed">
+          <p
+            ref={answerRef}
+            tabIndex={-1}
+            className="rounded-card border border-border p-5 leading-relaxed"
+          >
             {concept.recall.answer}
           </p>
           <p className="text-sm text-muted">
             How did you do? This is your own assessment, not an automatically checked answer.
           </p>
           <div className="flex flex-wrap gap-3">
-            {["Need another look", "Almost there", "Recalled it"].map((label) => (
+            {[RECALL_LABELS.again, RECALL_LABELS.almost, RECALL_LABELS.recalled].map((label) => (
               <Button
                 key={label}
                 variant={grade === label ? "primary" : "secondary"}
                 disabled={grade !== null}
                 onClick={() => {
                   setGrade(label);
-                  onResult(label === "Recalled it" ? "completed" : "revisit");
+                  onResult(label === RECALL_LABELS.recalled ? "completed" : "revisit");
                 }}
               >
                 {label}

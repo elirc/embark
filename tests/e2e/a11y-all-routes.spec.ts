@@ -100,10 +100,100 @@ test("the mobile menu, the search palette and the workspace dialogs pass axe", a
 });
 
 test("the not-found page and a missing certificate pass axe", async ({ page }) => {
+  // The missing certificate's page renders the root layout again in the browser: the theme must
+  // survive it, and React must not meet the theme's <script> there.
+  await useTheme(page, "light");
+  await page.emulateMedia({ colorScheme: "dark" });
+  const scriptWarnings: string[] = [];
+  page.on("console", (message) => {
+    if (/Encountered a script tag/.test(message.text())) scriptWarnings.push(message.text());
+  });
   await visit(page, "/no-such-page");
   await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
   expect(await serious(page)).toEqual([]);
   await visit(page, "/certificates/aaaaaaaaaa");
   await expect(page.getByTestId("certificate-not-found")).toBeVisible();
   expect(await serious(page)).toEqual([]);
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  expect(scriptWarnings).toEqual([]);
+});
+
+test.describe("shell states", () => {
+  for (const viewport of [
+    { width: 1280, height: 800 },
+    { width: 360, height: 740 },
+  ]) {
+    test(`the focused skip link is padded and covers the wordmark at ${viewport.width} px`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(viewport);
+      await open(page, "/pricing");
+      await page.keyboard.press("Tab");
+      const skip = page.getByRole("link", { name: "Skip to content" });
+      await expect(skip).toBeFocused();
+      // Tailwind's not-sr-only resets padding; the focus: padding must win over it.
+      await expect(skip).not.toHaveCSS("padding-left", "0px");
+      await expect(skip).not.toHaveCSS("padding-top", "0px");
+      const box = (await skip.boundingBox())!;
+      const mark = (await page.locator("header a[href='/']").first().boundingBox())!;
+      expect(box.y + box.height, "skip link bottom").toBeGreaterThanOrEqual(mark.y + mark.height);
+    });
+  }
+
+  test("dialog scrims darken the page in the dark theme", async ({ page }) => {
+    await useTheme(page, "dark");
+    await open(page, "/pricing");
+    await page.getByTestId("search-button").click();
+    await expect(page.getByRole("dialog", { name: "Search" })).toBeVisible();
+    const [scrim, body] = await page.evaluate(() => {
+      const overlay = document.querySelector<HTMLElement>("[data-state=open].fixed.inset-0")!;
+      return [
+        getComputedStyle(overlay).backgroundColor,
+        getComputedStyle(document.body).backgroundColor,
+      ];
+    });
+    const rgba = (value: string) => (value.match(/[\d.]+/g) ?? []).map(Number);
+    const [r, g, b, a = 1] = rgba(scrim);
+    const [br, bg, bb] = rgba(body);
+    const lum = (x: number, y: number, z: number) => 0.2126 * x + 0.7152 * y + 0.0722 * z;
+    const mixed = [r!, g!, b!].map((c, i) => c * a + [br!, bg!, bb!][i]! * (1 - a));
+    expect(lum(mixed[0]!, mixed[1]!, mixed[2]!), `scrim ${scrim} over ${body}`).toBeLessThan(
+      lum(br!, bg!, bb!),
+    );
+  });
+
+  test("the account menu marks the keyboard-highlighted item with a ring", async ({
+    page,
+    baseURL,
+  }) => {
+    const email = `menu-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}@example.com`;
+    const response = await page.request.post("/api/auth/signup", {
+      headers: {
+        origin: baseURL!,
+        "x-forwarded-for": `10.77.${Date.now() % 250}.${Math.floor(Math.random() * 250)}`,
+      },
+      data: {
+        email,
+        password: "lantern-otter-violet",
+        displayName: "Ada Lovelace-Byron Certified",
+      },
+    });
+    expect(response.status()).toBe(201);
+    await open(page, "/pricing");
+    const trigger = page.getByTestId("user-menu");
+    await expect(trigger).toBeVisible();
+    // The truncated name is in full in a tooltip and at the top of the menu.
+    await expect(trigger.locator("[title]")).toHaveAttribute(
+      "title",
+      "Ada Lovelace-Byron Certified",
+    );
+    await trigger.focus();
+    await page.keyboard.press("Enter");
+    const menu = page.getByRole("menu");
+    await expect(menu).toContainText("Ada Lovelace-Byron Certified");
+    await page.keyboard.press("ArrowDown");
+    const highlighted = menu.locator("[data-highlighted]");
+    await expect(highlighted).toHaveCount(1);
+    expect(await highlighted.evaluate((el) => getComputedStyle(el).boxShadow)).toMatch(/inset/);
+  });
 });

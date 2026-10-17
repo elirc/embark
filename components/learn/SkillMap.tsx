@@ -53,7 +53,7 @@ export function SkillMap({
         return (
           <li
             key={t.slug}
-            className={`relative flex gap-4 rounded-card border bg-surface p-4 hover:border-control-border ${isRecommended ? "border-control-border" : "border-border"}`}
+            className={`relative flex gap-4 rounded-card border bg-surface p-4 transition-colors duration-150 ${isRecommended ? "border-accent ring-1 ring-accent" : "border-border hover:border-control-border"}`}
             data-track={t.slug}
           >
             <span className="relative z-10 rounded-pill bg-surface">
@@ -63,7 +63,7 @@ export function SkillMap({
               <p className="flex flex-wrap items-center gap-2 text-xs text-muted">
                 <span>Track {t.order}</span>
                 {isRecommended ? (
-                  <span className="rounded-pill border border-control-border px-2 text-foreground">
+                  <span className="rounded-pill bg-accent px-2 font-medium text-on-accent">
                     Recommended start
                   </span>
                 ) : null}

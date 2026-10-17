@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Button } from "@/components/ui/Button";
+import { Button, buttonClasses } from "@/components/ui/Button";
 import { SESSION_RECIPES, recipePlan, usablePreset } from "@/lib/studio/discovery";
 import { STUDIO_MODES } from "@/lib/studio/modes";
 import {
@@ -142,11 +142,7 @@ export function SessionRecipes({
           )}
           <div className="mt-5 flex flex-wrap gap-3">
             {studio.ready && plan.length > 0 && (
-              <Link
-                prefetch={false}
-                href={sessionHref(plan)}
-                className="rounded-control bg-accent px-4 py-3 font-medium text-on-accent"
-              >
+              <Link prefetch={false} href={sessionHref(plan)} className={buttonClasses("primary")}>
                 Start recipe →
               </Link>
             )}

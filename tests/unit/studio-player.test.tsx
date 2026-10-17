@@ -334,6 +334,8 @@ describe("self-assessed studio activities", () => {
     render(<StudioActivity mode="recall" concept={concept} onResult={onResult} />);
     fireEvent.click(screen.getByRole("button", { name: "Reveal the answer" }));
     expect(onResult).not.toHaveBeenCalled();
+    // The used reveal button goes away, leaving the self-assessment as the only actions.
+    expect(screen.queryByRole("button", { name: "Reveal the answer" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Recalled it" }));
     expect(onResult).toHaveBeenCalledWith("completed");
     expect(screen.getByRole("status")).toHaveTextContent("Self-assessment recorded");

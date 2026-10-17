@@ -33,19 +33,19 @@ describe("flashcard decks", () => {
     fireEvent.click(screen.getByRole("button", { name: "Start deck" }));
     expect(screen.getByRole("heading", { name: "One card" })).toHaveFocus();
     fireEvent.keyDown(document.activeElement!, { code: "Space", key: " " });
-    expect(screen.getByRole("button", { name: "Recalled (2)" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Recalled it (2)" })).toBeInTheDocument();
     fireEvent.keyDown(document.activeElement!, { key: "2" });
     expect(screen.getByRole("heading", { name: "Deck complete" })).toBeInTheDocument();
   });
   it("repeats an Again card once and records self-assessments only after reveal", () => {
     render(<FlashcardDeck concepts={[card]} tracks={tracks} />);
     fireEvent.click(screen.getByRole("button", { name: "Start deck" }));
-    expect(screen.queryByRole("button", { name: "Recalled (2)" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Recalled it (2)" })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Reveal answer" }));
-    fireEvent.click(screen.getByRole("button", { name: "Again (1)" }));
+    fireEvent.click(screen.getByRole("button", { name: "Need another look (1)" }));
     expect(screen.getByRole("status")).toHaveTextContent("Card 2 of 2 · Second look");
     fireEvent.click(screen.getByRole("button", { name: "Reveal answer" }));
-    fireEvent.click(screen.getByRole("button", { name: "Again (1)" }));
+    fireEvent.click(screen.getByRole("button", { name: "Need another look (1)" }));
     expect(screen.getByRole("heading", { name: "Deck complete" })).toBeInTheDocument();
     const data = JSON.parse(localStorage.getItem(STUDIO_STORAGE_KEY)!);
     expect(data.attempts.map((a: { outcome: string }) => a.outcome)).toEqual([
@@ -61,7 +61,7 @@ describe("flashcard decks", () => {
     fireEvent.click(screen.getByRole("button", { name: "Start deck" }));
     expect(screen.getByText("console.log(1);")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Reveal answer" }));
-    fireEvent.click(screen.getByRole("button", { name: "Recalled (2)" }));
+    fireEvent.click(screen.getByRole("button", { name: "Recalled it (2)" }));
     expect(JSON.parse(localStorage.getItem(STUDIO_STORAGE_KEY)!).attempts[0]).toMatchObject({
       modeId: "recall",
       outcome: "completed",

@@ -30,13 +30,33 @@ export const metadata: Metadata = {
   },
 };
 
+/**
+ * Below the fold, a section's rendering waits until it nears the viewport (performance round 3):
+ * the page's first style and layout then covers the hero and the tutorial only. The sizes are
+ * each section's measured content height (without its padding) per breakpoint, used until it has
+ * rendered once (`auto` then remembers the real one), so the scrollbar is about right from the
+ * start.
+ */
+const DEFERRED = {
+  studio:
+    "[content-visibility:auto] [contain-intrinsic-size:auto_390px] sm:[contain-intrinsic-size:auto_260px] md:[contain-intrinsic-size:auto_233px]",
+  how: "[content-visibility:auto] [contain-intrinsic-size:auto_495px] sm:[contain-intrinsic-size:auto_270px] md:[contain-intrinsic-size:auto_222px] lg:[contain-intrinsic-size:auto_202px] xl:[contain-intrinsic-size:auto_182px]",
+  tracks:
+    "[content-visibility:auto] [contain-intrinsic-size:auto_2345px] min-[24.5rem]:[contain-intrinsic-size:auto_2140px] sm:[contain-intrinsic-size:auto_1860px] md:[contain-intrinsic-size:auto_1280px] lg:[contain-intrinsic-size:auto_1080px] xl:[contain-intrinsic-size:auto_1040px]",
+  projects:
+    "[content-visibility:auto] [contain-intrinsic-size:auto_900px] min-[24.5rem]:[contain-intrinsic-size:auto_875px] sm:[contain-intrinsic-size:auto_765px] md:[contain-intrinsic-size:auto_400px] lg:[contain-intrinsic-size:auto_374px] xl:[contain-intrinsic-size:auto_346px]",
+  visualizer:
+    "[content-visibility:auto] [contain-intrinsic-size:auto_1040px] min-[24.5rem]:[contain-intrinsic-size:auto_907px] sm:[contain-intrinsic-size:auto_847px] md:[contain-intrinsic-size:auto_562px] lg:[contain-intrinsic-size:auto_522px] xl:[contain-intrinsic-size:auto_478px]",
+  cta: "[content-visibility:auto] [contain-intrinsic-size:auto_272px] sm:[contain-intrinsic-size:auto_247px] md:[contain-intrinsic-size:auto_221px]",
+} as const;
+
 function SectionHeading({ id, title, lead }: { id: string; title: string; lead?: string }) {
   return (
     <div className="mb-5">
       <h2 id={id} className="text-2xl font-bold">
         {title}
       </h2>
-      {lead ? <p className="mt-1 text-muted">{lead}</p> : null}
+      {lead ? <p className="mt-1 text-balance text-muted">{lead}</p> : null}
     </div>
   );
 }
@@ -64,7 +84,7 @@ export default async function HomePage() {
     <div className="mx-auto max-w-6xl px-4">
       <section aria-labelledby="hero-heading" className="pt-8 pb-12 sm:pt-12">
         <div className="max-w-3xl">
-          <h1 id="hero-heading" className="text-3xl font-bold sm:text-4xl">
+          <h1 id="hero-heading" className="text-3xl font-bold text-balance sm:text-4xl">
             Learn JavaScript by building things you can see
           </h1>
           <p className="mt-3 text-lg text-muted">
@@ -79,7 +99,7 @@ export default async function HomePage() {
               <StaticCodeEditor
                 code={TUTORIAL_STARTER}
                 label="Code editor, main.js"
-                height="17rem"
+                height="100%"
                 noteId="landing-editor-note"
               />
             }
@@ -91,13 +111,15 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <StudioIntro />
-      <section aria-labelledby="how-heading" className="py-10">
+      <div className={DEFERRED.studio}>
+        <StudioIntro />
+      </div>
+      <section aria-labelledby="how-heading" className={`py-10 ${DEFERRED.how}`}>
         <SectionHeading id="how-heading" title="How it works" />
         <HowItWorks />
       </section>
 
-      <section aria-labelledby="tracks-heading" className="py-10">
+      <section aria-labelledby="tracks-heading" className={`py-10 ${DEFERRED.tracks}`}>
         <SectionHeading
           id="tracks-heading"
           title="The tracks"
@@ -106,7 +128,7 @@ export default async function HomePage() {
         <TrackList tracks={tracks} />
       </section>
 
-      <section aria-labelledby="projects-heading" className="py-10">
+      <section aria-labelledby="projects-heading" className={`py-10 ${DEFERRED.projects}`}>
         <SectionHeading
           id="projects-heading"
           title="Build real projects"
@@ -115,7 +137,7 @@ export default async function HomePage() {
         <FeaturedProjects projects={featured} billing={billing} />
       </section>
 
-      <section aria-labelledby="visualizer-heading" className="py-10">
+      <section aria-labelledby="visualizer-heading" className={`py-10 ${DEFERRED.visualizer}`}>
         <SectionHeading
           id="visualizer-heading"
           title="See how your code runs"
@@ -124,7 +146,7 @@ export default async function HomePage() {
         <VisualizerDemo />
       </section>
 
-      <section aria-label="Get started" className="py-12">
+      <section aria-label="Get started" className={`py-12 ${DEFERRED.cta}`}>
         <FinalCta />
       </section>
     </div>

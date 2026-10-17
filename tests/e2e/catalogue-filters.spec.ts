@@ -148,3 +148,68 @@ test("the overview has full metadata and its Open Graph image is a PNG", async (
   expect((await request.get("/projects/constellation-map/opengraph-image")).status()).toBe(200);
   expect((await page.goto("/projects/no-such-project"))?.status()).toBe(404);
 });
+
+test("the challenge list pages its cards, keeps readable blurbs and a stable daily card", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.addInitScript(() => {
+    (window as unknown as { __cls: number }).__cls = 0;
+    new PerformanceObserver((list) => {
+      for (const e of list.getEntries() as (PerformanceEntry & {
+        value: number;
+        hadRecentInput: boolean;
+      })[]) {
+        if (!e.hadRecentInput) (window as unknown as { __cls: number }).__cls += e.value;
+      }
+    }).observe({ type: "layout-shift", buffered: true });
+  });
+  await open(page, "/challenges");
+  await expect(page.getByTestId("daily-link")).toBeVisible();
+  const list = page.getByTestId("challenge-list").locator("li[data-challenge]");
+  await expect(list).toHaveCount(24);
+  // The daily card replaces a skeleton of the same shape: nothing below it jumps.
+  await page.waitForTimeout(500);
+  expect(await page.evaluate(() => (window as unknown as { __cls: number }).__cls)).toBeLessThan(
+    0.05,
+  );
+
+  // Blurbs read as sentences: no example tables, no lost inline code.
+  const shout = page.locator("li[data-challenge='shout'] p");
+  await expect(shout).toHaveText(
+    "Finish the function shout(words) so it returns the same words in capital letters, followed by an exclamation mark.",
+  );
+  for (const text of await page.getByTestId("challenge-list").locator("p").allTextContents()) {
+    expect(text).not.toMatch(/Call Returns|\s[,;](\s|$)|â€/);
+  }
+
+  // Show more reveals the next page and moves focus to its first card.
+  await page.getByTestId("challenge-more").click();
+  await expect(list).toHaveCount(48);
+  await expect(list.nth(24).locator("h3 a")).toBeFocused();
+  // A new filter starts from the first page again.
+  await page.getByLabel("Difficulty").selectOption("easy");
+  await expect(page).toHaveURL(/\?difficulty=easy$/);
+  expect(await list.count()).toBeLessThanOrEqual(24);
+});
+
+test("catalogue copy: glossary excerpts keep their code, the track button wraps on a phone", async ({
+  page,
+}) => {
+  await open(page, "/reference");
+  await expect(page.locator("[data-term-slug='arithmetic-operator'] p")).toContainText(
+    "* (multiply)",
+  );
+  await expect(page.locator("[data-term-slug='arrow-function'] p")).toContainText(
+    "an arrow =>, then the body",
+  );
+  for (const text of await page.getByTestId("glossary-groups").locator("p").allTextContents()) {
+    expect(text).not.toMatch(/\.…$|\s[,;](\s|$)/);
+  }
+
+  await page.setViewportSize({ width: 360, height: 740 });
+  await open(page, "/tracks/first-steps");
+  const button = page.getByTestId("continue-button");
+  await expect(button).toHaveText("Start: What a program is and how JavaScript runs");
+  expect(await button.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+});

@@ -56,10 +56,26 @@ function useHighlighter(): HighlightModule | null {
     () => null,
   );
   useEffect(() => {
-    if (!loaded) loadHighlighter().catch(() => {});
+    if (loaded) return;
+    // A failed chunk load (a network blip, a slow dev compile) is retried with backoff, so code
+    // shown on screen still gets its colours; the plain text stays readable meanwhile.
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const attempt = (n: number) => {
+      loadHighlighter().catch(() => {
+        if (!cancelled && n < MAX_RETRIES) timer = setTimeout(() => attempt(n + 1), 1000 * 2 ** n);
+      });
+    };
+    attempt(0);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
   }, []);
   return mod;
 }
+
+const MAX_RETRIES = 4;
 
 /**
  * `highlight(code, language)`: highlighted spans when the highlighter has loaded, the plain text

@@ -1,13 +1,19 @@
 import Link from "next/link";
+import { buttonClasses } from "@/components/ui/Button";
 import { STUDIO_MODES } from "@/lib/studio/modes";
 import { PRACTICE_FAMILIES, VARIANTS_PER_FAMILY } from "@/lib/practice/metadata";
 
-/** Small server-rendered entrypoint shared by the landing page and skill map. */
-export function StudioIntro() {
+/**
+ * Small server-rendered entrypoint shared by the landing page, dashboard and skill map. It is a
+ * promotion, not the page's main action, so its links are secondary buttons: each host page keeps
+ * its own single primary action (SPEC 8). Below `sm` the two buttons fill the column so their
+ * edges line up with the cards around them.
+ */
+export function StudioIntro({ className = "my-8" }: { className?: string }) {
   return (
     <section
       aria-label="Explore more ways to learn"
-      className="my-8 grid gap-5 rounded-card border border-accent/50 bg-surface p-5 sm:grid-cols-[1fr_auto] sm:items-center sm:p-7"
+      className={`${className} grid gap-5 rounded-card border border-accent/50 bg-surface p-5 sm:grid-cols-[1fr_auto] sm:items-center sm:p-7`}
     >
       <div>
         <p className="text-xs font-bold tracking-widest text-accent-text uppercase">
@@ -20,17 +26,11 @@ export function StudioIntro() {
           variations.
         </p>
       </div>
-      <div className="flex flex-wrap gap-3 sm:flex-col">
-        <Link
-          href="/studio"
-          className="rounded-control bg-accent px-4 py-3 text-center font-medium text-on-accent"
-        >
+      <div className="flex flex-col gap-3">
+        <Link href="/studio" className={buttonClasses("secondary", "md", "w-full")}>
           Explore the Studio →
         </Link>
-        <Link
-          href="/practice"
-          className="rounded-control border border-control-border px-4 py-3 text-center font-medium"
-        >
+        <Link href="/practice" className={buttonClasses("secondary", "md", "w-full")}>
           Open practice bank
         </Link>
       </div>

@@ -71,7 +71,7 @@ export function FullTrace({ frames }: { frames: readonly TraceFrame[] }) {
       data-testid="error-trace"
     >
       <summary
-        className="w-fit cursor-pointer text-muted underline-offset-2 hover:underline"
+        className="min-h-6 w-fit cursor-pointer py-0.5 text-muted underline-offset-2 hover:underline"
         aria-expanded={open}
       >
         {open ? "Hide full trace" : "Show full trace"} ({count})

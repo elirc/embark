@@ -75,6 +75,11 @@ test("an empty dashboard shows the first step to take", async ({ page }) => {
     .getByRole("region", { name: "Your first step" })
     .getByRole("link", { name: /^Start/ });
   await expect(start).toHaveAttribute("href", "/lessons/first-steps/what-is-a-program");
+  // Audit progress-8 and -19: no arc dot at 0%, and the streak rule matches the streak card.
+  await expect(page.getByTestId("goal-arc")).toHaveCount(0);
+  await expect(page.getByTestId("streak-rule")).toContainText(
+    "a task, exercise, quiz answer, challenge, review card, lesson or project",
+  );
   expect(await seriousAxeViolations(page)).toEqual([]);
   await page.setViewportSize({ width: 360, height: 740 });
   expect(await hasNoHorizontalScroll(page)).toBe(true);
@@ -150,6 +155,68 @@ test("the dashboard shows progress from the device's store", async ({ page }) =>
   await page.setViewportSize({ width: 360, height: 740 });
   await expect(page.getByTestId("xp-total")).toBeVisible();
   expect(await hasNoHorizontalScroll(page)).toBe(true);
+});
+
+/** Sum of layout-shift scores without recent input, observed from before the first paint. */
+async function watchLayoutShift(page: Page) {
+  await page.addInitScript(() => {
+    const w = window as unknown as { __cls: number };
+    w.__cls = 0;
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries() as (PerformanceEntry & {
+        value: number;
+        hadRecentInput: boolean;
+      })[]) {
+        if (!entry.hadRecentInput) w.__cls += entry.value;
+      }
+    }).observe({ type: "layout-shift", buffered: true });
+  });
+  return () => page.evaluate(() => (window as unknown as { __cls: number }).__cls);
+}
+
+test("progress pages load in place: skeletons match, cards fit, Saved shows on screen", async ({
+  page,
+}) => {
+  // Audit progress-1, -2, -3 and -4. 1280 x 800 is where the old 2-column skeleton and the
+  // stretched 4-column grid were worst.
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await seedGuestStore(page, (today, yesterday, now) => [
+    [
+      "completion:task:constellation-map/first-star",
+      {
+        itemType: "task",
+        itemId: "constellation-map/first-star",
+        xp: 10,
+        solutionRevealed: false,
+        completedAt: now - 1000,
+      },
+    ],
+    [`activity:${yesterday}`, { day: yesterday, minutes: 5, xp: 10, items: 1 }],
+    [`activity:${today}`, { day: today, minutes: 12, xp: 10, items: 1 }],
+  ]);
+  await page.addInitScript(() => localStorage.setItem("hoist-theme", "dark"));
+  const cls = await watchLayoutShift(page);
+
+  await openDashboard(page);
+  await expect(page.getByTestId("achievements-card")).toContainText("First task");
+  await page.waitForTimeout(500);
+  expect(await cls()).toBeLessThan(0.1);
+  // Short cards no longer stretch to the Tracks card's height (they were about 550 px).
+  for (const id of ["goal-card", "reviews-card", "level-card"]) {
+    const box = await page.getByTestId(id).boundingBox();
+    expect(box!.height, id).toBeLessThan(320);
+  }
+
+  await page.goto("/settings");
+  await expect(page.getByTestId("settings")).toHaveAttribute("data-auth", "guest");
+  // The stored theme, never the server's "Match system".
+  await expect(
+    page.getByRole("group", { name: "Theme" }).getByRole("radio", { name: "Dark" }),
+  ).toBeChecked();
+  await page.waitForTimeout(500);
+  expect(await cls()).toBeLessThan(0.1);
+  await page.getByRole("radio", { name: "4 spaces" }).check();
+  await expect(page.getByRole("status").filter({ hasText: "Saved." })).toBeInViewport();
 });
 
 test("guest settings apply at once and survive a reload", async ({ page }) => {
