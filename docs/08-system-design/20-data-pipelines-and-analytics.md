@@ -56,7 +56,7 @@ Once you have a separate path, you choose how often data moves along it.
 | | Batch (nightly) | Micro-batch (every 1 to 5 minutes) | Streaming (per record) |
 |---|---|---|---|
 | Freshness of results | Hours | Minutes | Seconds |
-| Moving parts | A scheduled job and a store | A scheduler that never stops, many small files to merge | A long-running cluster, state stores, checkpoints |
+| Pieces to run | A scheduled job and a store | A scheduler that never stops, many small files to merge | A long-running cluster, state stores, checkpoints |
 | Handling late data | Recompute recent days; easy to reason about | Same idea, more often | Needs watermarks and state kept open for a window |
 | Fixing a bug | Rerun the job for the affected days | Rerun, but over many more output pieces | Replay from a retained log, if you kept one |
 | Cost when idle | Nothing between runs | A little, all the time | A lot, all the time |

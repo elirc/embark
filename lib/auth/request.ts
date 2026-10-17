@@ -1,6 +1,7 @@
 /**
  * Request checks shared by the route handlers: same-origin check for mutations (CSRF defence
- * together with SameSite=Lax cookies), the client IP for rate limiting, and safe redirects.
+ * together with SameSite=Lax cookies), the client IP for rate limiting, cookie reading and
+ * safe redirects.
  */
 
 /** Methods that change state and therefore need a same-origin `Origin` header. */
@@ -42,18 +43,78 @@ export function isSameOrigin(request: Request): boolean {
   return given.protocol === expected.protocol && given.host === expected.host;
 }
 
+type Env = Record<string, string | undefined>;
+
+/** Most proxies a deployment can declare with `HOIST_TRUST_PROXY`. */
+const MAX_TRUSTED_HOPS = 10;
+
 /**
- * The client's IP for rate limiting: the first `X-Forwarded-For` entry, then `X-Real-IP`.
- * Behind a reverse proxy these are set by the proxy; a deployment must make sure the proxy
- * overwrites (not appends to) a client-supplied value, or clients can pick their own bucket.
+ * How many reverse proxies in front of the app append to `X-Forwarded-For`, that is, how far
+ * from the right of that header the client's address sits (0: do not read the header at all).
+ *
+ * DECISION (follow-up FC, "trusted proxy hops"): Next 16 route handlers expose no socket
+ * address (`NextRequest.ip` was removed in Next 15), and Next's own server only fills in
+ * `X-Forwarded-For` from the socket when the request has none (`??=` in base-server.js). So
+ * without a proxy the header is either the real address or whatever the client typed, and the
+ * two cannot be told apart. The header is therefore read only when:
+ *
+ * - `HOIST_TRUST_PROXY` is a whole number from 1 to 10: that many trusted proxies each append
+ *   the address they received the request from, so the client is the Nth entry from the right
+ *   (the right-most entry for the usual single proxy). Entries to the left of it were supplied
+ *   by the client and are ignored. Any other value ("true", "yes", "0") means no trust.
+ * - Development, test, or `HOIST_DEV_HARNESS=1`: one hop is trusted so the end-to-end suite
+ *   can give each browser context its own bucket with an `X-Forwarded-For` header
+ *   (`tests/e2e/auth-helpers.ts` `randomIp`). The harness is never public, so this is safe.
+ *
+ * Otherwise there is no per-IP bucket; the per-email and per-account buckets
+ * (`SUBJECT_RATE_LIMITS` in `rate-limit.ts`) are the limits that hold.
  */
-export function clientIp(request: Request): string {
-  const forwarded = request.headers.get("x-forwarded-for");
-  const first = forwarded?.split(",")[0]?.trim();
-  if (first) return first.slice(0, 64);
-  const real = request.headers.get("x-real-ip")?.trim();
-  if (real) return real.slice(0, 64);
-  return "unknown";
+export function trustedProxyHops(env: Env = process.env): number {
+  const raw = env.HOIST_TRUST_PROXY?.trim();
+  if (raw && /^\d{1,2}$/.test(raw)) {
+    const hops = Number(raw);
+    if (hops >= 1 && hops <= MAX_TRUSTED_HOPS) return hops;
+  }
+  if (env.NODE_ENV !== "production" || env.HOIST_DEV_HARNESS === "1") return 1;
+  return 0;
+}
+
+/**
+ * The client's IP for rate limiting, or null when it cannot be known (no trusted proxy, or a
+ * header with fewer entries than the declared proxies would have added). See
+ * `trustedProxyHops` for when `X-Forwarded-For` is believed and which entry is used.
+ * `X-Real-IP` is not read: under Next the forwarded header is always present, and a proxy that
+ * sets only `X-Real-IP` cannot be told apart from a client that sends one.
+ */
+export function clientIp(request: Request, env: Env = process.env): string | null {
+  const hops = trustedProxyHops(env);
+  if (hops === 0) return null;
+  const entries = (request.headers.get("x-forwarded-for") ?? "")
+    .split(",")
+    .map((entry) => entry.trim())
+    .filter(Boolean);
+  const client = entries[entries.length - hops];
+  return client ? client.slice(0, 64) : null;
+}
+
+/**
+ * One cookie from the request's `Cookie` header, percent-decoded. A value that is not valid
+ * percent-encoding (`%E0`, a lone `%`) counts as absent instead of throwing, so a mangled
+ * cookie cannot turn a request into a 500.
+ */
+export function readCookie(request: Request, name: string): string | undefined {
+  const header = request.headers.get("cookie");
+  if (!header) return undefined;
+  for (const part of header.split(";")) {
+    const [key, ...rest] = part.trim().split("=");
+    if (key !== name) continue;
+    try {
+      return decodeURIComponent(rest.join("="));
+    } catch {
+      return undefined;
+    }
+  }
+  return undefined;
 }
 
 /**

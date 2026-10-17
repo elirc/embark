@@ -1,4 +1,4 @@
-import { authorTrack, type ConceptDraft } from "../authoring";
+import { asSentence, authorTrack, named, type ConceptDraft } from "../authoring";
 
 export interface EngineeringCase {
   id: string;
@@ -130,7 +130,7 @@ export function publishEngineeringTopics(topics: EngineeringTopic[]) {
         code: item.code,
         output: item.output,
         steps: [
-          ["Identify", `Find the input and state used by ${item.title.toLowerCase()}.`],
+          ["Identify", `Find the input and state used by ${named(item.title)}.`],
           ["Execute", `Apply the rule to the values in the example: ${item.rule}`],
           [
             "Verify",
@@ -138,20 +138,20 @@ export function publishEngineeringTopics(topics: EngineeringTopic[]) {
           ],
         ],
         question: [
-          `What does this ${item.title.toLowerCase()} example print?`,
+          `What does this example of ${named(item.title)} print?`,
           options,
           answer,
           `${item.rule} ${item.consequence}`,
         ],
         bug: [
           item.faulty,
-          `Why does the contrasting ${item.title.toLowerCase()} example print ${JSON.stringify(item.faultyOutput)}?`,
+          `Why does the contrasting example of ${named(item.title)} print ${JSON.stringify(item.faultyOutput)}?`,
           bugOptions,
           bugAnswer,
           `${item.failure} ${item.rule}`,
         ],
         recall: [
-          `What decision makes ${item.title.toLowerCase()} correct?`,
+          `What decision makes ${named(item.title)} correct?`,
           `${item.rule} ${item.consequence}`,
         ],
         teach: [
@@ -160,18 +160,18 @@ export function publishEngineeringTopics(topics: EngineeringTopic[]) {
           `State the boundary: ${item.consequence}`,
         ],
         interview: [
-          `How would you implement ${item.title.toLowerCase()} for a larger input?`,
+          `How would you apply ${named(item.title)} to a larger input?`,
           [item.rule, item.consequence, item.failure],
-          `Which small input would expose this failure: ${item.failure}`,
+          `The failure: ${asSentence(item.failure)} Which small input would expose it?`,
         ],
         compare: [
-          `Contrasting ${item.title.toLowerCase()} run`,
+          `Contrasting run of ${named(item.title)}`,
           item.faulty,
           `${item.failure} The correct run prints ${JSON.stringify(item.output)}; this one prints ${JSON.stringify(item.faultyOutput)}.`,
         ],
         build: [
           item.project,
-          `Build ${item.project.toLowerCase()} that applies ${item.title.toLowerCase()} to supplied data and shows the result.`,
+          `Build ${named(item.project)}, a small tool that applies ${named(item.title)} to supplied data and shows the result.`,
           [
             `Implement the stated rule`,
             `Include the example input`,

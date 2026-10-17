@@ -403,7 +403,7 @@ The trade-off: we start with files and a script, giving up a shared view across 
 
 ## Try it
 
-Imagine a 200-case gate set for the tutor, built from `wrongExample` cases across `content/tracks/first-steps`, gave these verdicts: 172 passed in the baseline run, 164 passed in the candidate run, 15 cases went from pass to fail and 7 went from fail to pass. By hand, compute each run's 95% interval, the paired net change, and how many spreads the 15 sits above chance. Then decide whether a gate with a 3.5-point threshold blocks this pull request. The threshold and the paired count may disagree; write under 200 words on which you would trust here, why, and what you would read next. Compare your approach with [Evaluating retrieval-augmented generation](../10-ai-engineering/05-evaluating-rag.md), which applies the same ideas to retrieval.
+Imagine a 200-case gate set for the tutor, built from `wrongExample` cases across `content/tracks/first-steps`, gave these verdicts: 172 passed in the baseline run, 164 passed in the candidate run, 15 cases went from pass to fail and 7 went from fail to pass. By hand, compute each run's 95% interval, the paired net change, and how many spreads the 15 sits above chance. Then decide whether a gate with a 3.5-point threshold blocks this pull request. The threshold and the paired count may disagree; write under 200 words on which you would trust here, why, and what you would read next. Allow about 30 minutes. Compare your approach with [Evaluating retrieval-augmented generation](../10-ai-engineering/05-evaluating-rag.md), which applies the same ideas to retrieval.
 
 ## Senior signals
 

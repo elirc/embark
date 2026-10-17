@@ -330,7 +330,7 @@ A no is disappointing, and it is common. Many engineers who reach senior and bey
 
 ## Try it
 
-Write the summary paragraph of a case for your current or next level, in no more than five sentences. Then write one theme: a heading that is a claim, and three pieces of evidence under it, each with what you did, why it was hard, the result and who can vouch. Use the [weekly self-review template](../templates/weekly-self-review.md), your decision log and your pull requests as sources. Do not add any context beyond what is on the page. Give it to a peer, ideally from a different team, with no explanation, and ask them to tell you in their own words what they think you did and why it mattered. Write down every place where their account differs from what you meant, and rewrite those sentences. [Exercise 24: Write a promotion case](../07-practice/24-write-a-promotion-case.md) takes this further, to a full case and a mock calibration.
+Write the summary paragraph of a case for your current or next level, in no more than five sentences. Then write one theme: a heading that is a claim, and three pieces of evidence under it, each with what you did, why it was hard, the result and who can vouch. Use the [weekly self-review template](../templates/weekly-self-review.md), your decision log and your pull requests as sources. Do not add any context beyond what is on the page. Give it to a peer, ideally from a different team, with no explanation, and ask them to tell you in their own words what they think you did and why it mattered. Write down every place where their account differs from what you meant, and rewrite those sentences. Allow about 45 minutes for the writing, plus the time your peer needs to read it. [Exercise 24: Write a promotion case](../07-practice/24-write-a-promotion-case.md) takes this further, to a full case and a mock calibration.
 
 ## Senior signals
 
@@ -340,4 +340,4 @@ Write the summary paragraph of a case for your current or next level, in no more
 
 ---
 
-Next: [Practice set](../07-practice/README.md)
+Next: [Approaching a system design](../08-system-design/01-approaching-a-design.md)

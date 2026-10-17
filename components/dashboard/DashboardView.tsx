@@ -13,6 +13,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { lookupChallenges } from "@/app/dashboard/actions";
 import { CertificatesCard } from "@/components/certificates/CertificatesCard";
+import { HandbookDashboardCard } from "@/components/handbook/HandbookDashboardCard";
 import { buttonClasses } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/Notice";
 import { useAuth } from "@/lib/auth/client";
@@ -312,6 +313,7 @@ export function DashboardView({
                 freeze that covers a missed day.
               </p>
             </Card>
+            <HandbookDashboardCard className="sm:col-span-2" />
           </div>
         </div>
         {after}
@@ -321,7 +323,7 @@ export function DashboardView({
 
   // Layout (audit progress-2): rows of similar height, so no card is mostly empty. At lg:
   // Continue | Daily goal; Level | Review | Streak; Tracks | Activity over Achievements;
-  // Certificates across the full width.
+  // Certificates and the handbook card across the full width.
   return (
     <>
       <div data-testid="dashboard" data-ready="true" data-empty="false">
@@ -344,6 +346,8 @@ export function DashboardView({
             />
           </div>
           <CertificatesCard />
+          {/* Browser-local handbook reading progress (components/handbook). */}
+          <HandbookDashboardCard className="sm:col-span-2 lg:col-span-4" />
         </div>
       </div>
       {after}

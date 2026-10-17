@@ -22,6 +22,23 @@ export interface ConceptDraft {
   build: [title: string, brief: string, checklist: string[], extension: string];
 }
 
+/**
+ * A concept title inside a generated prompt. Titles are imperatives ("Gate a transition"), noun
+ * phrases ("Bottom up tabulation") or whole sentences ("Buffer slice copies bytes"), and some
+ * carry capitals that matter (UI, URL, lastIndex, BigInt). Quoted as a name, with its case kept,
+ * any of them reads as part of a sentence; lowercased into the sentence, many did not
+ * ("What rule does name ui actions by intent add to an implementation?").
+ */
+export const named = (title: string) => `“${title}”`;
+
+/** Authored text that must stand as a sentence of its own: capital first letter, end punctuation. */
+export function asSentence(text: string): string {
+  const trimmed = text.trim();
+  if (!trimmed) return trimmed;
+  const sentence = trimmed[0]!.toUpperCase() + trimmed.slice(1);
+  return /[.!?]$/.test(sentence) ? sentence : `${sentence}.`;
+}
+
 export function authorTrack(track: string, drafts: ConceptDraft[]): StudioConcept[] {
   return drafts.map((d) => ({
     id: d.id,
@@ -51,7 +68,7 @@ export function authorTrack(track: string, drafts: ConceptDraft[]): StudioConcep
     },
     recall: { prompt: d.recall[0], answer: d.recall[1] },
     teach: {
-      prompt: `Explain ${d.title.toLowerCase()} to a learner using the example, then invent a different example.`,
+      prompt: `Explain ${named(d.title)} to a learner using the example, then invent a different example.`,
       rubric: d.teach,
     },
     interview: { prompt: d.interview[0], rubric: d.interview[1], followUp: d.interview[2] },

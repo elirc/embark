@@ -3725,3 +3725,89 @@ Numbers and the file list are in PROGRESS.md (same heading). The decisions:
   contrast violation before CodeMirror loads.
 - **Dev-server end-to-end runs with two workers produce load timeouts**; a failure counts only
   if it fails alone. Two timeouts in this pass passed alone.
+
+## Handbook expansion 2 (2026-10-16 to 17)
+
+- **Scale and mix.** "Three to five times" was read against the previous expansion (31 pieces):
+  109 pieces, 46 system design, 40 AI, 23 other. Two new system design sections (deeper
+  chapters and twenty worked case studies) and two AI sections (engineering and system design)
+  hold the new material; the practice set gained a Level 5 for AI.
+- **AI facts come from the claude-api skill.** Every writer and reviewer touching Anthropic
+  models or the Claude API took model names, parameters, limits and prices from the skill, not
+  memory; other vendors are described generically and never priced. Invented rates used for
+  worked cost arithmetic are allowed when labelled "illustrative, not any vendor's price" with a
+  pointer to the vendor's current price list.
+- **Hoist stays the running case study.** AI case studies are built on real seams (the
+  checker's failure object, the error explanations, the validator, the practice bank, the
+  search index, the sandbox as a tool boundary) and each names what the feature may and may
+  not do and how it is evaluated.
+- **Three reading paths instead of one long one.** The core path stays at 18 weeks (its
+  former system design weeks moved into the system design path); the system design path is 16
+  weeks and the AI path 9; every chapter and exercise appears in exactly one, checked by
+  script.
+- **Length.** Chapters came in at 4,900 to 7,000 words; reviewers were told to fix, not pad or
+  restructure, and kept the length where every section was on brief; reading times are set
+  from real counts.
+- **"Deep dive"** stays as the name of the case-study and interview section; other idioms are
+  reworded.
+- **The handbook is now readable in the product** (see "Handbook reader" below); SPEC section
+  11's "not part of the product" remains true of validation (the content validator does not
+  check it) but not of delivery.
+
+## Follow-up pass (2026-10-17)
+
+- **Perf verdicts need a baseline and the machine state.** `npm run perf` records Lighthouse's
+  benchmark index and the per-run spread, takes a median of three, and with `--baseline` judges
+  timing budgets relative to a reference build (within 10% of a baseline that itself misses is
+  "no regression"); inside the absolute budget a candidate passes even if it is more than 10%
+  slower than the baseline, with a warning. The 2026-10-02 reference build in `.next/perf` was
+  overwritten by a later check build; keep a dedicated reference directory (for example
+  `.next/baseline`) from now on and pass it explicitly.
+- **Compile hints are a budget, not a courtesy.** `perf` no longer adds V8 compile hints
+  silently; an unhinted build fails `perf:budgets` and CI, so a deploy made with a bare
+  `next build` is caught. Default perf ports are 3101 and 3102 because 3100 is taken on the
+  development machine.
+- **Forwarded headers are trusted only with `HOIST_TRUST_PROXY=N`.** With no trusted proxy
+  there is no per-IP bucket at all (a client-typed header and a real address are
+  indistinguishable in Next 16 route handlers), and per-email and per-account buckets carry the
+  limit; the hop count (1 to 10) rather than a boolean covers a CDN in front of a load balancer.
+  The client is the Nth entry from the right, which is safe whether the proxy appends or
+  overwrites. The dev harness trusts one hop so tests can isolate buckets.
+- **Per-email limits are spent before the account lookup** and answer the same 429 for known
+  and unknown emails; the accepted trade-off is that anyone who knows an email can hold its
+  owner to one log-in attempt a minute. Long waits are worded in minutes.
+- **The limiter never clears everything on overflow**; it evicts full and least-recently-used
+  buckets, each judged by its own rule.
+- **A cookie that cannot be decoded is treated as absent** (billing override and session) rather
+  than a server error.
+- **Order exercises take `fakeClock` and `seed`** like the other types, so every exercise can be
+  deterministic; `robot-steps` was the only one on real timers.
+- **Error-card frames are buttons that reveal the line** through a `revealLine(file, line,
+column?)` method on the editor handle; frames stay plain text where no editor handle exists
+  (visualizer, landing demo, challenge results).
+- **Handbook pages are prerendered from docs/ at build time** with `dynamicParams = false`,
+  through the existing MDX pipeline in plain-markdown mode; previous and next follow file
+  order rather than each chapter's own "Next:" line (twelve older lines skip newer chapters;
+  the doc's own link is kept in the data); links to missing files render as text because the
+  docs set changes under the build; "Handbook" sits in the footer and mobile navigation because
+  the header is full at 1280 px and the handbook is for engineers, not learners.
+- **Handbook reading progress is browser-local**, like the Studio's data, with its own JSON
+  export and import, rather than a new item type in the synced progress store (whose item
+  types are validated server-side and shared across devices).
+- **Handbook search has its own lazily loaded index** (one document per heading, excerpted)
+  because the full 815,000-word text cannot fit the main search index; the main index gains
+  only the chapter titles and summaries so the global palette can jump to a chapter.
+- **Handbook reading progress merges with local answers winning** on import, read pages combined
+  with the newer date kept, and imported notes used only when local notes are empty; "chapters
+  read" counts chapters only, and exercises carry worksheets instead of a read state.
+- **The main search index budget rose from 950 to 1,075 KiB** for 198 handbook entries (about
+  126 KiB; leaving out summaries would still have exceeded 950). The handbook's own index cut
+  excerpts to 20 words rather than dropping sections to stay near 330 KiB gzipped.
+- **Directory walks over docs/ use `statSync` when a directory entry is neither file nor
+  folder**, because OneDrive cloud placeholders report that way on Windows.
+- **`HOIST_CONTACT_EMAIL` is optional and read at render time** (build time for the static
+  pricing and terms pages); without it, every "contact us" points at Settings' export and
+  account deletion instead, which ends Pro at once.
+- **Subagent work stopped on the account's weekly limit on 2026-10-17**; the orchestrator
+  finished the last wiring (sidebar search box, contact prop on Settings, offline rule for the
+  handbook index, palette description) and ran the checks itself.

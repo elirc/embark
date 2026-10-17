@@ -16,7 +16,12 @@ import { Button } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/Dialog";
 import { Notice } from "@/components/ui/Notice";
 import { PassMark } from "@/components/workspace/CheckFeedback";
-import { ErrorCard, errorLineOf } from "@/components/workspace/ErrorCard";
+import {
+  ErrorCard,
+  errorLineOf,
+  FrameLinksContext,
+  useEditorFrameLinks,
+} from "@/components/workspace/ErrorCard";
 import { inDialog, isTypingTarget } from "@/components/workspace/ShortcutsDialog";
 import { conceptLabel } from "@/lib/challenges/filters";
 import type { ChallengeResult } from "@/lib/checker/challenge";
@@ -45,6 +50,17 @@ const SHORTCUTS: ShortcutRow[] = [
 
 type Outcome = { kind: "run" | "submit"; result: ChallengeResult; id: number } | null;
 
+/** The editor's height; its loading skeleton has the same, so nothing moves when it arrives. */
+const EDITOR_HEIGHT = "18rem";
+
+/** The solver's one file: what an error card's stack frames can link to. */
+const EDITOR_PATHS = [CHALLENGE_FILE];
+const selectOnlyFile = () => {};
+
+/** No test could run: nothing came back, or every case hit the same syntax error. */
+const testsCouldNotRun = (result: ChallengeResult) =>
+  result.cases.length === 0 || result.cases.every((c) => c.error?.kind === "syntax");
+
 export interface ChallengeSolverProps {
   challenge: Challenge;
   statement: ReactNode;
@@ -70,6 +86,8 @@ export function ChallengeSolver({
   const [confirmReset, setConfirmReset] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const handle = useRef<CodeEditorHandle | null>(null);
+  // "Go to main.js line N" on an error card's frames moves the editor's cursor there.
+  const frameLinks = useEditorFrameLinks(handle, EDITOR_PATHS, selectOnlyFile);
   const solutionRef = useRef<HTMLHeadingElement>(null);
   const solved = !!completion;
   const settings = useSettings();
@@ -278,10 +296,12 @@ export function ChallengeSolver({
               errorLine={errorLine}
               handleRef={handle}
               testHook
-              height="18rem"
+              height={EDITOR_HEIGHT}
             />
           ) : (
-            // Shaped like the starter, as LazyCodeEditor's own skeleton and the editor are.
+            // Shaped like the starter, as LazyCodeEditor's own skeleton is, and the editor's
+            // height: without it the box was the starter's height and the editor moved what is
+            // below when it arrived (follow-up pass: CLS 0.0126 at 1280 on caesar-shift).
             <EditorSkeleton
               code={challenge.starter}
               fontSize={settings.editorFontSize}
@@ -320,28 +340,36 @@ export function ChallengeSolver({
           </div>
 
           {result && !running ? (
-            <div className="space-y-3" data-testid="results">
-              {topError ? <ErrorCard error={topError} files={files} /> : null}
-              {visibleCases.length > 0 ? (
-                <TestResults
-                  key={outcome!.id}
-                  cases={visibleCases}
-                  files={files}
-                  caption="Visible tests"
-                />
-              ) : null}
-              {outcome!.kind === "submit" ? (
-                <HiddenSummary cases={hiddenCases} challenge={challenge} revealed={result.pass} />
-              ) : null}
-              {result.console.length > 0 ? (
-                <div>
-                  <p className="text-sm text-muted">Your code printed while it loaded:</p>
-                  <pre className="rounded-card border border-border bg-surface p-3 font-mono text-code whitespace-pre-wrap">
-                    {result.console.map(formatConsoleEntry).join("\n")}
-                  </pre>
-                </div>
-              ) : null}
-            </div>
+            // Frames in the error cards (the top one and each test's) link to their line.
+            <FrameLinksContext value={frameLinks}>
+              <div className="space-y-3" data-testid="results">
+                {topError ? <ErrorCard error={topError} files={files} /> : null}
+                {visibleCases.length > 0 ? (
+                  <TestResults
+                    key={outcome!.id}
+                    cases={visibleCases}
+                    files={files}
+                    caption="Visible tests"
+                    // A failed submit's verdict says the first failure's message (see Verdict);
+                    // its details do not repeat it. A run's verdict only counts, so they do.
+                    messageShownAbove={
+                      outcome!.kind === "submit" && !result.pass && !testsCouldNotRun(result)
+                    }
+                  />
+                ) : null}
+                {outcome!.kind === "submit" ? (
+                  <HiddenSummary cases={hiddenCases} challenge={challenge} revealed={result.pass} />
+                ) : null}
+                {result.console.length > 0 ? (
+                  <div>
+                    <p className="text-sm text-muted">Your code printed while it loaded:</p>
+                    <pre className="rounded-card border border-border bg-surface p-3 font-mono text-code whitespace-pre-wrap">
+                      {result.console.map(formatConsoleEntry).join("\n")}
+                    </pre>
+                  </div>
+                ) : null}
+              </div>
+            </FrameLinksContext>
           ) : null}
         </section>
       </div>
@@ -397,7 +425,7 @@ function Verdict({ outcome, challenge }: { outcome: NonNullable<Outcome>; challe
   const { kind, result } = outcome;
   const visible = countPasses(result.cases.filter((c) => !c.hidden));
   const hidden = countPasses(result.cases.filter((c) => c.hidden));
-  if (result.cases.length === 0 || result.cases.every((c) => c.error?.kind === "syntax")) {
+  if (testsCouldNotRun(result)) {
     return (
       <p data-result="fail" data-testid="verdict-text">
         The tests could not run: fix the error below first.

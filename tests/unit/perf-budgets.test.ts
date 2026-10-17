@@ -3,20 +3,29 @@
  * Milestone 12 performance budgets (scripts/perf-budgets.ts): the pure measuring functions on a
  * fixture build, the budget constants, and the two artefacts that exist without a Next build
  * (the sandbox runtime, built by `pretest`, and the search index when present). The route
- * budgets over a real `.next` run in the perf suite (`npm run perf`), which builds first.
+ * budgets over a real `.next` run in the perf suite (`npm run perf`), which builds first. Also the
+ * compile-hint budget on fixture builds, and the timing helpers the perf scripts share (median,
+ * the verdict with and without a baseline, the machine line).
  */
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
+import { COMPILE_HINT } from "../../scripts/compile-hints";
 import {
+  BASELINE_TOLERANCE,
   BUDGETS,
   chunksFromHtml,
+  compileHintRow,
   fileBytes,
+  formatMachine,
   formatTable,
   isEditorChunk,
+  judgeBudget,
   KIB,
+  machineInfo,
   measureRoute,
+  median,
   overBudget,
   readAppBuildManifest,
   ROUTES,
@@ -151,7 +160,8 @@ describe("perf budgets: the chosen numbers", () => {
     expect(BUDGETS).toEqual({
       landingFirstLoadGzipBytes: 200 * KIB,
       lessonFirstLoadGzipBytes: 300 * KIB,
-      searchIndexBytes: 950 * KIB,
+      searchIndexBytes: 1075 * KIB,
+      handbookIndexBytes: 1350 * KIB,
       sandboxRuntimeBytes: 120 * KIB,
     });
   });
@@ -163,11 +173,197 @@ describe("perf budgets: the chosen numbers", () => {
     expect(fileBytes(runtime)).toBeLessThanOrEqual(BUDGETS.sandboxRuntimeBytes);
   });
 
-  it("the expanded search index, when built, stays under 950 KiB", () => {
+  it("the search index, with the handbook pages, when built, stays under 1,075 KiB", () => {
     // Written by `predev` / `prebuild` / `npm run build:search` (git-ignored). The perf suite
     // asserts it after a build; here only when a copy exists, so a clean clone's unit run passes.
     const index = path.join(ROOT, "public", "search-index.json");
     if (!fs.existsSync(index)) return;
     expect(fileBytes(index)).toBeLessThanOrEqual(BUDGETS.searchIndexBytes);
+  });
+
+  it("the handbook search index, when built, stays under 1,350 KiB", () => {
+    // Written with the search index (scripts/build-handbook-index.ts); git-ignored like it.
+    const index = path.join(ROOT, "public", "handbook-index.json");
+    if (!fs.existsSync(index)) return;
+    expect(fileBytes(index)).toBeLessThanOrEqual(BUDGETS.handbookIndexBytes);
+  });
+});
+
+describe("perf budgets: the V8 compile hint on every chunk", () => {
+  it("is met when every chunk of the build starts with the hint", () => {
+    const next = fakeBuild({ manifest: false });
+    for (const f of fs.readdirSync(path.join(next, "static", "chunks"))) {
+      const file = path.join(next, "static", "chunks", f);
+      fs.writeFileSync(file, `${COMPILE_HINT}\n${fs.readFileSync(file, "utf8")}`);
+    }
+    const row = compileHintRow(next);
+    expect(row).toMatchObject({ bytes: 0, budget: 0, unit: "chunks" });
+    expect(row.detail).toBe("all 5 chunks hinted");
+    expect(overBudget([row])).toEqual([]);
+    expect(formatTable([row])).toMatch(/0 chunks \/\s+0 chunks {2}ok {2}\(all 5 chunks hinted\)/);
+  });
+
+  it("is over budget for a plain `next build`, naming the chunks and the fix", () => {
+    const next = fakeBuild({ manifest: true });
+    const row = compileHintRow(next);
+    expect(row.bytes).toBe(5);
+    expect(overBudget([row])).toHaveLength(1);
+    expect(row.detail).toMatch(/^5 of 5 without the hint: static\/chunks\/\S+\.js/);
+    expect(row.detail).toContain("npm run build");
+    expect(row.detail).toContain("HOIST_DIST_DIR");
+    expect(formatTable([row])).toMatch(/5 chunks \/\s+0 chunks {2}OVER/);
+  });
+
+  it("is over budget when the build has no chunks at all", () => {
+    const row = compileHintRow(path.join(tmp, "empty-build"));
+    expect(overBudget([row])).toHaveLength(1);
+    expect(row.detail).toMatch(/no chunks/);
+  });
+});
+
+describe("timing budgets: median and verdict", () => {
+  it("takes the median of odd and even counts", () => {
+    expect(median([3, 1, 2])).toBe(2);
+    expect(median([1622, 1663, 2400])).toBe(1663);
+    expect(median([4, 1, 3, 2])).toBe(2.5);
+    expect(median([])).toBeNaN();
+  });
+
+  it("without a baseline, applies the budget absolutely", () => {
+    const met = judgeBudget({
+      name: "tti",
+      candidate: 1514,
+      budget: 2000,
+      better: "lower",
+      unit: " ms",
+    });
+    expect(met).toMatchObject({ ok: true, status: "met" });
+    expect(met.message).toBe("tti: 1514 ms (budget <= 2000 ms): met");
+    const missed = judgeBudget({
+      name: "lh",
+      candidate: 86,
+      budget: 90,
+      better: "higher",
+      unit: "",
+    });
+    expect(missed).toMatchObject({ ok: false, status: "missed" });
+    expect(missed.message).toContain("MISSED");
+  });
+
+  it("with a baseline, a candidate inside the budget passes and reports the difference", () => {
+    const v = judgeBudget({
+      name: "tti",
+      candidate: 1622,
+      baseline: 1514,
+      budget: 2000,
+      better: "lower",
+      unit: " ms",
+    });
+    expect(v).toMatchObject({ ok: true, status: "met" });
+    expect(v.delta).toBeCloseTo(108 / 1514);
+    expect(v.message).toContain("against the baseline's 1514 ms (+7.1%)");
+    // Inside the budget but far slower than the baseline: still met, and said so.
+    const slower = judgeBudget({
+      name: "tti",
+      candidate: 1900,
+      baseline: 1400,
+      budget: 2000,
+      better: "lower",
+      unit: " ms",
+    });
+    expect(slower.ok).toBe(true);
+    expect(slower.message).toMatch(
+      /more than 10% worse than the baseline, though inside the budget/,
+    );
+  });
+
+  it("with a baseline that misses too, a candidate within 10% is no regression, said so", () => {
+    const v = judgeBudget({
+      name: "tti",
+      candidate: 2034,
+      baseline: 2010,
+      budget: 2000,
+      better: "lower",
+      unit: " ms",
+    });
+    expect(v).toMatchObject({ ok: true, status: "no regression" });
+    expect(v.message).toMatch(/the baseline misses it too .* no regression/);
+    const score = judgeBudget({
+      name: "lh",
+      candidate: 82,
+      baseline: 86,
+      budget: 90,
+      better: "higher",
+      unit: "",
+    });
+    expect(score).toMatchObject({ ok: true, status: "no regression" });
+  });
+
+  it("is a regression when the baseline meets the budget or the candidate is beyond 10%", () => {
+    const baselineMeets = judgeBudget({
+      name: "tti",
+      candidate: 2100,
+      baseline: 1990,
+      budget: 2000,
+      better: "lower",
+      unit: " ms",
+    });
+    expect(baselineMeets).toMatchObject({ ok: false, status: "regression" });
+    expect(baselineMeets.message).toMatch(/while the baseline meets it: REGRESSION/);
+    const beyond = judgeBudget({
+      name: "tti",
+      candidate: 2759,
+      baseline: 2100,
+      budget: 2000,
+      better: "lower",
+      unit: " ms",
+    });
+    expect(beyond).toMatchObject({ ok: false, status: "regression" });
+    expect(beyond.message).toMatch(/more than 10% worse: REGRESSION/);
+    const scoreBeyond = judgeBudget({
+      name: "lh",
+      candidate: 70,
+      baseline: 86,
+      budget: 90,
+      better: "higher",
+      unit: "",
+    });
+    expect(scoreBeyond.status).toBe("regression");
+  });
+
+  it("uses a 10% tolerance at exactly the boundary", () => {
+    expect(BASELINE_TOLERANCE).toBe(0.1);
+    const edge = judgeBudget({
+      name: "t",
+      candidate: 2200,
+      baseline: 2000.0001,
+      budget: 1000,
+      better: "lower",
+      unit: "",
+    });
+    expect(edge.status).toBe("no regression");
+  });
+});
+
+describe("timing budgets: the machine line", () => {
+  it("describes CPU, platform, power and the benchmarkIndex range", () => {
+    const m = machineInfo(true, [1017.4, 1640, 1200]);
+    expect(m.cpuModel.length).toBeGreaterThan(0);
+    expect(m.logicalCpus).toBeGreaterThan(0);
+    expect(m.benchmarkIndex).toEqual({ min: 1017, max: 1640, values: [1017, 1640, 1200] });
+    const line = formatMachine(m);
+    expect(line).toMatch(/^machine: .+ logical CPUs at \d+ MHz \(nominal\), /);
+    expect(line).toContain(process.platform);
+    expect(line).toContain("ON BATTERY");
+    expect(line).toContain("Lighthouse benchmarkIndex 1017 to 1640 (3 runs)");
+  });
+
+  it("says when power and the benchmark are unknown", () => {
+    const line = formatMachine(machineInfo(null, [Number.NaN]));
+    expect(line).toContain("power source unknown");
+    expect(line).toContain("no Lighthouse benchmarkIndex yet");
+    expect(formatMachine(machineInfo(false, [1500]))).toMatch(
+      /on mains power, Lighthouse benchmarkIndex 1500$/,
+    );
   });
 });

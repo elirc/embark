@@ -63,32 +63,32 @@ npm start          # http://localhost:3000
 
 ## Scripts
 
-| Script                      | What it does                                                                                                                                                                              |
-| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `npm run dev`               | Dev server on :3000. `predev` first runs `content:index`, `build:search`, `build:sandbox` and `build:sw -- --dev`.                                                                        |
-| `npm run build`             | Production build (Turbopack). `prebuild` runs the same four generators (service worker in production mode); `postbuild` adds V8 compile hints to the chunks (`scripts/compile-hints.ts`). |
-| `npm start`                 | Serve the production build (`next start`).                                                                                                                                                |
-| `npm run lint`              | ESLint over the repository, zero warnings allowed.                                                                                                                                        |
-| `npm run typecheck`         | `tsc --noEmit` in strict mode (app, lib, scripts and tests; `docs/` excluded).                                                                                                            |
-| `npm test`                  | Unit and component tests (Vitest, jsdom, Testing Library). `pretest` rebuilds the sandbox runtime.                                                                                        |
-| `npm run test:watch`        | Vitest in watch mode.                                                                                                                                                                     |
-| `npm run test:coverage`     | Unit tests with V8 coverage of `lib/**` (SPEC 10 asks for 85 % of lines in runner, checker, tracer and progress).                                                                         |
-| `npm run test:e2e`          | Playwright end-to-end tests (`tests/e2e`). Reuses a dev server on :3000, otherwise starts one (`playwright.config.ts`).                                                                   |
-| `npm run validate:content`  | The content validator: schemas, references, links, SPEC 6 standards, then every solution and example run in headless Chromium. Flags below.                                               |
-| `npm run glossary:check`    | Read-only report of glossary slugs referenced but missing, and terms pointing at missing lessons.                                                                                         |
-| `npm run content:index`     | Rewrite `lib/content/registry.generated.ts` (one static import per content module). Commit it with your content.                                                                          |
-| `npm run build:search`      | Write the MiniSearch index to `public/search-index.json` (git-ignored).                                                                                                                   |
-| `npm run build:sandbox`     | Bundle the sandbox runtime and helper libraries to `public/sandbox/runtime.js` (git-ignored).                                                                                             |
-| `npm run build:sw`          | Bundle the service worker to `public/sw.js` (git-ignored); `-- --dev` for development caching rules.                                                                                      |
-| `npm run perf`              | Performance check end to end: build, size budgets, production server on :3100, editor time-to-interactive, Lighthouse, stop the server.                                                   |
-| `npm run perf:budgets`      | Size budgets over an existing `.next` build (`-- --chunks` lists every first-load chunk).                                                                                                 |
-| `npm run perf:lighthouse`   | Lighthouse on `/` and a lesson page against a running production server (`-- --base http://localhost:3100`); reports in `.lighthouse/`.                                                   |
-| `npm run format` / `:check` | Prettier write / check.                                                                                                                                                                   |
-| `npm run db:generate`       | Generate a Drizzle migration in `drizzle/` from `lib/db/schema.ts`.                                                                                                                       |
-| `npm run db:migrate`        | Apply migrations to the database (the app also does this on start).                                                                                                                       |
-| `npm run db:seed-pro`       | `-- <email> [--free]`: set an existing account to the Pro plan, or back to free (SPEC 5.17); uses `HOIST_DB_PATH`.                                                                        |
-| `npm run clean:data`        | Delete SQLite files tests left in `data/` (keeps `data/hoist.db`; `-- --all` deletes that too; `-- --dry` lists).                                                                         |
-| `npm run ci`                | What the `ci` job of CI runs: lint, typecheck, unit tests, content validation.                                                                                                            |
+| Script                      | What it does                                                                                                                                                                                                                                               |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run dev`               | Dev server on :3000. `predev` first runs `content:index`, `build:search`, `build:sandbox` and `build:sw -- --dev`.                                                                                                                                         |
+| `npm run build`             | Production build (Turbopack). `prebuild` runs the same four generators (service worker in production mode); `postbuild` adds V8 compile hints to the chunks (`scripts/compile-hints.ts`), so deploys must use `npm run build`, never a plain `next build`. |
+| `npm start`                 | Serve the production build (`next start`).                                                                                                                                                                                                                 |
+| `npm run lint`              | ESLint over the repository, zero warnings allowed.                                                                                                                                                                                                         |
+| `npm run typecheck`         | `tsc --noEmit` in strict mode (app, lib, scripts and tests; `docs/` excluded).                                                                                                                                                                             |
+| `npm test`                  | Unit and component tests (Vitest, jsdom, Testing Library). `pretest` rebuilds the sandbox runtime.                                                                                                                                                         |
+| `npm run test:watch`        | Vitest in watch mode.                                                                                                                                                                                                                                      |
+| `npm run test:coverage`     | Unit tests with V8 coverage of `lib/**` (SPEC 10 asks for 85 % of lines in runner, checker, tracer and progress).                                                                                                                                          |
+| `npm run test:e2e`          | Playwright end-to-end tests (`tests/e2e`). Reuses a dev server on :3000, otherwise starts one (`playwright.config.ts`).                                                                                                                                    |
+| `npm run validate:content`  | The content validator: schemas, references, links, SPEC 6 standards, then every solution and example run in headless Chromium. Flags below.                                                                                                                |
+| `npm run glossary:check`    | Read-only report of glossary slugs referenced but missing, and terms pointing at missing lessons.                                                                                                                                                          |
+| `npm run content:index`     | Rewrite `lib/content/registry.generated.ts` (one static import per content module). Commit it with your content.                                                                                                                                           |
+| `npm run build:search`      | Write the MiniSearch indexes to `public/search-index.json` and `public/handbook-index.json` (git-ignored).                                                                                                                                                 |
+| `npm run build:sandbox`     | Bundle the sandbox runtime and helper libraries to `public/sandbox/runtime.js` (git-ignored).                                                                                                                                                              |
+| `npm run build:sw`          | Bundle the service worker to `public/sw.js` (git-ignored); `-- --dev` for development caching rules.                                                                                                                                                       |
+| `npm run perf`              | Performance check end to end: build, size and compile-hint budgets, production server on :3101, editor time-to-interactive and Lighthouse (median of 3 runs, machine recorded), stop the server.                                                           |
+| `npm run perf:budgets`      | Size budgets and the compile-hint check over an existing build (`HOIST_DIST_DIR`; `-- --chunks` lists every first-load chunk).                                                                                                                             |
+| `npm run perf:lighthouse`   | Lighthouse on `/` and a lesson page against a running production server (`-- --base http://localhost:3101 --runs 3`, `--baseline-base <url>` to alternate with a second server); reports and `summary.json` in `.lighthouse/`.                             |
+| `npm run format` / `:check` | Prettier write / check.                                                                                                                                                                                                                                    |
+| `npm run db:generate`       | Generate a Drizzle migration in `drizzle/` from `lib/db/schema.ts`.                                                                                                                                                                                        |
+| `npm run db:migrate`        | Apply migrations to the database (the app also does this on start).                                                                                                                                                                                        |
+| `npm run db:seed-pro`       | `-- <email> [--free]`: set an existing account to the Pro plan, or back to free (SPEC 5.17); uses `HOIST_DB_PATH`.                                                                                                                                         |
+| `npm run clean:data`        | Delete SQLite files tests left in `data/` (keeps `data/hoist.db`; `-- --all` deletes that too; `-- --dry` lists).                                                                                                                                          |
+| `npm run ci`                | What the `ci` job of CI runs: lint, typecheck, unit tests, content validation.                                                                                                                                                                             |
 
 Validator flags (`npm run validate:content -- <flags>`): `--no-exec` skips the browser execution
 pass; `--only tracks/the-dom/lessons,glossary` limits reporting and execution to path prefixes
@@ -98,9 +98,12 @@ and the summary table without the issue lists; `--check-registry` fails on a sta
 registry instead of rewriting it (implied when `CI` is set); `--root <dir>` and
 `--skip-standards` validate a small fixture tree. See `content/README.md`.
 
-`npm run perf` flags: `-- --skip-build` reuses a fresh `.next`; `-- --port <n>` serves the
-production build on another port than 3100 (the script refuses to measure a server it did not
-start). With `HOIST_DIST_DIR=.next/perf` the build, the budgets and the server use a separate output
+`npm run perf` flags: `-- --skip-build` reuses a fresh build; `-- --port <n>` serves it on another
+port than 3101; `-- --runs <n>` sets the runs per page (default 3, judged on the median);
+`-- --baseline <distDir>` also serves a reference build on :3102 (`--baseline-port <n>`) and
+alternates every Lighthouse and editor run between the two (see "Performance budgets"). The
+script stops before building when anything answers or listens on either port, so it never
+measures a server it did not start. With `HOIST_DIST_DIR=.next/perf` the build, the budgets and the server use a separate output
 directory, so a perf build never deletes a `.next` that another `next start` is serving
 (`tsconfig.json` already includes `.next/perf/types`, so Next does not rewrite it).
 
@@ -108,27 +111,30 @@ directory, so a perf build never deletes a `.next` that another `next start` is 
 
 None are required. Everything below has a safe default.
 
-| Variable                           | Default                 | Purpose                                                                                                                                                                                                                                                                    |
-| ---------------------------------- | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `BILLING_ENABLED`                  | unset (off)             | Exactly `"true"` turns access gating on: Pro items show a badge and a lock screen pointing at `/pricing`; entitlement reads `users.plan`. Anything else leaves every item open (SPEC 5.17). Read on the server only.                                                       |
-| `BILLING_PROVIDER`                 | unset (`none`)          | Which `BillingProvider` (`lib/billing/provider.ts`) the checkout button calls. Only the built-in "not configured" provider exists; see [Enabling billing later](#enabling-billing-later).                                                                                  |
-| `HOIST_DIST_DIR`                   | `.next`                 | Build output directory (`next.config.ts` `distDir`), also read by `scripts/perf-budgets.ts`. `.next/perf` keeps perf builds apart from a `.next` in use.                                                                                                                   |
-| `HOIST_DB_PATH`                    | `./data/hoist.db`       | SQLite file. Playwright's own dev server uses `data/e2e.db`, CI `data/ci.db`, `npm run perf` `data/perf.db`.                                                                                                                                                               |
-| `HOIST_PUBLIC_URL`                 | unset                   | The deployment's public origin, used for password-reset links and the CSRF Origin check. **Set it in production**; without it the request's Host header is trusted.                                                                                                        |
-| `HOIST_MAILER`                     | unset                   | `console` makes production log outgoing mail (reset links) to the server console like development does. Without it production uses a `NullMailer` that drops mail; install a real `Mailer` (`lib/mail`) to send it.                                                        |
-| `HOIST_DEV_HARNESS`                | unset                   | `1` serves the development harness pages (`/dev/sandbox`, `/dev/check`, `/dev/exercises`, `/dev/visualizer`), `/api/dev/outbox` and the `/review?today=` override in a production build. **Never set it on a public deployment** (it hands out reset links).               |
-| `NEXT_PUBLIC_HOIST_DEV_HARNESS`    | unset                   | `1` at build time installs the editor test hook (`window.__hoistEditor`) in a production build so the end-to-end suite can drive editors (`lib/editor/test-hook.ts`). **Never set it for a public build.**                                                                 |
-| `HOIST_VALIDATE_URL`               | unset                   | A running app the content validator should use for its execution pass instead of finding or starting a dev server (`lib/content/playwright-host.ts`).                                                                                                                      |
-| `HOIST_VALIDATE_CONCURRENCY`       | `4`                     | Browser pages the validator runs in parallel.                                                                                                                                                                                                                              |
-| `NEXT_PUBLIC_ENABLE_SW`            | unset                   | `1` registers the service worker in development too (production always registers it). `localStorage["hoist:sw"] = "1"` opts a single page in, which the offline e2e test does.                                                                                             |
-| `PLAYWRIGHT_BASE_URL`              | `http://localhost:3000` | Where Playwright points (`playwright.config.ts`; `tests/perf/playwright.config.ts` defaults to :3100). With it set, Playwright does not start a server.                                                                                                                    |
-| `PORT`                             | `3000`                  | Port of the dev server Playwright starts or reuses.                                                                                                                                                                                                                        |
-| `HOIST_E2E_PRODUCTION`             | unset                   | Tells the e2e suite that `PLAYWRIGHT_BASE_URL` is a `next start` server: `security-headers.spec.ts` then asserts the production header values (no `'unsafe-eval'`, HSTS) and `offline-lesson.spec.ts` runs its full journey, including the test it skips under `next dev`. |
-| `HOIST_PERF_NETWORK`               | unset                   | Editor TTI test profiles (`tests/perf/editor-tti.spec.ts`). Unset: assert the CPU-only profile (4x CPU) and report the 1.6 Mbit/s one; `none`: CPU-only only; `fast3g`: assert the 1.6 Mbit/s profile instead.                                                             |
-| `HOIST_TRUST_PROXY`                | not implemented         | **Recommended before a public launch, not built yet**: read the client IP from `X-Forwarded-For` only when this says a trusted proxy sets it (today the rate limiter always trusts the header). SECURITY.md, gaps table.                                                   |
-| `NEXT_PUBLIC_HOIST_SANDBOX_ORIGIN` | not implemented         | **Design only**: the origin of a separate sandbox host (`DECISIONS.md` calls it `HOIST_SANDBOX_ORIGIN`). Nothing reads it today; the design is in `SECURITY.md`, "Residual risk: self-navigation of the frame".                                                            |
-| `CI`                               | unset                   | Set by CI: the validator fails on a stale content registry instead of rewriting it; Playwright gets retries and an HTML report and never reuses a server.                                                                                                                  |
-| `NODE_ENV`                         | set by Next             | `production` disables the dev harnesses, the billing override cookie and the console mailer, and turns the `Secure` cookie flag and HSTS on.                                                                                                                               |
+| Variable                           | Default                 | Purpose                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| ---------------------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `BILLING_ENABLED`                  | unset (off)             | Exactly `"true"` turns access gating on: Pro items show a badge and a lock screen pointing at `/pricing`; entitlement reads `users.plan`. Anything else leaves every item open (SPEC 5.17). Read on the server only.                                                                                                                                                                                                                  |
+| `BILLING_PROVIDER`                 | unset (`none`)          | Which `BillingProvider` (`lib/billing/provider.ts`) the checkout button calls. Only the built-in "not configured" provider exists; see [Enabling billing later](#enabling-billing-later).                                                                                                                                                                                                                                             |
+| `HOIST_DIST_DIR`                   | `.next`                 | Build output directory (`next.config.ts` `distDir`), also read by `scripts/perf-budgets.ts`. `.next/perf` keeps perf builds apart from a `.next` in use.                                                                                                                                                                                                                                                                              |
+| `HOIST_DB_PATH`                    | `./data/hoist.db`       | SQLite file. Playwright's own dev server uses `data/e2e.db`, CI `data/ci.db`, `npm run perf` `data/perf.db`.                                                                                                                                                                                                                                                                                                                          |
+| `HOIST_PUBLIC_URL`                 | unset                   | The deployment's public origin, used for password-reset links and the CSRF Origin check. **Set it in production**; without it the request's Host header is trusted.                                                                                                                                                                                                                                                                   |
+| `HOIST_MAILER`                     | unset                   | `console` makes production log outgoing mail (reset links) to the server console like development does. Without it production uses a `NullMailer` that drops mail; install a real `Mailer` (`lib/mail`) to send it.                                                                                                                                                                                                                   |
+| `HOIST_CONTACT_EMAIL`              | unset                   | Support address for plan questions. Set, the pricing FAQ and the terms offer a `mailto:` link for cancelling; unset, they point to the export and delete tools in Settings. Static pages read it at build time.                                                                                                                                                                                                                       |
+| `HOIST_DEV_HARNESS`                | unset                   | `1` serves the development harness pages (`/dev/sandbox`, `/dev/check`, `/dev/exercises`, `/dev/visualizer`), `/api/dev/outbox` and the `/review?today=` override in a production build. **Never set it on a public deployment** (it hands out reset links).                                                                                                                                                                          |
+| `NEXT_PUBLIC_HOIST_DEV_HARNESS`    | unset                   | `1` at build time installs the editor test hook (`window.__hoistEditor`) in a production build so the end-to-end suite can drive editors (`lib/editor/test-hook.ts`). **Never set it for a public build.**                                                                                                                                                                                                                            |
+| `HOIST_VALIDATE_URL`               | unset                   | A running app the content validator should use for its execution pass instead of finding or starting a dev server (`lib/content/playwright-host.ts`).                                                                                                                                                                                                                                                                                 |
+| `HOIST_VALIDATE_CONCURRENCY`       | `4`                     | Browser pages the validator runs in parallel.                                                                                                                                                                                                                                                                                                                                                                                         |
+| `NEXT_PUBLIC_ENABLE_SW`            | unset                   | `1` registers the service worker in development too (production always registers it). `localStorage["hoist:sw"] = "1"` opts a single page in, which the offline e2e test does.                                                                                                                                                                                                                                                        |
+| `PLAYWRIGHT_BASE_URL`              | `http://localhost:3000` | Where Playwright points (`playwright.config.ts`; `tests/perf/playwright.config.ts` defaults to :3101). With it set, Playwright does not start a server.                                                                                                                                                                                                                                                                               |
+| `PORT`                             | `3000`                  | Port of the dev server Playwright starts or reuses.                                                                                                                                                                                                                                                                                                                                                                                   |
+| `HOIST_E2E_PRODUCTION`             | unset                   | Tells the e2e suite that `PLAYWRIGHT_BASE_URL` is a `next start` server: `security-headers.spec.ts` then asserts the production header values (no `'unsafe-eval'`, HSTS) and `offline-lesson.spec.ts` runs its full journey, including the test it skips under `next dev`.                                                                                                                                                            |
+| `HOIST_PERF_NETWORK`               | unset                   | Editor TTI test profiles (`tests/perf/editor-tti.spec.ts`). Unset: assert the CPU-only profile (4x CPU) and report the 1.6 Mbit/s one; `none`: CPU-only only; `fast3g`: assert the 1.6 Mbit/s profile instead.                                                                                                                                                                                                                        |
+| `HOIST_PERF_RUNS`                  | `3`                     | Runs per page of the editor TTI test, judged on the median (`npm run perf -- --runs <n>` sets it).                                                                                                                                                                                                                                                                                                                                    |
+| `HOIST_PERF_BASELINE_URL`          | unset                   | A second production server with a reference build (`npm run perf -- --baseline <distDir>` sets it to :3102): the editor TTI test alternates runs between the two and judges the budget against the baseline.                                                                                                                                                                                                                          |
+| `HOIST_TRUST_PROXY`                | unset                   | **Set it behind a reverse proxy**: the number of proxies in front of the app that append to `X-Forwarded-For` (`1` for one, up to `10`); the rate limiter then keys on the right-most untrusted entry. Unset (or any other value) in production: the header is ignored and there are no per-IP limits, only per-email and per-account ones. Development and `HOIST_DEV_HARNESS=1` trust one hop. SECURITY.md, "Accounts and the API". |
+| `NEXT_PUBLIC_HOIST_SANDBOX_ORIGIN` | not implemented         | **Design only**: the origin of a separate sandbox host (`DECISIONS.md` calls it `HOIST_SANDBOX_ORIGIN`). Nothing reads it today; the design is in `SECURITY.md`, "Residual risk: self-navigation of the frame".                                                                                                                                                                                                                       |
+| `CI`                               | unset                   | Set by CI: the validator fails on a stale content registry instead of rewriting it; Playwright gets retries and an HTML report and never reuses a server.                                                                                                                                                                                                                                                                             |
+| `NODE_ENV`                         | set by Next             | `production` disables the dev harnesses, the billing override cookie and the console mailer, and turns the `Secure` cookie flag and HSTS on.                                                                                                                                                                                                                                                                                          |
 
 Test-only knob that is not an environment variable: the `hoist-billing-override` cookie
 (`true`/`false`) replaces `BILLING_ENABLED` for one request in `development`/`test` builds so the
@@ -225,8 +231,11 @@ How the pieces fit:
   review cards) to the browser. Certificates are issued on the server after a signed-in sync
   (`maybeIssueCertificates`) once every lesson and project of a track is complete; each has a
   public, printable page at `/certificates/[id]`.
-- **Search.** A MiniSearch index over lessons, projects, challenges, glossary terms and cheat
-  sheets, built at build time and fetched on the first Ctrl/Cmd+K.
+- **Search.** A MiniSearch index over lessons, projects, challenges, glossary terms, cheat
+  sheets and handbook pages (title, section and summary), built at build time and fetched on
+  the first Ctrl/Cmd+K. The handbook has its own index of every H2 section
+  (`public/handbook-index.json`, written by the same `build:search` step), searched from the
+  handbook ("/" focuses the field) and at `/handbook/search`.
 - **Offline.** `public/sw.js` (built from `lib/offline/sw.ts`) caches the app shell, static
   assets and every page visited; `/api/**` is never cached. Progress made offline is already
   queued by the sync engine.
@@ -271,7 +280,7 @@ tests/
   perf/                  Playwright against a production server (npm run perf)
   fixtures/              sample and deliberately broken content trees, fake sandboxes
 drizzle/                 generated SQL migrations
-docs/                    engineering handbook (SPEC 11): 60 chapters in 8 sections, 18 graded exercises, 8 templates; not part of the product
+docs/                    engineering handbook (SPEC 11): 139 chapters in 11 sections, 42 graded exercises, 14 templates; readable in the app at /handbook
 SECURITY.md              threat model, sandbox review, headers, how to report
 ```
 
@@ -364,17 +373,18 @@ The short version:
 
 SPEC 8 asks for the editor to be interactive within 2 seconds on a mid-range laptop and SPEC 10
 for Lighthouse scores of at least 90 (performance) and 95 (accessibility) on the landing page and
-a lesson page. `npm run perf` checks all of it against a production build and server on :3100:
+a lesson page. `npm run perf` checks all of it against a production build and server on :3101:
 
-| Check                                                            | Budget                                 | Before milestone 12   | Round 1               | Round 2, 2026-10-02                              | Where                                                   |
-| ---------------------------------------------------------------- | -------------------------------------- | --------------------- | --------------------- | ------------------------------------------------ | ------------------------------------------------------- |
-| `/` first-load JavaScript                                        | 200 KiB gzipped                        | 452.7 KiB             | 191.8 KiB             | 192.8 KiB                                        | `scripts/perf-budgets.ts`, `tests/perf/budgets.spec.ts` |
-| `/lessons/[track]/[lesson]` first-load JavaScript                | 300 KiB gzipped, editor chunk aside    | 469.6 KiB             | 213.1 KiB             | 214.3 KiB, no CodeMirror chunk in the first load | same                                                    |
-| `public/search-index.json`                                       | 550 KiB after Studio expansion         | 341.4 KiB             | 341.4 KiB             | 341.4 KiB                                        | same, and `tests/unit/perf-budgets.test.ts`             |
-| `public/sandbox/runtime.js`                                      | 120 KiB                                | 88.2 KiB              | 88.1 KiB              | 88.2 KiB                                         | same                                                    |
-| Editor interactive, lesson / workspace, CPU 4x (asserted)        | 2,000 ms (median of 3)                 | 9.5 / 14.7 s          | 3,194 / 3,266 ms      | **1,514 / 1,468 ms**                             | `tests/perf/editor-tti.spec.ts`                         |
-| Same with a 1.6 Mbit/s, 150 ms network (informative)             | (reported only)                        | 9,389 / 8,224 ms      | 5,348 / 5,990 ms      | 4,080 / 4,718 ms                                 | same                                                    |
-| Lighthouse `/` and `/lessons/first-steps/printing` (median of 3) | performance >= 90, accessibility >= 95 | 65 / 100 and 70 / 100 | 74 / 100 and 76 / 100 | **96 / 100 and 97 / 100** (TBT 40 ms / 90 ms)    | `scripts/lighthouse.ts`, reports in `.lighthouse/`      |
+| Check                                                              | Budget                                 | Before milestone 12   | Round 1               | Round 2, 2026-10-02                              | Where                                                         |
+| ------------------------------------------------------------------ | -------------------------------------- | --------------------- | --------------------- | ------------------------------------------------ | ------------------------------------------------------------- |
+| `/` first-load JavaScript                                          | 200 KiB gzipped                        | 452.7 KiB             | 191.8 KiB             | 192.8 KiB                                        | `scripts/perf-budgets.ts`, `tests/perf/budgets.spec.ts`       |
+| `/lessons/[track]/[lesson]` first-load JavaScript                  | 300 KiB gzipped, editor chunk aside    | 469.6 KiB             | 213.1 KiB             | 214.3 KiB, no CodeMirror chunk in the first load | same                                                          |
+| `public/search-index.json`                                         | 550 KiB after Studio expansion         | 341.4 KiB             | 341.4 KiB             | 341.4 KiB                                        | same, and `tests/unit/perf-budgets.test.ts`                   |
+| `public/sandbox/runtime.js`                                        | 120 KiB                                | 88.2 KiB              | 88.1 KiB              | 88.2 KiB                                         | same                                                          |
+| Chunks under `<distDir>/static/chunks` without the V8 compile hint | 0                                      | n/a (no hints yet)    | n/a (no hints yet)    | 0, every chunk hinted                            | `scripts/perf-budgets.ts`, `scripts/compile-hints.ts --check` |
+| Editor interactive, lesson / workspace, CPU 4x (asserted)          | 2,000 ms (median of 3)                 | 9.5 / 14.7 s          | 3,194 / 3,266 ms      | **1,514 / 1,468 ms**                             | `tests/perf/editor-tti.spec.ts`                               |
+| Same with a 1.6 Mbit/s, 150 ms network (informative)               | (reported only)                        | 9,389 / 8,224 ms      | 5,348 / 5,990 ms      | 4,080 / 4,718 ms                                 | same                                                          |
+| Lighthouse `/` and `/lessons/first-steps/printing` (median of 3)   | performance >= 90, accessibility >= 95 | 65 / 100 and 70 / 100 | 74 / 100 and 76 / 100 | **96 / 100 and 97 / 100** (TBT 40 ms / 90 ms)    | `scripts/lighthouse.ts`, reports in `.lighthouse/`            |
 
 "First-load JavaScript" is the gzipped size of every script the route's HTML loads (what
 `next build` printed per route before Next 16), without `nomodule` polyfills. Every budget passes
@@ -386,6 +396,31 @@ vary by about ±300 ms and ±5 Lighthouse points; on a busy moment the workspace
 on a 1.6 Mbit/s link the ~380 KiB any React and CodeMirror editor needs take longer than 2 s to
 arrive; that profile is still measured and printed (`HOIST_PERF_NETWORK=fast3g` asserts it
 instead).
+
+Every timing result records the machine it was taken on, because on 2026-10-15 a day of
+"regressions" turned out to be the laptop (battery, OneDrive, Defender, a compiling dev server):
+`npm run perf` prints one line with the CPU model and nominal clock, the platform, free memory,
+battery or mains, and the range of Lighthouse's CPU `benchmarkIndex` over the runs (900 to 1,060
+on the bad day, 1,017 to 1,640 on good ones), then every run's values next to each median.
+Everything goes to `.lighthouse/summary.json` next to the HTML reports. To tell the code from the
+machine, compare against a reference build in the same session:
+
+```bash
+npm run perf -- --baseline .next/perf   # build into .next, alternate with the reference build
+```
+
+With `--baseline` the timing budgets are judged against it: a candidate inside the budget passes;
+one that misses a budget the baseline also misses on this machine, within 10% of the baseline,
+is reported as "no regression"; anything else that misses is a regression. Without a baseline
+the budgets are absolute. Accessibility and the size budgets are always absolute.
+
+The compile-hint budget catches a build made without `postbuild`: a plain `next build` ships 0 of
+107 chunks hinted, which costs the lesson page about 380 ms of blocking time and 10 to 17
+Lighthouse points and looks exactly like a code regression. Deploys must use `npm run build`. A
+one-off build made for a measurement must get the hints afterwards with the same output
+directory: `HOIST_DIST_DIR=.next/perf npx tsx scripts/compile-hints.ts` (`--check` only
+lists the chunks without the hint and exits 1). `npm run perf` no longer adds them silently, so
+the build it measures is the build that would ship.
 
 What changed and why is in `PROGRESS.md` and `DECISIONS.md` (milestone 12, "Performance fixes"
 and "performance round 2"). In short: the static highlighter, the runner, the checker, the error
@@ -457,8 +492,9 @@ the header decisions and how to report a problem. In short:
 - Mutating API routes check the `Origin` header and are rate limited; sessions are server-side,
   `HttpOnly`, `SameSite=Lax`, `Secure` in production; passwords are argon2id; tokens are stored
   hashed. Set `HOIST_PUBLIC_URL` in production and never set `HOIST_DEV_HARNESS=1` publicly.
-  Before a public launch, put the app behind a proxy that overwrites `X-Forwarded-For` (the
-  rate limiter trusts it) — see the gaps table in `SECURITY.md`.
+  Log-in and reset requests are also limited per email, and signed-in mutations per account.
+  Behind a reverse proxy set `HOIST_TRUST_PROXY=1` (the number of proxies) so the per-IP limits
+  apply; without it `X-Forwarded-For` is ignored in production — see `SECURITY.md`.
 - `npm run clean:data` removes test databases from `data/` (`--all` includes `data/hoist.db`;
   `--dry` lists). CI runs `ci`, `build` and `e2e` jobs (`.github/workflows/ci.yml`).
 - Tests: `tests/e2e/security-*.spec.ts`, `tests/e2e/sandbox-security.spec.ts`,
@@ -485,8 +521,9 @@ the header decisions and how to report a problem. In short:
 - **The validator is slow or times out under load** (several suites sharing one dev server):
   lower `HOIST_VALIDATE_CONCURRENCY` to 1 or 2, scope it with `--only <prefix>`, or run
   `--no-exec` for the static passes only. Point it at a quiet server with `HOIST_VALIDATE_URL`.
-- **`npm run perf` says something already answers on :3100**: a production server from an
-  earlier run (or another workstream) is still up. Stop it, or pass `-- --port 3101`. Lighthouse
+- **`npm run perf` says port 3101 is taken**: a production server from an earlier run (or
+  another workstream) is still up; the script stops before building. Stop it, or pass
+  `-- --port <n>` (`-- --baseline-port <n>` for the baseline's :3102). Lighthouse
   and the perf suite use Playwright's Chromium (`npx playwright install chromium`).
 - **Rebuilding while `next start` serves `.next`**: the old server keeps answering with the
   previous build ID and 404s on the new chunks. Restart it after every `npm run build`.
@@ -530,16 +567,18 @@ appends.
 
 ## Known limitations and follow-ups
 
-- **Performance budgets.** All met, with little margin on the timing ones on a busy machine
-  (the workspace editor measured 2,037 ms once while other suites ran). The editor needs about
-  4.1 to 4.7 s on a 1.6 Mbit/s connection (informative, not asserted). The project workspace's
-  editor waits for the saved code (IndexedDB) before it renders; the remaining candidates are in
-  PROGRESS.md, "Milestone 12 — performance round 2". The expanded 999-document search index is
-  about 514 KiB against a revised 550 KiB budget; `DECISIONS.md` records the content-growth basis.
-- **Rate limiter trusts `X-Forwarded-For`.** Without a proxy that overwrites the header, a
-  client can rotate it and get a fresh log-in bucket per request. Before a public launch add a
-  per-email log-in bucket and the `HOIST_TRUST_PROXY` switch, and a shared store if you run more
-  than one instance.
+- **Performance budgets.** All met; the current margins are in PROGRESS.md, "UI and performance
+  pass". The editor needs about 4.1 to 4.7 s on a 1.6 Mbit/s connection (informative, not
+  asserted). The project workspace's editor waits for the saved code (IndexedDB) before it
+  renders; the remaining candidates are in PROGRESS.md, "Milestone 12 — performance round 2".
+  The search index now holds 1,680 documents, 874.6 KiB against a 950 KiB budget; `DECISIONS.md`
+  records the content-growth basis.
+- **Rate limits are per process, and per-IP limits need `HOIST_TRUST_PROXY`.** Log-in and reset
+  requests are limited per email whatever the address, and `X-Forwarded-For` is read only when
+  `HOIST_TRUST_PROXY` says how many proxies append to it (right-most untrusted entry). Without
+  it, production has no per-IP buckets, so sign-up is unlimited apart from argon2id's cost: set
+  it behind your proxy. Buckets live in one process's memory; running more than one instance
+  needs a shared store (Redis or the database) behind the `RateLimiter` interface.
 - **No separate sandbox origin.** Learner code can still navigate its own frame (a cookie-less,
   referrer-less GET it cannot read). Serving the sandbox from its own origin is the recommended
   production hardening; the design is in `SECURITY.md` and needs runtime and executor work for
@@ -548,10 +587,7 @@ appends.
   "Manage subscription" appears only once a provider implements `manageSubscriptionUrl`; until
   then the pricing FAQ and terms tell Pro learners to contact you to cancel. See
   [Enabling billing later](#enabling-billing-later). The legal pages need a lawyer's review.
-- **Order exercises cannot set `fakeClock` or `seed`.** `OrderExerciseSchema` does not take the
-  runnable settings, so `async/timers-and-callbacks` `robot-steps` runs on real 100 ms timers and
-  is the one exercise a starved sandbox could fail. Adding both fields would make it
-  deterministic; `exerciseRequest` already forwards them.
+
 - **Large array test arguments are slow in the validator.** A 100,000-number array argument took
   about 70 s per operation through the validator's Playwright transport (the encoded value
   crosses `page.evaluate` twice), so challenge tests keep arrays at 2,000 items or fewer and use
@@ -560,7 +596,6 @@ appends.
   a production server; the dev server only shows the cached HTML. The signed-in offline test is
   therefore skipped by `npm run test:e2e` (which uses `next dev`) and should run in CI against
   `next start` with `HOIST_E2E_PRODUCTION=1`.
-- **Smaller items**: a malformed `hoist-billing-override` cookie makes the billing routes answer
-  500 (development and test only); error-card stack frames are text, not links to the line;
-  `PATCH /api/account` has no rate limit (accepted); characters outside the Latin font subset
-  use the system font; coverage was last measured before milestone 12's lazy-loading modules.
+- **Smaller items**: characters outside the Latin font subset use the system font. (Line
+  coverage, re-measured on 2026-10-17 with the lazy-loading modules, is 95.8 % in runner, 94.4 %
+  in checker, 95.2 % in tracer and 97.2 % in progress, against SPEC 10's 85 %.)

@@ -130,13 +130,14 @@ test("resets a forgotten password with the emailed link", async ({ page, baseURL
 });
 
 test("rate-limits auth routes with 429 and Retry-After", async ({ request, baseURL }) => {
+  // Per IP: one address, a fresh email each time (so the per-email bucket stays out of it).
   const ip = randomIp();
   const statuses: number[] = [];
   let retryAfter: string | undefined;
   for (let i = 0; i < 7; i++) {
     const response = await request.post("/api/auth/reset-request", {
       headers: { origin: baseURL!, "x-forwarded-for": ip },
-      data: { email: "nobody@example.com" },
+      data: { email: uniqueEmail("limit") },
     });
     statuses.push(response.status());
     if (response.status() === 429) {
@@ -147,6 +148,47 @@ test("rate-limits auth routes with 429 and Retry-After", async ({ request, baseU
   expect(statuses.slice(0, 5)).toEqual([200, 200, 200, 200, 200]);
   expect(statuses.slice(5)).toEqual([429, 429]);
   expect(Number(retryAfter)).toBeGreaterThan(0);
+});
+
+test("limits log-in per email across rotating addresses, without revealing the account", async ({
+  request,
+  baseURL,
+}) => {
+  const known = uniqueEmail("per-email");
+  await signUpViaApi(request, baseURL!, known);
+  const unknown = uniqueEmail("per-email-ghost");
+  const blocked: Record<string, { code: string; message: string; retryAfter: number }> = {};
+  for (const email of [known, unknown]) {
+    // Eleven attempts at once, each from a new address: only the per-email bucket (10, then one
+    // a minute) can stop one. Sent together so a slow server cannot refill a token meanwhile.
+    const responses = await Promise.all(
+      Array.from({ length: 11 }, () =>
+        request.post("/api/auth/login", {
+          headers: { origin: baseURL!, "x-forwarded-for": randomIp() },
+          data: { email, password: "not-the-right-one" },
+        }),
+      ),
+    );
+    const statuses = responses.map((response) => response.status()).sort();
+    expect(statuses).toEqual([...Array(10).fill(401), 429]);
+    const limited = responses.find((response) => response.status() === 429)!;
+    const { error } = await limited.json();
+    blocked[email] = {
+      code: error.code,
+      // The wait depends only on timing (the bucket refills continuously): mask it.
+      message: error.message.replace(/\d+ seconds?/, "N seconds"),
+      retryAfter: Number(limited.headers()["retry-after"]),
+    };
+  }
+  // The same 429 whether or not the account exists.
+  for (const email of [known, unknown]) {
+    expect(blocked[email]!.retryAfter).toBeGreaterThan(0);
+    expect(blocked[email]!.retryAfter).toBeLessThanOrEqual(60);
+  }
+  const { retryAfter: _a, ...knownShape } = blocked[known]!;
+  const { retryAfter: _b, ...unknownShape } = blocked[unknown]!;
+  expect(knownShape).toEqual(unknownShape);
+  expect(knownShape.code).toBe("rate_limited");
 });
 
 test("rejects mutations whose Origin is another site, or missing", async ({ request, baseURL }) => {

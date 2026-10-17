@@ -37,7 +37,7 @@ import { useStorageShim } from "@/lib/workspace/use-storage-shim";
 import { checkError } from "@/components/exercises/CodeExercise";
 import { CheckFeedback, CheckList, FailMark, PassMark, type CheckStatus } from "./CheckFeedback";
 import { ConsolePanel } from "./ConsolePanel";
-import { errorLineOf } from "./ErrorCard";
+import { errorLineOf, FrameLinksContext, useEditorFrameLinks } from "./ErrorCard";
 import { ExampleRunner } from "./ExampleRunner";
 import { FinishScreen } from "./FinishScreen";
 import { HintPanel } from "./HintPanel";
@@ -251,6 +251,11 @@ export function ProjectWorkspace({
   // ---------------------------------------------------------------------------
 
   const [tab, setTab] = useState("instructions");
+  // Stack frames in the error card go to their line (on narrow screens, in the Code pane).
+  const frameLinks = useEditorFrameLinks(handle, paths, (file) => {
+    setActive(file);
+    if (narrow) setTab("code");
+  });
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
@@ -707,13 +712,15 @@ export function ProjectWorkspace({
           </TabsContent>
         ) : null}
         <TabsContent value="console" className="mt-3">
-          <ConsolePanel
-            entries={preview.state.console}
-            errors={preview.state.errors}
-            files={saved.files}
-            status={preview.state.status}
-            truncated={preview.state.result?.truncated}
-          />
+          <FrameLinksContext value={frameLinks}>
+            <ConsolePanel
+              entries={preview.state.console}
+              errors={preview.state.errors}
+              files={saved.files}
+              status={preview.state.status}
+              truncated={preview.state.result?.truncated}
+            />
+          </FrameLinksContext>
         </TabsContent>
         <TabsContent value="tests" className="mt-3" data-testid="tests-tab">
           {step.tasks.length === 0 ? (

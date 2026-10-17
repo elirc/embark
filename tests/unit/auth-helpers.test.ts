@@ -154,10 +154,15 @@ describe("request checks", () => {
     vi.unstubAllEnvs();
   });
 
-  it("reads the client IP from proxy headers", () => {
-    expect(clientIp(req({ "x-forwarded-for": "203.0.113.5, 10.0.0.1" }))).toBe("203.0.113.5");
-    expect(clientIp(req({ "x-real-ip": "198.51.100.7" }))).toBe("198.51.100.7");
-    expect(clientIp(req({}))).toBe("unknown");
+  it("reads the client IP from X-Forwarded-For only when a proxy is trusted", () => {
+    // Under NODE_ENV=test (like next dev and the dev harness) one hop is trusted: the right-most
+    // entry, the one the nearest proxy appended.
+    expect(clientIp(req({ "x-forwarded-for": "203.0.113.5, 10.0.0.1" }))).toBe("10.0.0.1");
+    expect(clientIp(req({ "x-forwarded-for": "198.51.100.7" }))).toBe("198.51.100.7");
+    expect(clientIp(req({ "x-real-ip": "198.51.100.7" }))).toBeNull();
+    expect(clientIp(req({}))).toBeNull();
+    const production = { NODE_ENV: "production" };
+    expect(clientIp(req({ "x-forwarded-for": "198.51.100.7" }), production)).toBeNull();
   });
 
   it("allows only same-origin relative redirects", () => {

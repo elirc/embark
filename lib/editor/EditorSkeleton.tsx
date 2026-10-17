@@ -33,8 +33,10 @@ export function EditorSkeleton({
   caption = true,
 }: {
   /**
-   * CSS height of the box (default "100%"). With `code`, only "100%" counts: it fills the
-   * parent like the editor does; any other height is ignored, as the editor sizes to its code.
+   * CSS height of the editing area, as the editor's `height` prop: "100%" (the default) fills
+   * the parent like the editor does; any other height is the box's height, as it is the loaded
+   * editor's (follow-up pass: the editor used to ignore it and size to its code, and so did this
+   * box; once the editor honoured it, a content-shaped box moved everything below on load).
    */
   height?: string;
   /** Number of placeholder lines when the code is not known. */
@@ -47,7 +49,10 @@ export function EditorSkeleton({
   /** False for a read-only editor, which has no "Escape then Tab" note. */
   caption?: boolean;
 }) {
-  const fill = height === "100%";
+  const fill = (height ?? "100%") === "100%";
+  // The editor's own rule (CodeEditor): only a filling box grows with flex-1; a fixed one keeps
+  // its height, as `flex-1` in an auto-height column would size it to its content instead.
+  const boxHeight = fill ? undefined : height;
   const note = caption ? <p className={EDITOR_NOTE_CLASSES}>Loading the editor…</p> : null;
   if (code !== undefined) {
     return (
@@ -58,8 +63,8 @@ export function EditorSkeleton({
         data-testid="editor-skeleton"
       >
         <div
-          className={`relative min-h-0 overflow-hidden rounded-control border border-border bg-surface py-2 font-mono select-none ${fill ? "flex-1" : ""}`}
-          style={{ fontSize: `${fontSize}px`, lineHeight: 1.6 }}
+          className={`relative min-h-0 overflow-hidden rounded-control border border-border bg-surface py-2 font-mono select-none ${fill ? "flex-1" : "shrink-0"}`}
+          style={{ fontSize: `${fontSize}px`, lineHeight: 1.6, height: boxHeight }}
         >
           <div
             className="absolute inset-y-0 left-0 border-r border-border"
@@ -95,10 +100,15 @@ export function EditorSkeleton({
     );
   }
   return (
-    <div className="flex min-h-0 flex-col" aria-hidden data-testid="editor-skeleton">
+    <div
+      className="flex min-h-0 flex-col"
+      style={{ height: fill ? "100%" : undefined }}
+      aria-hidden
+      data-testid="editor-skeleton"
+    >
       <div
-        className="min-h-0 flex-1 space-y-2 rounded-control border border-border bg-surface p-3"
-        style={{ height: height ?? "100%" }}
+        className={`${fill ? "min-h-0 flex-1" : "shrink-0"} space-y-2 overflow-hidden rounded-control border border-border bg-surface p-3`}
+        style={{ height: boxHeight }}
       >
         {Array.from({ length: lines }, (_, i) => (
           <div

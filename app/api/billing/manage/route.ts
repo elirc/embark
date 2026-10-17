@@ -12,18 +12,11 @@
 import { NextResponse } from "next/server";
 import { currentSession, guardMutation, ok, unauthorized, withSession } from "@/lib/auth/api";
 import { BILLING_OVERRIDE_COOKIE, resolveBillingEnabled } from "@/lib/access/flags";
+import { readCookie } from "@/lib/auth/request";
 import { getBillingProvider, type BillingUser } from "@/lib/billing/provider";
 
 /** Shown in Settings when the provider has no management page. */
 const MANAGE_NOT_CONFIGURED_MESSAGE = "Subscription management is not configured yet.";
-
-function cookieValue(request: Request, name: string): string | undefined {
-  for (const part of (request.headers.get("cookie") ?? "").split(";")) {
-    const [key, ...rest] = part.trim().split("=");
-    if (key === name) return decodeURIComponent(rest.join("="));
-  }
-  return undefined;
-}
 
 function billingError(status: number, code: string, message: string) {
   return NextResponse.json(
@@ -35,7 +28,8 @@ function billingError(status: number, code: string, message: string) {
 export async function POST(request: Request) {
   const blocked = guardMutation(request);
   if (blocked) return blocked;
-  if (!resolveBillingEnabled(cookieValue(request, BILLING_OVERRIDE_COOKIE))) {
+  // A malformed override cookie reads as unset (readCookie), never as a 500.
+  if (!resolveBillingEnabled(readCookie(request, BILLING_OVERRIDE_COOKIE))) {
     return billingError(
       409,
       "billing_disabled",

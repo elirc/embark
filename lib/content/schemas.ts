@@ -621,6 +621,13 @@ export const OrderExerciseSchema = z
      */
     files: FilesSchema.optional(),
     checks: z.array(CheckSchema).default([]),
+    /** Seed for `Math.random` while the assembled program runs (same as `runnable.seed`). */
+    seed: z.number().int().optional(),
+    /**
+     * Replace timers and `Date` with a controllable fake clock while the assembled program runs
+     * (same as `runnable.fakeClock`), so a puzzle built on `setTimeout` is deterministic.
+     */
+    fakeClock: z.boolean().optional(),
     ...storageFields,
   })
   .superRefine((ex, ctx) => {

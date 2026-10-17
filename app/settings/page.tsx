@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { billingEnabled } from "@/lib/access/server";
 import { getBillingProvider } from "@/lib/billing/provider";
+import { contactEmail } from "@/lib/contact";
 import { SettingsView } from "./SettingsView";
 
 export const metadata: Metadata = {
@@ -16,7 +17,11 @@ export default async function Page() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-8 sm:py-12">
       <h1 className="text-3xl font-bold sm:text-4xl">Settings</h1>
-      <SettingsView billingEnabled={billing} manageSubscription={manageSubscription} />
+      <SettingsView
+        billingEnabled={billing}
+        manageSubscription={manageSubscription}
+        contact={contactEmail()}
+      />
     </div>
   );
 }

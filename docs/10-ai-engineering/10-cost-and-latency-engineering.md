@@ -58,7 +58,7 @@ The averages hide the shape. A small share of learners will ask for help far mor
 
 ### A worked estimate: a live hint in Hoist
 
-Every number below is **hypothetical**. The rates are invented for this chapter and are not any vendor's price; replace them with your own before you rely on any result.
+Every number below is **hypothetical**. The rates are illustrative rates, not any vendor's price, invented for this chapter. For real numbers, read your vendor's current price list, and replace these rates before you rely on any result.
 
 - Rates: R_in = $1.50 per million input tokens; R_out = $6.00 per million output tokens.
 - Input per hint call: about 2,400 tokens. This is the estimate from [Prompt design as engineering](02-prompt-design-as-engineering.md): about 990 tokens of stable instructions and examples, 160 of task text, 1,000 of learner files and 220 for the last failure and the hints already shown.

@@ -155,7 +155,7 @@ The fix works because the store, not the closure, is the source of truth. [Menta
 
 ### Derived state drifting
 
-If you store `totalXp` in the store and update it in the "task passed" handler, it will drift the first time a merge, a solution reveal or a sync response changes completions through a different path. Compute it with a selector instead. The rule of thumb: if a value can be calculated from other state, calculate it.
+If you store `totalXp` in the store and update it in the "task passed" handler, it will drift the first time a merge, a solution reveal or a sync response changes completions through a different path. Compute it with a selector instead. The general rule: if a value can be calculated from other state, calculate it.
 
 ### Autosave racing with "Reset step"
 

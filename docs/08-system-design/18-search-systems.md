@@ -309,7 +309,7 @@ Move to a server engine only when search must cover per-learner content, such as
 
 ## Try it
 
-Write 15 queries a learner might type, including single words, two-word phrases, a typo and a two-letter query. For each, browse the content and pick the ideal top 3 document ids, such as `lesson:functions/closures` or `term:event-loop` (the id formats are in `lib/search/build.ts` and `lib/search/studio.ts`). Run `npm run build:search`, then write a scratch script in the repository root.
+Write 10 queries a learner might type, including single words, two-word phrases, a typo and a two-letter query. For each, browse the content and pick the ideal top 3 document ids, such as `lesson:functions/closures` or `term:event-loop` (the id formats are in `lib/search/build.ts` and `lib/search/studio.ts`). Run `npm run build:search`, then write a scratch script in the repository root.
 
 *Illustrative sketch:*
 
@@ -321,7 +321,7 @@ import { SEARCH_INDEX_PATH, SEARCH_OPTIONS, type SearchDoc } from "./lib/search/
 
 const judged: Record<string, string[]> = {
   closure: ["lesson:functions/closures", "term:closure", "studio:closure-state"],
-  // ...14 more
+  // ...9 more
 };
 const index = MiniSearch.loadJSON<SearchDoc>(fs.readFileSync(SEARCH_INDEX_PATH, "utf8"), SEARCH_OPTIONS);
 const titleBoost = process.argv[2] ? Number(process.argv[2]) : 4;
@@ -339,7 +339,7 @@ const n = Object.keys(judged).length;
 console.log(`precision@3 ${(p3 / n).toFixed(2)}  MRR ${(rr / n).toFixed(2)}`);
 ```
 
-Record precision@3 and MRR. Change one setting, for example the title boost from 4 to 2, and run it again. For each query whose top 3 changed, decide whether it got better or worse and which row of the pipeline table caused it. End with one sentence: would you ship the change, and which number convinced you?
+Record precision@3 and MRR. Change one setting, for example the title boost from 4 to 2, and run it again. For each query whose top 3 changed, decide whether it got better or worse and which row of the pipeline table caused it. End with one sentence: would you ship the change, and which number convinced you? Allow about 50 minutes; most of it goes on choosing the ideal results.
 
 ## Senior signals
 

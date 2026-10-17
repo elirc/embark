@@ -366,7 +366,7 @@ The likely path: a standalone page for the team; then the in-app reader, once bu
 
 ## Try it
 
-Pick three chapters you have read. For each, turn two of its key takeaways into questions in your own words, without reusing the takeaway's distinctive terms. Then answer each question by searching `docs/` yourself, with `grep` or your editor, and write down the file and heading you would cite and the shortest quote of six words or more that supports the answer. Note every question where your first search terms missed; those misses are the vocabulary gap that vector search has to close. Finish with a short note: how many of your six questions would a word search have found in its top 8, and which chunk prefix would have helped most? The [RAG answerer exercise](../07-practice/41-rag-answerer-over-the-handbook.md) builds the real thing.
+Pick three chapters you have read. For each, turn two of its key takeaways into questions in your own words, without reusing the takeaway's distinctive terms. Then answer each question by searching `docs/` yourself, with `grep` or your editor, and write down the file and heading you would cite and the shortest quote of six words or more that supports the answer. Note every question where your first search terms missed; those misses are the vocabulary gap that vector search has to close. Finish with a short note: how many of your six questions would a word search have found in its top 8, and which chunk prefix would have helped most? Allow about 40 minutes. The [RAG answerer exercise](../07-practice/41-rag-answerer-over-the-handbook.md) builds the real thing.
 
 ## Senior signals
 

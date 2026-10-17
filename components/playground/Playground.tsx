@@ -20,7 +20,11 @@ import { Button } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";
 import { Notice } from "@/components/ui/Notice";
 import { ConsolePanel } from "@/components/workspace/ConsolePanel";
-import { errorLineOf } from "@/components/workspace/ErrorCard";
+import {
+  errorLineOf,
+  FrameLinksContext,
+  useEditorFrameLinks,
+} from "@/components/workspace/ErrorCard";
 import { Preview } from "@/components/workspace/Preview";
 import { inDialog, isTypingTarget } from "@/components/workspace/ShortcutsDialog";
 import { buildRequest, inferHelpers } from "@/lib/checker/request";
@@ -342,6 +346,7 @@ export function Playground() {
   const files = ws?.files ?? {};
   const tabs = ws ? visibleFiles(ws.files, ws.mode) : [];
   const shownFile = ws && !tabs.includes(active) ? firstFile(ws.files, ws.mode) : active;
+  const frameLinks = useEditorFrameLinks(handle, tabs, setActive);
   const errorLine = errorLineOf(runner.state.errors, files, entryFor(files, mode));
 
   return (
@@ -541,19 +546,21 @@ export function Playground() {
               }
             />
           ) : null}
-          <ConsolePanel
-            entries={runner.state.console}
-            errors={runner.state.errors}
-            files={files}
-            status={runner.state.status}
-            truncated={runner.state.result?.truncated}
-            label="Playground console output"
-            emptyText={
-              mode === "console"
-                ? "Press Run (Ctrl + Enter) to see what your program prints."
-                : "Anything your code logs shows up here."
-            }
-          />
+          <FrameLinksContext value={frameLinks}>
+            <ConsolePanel
+              entries={runner.state.console}
+              errors={runner.state.errors}
+              files={files}
+              status={runner.state.status}
+              truncated={runner.state.result?.truncated}
+              label="Playground console output"
+              emptyText={
+                mode === "console"
+                  ? "Press Run (Ctrl + Enter) to see what your program prints."
+                  : "Anything your code logs shows up here."
+              }
+            />
+          </FrameLinksContext>
         </section>
       </div>
 

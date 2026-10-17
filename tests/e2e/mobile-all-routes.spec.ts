@@ -19,6 +19,9 @@ import {
 test.describe.configure({ timeout: 900_000 });
 test.use(SLOW_SERVER);
 
+/** The engineering handbook (not in SPEC 5.1): its home and one chapter. */
+const HANDBOOK_ROUTES = ["/handbook", "/handbook/08-system-design/01-approaching-a-design"];
+
 const MIN_TARGET = 24;
 
 async function noHorizontalScroll(page: Page) {
@@ -169,7 +172,7 @@ async function fitsViewport(page: Page, testIdOrRole: string) {
 test.describe("360 px", () => {
   test.use({ viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true });
 
-  for (const route of ROUTES) {
+  for (const route of [...ROUTES, ...HANDBOOK_ROUTES]) {
     test(`${route} fits, with tappable controls and contained code and tables`, async ({
       page,
     }) => {

@@ -283,6 +283,7 @@ export default defineLesson({
         prompt:
           "Arrange the lines into a program where a robot goes `forward`, then does a `turn`, then gives a `beep`, each step starting only after the one before has finished. At the end it prints `finished`.",
         mode: "console",
+        fakeClock: true,
         lines: [
           "function doStep(label, done) {",
           "  setTimeout(() => {",

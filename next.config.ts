@@ -61,7 +61,12 @@ const nextConfig: NextConfig = {
   serverExternalPackages: ["better-sqlite3", "argon2"],
   poweredByHeader: false,
   // Content prose and files are read from disk at runtime (lib/content/core.ts).
-  outputFileTracingIncludes: { "/**/*": ["./content/**/*"] },
+  // The handbook routes (/handbook, its pages, search and outline.json) read docs/ at runtime
+  // (lib/handbook/loader.ts), so a standalone deployment must carry the Markdown too.
+  outputFileTracingIncludes: {
+    "/**/*": ["./content/**/*"],
+    "/handbook/**": ["./docs/**/*.md"],
+  },
   // Milestone 12: the service worker (public/sw.js, built by scripts/build-sw.ts) must never be
   // served from an HTTP cache, or an update could be missed for a day; its scope is the site.
   async headers() {

@@ -45,6 +45,8 @@ export interface ResponseFacts {
 
 export const RUNTIME_URL = "/sandbox/runtime.js";
 export const SEARCH_INDEX_URL = "/search-index.json";
+/** The handbook's own search index (scripts/build-handbook-index.ts); same rule as the main one. */
+export const HANDBOOK_INDEX_URL = "/handbook-index.json";
 export const OFFLINE_URL = "/offline";
 export const SW_URL = "/sw.js";
 /** Query that switches the worker to development rules (`/sw.js?mode=dev`). */
@@ -103,7 +105,14 @@ export function strategyFor(request: RequestFacts, env: CachingEnv): Strategy {
   if (path.startsWith("/_next/static/")) return env.dev ? "network-first" : "swr";
   // Image optimiser, data routes, dev overlay and HMR endpoints.
   if (path.startsWith("/_next/") || path.startsWith("/__nextjs")) return "bypass";
-  if (path === RUNTIME_URL || path === SEARCH_INDEX_URL || path === MANIFEST_URL) return "swr";
+  if (
+    path === RUNTIME_URL ||
+    path === SEARCH_INDEX_URL ||
+    path === HANDBOOK_INDEX_URL ||
+    path === MANIFEST_URL
+  ) {
+    return "swr";
+  }
   if (request.destination && ASSET_DESTINATIONS.has(request.destination)) return "swr";
   if (ASSET_EXTENSION.test(path)) return "swr";
   return "bypass";

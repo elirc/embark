@@ -66,6 +66,9 @@ export interface VisualizerProps {
   stickyControls?: boolean;
 }
 
+/** The code view's height unless the caller sets one. */
+const CODE_HEIGHT = "18rem";
+
 const STYLES = `
 @keyframes hoist-trace-flash {
   from { background-color: color-mix(in srgb, var(--hoist-accent) 55%, transparent); }
@@ -97,6 +100,66 @@ const STYLES = `
 }
 `;
 
+/** Grey stand-in for a control that is not there yet (SPEC 8 "Loading states"). */
+const SHAPE = "animate-pulse rounded-control bg-border";
+
+/**
+ * The visualizer's shape while it records (follow-up pass): the controls and slider, the step
+ * line (which says what is happening), the code view at its height and the Variables panel, as
+ * in the replay and the landing demo's placeholder. It used to be a bar and a 12rem block, so
+ * the replay that followed was taller and its code view sat lower than the placeholder's.
+ */
+function Recording({
+  compact,
+  codeHeight,
+  stickyControls,
+}: {
+  compact: boolean;
+  codeHeight: string;
+  stickyControls: boolean;
+}) {
+  return (
+    <div className="flex min-w-0 flex-col gap-3" aria-busy="true" data-testid="visualizer-loading">
+      <div
+        aria-hidden
+        className={`flex flex-col gap-2 ${stickyControls ? "border-b border-border pt-1 pb-3" : ""}`}
+      >
+        <div className="flex flex-wrap items-center gap-2">
+          <div className={`${SHAPE} h-10 w-10`} />
+          <div className={`${SHAPE} h-9 w-24`} />
+          <div className={`${SHAPE} h-10 w-10`} />
+          <div className={`${SHAPE} ml-auto h-9 w-28`} />
+        </div>
+        <div className="flex h-6 items-center">
+          <div className={`${SHAPE} h-1.5 flex-1`} />
+        </div>
+      </div>
+      <p role="status" className="min-h-6 text-sm text-muted">
+        Recording your program step by step…
+      </p>
+      <div
+        aria-hidden
+        className={
+          compact
+            ? "grid min-w-0 gap-3 md:grid-cols-2"
+            : "grid min-w-0 gap-4 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]"
+        }
+      >
+        <div
+          className="rounded-control border border-border bg-surface"
+          style={{ height: codeHeight }}
+        />
+        <div className="space-y-2">
+          <div className={`${SHAPE} h-6 w-24`} />
+          <div className="h-[4.5rem] rounded-card border border-border bg-surface p-2">
+            <div className={`${SHAPE} h-3 w-28`} />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function Visualizer(props: VisualizerProps) {
   const { files, mode, entry } = props;
   const run = useTraceRun(files, mode, entry);
@@ -106,13 +169,11 @@ export function Visualizer(props: VisualizerProps) {
         {STYLES}
       </style>
       {run.status === "running" ? (
-        <div className="space-y-3" aria-busy="true" data-testid="visualizer-loading">
-          <p role="status" className="text-sm text-muted">
-            Recording your program step by step…
-          </p>
-          <div className="h-10 animate-pulse rounded-control bg-border" />
-          <div className="h-48 animate-pulse rounded-card bg-border" />
-        </div>
+        <Recording
+          compact={props.compact ?? false}
+          codeHeight={props.codeHeight ?? CODE_HEIGHT}
+          stickyControls={props.stickyControls ?? false}
+        />
       ) : run.status === "failed" ? (
         <p role="status" className="text-sm" data-testid="visualizer-failed">
           The visualizer could not run this code: {run.message}
@@ -150,7 +211,7 @@ function Replay({
   initialStep = 0,
   autoPlay = false,
   compact = false,
-  codeHeight = "18rem",
+  codeHeight = CODE_HEIGHT,
   stickyControls = false,
   result,
   recording,

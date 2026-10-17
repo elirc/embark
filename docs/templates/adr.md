@@ -87,6 +87,6 @@
 | localStorage | Simplest API; synchronous | Synchronous writes block the main thread; strings only; small per-origin quota; not available in workers |
 | Raw IndexedDB API | No dependency; full feature set | Verbose, event-based API that is easy to misuse; we do not need indexes yet |
 | idb (promise wrapper with full IndexedDB features) | Indexes, transactions, versioned upgrades | More than we need today; a reasonable upgrade path if we need indexes |
-| SQLite compiled to WebAssembly over the Origin Private File System | Same query language as the server | Large download for every guest; more moving parts; harder to test |
+| SQLite compiled to WebAssembly over the Origin Private File System | Same query language as the server | Large download for every guest; more components to run; harder to test |
 
 **Notes.** Before this ADR moves to Accepted, run a size and timing check (for example, saving a ten-file project many times in a local test page in two browsers) and link the method and results here.

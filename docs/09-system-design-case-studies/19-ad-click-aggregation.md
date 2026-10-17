@@ -234,7 +234,7 @@ An ad that joins the hot list mid-minute has some of that minute's clicks under 
 | Option | Good | Bad |
 |---|---|---|
 | Salt only hot ads, sum on read | Normal ads cost nothing extra; hot ads spread out | A hot list to publish; a query sums up to 17 rows per minute |
-| Always two stages: key the log by click id, pre-aggregate, then re-key by ad | No hot list; even load everywhere | Every click crosses the network twice; more state and more moving parts |
+| Always two stages: key the log by click id, pre-aggregate, then re-key by ad | No hot list; even load everywhere | Every click crosses the network twice; more state and more components to run |
 | Bigger partitions, faster consumers | Nothing new to build | One key still lands on one consumer; the next larger ad breaks it again |
 
 This design salts only hot ads. Skew affects a few hundred ads out of 2 million, and paying for a second network hop for all of them to help a few is poor value. [Case study: a leaderboard](05-leaderboard.md) and [Case study: a distributed cache](04-distributed-cache.md) meet the same hot-key problem in other forms.

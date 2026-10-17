@@ -10,7 +10,10 @@ export const PRIMARY_NAV = [
   { href: "/dashboard", label: "Dashboard" },
 ] as const;
 
+// The engineering handbook (docs/ at /handbook) is for engineers, not learners, and the header
+// row has about 30 px to spare at the xl breakpoint, so it lives in the footer.
 export const FOOTER_NAV = [
+  { href: "/handbook", label: "Handbook" },
   { href: "/pricing", label: "Pricing" },
   { href: "/privacy", label: "Privacy" },
   { href: "/terms", label: "Terms" },

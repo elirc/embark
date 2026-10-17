@@ -1,9 +1,15 @@
 /**
  * In-memory token-bucket rate limiter for the auth routes (SPEC 5.16 "Rate-limit auth routes").
  *
- * One bucket per (route, client IP). A bucket holds `capacity` tokens and refills one token
- * every `refillMs`; each request takes one token, and an empty bucket answers 429 with the time
- * until the next token.
+ * A bucket holds `capacity` tokens and refills one token every `refillMs`; each request takes
+ * one token, and an empty bucket answers 429 with the time until the next token. Buckets are
+ * keyed by route and subject:
+ *
+ * - `<route>:ip:<address>`: per client IP (`AUTH_RATE_LIMITS`), only when the address can be
+ *   trusted (`clientIp` in `request.ts`; `HOIST_TRUST_PROXY`).
+ * - `<route>:email:<normalised email>` and `<route>:user:<id>` (`SUBJECT_RATE_LIMITS`): per
+ *   account, whatever the IP. These hold even when a client rotates addresses or no proxy is
+ *   trusted.
  *
  * Limits of this design (see DECISIONS.md, milestone 6): buckets live in the memory of one
  * server process, so several instances each allow the full rate and a restart forgets them.
@@ -29,6 +35,7 @@ export interface RateLimitResult {
 interface Bucket {
   tokens: number;
   updatedAt: number;
+  rule: RateLimitRule;
 }
 
 export interface RateLimiter {
@@ -39,17 +46,27 @@ export interface RateLimiter {
 const MAX_BUCKETS = 50_000;
 
 export function createRateLimiter(): RateLimiter {
+  // Insertion order is kept as least recently used first: every take re-inserts its key.
   const buckets = new Map<string, Bucket>();
 
-  function prune(now: number, rule: RateLimitRule) {
-    // Full buckets carry no information; drop them (oldest first) when the map grows.
+  function prune(now: number) {
+    // Full buckets carry no information; drop them (judged by their own rule) first.
     for (const [key, bucket] of buckets) {
       if (buckets.size <= MAX_BUCKETS / 2) break;
-      if (bucket.tokens + (now - bucket.updatedAt) / rule.refillMs >= rule.capacity) {
+      if (bucket.tokens + (now - bucket.updatedAt) / bucket.rule.refillMs >= bucket.rule.capacity) {
         buckets.delete(key);
       }
     }
-    if (buckets.size > MAX_BUCKETS) buckets.clear();
+    // Still too many (a flood of fresh keys): forget the least recently used ones, never all.
+    for (const key of buckets.keys()) {
+      if (buckets.size <= MAX_BUCKETS) break;
+      buckets.delete(key);
+    }
+  }
+
+  function store(key: string, bucket: Bucket) {
+    buckets.delete(key);
+    buckets.set(key, bucket);
   }
 
   return {
@@ -59,15 +76,15 @@ export function createRateLimiter(): RateLimiter {
         ? Math.min(rule.capacity, old.tokens + (now - old.updatedAt) / rule.refillMs)
         : rule.capacity;
       if (refilled < 1) {
-        buckets.set(key, { tokens: refilled, updatedAt: now });
+        store(key, { tokens: refilled, updatedAt: now, rule });
         return {
           ok: false,
           remaining: 0,
           retryAfterMs: Math.ceil((1 - refilled) * rule.refillMs),
         };
       }
-      buckets.set(key, { tokens: refilled - 1, updatedAt: now });
-      if (buckets.size > MAX_BUCKETS) prune(now, rule);
+      store(key, { tokens: refilled - 1, updatedAt: now, rule });
+      if (buckets.size > MAX_BUCKETS) prune(now);
       return { ok: true, remaining: Math.floor(refilled - 1), retryAfterMs: 0 };
     },
     reset() {
@@ -76,7 +93,7 @@ export function createRateLimiter(): RateLimiter {
   };
 }
 
-/** Per-route rules. */
+/** Per-route rules for the per-IP buckets. */
 export const AUTH_RATE_LIMITS = {
   /** 10 attempts, then one every 30 s. */
   login: { capacity: 10, refillMs: 30_000 },
@@ -91,6 +108,42 @@ export const AUTH_RATE_LIMITS = {
 } as const satisfies Record<string, RateLimitRule>;
 
 export type AuthRoute = keyof typeof AUTH_RATE_LIMITS;
+
+/**
+ * Per-account rules, applied on top of the per-IP ones (and alone when no proxy is trusted).
+ *
+ * DECISION (follow-up FC, "per-email and per-account buckets"):
+ *
+ * - `email.login`: 10 attempts per normalised email, then one a minute. Bounds password
+ *   guessing against one account from any number of addresses (about 1,450 guesses a day, the
+ *   rate SECURITY.md recommended), while a learner who mistypes a few times never meets it.
+ *   The price is that someone who knows an email can slow its owner's log-in to one try a
+ *   minute; accepted (OWASP's trade-off for account throttling), and a log-in from an
+ *   existing session is unaffected.
+ * - `email.reset-request`: 3 reset emails per address, then one every 15 minutes (at most
+ *   about 100 a day), so rotating addresses cannot mail-bomb an inbox.
+ * - Both are taken after the body is valid and *before* the account is looked up, for known and
+ *   unknown emails alike, and an empty bucket answers the same 429 as the per-IP one, so a 429
+ *   never reveals whether the account exists.
+ * - `user.profile`: `PATCH /api/account` (display name), 10 then one every 30 s per account.
+ * - `user.password` / `user.account`: password change and account deletion per account, with
+ *   the same numbers as their per-IP rules, so a stolen session cannot guess the current
+ *   password faster by rotating addresses.
+ */
+export const SUBJECT_RATE_LIMITS = {
+  email: {
+    login: { capacity: 10, refillMs: 60_000 },
+    "reset-request": { capacity: 3, refillMs: 900_000 },
+  },
+  user: {
+    profile: { capacity: 10, refillMs: 30_000 },
+    password: AUTH_RATE_LIMITS.password,
+    account: AUTH_RATE_LIMITS.account,
+  },
+} as const satisfies Record<string, Record<string, RateLimitRule>>;
+
+export type EmailLimitRoute = keyof typeof SUBJECT_RATE_LIMITS.email;
+export type UserLimitRoute = keyof typeof SUBJECT_RATE_LIMITS.user;
 
 const globalForLimiter = globalThis as typeof globalThis & { __hoistRateLimiter?: RateLimiter };
 

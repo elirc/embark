@@ -3,7 +3,7 @@
  * answers 200 with the same body, so it never reveals whether an account exists.
  */
 import { createResetToken, findUserByEmail } from "@/lib/auth/accounts";
-import { guardMutation, ok, readBody } from "@/lib/auth/api";
+import { guardMutation, limitEmail, ok, readBody } from "@/lib/auth/api";
 import { expectedOrigin } from "@/lib/auth/request";
 import { ResetRequestSchema } from "@/lib/auth/schemas";
 import { getDb } from "@/lib/db/client";
@@ -14,6 +14,9 @@ export async function POST(request: Request) {
   if (blocked) return blocked;
   const body = await readBody(request, ResetRequestSchema);
   if ("response" in body) return body.response;
+  // Per email as well as per IP, for known and unknown emails alike, so a 429 reveals nothing.
+  const limited = limitEmail("reset-request", body.data.email);
+  if (limited) return limited;
   const db = getDb();
   const user = findUserByEmail(db, body.data.email);
   if (user) {

@@ -1,14 +1,18 @@
 "use client";
 
 import * as Dialog from "@radix-ui/react-dialog";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { MobileAuthLinks } from "@/components/auth/AuthLinks";
+import { IntentLink } from "@/components/ui/IntentLink";
+import { isActive } from "./nav";
 import { NavLinks } from "./NavLinks";
 
 /** Navigation drawer for screens below the expanded navigation's xl breakpoint. */
 export function MobileMenu() {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
+  const onHandbook = isActive(usePathname(), "/handbook");
   // The drawer is hidden from the xl breakpoint up; close it there so its focus trap and scroll
   // lock do not outlive it (a window widened or a tablet rotated while it is open).
   useEffect(() => {
@@ -71,6 +75,24 @@ export function MobileMenu() {
               variant="drawer"
               onNavigate={close}
             />
+            {/* The handbook lives in the footer on wide screens; on a phone it is listed here too,
+                so it is reachable without scrolling to the footer. */}
+            <ul className="mt-1 border-t border-border pt-1">
+              <li>
+                <IntentLink
+                  href="/handbook"
+                  aria-current={onHandbook ? "page" : undefined}
+                  onClick={close}
+                  className={`block rounded-control px-3 py-2 text-body font-medium hover:bg-surface ${
+                    onHandbook
+                      ? "bg-surface text-foreground shadow-[inset_3px_0_0_var(--hoist-accent)]"
+                      : "text-muted hover:text-foreground"
+                  }`}
+                >
+                  Handbook
+                </IntentLink>
+              </li>
+            </ul>
           </nav>
           <div className="mt-auto">
             <MobileAuthLinks onNavigate={close} />

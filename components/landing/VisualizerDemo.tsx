@@ -22,7 +22,7 @@ const SHAPE = "animate-pulse rounded-control bg-border";
 /**
  * The compact visualizer's shape before it exists: before the demo scrolls into view and while
  * it loads. A controls row and slider, the step line, the example's numbered lines in a box shaped
- * like the code view (at least 13rem, wrapping as it does) and the Variables panel, so the code
+ * like the code view (13rem, wrapping as it does) and the Variables panel, so the code
  * stays in place and only the controls fill in.
  */
 function Placeholder() {
@@ -42,7 +42,9 @@ function Placeholder() {
       <div aria-hidden className="h-6" />
       <div className="grid min-w-0 gap-3 md:grid-cols-2">
         <figure className="min-w-0" aria-label="Example code">
-          <ol className="min-h-[13rem] rounded-control border border-border bg-surface py-2 font-mono text-code leading-[1.6]">
+          {/* The code view's own height (codeHeight below), clipped as it scrolls: at least
+              13rem, it wrapped to 242 px at 360 px and dropped to 208 when the replay came. */}
+          <ol className="h-[13rem] overflow-hidden rounded-control border border-border bg-surface py-2 font-mono text-code leading-[1.6]">
             {LINES.map((line, i) => (
               <li key={i} className="flex">
                 <span aria-hidden className="w-9 shrink-0 pr-4 text-right text-muted select-none">

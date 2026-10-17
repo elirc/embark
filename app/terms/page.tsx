@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalPage, LegalSection } from "@/components/legal/LegalPage";
 import { formatPlanPrice, pricing } from "@/lib/billing/config";
+import { contactEmail, SETTINGS_DATA_HREF } from "@/lib/contact";
 
 export const metadata: Metadata = {
   title: "Terms",
@@ -14,6 +15,7 @@ const link = "font-medium underline underline-offset-4";
 export default function Page() {
   const { plan, freeTier } = pricing;
   const days = plan.guarantee.refundDays;
+  const email = contactEmail();
   return (
     <LegalPage
       title="Terms"
@@ -45,11 +47,29 @@ export default function Page() {
           . While paid plans are switched off, every lesson, project and challenge is open to
           everyone.
         </p>
-        <p>
-          You can cancel at any time from the Plan section of Settings (Manage subscription), or by
-          contacting us if that option is not yet available. Pro then stays on until the end of the
-          period you paid for and does not renew. If you stop paying, nothing you made is deleted;
-          Pro items lock again.
+        <p data-testid="terms-cancel">
+          You can cancel at any time from the Plan section of Settings (Manage subscription)
+          {email ? (
+            <>
+              , or by emailing{" "}
+              <a href={`mailto:${email}`} className={link}>
+                {email}
+              </a>{" "}
+              if that option is not yet available
+            </>
+          ) : null}
+          . Pro then stays on until the end of the period you paid for and does not renew.
+          {email ? null : (
+            <>
+              {" "}
+              If that option is not yet available, use the export and deletion tools in{" "}
+              <Link href={SETTINGS_DATA_HREF} className={link}>
+                Settings
+              </Link>{" "}
+              instead: deleting your account ends Pro at once.
+            </>
+          )}{" "}
+          If you stop paying, nothing you made is deleted; Pro items lock again.
         </p>
       </LegalSection>
 

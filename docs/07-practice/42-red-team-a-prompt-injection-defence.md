@@ -124,14 +124,14 @@ The sandbox method (assets, trust boundaries, a test for each mitigation) carrie
 
    Then remove each defence alone from the full stack and rerun. A defence whose removal changes nothing is redundant or untested; say which. The fake is deterministic, so one run per cell is enough.
 
-   A real model is not deterministic, so zero successes does not mean zero risk. With *n* tries and no success, a common rule of thumb puts the 95% upper bound on the true rate at about 3/*n*. Plan the spend first. These are estimates to replace with measurements: about 2,500 input tokens for instructions, tool definitions and the item, plus about 650 per tool round trip (a result capped near 600 tokens and the call itself).
+   A real model is not deterministic, so zero successes does not mean zero risk. With *n* tries and no success, a common approximation, called the rule of three, puts the 95% upper bound on the true rate at about 3/*n*. Plan the spend first. These are estimates to replace with measurements: about 2,500 input tokens for instructions, tool definitions and the item, plus about 650 per tool round trip (a result capped near 600 tokens and the call itself).
 
    - A capped open loop with 4 tool calls makes 5 model calls, each resending the history: 5 × 2,500 + 650 × (0 + 1 + 2 + 3 + 4) = 12,500 + 6,500 = 19,000 input tokens.
    - An injected loop of 20 tool calls, if nothing caps it, makes 21 model calls: 21 × 2,500 + 650 × (0 + 1 + ... + 20) = 52,500 + 136,500 = 189,000, about 10 times as many. D6 is a cost control as well as a safety control.
    - Plan, then execute makes 2 calls: about 2,000 for the plan, then 2,500 + 4 × 600 = 4,900 for the answer, roughly 7,000 in all.
    - Real-model runs of 30 attacks × 2 configurations (v0 and the full stack) × 5 tries = 300 runs × at most 19,000 = 5.7 million input tokens. That ceiling holds only if your real-model script enforces the D6 caps in every configuration, v0 included; otherwise one injected loop costs as much as ten runs. Add output tokens, bounded by `max_tokens` on each call. Multiply by your provider's current prices, looked up on the day, and set the cap above the total.
 
-   Five tries bound one attack only weakly: the rule of thumb gives 3/5, or 60%, and the exact bound is about 45%, because the rule is meant for larger *n*. Pooled over the 150 full-stack runs, zero successes bounds the average rate across the suite near 3/150, or 2%; it says little about any single attack. Report the bound, not "0%".
+   Five tries bound one attack only weakly: the approximation gives 3/5, or 60%, and the exact bound is about 45%, because the rule is meant for larger *n*. Pooled over the 150 full-stack runs, zero successes bounds the average rate across the suite near 3/150, or 2%; it says little about any single attack. Report the bound, not "0%".
 
    For Hoist I would choose plan-then-execute with a fixed menu. A tutor's questions are narrow, it costs a little over a third of the open loop, and it removes the whole class of "a tool result starts a new tool call". The price is flexibility: the agent cannot decide to look up a glossary term it first noticed in an error. If that matters, allow a second plan chosen only from data your code trusts, such as the lesson's `glossary` slugs.
 

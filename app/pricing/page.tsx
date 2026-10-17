@@ -5,6 +5,7 @@ import { CheckoutButton } from "@/components/access/CheckoutButton";
 import { TEXT_LINK } from "@/components/ui/text-link";
 import { billingEnabled } from "@/lib/access/server";
 import { formatPrice, pricing } from "@/lib/billing/config";
+import { contactEmail, SETTINGS_DATA_HREF } from "@/lib/contact";
 
 export const metadata: Metadata = {
   title: "Pricing",
@@ -32,6 +33,7 @@ export default async function Page() {
   const billing = await billingEnabled();
   const { plan, freeTier } = pricing;
   const days = plan.guarantee.refundDays;
+  const email = contactEmail();
 
   // While billing is off everything is free (the notice above says so); the configured free tier
   // is what stays free once paid plans start.
@@ -57,7 +59,31 @@ export default async function Page() {
     },
     {
       q: "How do I cancel?",
-      a: "From the Plan section of Settings: Manage subscription opens the payment provider's page, where you can cancel. If that button is not available yet, contact us and we will cancel for you. Cancelling stops the next renewal; Pro stays on until the end of the year you paid for.",
+      a: (
+        <>
+          From the Plan section of Settings: Manage subscription opens the payment provider&apos;s
+          page, where you can cancel. Cancelling stops the next renewal; Pro stays on until the end
+          of the year you paid for.{" "}
+          {email ? (
+            <>
+              If that button is not available yet, email{" "}
+              <a href={`mailto:${email}`} className={TEXT_LINK} data-testid="contact-email">
+                {email}
+              </a>{" "}
+              and we will cancel for you.
+            </>
+          ) : (
+            <>
+              If that button is not available yet, use the tools in{" "}
+              <Link href={SETTINGS_DATA_HREF} className={TEXT_LINK}>
+                Settings
+              </Link>{" "}
+              instead: export your data, then delete your account, which ends Pro at once along with
+              everything Hoist stores for you.
+            </>
+          )}
+        </>
+      ),
     },
     {
       q: "What happens to my work if I stop paying?",

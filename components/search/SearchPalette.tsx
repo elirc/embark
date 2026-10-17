@@ -39,6 +39,8 @@ const TYPE_ICON: Record<string, string> = {
   cheatsheet: "M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6",
   studio: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z",
   practice: "M8 5l-6 7 6 7M16 5l6 7-6 7M14 3l-4 18",
+  // An open book: a handbook chapter, exercise or template (routes to /handbook/<slug>).
+  handbook: "M12 7a3 3 0 0 0-3-3H3v14h6a3 3 0 0 1 3 3zM12 7a3 3 0 0 1 3-3h6v14h-6a3 3 0 0 0-3 3z",
 };
 
 export function SearchPalette({ onNavigate }: { onNavigate(): void }) {
@@ -144,7 +146,7 @@ export function SearchPalette({ onNavigate }: { onNavigate(): void }) {
         : query.trim() === ""
           ? recent.length > 0
             ? "Recent searches. Use the arrow keys to pick one."
-            : "Type to search lessons, projects, challenges, the glossary and cheat sheets."
+            : "Type to search lessons, projects, challenges, the glossary, cheat sheets and the handbook."
           : hits.length === 0
             ? `No results for “${query.trim()}”.`
             : `${hits.length} result${hits.length === 1 ? "" : "s"}. Use the arrow keys, then Enter to open.`;

@@ -126,7 +126,7 @@ You verify at three levels, from cheap to thorough.
 
 A **diff budget** is the number of unexplained differences you will accept before moving on, agreed before you start. "Zero differences" stalls the project, because some differences are expected, such as a row written during the comparison. So classify every difference: expected ones get a rule that ignores them, unexpected ones get a bug fix, and the budget applies to what is left.
 
-**Sampling** decides how many comparisons are enough. A rule of thumb: if n random checks find no differences, you can be about 95% confident the true rate is below 3 ÷ n. So 3,000 clean samples put it below about 0.1%, and 300,000 below about 0.001%. Use full checksums for stored data and samples for read paths, which are too expensive to compare on every request.
+**Sampling** decides how many comparisons are enough. A useful approximation: if n random checks find no differences, you can be about 95% confident the true rate is below 3 ÷ n. So 3,000 clean samples put it below about 0.1%, and 300,000 below about 0.001%. Use full checksums for stored data and samples for read paths, which are too expensive to compare on every request.
 
 ## Shadow traffic
 

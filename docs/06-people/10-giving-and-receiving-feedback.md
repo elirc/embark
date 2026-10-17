@@ -240,7 +240,7 @@ On many teams feedback is rare because nobody else gives it, so giving it feels 
 
 ## Try it
 
-Look back over your last two weeks of work: pull requests, design reviews, meetings and messages. Write three pieces of feedback using the structure in this chapter: one reinforcing, to a peer; one redirecting, to anyone; and one upward, to your lead or manager. Give each a situation, a behaviour, an impact, and a request or question, in no more than five sentences, and check that each behaviour line is something the person could dispute as a fact. Deliver one of the three, in the setting this chapter suggests for its kind. Then ask one colleague a narrow question about a recent piece of your work, such as "What one thing would have made my last design doc easier to review?", write down the answer, and tell them within a week what you did with it.
+Look back over your last two weeks of work: pull requests, design reviews, meetings and messages. Write three pieces of feedback using the structure in this chapter: one reinforcing, to a peer; one redirecting, to anyone; and one upward, to your lead or manager. Give each a situation, a behaviour, an impact, and a request or question, in no more than five sentences, and check that each behaviour line is something the person could dispute as a fact. Deliver one of the three, in the setting this chapter suggests for its kind. Then ask one colleague a narrow question about a recent piece of your work, such as "What one thing would have made my last design doc easier to review?", write down the answer, and tell them within a week what you did with it. Allow about 40 minutes for the writing; the delivery and the follow-up happen over the next week.
 
 ## Senior signals
 

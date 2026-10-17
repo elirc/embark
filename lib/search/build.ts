@@ -1,14 +1,17 @@
 /**
  * Search documents from content (SPEC 5.14): lessons (title, summary, concepts, section
  * headings), projects (title, pitch, concepts), challenges (title, first paragraph of the
- * statement, concepts, difficulty), glossary terms (title, definition) and cheat sheets (title,
- * headings).
+ * statement, concepts, difficulty), glossary terms (title, definition), cheat sheets (title,
+ * headings) and handbook pages (title, section, summary; the handbook's own index at
+ * /handbook-index.json covers their sections, lib/handbook/search-build.ts).
  *
  * Pure: used by scripts/build-search-index.ts and by the unit tests on fixture content.
  */
 import MiniSearch from "minisearch";
 import type { Content } from "@/lib/content/core";
 import { plainText } from "@/lib/challenges/filters";
+import { sectionTitle } from "@/lib/handbook/sections";
+import type { HandbookEntry } from "@/lib/handbook/types";
 import { EXCERPT_LENGTH, SEARCH_OPTIONS, type SearchDoc } from "./options";
 
 /** `## Heading` lines of a Markdown/MDX body, outside code fences. */
@@ -131,6 +134,40 @@ export function buildSearchDocs(content: Content): SearchDoc[] {
     });
   }
 
+  return docs;
+}
+
+const HANDBOOK_KIND: Record<HandbookEntry["kind"], string> = {
+  chapter: "chapter",
+  exercise: "exercise",
+  template: "template",
+  section: "section",
+  page: "page",
+};
+
+/**
+ * One document per handbook page (the home aside), routed to /handbook/<slug>: title, section
+ * and summary only, so about 200 pages cost the palette index tens of KiB, not the megabytes
+ * of their text.
+ */
+export function buildHandbookPaletteDocs(
+  pages: Iterable<Pick<HandbookEntry, "slug" | "href" | "section" | "kind" | "title" | "summary">>,
+): SearchDoc[] {
+  const docs: SearchDoc[] = [];
+  for (const page of pages) {
+    if (page.slug === "index") continue;
+    const section = sectionTitle(page.section);
+    docs.push({
+      id: `handbook:${page.slug}`,
+      type: "handbook",
+      title: page.title,
+      text: page.summary,
+      keywords: section,
+      excerpt: excerpt(page.summary),
+      meta: `${section} · handbook ${HANDBOOK_KIND[page.kind]}`,
+      href: page.href,
+    });
+  }
   return docs;
 }
 

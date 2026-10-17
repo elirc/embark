@@ -24,7 +24,7 @@
 
 ## How it works
 
-*The minimum a stranger needs: the moving parts in the order a request meets them, with file paths, constants and status codes. Five to ten sentences. If you cannot explain it this briefly, that is a design gap; record it below.*
+*The minimum a stranger needs: the components in the order a request meets them, with file paths, constants and status codes. Five to ten sentences. If you cannot explain it this briefly, that is a design gap; record it below.*
 
 ## Before you start
 

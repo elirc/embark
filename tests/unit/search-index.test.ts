@@ -173,6 +173,31 @@ describe("search queries", () => {
     expect(searchGrouped(index(), "zebra")).toEqual([]);
   });
 
+  it("lists handbook pages last, under their own label, routed to /handbook", () => {
+    const handbook: SearchDoc = {
+      id: "handbook:02-design/03-template-literals-in-apis",
+      type: "handbook",
+      title: "Template literals in APIs",
+      text: "When a template literal builds a URL or a query, escape what goes in.",
+      keywords: "Design",
+      excerpt: "When a template literal builds a URL",
+      meta: "Design · handbook chapter",
+      href: "/handbook/02-design/03-template-literals-in-apis",
+    };
+    const withHandbook = MiniSearch.loadJSON<SearchDoc>(
+      buildSearchIndex([...DOCS, handbook]),
+      SEARCH_OPTIONS,
+    );
+    const groups = searchGrouped(withHandbook, "template literal");
+    expect(groups.at(-1)).toMatchObject({ type: "handbook", label: "Handbook" });
+    expect(groups.at(-1)!.hits[0]).toMatchObject({
+      title: "Template literals in APIs",
+      meta: "Design · handbook chapter",
+      href: "/handbook/02-design/03-template-literals-in-apis",
+    });
+    expect(Object.keys(groups.at(-1)!.hits[0]!)).not.toContain("access");
+  });
+
   it("caps each group", () => {
     const results = Array.from({ length: 10 }, (_, i) => ({
       id: `term:${i}`,

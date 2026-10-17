@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { CATALOGUE_PAGE } from "@/components/catalogue/layout";
+import { HandbookLearnCard } from "@/components/handbook/HandbookLearnCard";
 import { LearnView } from "@/components/learn/LearnView";
 import { StudioIntro } from "@/components/studio/StudioIntro";
 import type { SkillMapTrack } from "@/components/learn/SkillMap";
@@ -40,6 +41,7 @@ export default function Page() {
         <div className="mt-8">
           <LearnView tracks={tracks} />
         </div>
+        <HandbookLearnCard />
       </div>
     </div>
   );

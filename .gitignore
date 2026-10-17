@@ -16,6 +16,7 @@ data/*.db-*
 
 # generated at build time
 /public/search-index.json
+/public/handbook-index.json
 
 # testing
 coverage/

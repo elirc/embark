@@ -33,10 +33,10 @@ export function VisualizerDialog({
   return (
     <RadixDialog.Root open={open} onOpenChange={onOpenChange}>
       <RadixDialog.Portal>
-        {/* Dims in both themes: --hoist-overlay once the shell defines it, else the dark token
-            of each theme (foreground in light, background in dark) instead of a light sheet. */}
+        {/* The shell's scrim token, as every other dialog (components/ui/Dialog.tsx): it dims
+            the page in both themes. */}
         <RadixDialog.Overlay
-          className="fixed inset-0 z-50 bg-[color:var(--hoist-overlay,light-dark(color-mix(in_srgb,var(--hoist-foreground)_40%,transparent),color-mix(in_srgb,var(--hoist-background)_75%,transparent)))]"
+          className="fixed inset-0 z-50 bg-scrim"
           data-testid="visualizer-overlay"
         />
         <RadixDialog.Content

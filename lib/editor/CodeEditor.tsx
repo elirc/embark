@@ -50,6 +50,11 @@ export interface CodeEditorHandle {
   getDoc(file: string): string | undefined;
   focus(): void;
   view(): EditorView | null;
+  /**
+   * Show `file` (the host must make it its active file too), put the cursor on `line` (at
+   * `column`, else the first non-space character), scroll it into view and focus the editor.
+   */
+  revealLine(file: string, line: number, column?: number): void;
 }
 
 export interface EditorTestHook {
@@ -309,6 +314,25 @@ export default function CodeEditor({
         viewRef.current?.focus();
       },
       view: () => viewRef.current,
+      revealLine(file, line, column) {
+        const view = viewRef.current;
+        if (!view || !(file in latest.current.files || states.current.has(file))) return;
+        if (file !== activeRef.current) {
+          // The same swap as the active-file effect, which then finds nothing to do.
+          states.current.set(activeRef.current, view.state);
+          activeRef.current = file;
+          view.setState(stateFor(file));
+          view.dispatch({ effects: syncEffects(file) });
+        }
+        const target = view.state.doc.line(Math.min(Math.max(1, line), view.state.doc.lines));
+        const indent = target.text.length - target.text.trimStart().length;
+        const anchor = target.from + Math.min(column ? column - 1 : indent, target.length);
+        view.dispatch({
+          selection: { anchor },
+          effects: EditorView.scrollIntoView(anchor, { y: "center" }),
+        });
+        view.focus();
+      },
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [],
@@ -346,15 +370,19 @@ export default function CodeEditor({
     };
   }, [testHook, handle]);
 
+  // Only the default height fills the parent. An explicit one is the editing area's height
+  // (follow-up pass): with `flex-1` its flex-basis of 0 resolved to the content's height in an
+  // auto-height column and overrode `height`, so "10rem" came out as tall as the code.
+  const fill = height === "100%";
   return (
     <div
       className={`flex min-h-0 flex-col ${className}`}
       data-testid="code-editor"
-      style={{ height: height === "100%" ? "100%" : undefined }}
+      style={{ height: fill ? "100%" : undefined }}
     >
       <div
         ref={host}
-        className="min-h-0 flex-1 overflow-hidden rounded-control border border-border"
+        className={`${fill ? "min-h-0 flex-1" : "shrink-0"} overflow-hidden rounded-control border border-border`}
         style={{ height }}
         data-file={activeFile}
       />

@@ -344,7 +344,7 @@ Nobody builds this first. A common path:
 2. **A shared library and one provider account.** Templates and logging become consistent, but every message shares one queue and one reputation. The first time a newsletter delays sign-in codes, this stage ends.
 3. **A service with lanes**, separate sending domains, a suppression list and a status API. This answers the delayed-reset incident.
 4. **Preferences, cross-team caps, digests and channel escalation.** This usually follows complaints from users, or a rise in people turning off notifications entirely, which shows up in metrics before anyone reports it.
-5. **A second provider per channel, campaign tooling and send-time choice.** This follows the first long provider outage, or the first contract negotiation where leverage matters.
+5. **A second provider per channel, campaign tooling and send-time choice.** This follows the first long provider outage, or the first contract negotiation where being able to switch providers gives you bargaining power.
 
 Each step answers a measured problem. [Capacity, cost and SLOs](../08-system-design/10-capacity-cost-and-slos.md) shows how to turn queue age and complaint rates into that decision, and [Multi-tenant SaaS architecture](../08-system-design/23-multi-tenant-saas-architecture.md) applies the same fairness ideas when the tenants are customers rather than internal teams.
 

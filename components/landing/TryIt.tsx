@@ -32,7 +32,12 @@ import {
   type ReactNode,
 } from "react";
 import { CheckFeedback, PassMark, type CheckStatus } from "@/components/workspace/CheckFeedback";
-import { ErrorCard, errorLineOf } from "@/components/workspace/ErrorCard";
+import {
+  ErrorCard,
+  errorLineOf,
+  FrameLinksContext,
+  useEditorFrameLinks,
+} from "@/components/workspace/ErrorCard";
 import { HintPanel } from "@/components/workspace/HintPanel";
 import { Preview } from "@/components/workspace/Preview";
 import { Button, buttonClasses } from "@/components/ui/Button";
@@ -75,6 +80,10 @@ function loadEditor(): Promise<ComponentType<CodeEditorProps>> {
     )
     .then(([mod]) => mod.default);
 }
+
+const NO_PATHS: readonly string[] = [];
+/** The tutorial has one file, so a frame link has no tab to switch to. */
+const selectOnlyFile = () => {};
 
 function readSave(): TutorialSave | null {
   try {
@@ -152,6 +161,15 @@ export function TryIt({
   });
   const loader = useRef<LazyActivation | null>(null);
   const activate = useCallback(() => loader.current?.start(), []);
+  // The real editor's handle. An error card's stack frames link to their line ("Go to main.js
+  // line 3") only once that editor is here; over the static editor or the skeleton they stay
+  // plain text, as there is no cursor to move.
+  const editorHandle = useRef<CodeEditorHandle | null>(null);
+  const frameLinks = useEditorFrameLinks(
+    editorHandle,
+    Editor ? [TUTORIAL_FILE] : NO_PATHS,
+    selectOnlyFile,
+  );
 
   // When a visitor shows up, bring the editor in. A failed load (offline, or a chunk that did
   // not arrive) waits for the next sign of a visitor, or a click, focus or key on the editor.
@@ -448,6 +466,7 @@ export function TryIt({
               testHook
               height="100%"
               onReady={onEditorReady}
+              handleRef={editorHandle}
             />
           ) : loaded && loaded.code !== TUTORIAL_STARTER ? (
             <EditorSkeleton height="100%" lines={8} />
@@ -457,7 +476,9 @@ export function TryIt({
         </div>
         {firstError ? (
           <div className="mt-3">
-            <ErrorCard error={firstError} files={files} />
+            <FrameLinksContext value={frameLinks}>
+              <ErrorCard error={firstError} files={files} />
+            </FrameLinksContext>
           </div>
         ) : null}
       </div>

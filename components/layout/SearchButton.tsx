@@ -77,8 +77,9 @@ export function SearchButton() {
         >
           <Dialog.Title className="sr-only">Search</Dialog.Title>
           <Dialog.Description className="sr-only">
-            Search lessons, projects, challenges, glossary terms and cheat sheets. Use the arrow
-            keys to move through the results and Enter to open one.
+            Search lessons, projects, challenges, glossary terms, cheat sheets, Studio concepts,
+            practice families and handbook chapters. Use the arrow keys to move through the results
+            and Enter to open one.
           </Dialog.Description>
           {open ? <SearchPalette onNavigate={() => setOpen(false)} /> : null}
         </Dialog.Content>

@@ -37,7 +37,7 @@ test("Ctrl+K, type, arrows and Enter open a glossary term", async ({ page }) => 
   const labels = await results.locator("[role=group] > p").allTextContents();
   expect(labels.length).toBeGreaterThanOrEqual(2);
   expect(labels).toContain("Glossary");
-  const order = ["Lessons", "Projects", "Challenges", "Glossary", "Cheat sheets"];
+  const order = ["Lessons", "Projects", "Challenges", "Glossary", "Cheat sheets", "Handbook"];
   expect(labels).toEqual(order.filter((l) => labels.includes(l)));
   await expect(
     results.getByRole("group", { name: "Glossary" }).getByRole("option").first(),
@@ -100,6 +100,31 @@ test("the search button opens the palette; empty results say so; it works from i
   await page.locator(".cm-content").click();
   await page.keyboard.press("Control+k");
   await expect(dialog).toBeVisible();
+});
+
+test("a handbook chapter is found under its own label and opens at /handbook/<slug>", async ({
+  page,
+}) => {
+  await page.goto("/reference");
+  await waitForSearch(page);
+  await page.keyboard.press("Control+k");
+  const dialog = page.getByRole("dialog", { name: "Search" });
+  await dialog.getByRole("combobox").fill("managing technical debt");
+  const group = dialog.getByRole("group", { name: "Handbook" });
+  const option = group.getByRole("option").first();
+  await expect(option).toContainText("Managing technical debt", { timeout: 60_000 });
+  await expect(option).toContainText("Quality · handbook chapter");
+  await expect(option).toHaveAttribute(
+    "data-href",
+    "/handbook/03-quality/08-managing-technical-debt",
+  );
+  await option.click();
+  await expect(page).toHaveURL(/\/handbook\/03-quality\/08-managing-technical-debt$/, {
+    timeout: 120_000,
+  });
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Managing technical debt", {
+    timeout: 120_000,
+  });
 });
 
 test("the open palette has no serious or critical axe violations and fits 360 px", async ({

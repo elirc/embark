@@ -4,7 +4,11 @@ import { useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { CheckFeedback, type CheckStatus } from "@/components/workspace/CheckFeedback";
 import { ConsolePanel } from "@/components/workspace/ConsolePanel";
-import { errorLineOf } from "@/components/workspace/ErrorCard";
+import {
+  errorLineOf,
+  FrameLinksContext,
+  useEditorFrameLinks,
+} from "@/components/workspace/ErrorCard";
 import { HintPanel } from "@/components/workspace/HintPanel";
 import { Preview } from "@/components/workspace/Preview";
 import { exerciseRequest, runExercise } from "@/lib/checker/exercise";
@@ -39,6 +43,7 @@ export function CodeExercise({
   const entry = exercise.entry ?? DEFAULT_ENTRY[exercise.mode];
   const paths = Object.keys(exercise.starter);
   const [active, setActive] = useState(paths.includes(entry) ? entry : paths[0]!);
+  const frameLinks = useEditorFrameLinks(handle, paths, setActive);
   const [check, setCheck] = useState<{ status: CheckStatus; result: TaskResult | null }>({
     status: "idle",
     result: null,
@@ -191,13 +196,15 @@ export function CodeExercise({
           className="max-w-sm"
         />
       ) : null}
-      <ConsolePanel
-        entries={runner.state.console}
-        errors={runner.state.errors}
-        files={saved.files}
-        status={runner.state.status}
-        truncated={runner.state.result?.truncated}
-      />
+      <FrameLinksContext value={frameLinks}>
+        <ConsolePanel
+          entries={runner.state.console}
+          errors={runner.state.errors}
+          files={saved.files}
+          status={runner.state.status}
+          truncated={runner.state.result?.truncated}
+        />
+      </FrameLinksContext>
       <HintPanel
         hints={exercise.hints}
         failedAttempts={item.failedAttempts}

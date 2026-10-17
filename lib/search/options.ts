@@ -8,7 +8,7 @@
 import type { Options, SearchOptions } from "minisearch";
 
 export type SearchDocType =
-  "lesson" | "project" | "challenge" | "term" | "cheatsheet" | "studio" | "practice";
+  "lesson" | "project" | "challenge" | "term" | "cheatsheet" | "studio" | "practice" | "handbook";
 
 /** Result groups, in the order the palette shows them. */
 export const SEARCH_GROUPS: readonly { type: SearchDocType; label: string }[] = [
@@ -19,6 +19,7 @@ export const SEARCH_GROUPS: readonly { type: SearchDocType; label: string }[] = 
   { type: "practice", label: "Practice bank" },
   { type: "term", label: "Glossary" },
   { type: "cheatsheet", label: "Cheat sheets" },
+  { type: "handbook", label: "Handbook" },
 ];
 
 export interface SearchDoc {

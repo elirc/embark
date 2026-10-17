@@ -1,4 +1,4 @@
-import { authorTrack, type ConceptDraft } from "../authoring";
+import { asSentence, authorTrack, named, type ConceptDraft } from "../authoring";
 
 export type Case = {
   id: string;
@@ -87,7 +87,10 @@ export function makeTopic(topic: Topic) {
     const bugs = neighbors.map((other) => other.cause);
     bugs.splice(bugAnswer, 0, item.cause);
     const steps: [string, string][] = [
-      ["Set up the case", `Identify the values and operation in ${item.title.toLowerCase()}.`],
+      [
+        "Set up the case",
+        `Identify the values and operation in the example of ${named(item.title)}.`,
+      ],
       ["Apply the rule", item.rule],
       [
         "Check the observation",
@@ -109,7 +112,7 @@ export function makeTopic(topic: Topic) {
       code: item.code,
       output: item.output,
       steps,
-      question: [`Which rule explains ${item.title.toLowerCase()}?`, quiz, answer, item.rule],
+      question: [`Which rule explains ${named(item.title)}?`, quiz, answer, item.rule],
       bug: [
         item.wrong,
         `What misconception does this implementation expose?`,
@@ -117,16 +120,16 @@ export function makeTopic(topic: Topic) {
         bugAnswer,
         item.cause,
       ],
-      recall: [`What is the decisive rule for ${item.title.toLowerCase()}?`, item.rule],
+      recall: [`What is the decisive rule behind ${named(item.title)}?`, item.rule],
       teach: [
         item.rule,
         `Explain why the output is ${JSON.stringify(item.output)}.`,
         `Use this analogy: ${item.image}`,
       ],
       interview: [
-        `How would you review code that relies on ${item.title.toLowerCase()}?`,
+        `How would you review code that relies on ${named(item.title)}?`,
         [item.rule, item.cause, topic.limit],
-        `What test would you add for ${item.project.toLowerCase()}?`,
+        `The project: ${asSentence(item.project)} What test would you add first?`,
       ],
       compare: [
         "A contrasting implementation",
@@ -134,10 +137,10 @@ export function makeTopic(topic: Topic) {
         `${item.cause} Compare its behavior with the main example and explain the changed operation.`,
       ],
       build: [
-        item.title + " laboratory",
+        `Laboratory: ${item.title}`,
         item.project,
         [
-          `Implement ${item.title.toLowerCase()} with the example input.`,
+          `Demonstrate ${named(item.title)} with the example input.`,
           `Assert the expected output ${JSON.stringify(item.output)}.`,
           `Exercise the misconception shown by the comparison.`,
         ],

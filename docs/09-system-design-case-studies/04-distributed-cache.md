@@ -174,7 +174,7 @@ A **shard** is the part of the key space one machine owns. Each request must rea
 | Extra machines | None | A proxy fleet, with its own failures |
 | Hot-key detection | Each client sees only its own slice of traffic | Each proxy sees a much larger share |
 
-Client-side routing wins on latency and moving parts. Proxies win with many languages, many teams, or connection counts in the tens of thousands. Large systems often run both.
+Client-side routing wins on latency and on having fewer components to run. Proxies win with many languages, many teams, or connection counts in the tens of thousands. Large systems often run both.
 
 **The danger in client-side routing is disagreement.** A new ring version reaches servers over several seconds. Meanwhile server A thinks key K lives on machine 5 and server B thinks it lives on machine 13. A writer on A deletes K on machine 5; a reader on B reads an old copy of K from machine 13. Each acted correctly by its own view, and the reader still saw stale data. Three rules prevent it:
 

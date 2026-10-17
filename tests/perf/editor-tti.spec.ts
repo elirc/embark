@@ -15,17 +15,31 @@
  *
  * The clock starts at navigation (`performance.timeOrigin`) and stops when CodeMirror's editable
  * content element exists in the page, caught by a MutationObserver installed before any page
- * script runs. Each page is measured three times, cold cache each time; the median must be inside
- * the budget. After the measurement the test types into the editor and checks the text arrived,
- * so "exists" really means "accepts input".
+ * script runs. Each page is measured three times (`HOIST_PERF_RUNS`, `npm run perf -- --runs <n>`),
+ * cold cache each time; the median must be inside the budget. After the measurement the test types
+ * into the editor and checks the text arrived, so "exists" really means "accepts input".
+ *
+ * Baseline (`HOIST_PERF_BASELINE_URL`, set by `npm run perf -- --baseline <distDir>`): a second
+ * production server with a reference build. Every run then samples both servers, alternating
+ * which goes first, and the asserted profile is judged with `judgeBudget`
+ * (scripts/perf-budgets.ts): inside the budget passes; over it passes only as "no regression",
+ * when the baseline is over it too on the same machine and the candidate is within 10% of it.
+ * Without a baseline the budget is absolute, as before. Each test writes its runs to
+ * `.lighthouse/editor-tti/<page>-<profile>.json`, which `npm run perf` merges into
+ * `.lighthouse/summary.json`.
  *
  * Production server only (see playwright.config.ts). The dev server compiles on first visit, so
  * nothing it measures means anything.
  */
+import fs from "node:fs";
+import nodePath from "node:path";
 import { expect, test, type Browser } from "@playwright/test";
+import { judgeBudget, median } from "../../scripts/perf-budgets";
 
 const BUDGET_MS = 2000;
-const RUNS = 3;
+const RUNS = Math.max(1, Number.parseInt(process.env.HOIST_PERF_RUNS ?? "3", 10) || 3);
+/** A reference build's server, measured in alternation with the candidate (optional). */
+const BASELINE_URL = process.env.HOIST_PERF_BASELINE_URL || undefined;
 const CPU_THROTTLE = 4;
 const THROTTLED_NETWORK = {
   offline: false,
@@ -134,8 +148,35 @@ async function sample(
   }
 }
 
-const median = (values: number[]) =>
-  [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)]!;
+/** The repository root (this config lives in tests/perf). */
+const repoRoot = () => nodePath.resolve(test.info().config.rootDir, "..", "..");
+
+const slugOf = (text: string) =>
+  text
+    .replace(/^\/|\/$/g, "")
+    .replace(/[^a-z0-9]+/gi, "-")
+    .toLowerCase();
+
+interface TargetRuns {
+  url: string;
+  samples: Sample[];
+  /** Median time to an editable editor, ms (unrounded: the budget compares this). */
+  editorMedianMs: number;
+  typedMedianMs: number;
+}
+
+const summarise = (url: string, samples: Sample[]): TargetRuns => ({
+  url,
+  samples,
+  editorMedianMs: median(samples.map((s) => s.editorAt)),
+  typedMedianMs: median(samples.map((s) => s.typedAt)),
+});
+
+const describeRuns = (prefix: string, path: string, name: string, t: TargetRuns) =>
+  `${prefix}${path} (${name}): editor interactive at ${Math.round(t.editorMedianMs)} ms (median of ${RUNS}: ${t.samples
+    .map((s) => Math.round(s.editorAt))
+    .join(", ")}), first keystroke shown at ${Math.round(t.typedMedianMs)} ms, ` +
+  `${Math.round(t.samples[0]!.scriptBytes / 1024)} KiB transferred before the editor`;
 
 for (const { name, network, asserted } of PROFILES)
   for (const { label, path } of PAGES) {
@@ -143,25 +184,77 @@ for (const { name, network, asserted } of PROFILES)
       ? `${label}: the editor is interactive within ${BUDGET_MS} ms (CPU ${CPU_THROTTLE}x, ${name})`
       : `${label}: time to an interactive editor (CPU ${CPU_THROTTLE}x, ${name})`;
     test(title, async ({ browser, baseURL }) => {
-      test.setTimeout(RUNS * 90_000);
-      const samples: Sample[] = [];
-      for (let i = 0; i < RUNS; i++) samples.push(await sample(browser, baseURL!, path, network));
+      const targets = [
+        { name: "candidate" as const, url: baseURL! },
+        ...(BASELINE_URL ? [{ name: "baseline" as const, url: BASELINE_URL }] : []),
+      ];
+      test.setTimeout(RUNS * targets.length * 90_000);
+      const samples = { candidate: [] as Sample[], baseline: [] as Sample[] };
+      for (let i = 0; i < RUNS; i++) {
+        // Alternate which server goes first, so drift in the machine hits both alike.
+        const order = i % 2 === 0 ? targets : [...targets].reverse();
+        for (const t of order) samples[t.name].push(await sample(browser, t.url, path, network));
+      }
 
-      const editor = median(samples.map((s) => s.editorAt));
-      const typed = median(samples.map((s) => s.typedAt));
-      const line =
-        `${path} (${name}): editor interactive at ${Math.round(editor)} ms (median of ${RUNS}: ${samples
-          .map((s) => Math.round(s.editorAt))
-          .join(", ")}), first keystroke shown at ${Math.round(typed)} ms, ` +
-        `${Math.round(samples[0]!.scriptBytes / 1024)} KiB transferred before the editor`;
+      const candidate = summarise(baseURL!, samples.candidate);
+      const baseline = BASELINE_URL ? summarise(BASELINE_URL, samples.baseline) : undefined;
+      const line = describeRuns("", path, name, candidate);
       console.log(line);
       test
         .info()
         .annotations.push({ type: asserted ? "budget" : "informative", description: line });
+      if (baseline) {
+        const diff = Math.round(candidate.editorMedianMs - baseline.editorMedianMs);
+        const diffLine =
+          `difference ${path} (${name}): ${diff >= 0 ? "+" : ""}${diff} ms ` +
+          `(${diff >= 0 ? "+" : ""}${((diff / baseline.editorMedianMs) * 100).toFixed(1)}%) against the baseline`;
+        const baselineLine = describeRuns("baseline ", path, name, baseline);
+        console.log(`${baselineLine}\n${diffLine}`);
+        test
+          .info()
+          .annotations.push({ type: "baseline", description: `${baselineLine}; ${diffLine}` });
+      }
+
+      const verdict = asserted
+        ? judgeBudget({
+            name: `editor interactive ${path} (${name})`,
+            candidate: candidate.editorMedianMs,
+            baseline: baseline?.editorMedianMs,
+            budget: BUDGET_MS,
+            better: "lower",
+            unit: " ms",
+          })
+        : undefined;
+      if (verdict) console.log(`${verdict.ok ? "ok" : "FAIL"} ${verdict.message}`);
+
+      const outDir = nodePath.join(repoRoot(), ".lighthouse", "editor-tti");
+      fs.mkdirSync(outDir, { recursive: true });
+      const record = {
+        page: path,
+        label,
+        profile: name,
+        asserted,
+        runs: RUNS,
+        budgetMs: BUDGET_MS,
+        candidate,
+        baseline,
+        verdict,
+      };
+      fs.writeFileSync(
+        nodePath.join(outDir, `${slugOf(path)}-${slugOf(name)}.json`),
+        `${JSON.stringify(record, null, 2)}\n`,
+      );
+
       if (asserted) {
-        expect(editor, `median time to an editable editor on ${path}`).toBeLessThanOrEqual(
-          BUDGET_MS,
-        );
+        if (baseline) {
+          // Judged against the baseline, measured in alternation on the same machine.
+          expect(verdict!.ok, verdict!.message).toBe(true);
+        } else {
+          expect(
+            candidate.editorMedianMs,
+            `median time to an editable editor on ${path}`,
+          ).toBeLessThanOrEqual(BUDGET_MS);
+        }
       }
     });
   }

@@ -16,7 +16,7 @@ The **Web Content Accessibility Guidelines** (WCAG) are organized into numbered 
 
 The single most effective accessibility technique is using the right HTML element. A `<button>` is focusable, activates with Enter and Space, and announces itself as a button, all for free. A `<div onClick>` does none of that until you rebuild it by hand, and you will probably miss something.
 
-The rule of thumb:
+The general rule:
 
 1. Use the native element if one exists: `button`, `a`, `input`, `select`, `nav`, `main`, `h1` to `h6`, `ul`, `table`.
 2. Use a well-tested primitive library for patterns HTML lacks. Hoist uses Radix UI for dialogs, tabs, tooltips and menus.

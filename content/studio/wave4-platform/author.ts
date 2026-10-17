@@ -1,4 +1,4 @@
-import { authorTrack, type ConceptDraft } from "../authoring";
+import { authorTrack, named, type ConceptDraft } from "../authoring";
 
 export type PlatformCase = [
   id: string,
@@ -119,7 +119,7 @@ export function platformTrack(track: string, topic: string, lesson: string, case
       output,
       steps: [
         ["Identify the input", `Read the concrete sample data: ${data}`],
-        ["Apply the policy", `Evaluate the expression for ${title.toLowerCase()}: ${good}`],
+        ["Apply the policy", `Evaluate the expression for ${named(title)}: ${good}`],
         ["Check the boundary", boundary],
       ],
       question: [
@@ -135,14 +135,14 @@ export function platformTrack(track: string, topic: string, lesson: string, case
         bugCorrect,
         `${rule} The corrected model prints ${output}.`,
       ],
-      recall: [`What rule governs ${title.toLowerCase()}?`, `${rule} ${boundary}`],
+      recall: [`What rule governs ${named(title)}?`, `${rule} ${boundary}`],
       teach: [
         `Explain the ${topic.toLowerCase()} input and chosen output`,
         `Trace why the competing policy gives ${badOutput}`,
         `State the model boundary: ${boundary}`,
       ],
       interview: [
-        `How would you model ${title.toLowerCase()} for a second case?`,
+        `How would you model ${named(title)} for a second case?`,
         ["Name the source state", rule, `Test the boundary: ${boundary}`],
         `What changes if the sample produces ${badOutput}?`,
       ],
@@ -152,7 +152,7 @@ export function platformTrack(track: string, topic: string, lesson: string, case
         `This runs but returns ${badOutput}; the intended policy returns ${output}. ${boundary}`,
       ],
       build: [
-        `Build a ${title.toLowerCase()} model`,
+        `${title}: a small model`,
         `Create a small, synchronous JavaScript model for this concrete situation: ${situation} Accept at least two inputs and return an explicit outcome.`,
         [
           `Implement the policy: ${rule}`,

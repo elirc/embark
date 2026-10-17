@@ -5,12 +5,20 @@
  *
  * Budgets (DECISIONS.md, milestone 12 and the fourth Studio expansion):
  *
- * | What                                                   | Budget            |
- * | ------------------------------------------------------ | ----------------- |
- * | Landing page first-load JavaScript                     | 200 KiB (gzipped) |
- * | Lesson page first-load JavaScript, editor chunk aside  | 300 KiB (gzipped) |
- * | Search index (public/search-index.json)                | 800 KiB (on disk) |
- * | Sandbox runtime (public/sandbox/runtime.js)            | 120 KiB (on disk) |
+ * | What                                                  | Budget              |
+ * | ----------------------------------------------------- | ------------------- |
+ * | Landing page first-load JavaScript                    | 200 KiB (gzipped)   |
+ * | Lesson page first-load JavaScript, editor chunk aside | 300 KiB (gzipped)   |
+ * | Search index (public/search-index.json)               | 1,075 KiB (on disk) |
+ * | Handbook search index (public/handbook-index.json)    | 1,350 KiB (on disk) |
+ * | Sandbox runtime (public/sandbox/runtime.js)           | 120 KiB (on disk)   |
+ * | Chunks under `<distDir>/static/chunks` without the V8 | 0                   |
+ * | compile hint (scripts/compile-hints.ts, `postbuild`)  |                     |
+ *
+ * The compile-hint row exists because a plain `next build` (no `postbuild`) ships every chunk
+ * without `//# allFunctionsCalledOnLoad`: measured on 2026-10-16, 0 of 107 chunks hinted cost the
+ * lesson page about 380 ms of blocking time and 10 to 17 Lighthouse points, which looked exactly
+ * like a code regression (DECISIONS.md, "UI and performance pass").
  *
  * "First-load JavaScript" is what `next build` used to print for every route (Next 16 prints
  * only the route list): the gzipped size of every script the route's HTML loads before it is
@@ -24,12 +32,20 @@
  * The chunk list comes from `.next/app-build-manifest.json` when the build wrote one (webpack
  * builds), otherwise from the prerendered HTML in `.next/server/app` (Turbopack builds).
  *
+ * The second half of the file holds what the timing checks share (scripts/lighthouse.ts,
+ * tests/perf/editor-tti.spec.ts, scripts/perf.ts): the median, the verdict of a timing budget with
+ * or without a baseline build (`judgeBudget`), and a description of the machine the numbers were
+ * taken on (`machineInfo`).
+ *
  * The pure functions here are unit-tested (tests/unit/perf-budgets.test.ts); the Playwright
  * perf suite (tests/perf/budgets.spec.ts) applies them to the real `.next` after a build.
  */
+import { spawn } from "node:child_process";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { gzipSync } from "node:zlib";
+import { missingCompileHints } from "./compile-hints";
 
 export const KIB = 1024;
 
@@ -44,10 +60,18 @@ export const BUDGETS = {
   /**
    * 1,680 searchable documents (874.5 KiB) after the 2026-10-15 curriculum expansion added 150
    * challenges, 10 projects and 11 glossary terms to the 1,509 documents of the Studio expansion;
-   * loaded only when search opens. The budget leaves room for a few more content additions
-   * before it has to be revisited (DECISIONS.md, "Curriculum expansion").
+   * loaded only when search opens. Raised from 950 KiB on 2026-10-17 when the 198 handbook pages
+   * joined the palette (title, section and summary only): 1,878 documents, 1,000.4 KiB (243 KiB
+   * gzipped). Even without their summaries the pages did not fit under 950 KiB.
    */
-  searchIndexBytes: 950 * KIB,
+  searchIndexBytes: 1075 * KIB,
+  /**
+   * The handbook's own index (lib/handbook/search-build.ts): every H2 section of 199 pages,
+   * 2,493 documents, 1,175.8 KiB (330 KiB gzipped) on 2026-10-17 with 20-word excerpts; loaded
+   * the first time someone searches the handbook. Over budget, shorten the excerpts
+   * (HANDBOOK_EXCERPT_WORDS) rather than dropping sections.
+   */
+  handbookIndexBytes: 1350 * KIB,
   /** `public/sandbox/runtime.js` on disk. */
   sandboxRuntimeBytes: 120 * KIB,
 } as const;
@@ -171,9 +195,41 @@ export const kib = (bytes: number) => `${(bytes / KIB).toFixed(1)} KiB`;
 
 export interface BudgetRow {
   name: string;
+  /** The measured value: bytes, or a count when `unit` is "chunks". */
   bytes: number;
   budget: number;
   detail?: string;
+  /** What `bytes` and `budget` count (default "bytes", shown in KiB). */
+  unit?: "bytes" | "chunks";
+}
+
+/** How many entries of a list to name in a table row before "and N more". */
+const LIST_LIMIT = 5;
+
+/**
+ * The compile-hint budget: every `.js` chunk under `<nextDir>/static/chunks` starts with V8's
+ * `//# allFunctionsCalledOnLoad` (scripts/compile-hints.ts). A build without chunks counts as
+ * missing the hint (nothing a browser could load was hinted).
+ */
+export function compileHintRow(nextDir: string): BudgetRow {
+  const chunksDir = path.join(nextDir, "static", "chunks");
+  const { total, missing } = missingCompileHints(chunksDir);
+  const names = missing.map((f) => path.relative(nextDir, f).replace(/\\/g, "/"));
+  const listed =
+    names.slice(0, LIST_LIMIT).join(", ") +
+    (names.length > LIST_LIMIT ? ` and ${names.length - LIST_LIMIT} more` : "");
+  return {
+    name: "chunks without the V8 compile hint",
+    bytes: total === 0 ? 1 : missing.length,
+    budget: 0,
+    unit: "chunks",
+    detail:
+      total === 0
+        ? `no chunks in ${chunksDir}`
+        : missing.length === 0
+          ? `all ${total} chunks hinted`
+          : `${missing.length} of ${total} without the hint: ${listed}; run \`npm run build\` (postbuild) or \`npx tsx scripts/compile-hints.ts\` with HOIST_DIST_DIR set`,
+  };
 }
 
 export const overBudget = (rows: readonly BudgetRow[]) => rows.filter((r) => r.bytes > r.budget);
@@ -212,19 +268,28 @@ export function measureAll(root: string): BudgetRow[] {
       budget: BUDGETS.searchIndexBytes,
     },
     {
+      name: "public/handbook-index.json",
+      bytes: fileBytes(path.join(root, "public", "handbook-index.json")),
+      budget: BUDGETS.handbookIndexBytes,
+    },
+    {
       name: "public/sandbox/runtime.js",
       bytes: fileBytes(path.join(root, "public", "sandbox", "runtime.js")),
       budget: BUDGETS.sandboxRuntimeBytes,
     },
+    compileHintRow(nextDir),
   ];
 }
+
+const formatValue = (r: BudgetRow, value: number) =>
+  r.unit === "chunks" ? `${value} chunk${value === 1 ? "" : "s"}` : kib(value);
 
 export function formatTable(rows: readonly BudgetRow[]): string {
   const width = Math.max(...rows.map((r) => r.name.length));
   return rows
     .map(
       (r) =>
-        `${r.name.padEnd(width)}  ${kib(r.bytes).padStart(10)} / ${kib(r.budget).padStart(9)}  ${
+        `${r.name.padEnd(width)}  ${formatValue(r, r.bytes).padStart(10)} / ${formatValue(r, r.budget).padStart(9)}  ${
           r.bytes > r.budget ? "OVER" : "ok"
         }${r.detail ? `  (${r.detail})` : ""}`,
     )
@@ -242,6 +307,263 @@ export function formatChunks(m: RouteMeasure): string {
         }`,
     )
     .join("\n");
+}
+
+// ---------------------------------------------------------------------------------------------
+// Timing budgets: medians, the verdict against a baseline build, the machine (UI and performance
+// pass, 2026-10-17). A day of "regressions" on 2026-10-15 turned out to be the machine (battery,
+// OneDrive, Defender, a compiling dev server; Lighthouse benchmarkIndex 900 to 1,060 against
+// 1,017 to 1,640 later), so every timing result now carries its runs, the machine and, with
+// `npm run perf -- --baseline <distDir>`, a reference build measured in alternation.
+// ---------------------------------------------------------------------------------------------
+
+/** How much worse than the baseline a candidate may be and still count as "no regression". */
+export const BASELINE_TOLERANCE = 0.1;
+
+/** Median of the values (mean of the middle two for an even count; NaN when empty). */
+export function median(values: readonly number[]): number {
+  if (values.length === 0) return Number.NaN;
+  const sorted = [...values].sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  return sorted.length % 2 === 1 ? sorted[mid]! : (sorted[mid - 1]! + sorted[mid]!) / 2;
+}
+
+export interface BudgetJudgement {
+  ok: boolean;
+  /**
+   * Without a baseline: "met" or "missed". With one: "met", "no regression" (the candidate misses
+   * the budget, the baseline misses it too and the candidate is within the tolerance of it) or
+   * "regression" (anything else that misses).
+   */
+  status: "met" | "missed" | "no regression" | "regression";
+  candidate: number;
+  baseline?: number;
+  budget: number;
+  /** (candidate - baseline) / baseline, when a baseline was measured. */
+  delta?: number;
+  message: string;
+}
+
+export interface BudgetInput {
+  name: string;
+  candidate: number;
+  /** The baseline build's value on the same machine, measured in alternation, if any. */
+  baseline?: number;
+  budget: number;
+  /** "lower" for times (ms), "higher" for scores. */
+  better: "lower" | "higher";
+  /** Appended to every number in the message, e.g. " ms"; "" for scores. */
+  unit: string;
+  tolerance?: number;
+}
+
+const pct = (delta: number) => `${delta >= 0 ? "+" : ""}${(delta * 100).toFixed(1)}%`;
+
+/**
+ * The verdict of one timing budget. Without a baseline the budget is absolute. With a baseline
+ * the budget still decides when the candidate meets it; when the candidate misses it, a baseline
+ * that misses it too on the same machine and a candidate within `tolerance` (10%) of that
+ * baseline mean the machine is slower than the budget assumes: "no regression", said so in the
+ * message, and `ok`. A candidate that misses while the baseline meets, or that is more than the
+ * tolerance worse than a baseline that misses, is a regression.
+ */
+export function judgeBudget(input: BudgetInput): BudgetJudgement {
+  const { name, candidate, baseline, budget, better, unit } = input;
+  const tolerance = input.tolerance ?? BASELINE_TOLERANCE;
+  const v = (x: number) => `${Math.round(x)}${unit}`;
+  const op = better === "lower" ? "<=" : ">=";
+  const meets = (x: number) => (better === "lower" ? x <= budget : x >= budget);
+  const budgetText = `budget ${op} ${v(budget)}`;
+
+  if (baseline === undefined || !Number.isFinite(baseline)) {
+    const ok = meets(candidate);
+    return {
+      ok,
+      status: ok ? "met" : "missed",
+      candidate,
+      budget,
+      message: `${name}: ${v(candidate)} (${budgetText}): ${ok ? "met" : "MISSED"}`,
+    };
+  }
+
+  const delta = baseline === 0 ? 0 : (candidate - baseline) / baseline;
+  const withinTolerance =
+    better === "lower"
+      ? candidate <= baseline * (1 + tolerance)
+      : candidate >= baseline * (1 - tolerance);
+  const versus = `${v(candidate)} against the baseline's ${v(baseline)} (${pct(delta)})`;
+  const tol = `${Math.round(tolerance * 100)}%`;
+  const base = { candidate, baseline, budget, delta };
+
+  if (meets(candidate)) {
+    return {
+      ...base,
+      ok: true,
+      status: "met",
+      message:
+        `${name}: ${versus}, ${budgetText}: met` +
+        (withinTolerance
+          ? ""
+          : `; more than ${tol} worse than the baseline, though inside the budget`),
+    };
+  }
+  if (!meets(baseline) && withinTolerance) {
+    return {
+      ...base,
+      ok: true,
+      status: "no regression",
+      message:
+        `${name}: ${versus} misses the ${budgetText}, but the baseline misses it too on this ` +
+        `machine and the candidate is no more than ${tol} worse than it: no regression (the machine is slower ` +
+        `than the budget assumes)`,
+    };
+  }
+  return {
+    ...base,
+    ok: false,
+    status: "regression",
+    message: meets(baseline)
+      ? `${name}: ${versus} misses the ${budgetText} while the baseline meets it: REGRESSION`
+      : `${name}: ${versus} misses the ${budgetText}; the baseline misses it too, but the candidate is more than ${tol} worse: REGRESSION`,
+  };
+}
+
+export interface MachineInfo {
+  /** `os.cpus()[0].model`. */
+  cpuModel: string;
+  /** `os.cpus()[0].speed`: the nominal clock on Windows, not the current one. */
+  cpuMHz: number;
+  logicalCpus: number;
+  platform: string;
+  release: string;
+  totalMemGiB: number;
+  freeMemGiB: number;
+  /** true on battery, false on mains, null when unknown (see `queryOnBattery`). */
+  onBattery: boolean | null;
+  /** Lighthouse's CPU benchmark (`lhr.environment.benchmarkIndex`) over every run, when known. */
+  benchmarkIndex?: { min: number; max: number; values: number[] };
+}
+
+export function machineInfo(
+  onBattery: boolean | null,
+  benchmarkIndexes: readonly number[] = [],
+): MachineInfo {
+  const cpus = os.cpus();
+  const gib = (bytes: number) => Math.round((bytes / 1024 ** 3) * 10) / 10;
+  const values = benchmarkIndexes.filter((n) => Number.isFinite(n)).map((n) => Math.round(n));
+  return {
+    cpuModel: cpus[0]?.model.trim() ?? "unknown CPU",
+    cpuMHz: cpus[0]?.speed ?? 0,
+    logicalCpus: cpus.length,
+    platform: process.platform,
+    release: os.release(),
+    totalMemGiB: gib(os.totalmem()),
+    freeMemGiB: gib(os.freemem()),
+    onBattery,
+    ...(values.length > 0
+      ? { benchmarkIndex: { min: Math.min(...values), max: Math.max(...values), values } }
+      : {}),
+  };
+}
+
+/** One line: CPU, clock, platform, memory, power, benchmarkIndex range. */
+export function formatMachine(m: MachineInfo): string {
+  const power =
+    m.onBattery === null ? "power source unknown" : m.onBattery ? "ON BATTERY" : "on mains power";
+  const bench = m.benchmarkIndex
+    ? m.benchmarkIndex.min === m.benchmarkIndex.max
+      ? `Lighthouse benchmarkIndex ${m.benchmarkIndex.min}`
+      : `Lighthouse benchmarkIndex ${m.benchmarkIndex.min} to ${m.benchmarkIndex.max} (${m.benchmarkIndex.values.length} runs)`
+    : "no Lighthouse benchmarkIndex yet";
+  return (
+    `machine: ${m.cpuModel}, ${m.logicalCpus} logical CPUs at ${m.cpuMHz} MHz (nominal), ` +
+    `${m.platform} ${m.release}, ${m.freeMemGiB} of ${m.totalMemGiB} GiB free, ${power}, ${bench}`
+  );
+}
+
+/** Run a command, resolve with its stdout ("" on error or timeout). */
+function captureOutput(command: string, args: string[], timeoutMs: number): Promise<string> {
+  return new Promise((resolve) => {
+    let out = "";
+    let child: ReturnType<typeof spawn>;
+    try {
+      child = spawn(command, args, { stdio: ["ignore", "pipe", "ignore"], windowsHide: true });
+    } catch {
+      resolve("");
+      return;
+    }
+    const timer = setTimeout(() => {
+      child.kill();
+      resolve("");
+    }, timeoutMs);
+    timer.unref();
+    child.stdout?.on("data", (d: Buffer) => (out += d.toString()));
+    child.on("error", () => {
+      clearTimeout(timer);
+      resolve("");
+    });
+    child.on("close", () => {
+      clearTimeout(timer);
+      resolve(out);
+    });
+  });
+}
+
+/**
+ * Whether the machine runs on battery. Asynchronous because on Windows the only dependency-free
+ * way is a PowerShell CIM query, which takes 10 to 20 s to start on a busy laptop: start it at the
+ * beginning of a run and await it at the end. Linux reads /sys/class/power_supply, macOS asks
+ * `pmset`. Resolves null when it cannot tell.
+ */
+export async function queryOnBattery(timeoutMs = 60_000): Promise<boolean | null> {
+  if (process.platform === "win32") {
+    const out = await captureOutput(
+      "powershell",
+      [
+        "-NoProfile",
+        "-NonInteractive",
+        "-Command",
+        "$b = Get-CimInstance -ClassName Win32_Battery | Select-Object -First 1; " +
+          "if ($b) { $b.BatteryStatus } else { 'none' }",
+      ],
+      timeoutMs,
+    );
+    const text = out.trim();
+    // No battery at all: a desktop, so mains power.
+    if (text === "none") return false;
+    const status = Number.parseInt(text, 10);
+    // Win32_Battery.BatteryStatus: 1 discharging, 4 low, 5 critical; the rest mean mains power.
+    return Number.isNaN(status) ? null : [1, 4, 5].includes(status);
+  }
+  if (process.platform === "darwin") {
+    const out = await captureOutput("pmset", ["-g", "batt"], timeoutMs);
+    if (/Battery Power/.test(out)) return true;
+    if (/AC Power/.test(out)) return false;
+    return null;
+  }
+  try {
+    const dir = "/sys/class/power_supply";
+    const supplies = fs.readdirSync(dir);
+    let sawBattery = false;
+    for (const s of supplies) {
+      const read = (f: string) => {
+        try {
+          return fs.readFileSync(path.join(dir, s, f), "utf8").trim();
+        } catch {
+          return "";
+        }
+      };
+      const type = read("type");
+      if (type === "Mains" && read("online") === "1") return false;
+      if (type === "Battery") {
+        sawBattery = true;
+        if (read("status") === "Discharging") return true;
+      }
+    }
+    return sawBattery ? null : false;
+  } catch {
+    return null;
+  }
 }
 
 function main() {

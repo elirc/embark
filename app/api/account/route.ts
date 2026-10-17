@@ -7,6 +7,7 @@ import {
   apiError,
   clearSessionCookie,
   guardMutation,
+  limitUser,
   ok,
   readBody,
   requireSession,
@@ -21,6 +22,9 @@ export async function PATCH(request: Request) {
   if (blocked) return blocked;
   const auth = requireSession(request);
   if ("response" in auth) return auth.response;
+  // Per account (it needs a session): 10 renames, then one every 30 s.
+  const limited = limitUser("profile", auth.session.user.id);
+  if (limited) return limited;
   const body = await readBody(request, ProfileSchema);
   if ("response" in body) return body.response;
   const user = setDisplayName(getDb(), auth.session.user.id, body.data.displayName);
@@ -33,6 +37,8 @@ export async function DELETE(request: Request) {
   if (blocked) return blocked;
   const auth = requireSession(request);
   if ("response" in auth) return auth.response;
+  const limited = limitUser("account", auth.session.user.id);
+  if (limited) return limited;
   const body = await readBody(request, DeleteAccountSchema);
   if ("response" in body) return body.response;
   const { user } = auth.session;

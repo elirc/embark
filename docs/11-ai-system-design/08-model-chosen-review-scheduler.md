@@ -441,7 +441,7 @@ The most promising model here may not be a language model at all. A small **lear
 
 ## Try it
 
-Write the cheap rule as a pure function next to `selectDue`: due cards with `lastResult === "wrong"` first, then most overdue, ties by card id, at most 15. In a scratch test, build a fake log for 20 learners over 14 days, moving boxes with `scheduleAnswer` and drawing wrong answers from a fixed seed. Compute lapse recall at 7 days for `selectDue` and for your rule, on all days and on the overlap slice. Finish with three sentences: how big the gap is on each slice, why the two slices differ, and what result would make you stop and not test a model at all.
+Write the cheap rule as a pure function next to `selectDue`: due cards with `lastResult === "wrong"` first, then most overdue, ties by card id, at most 15. In a scratch test, build a fake log for 20 learners over 14 days, moving boxes with `scheduleAnswer` and drawing wrong answers from a fixed seed. Compute lapse recall at 7 days for `selectDue` and for your rule, on all days and on the overlap slice. Finish with three sentences: how big the gap is on each slice, why the two slices differ, and what result would make you stop and not test a model at all. Allow about an hour.
 
 ## Senior signals
 

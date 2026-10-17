@@ -85,7 +85,7 @@ JSON is a good fit when the data is always read and written as a whole, is never
 
 JSON is a poor fit when you need to query inside it, enforce constraints on it, or merge parts of it independently. That last point bites `saved_code.files`, as the merge section below shows.
 
-A rule of thumb: if you find yourself writing SQL that reaches into a JSON field in a `WHERE` clause, or wanting a foreign key from inside it, the data wants to be its own column or table.
+A general rule: if you find yourself writing SQL that reaches into a JSON field in a `WHERE` clause, or wanting a foreign key from inside it, the data wants to be its own column or table.
 
 ## Timestamps and time zones: store what you mean
 

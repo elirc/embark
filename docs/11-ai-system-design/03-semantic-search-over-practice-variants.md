@@ -391,7 +391,7 @@ The trade-off: we embed families, not variants, and run the query model in the b
 
 ## Try it
 
-Copy the ten-query idea from the evaluation section and write twenty queries of your own, at least five of them in the authors' exact words. In a scratch project, load `public/search-index.json` with the options from `lib/search/options.ts`, group results as `groupResults` does, and compute MRR and recall at 5 for AND and for OR matching. Then write two to four keywords by hand for each target family, rebuild only those documents in your scratch index, and score again. Finish with three sentences: how much of the gap your keywords closed, which queries still fail, and whether those failures justify a 25 MB model download.
+Copy the ten-query idea from the evaluation section and write ten queries of your own, at least three of them in the authors' exact words. In a scratch project, load `public/search-index.json` with the options from `lib/search/options.ts`, group results as `groupResults` does, and compute MRR and recall at 5 for AND and for OR matching. Then write two to four keywords by hand for each target family, rebuild only those documents in your scratch index, and score again. Finish with three sentences: how much of the gap your keywords closed, which queries still fail, and whether those failures justify a 25 MB model download. Allow about an hour.
 
 ## Senior signals
 

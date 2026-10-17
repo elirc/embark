@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { createContext, useContext, useState, type RefObject } from "react";
 import { useExplainer } from "@/lib/checker/explain-client";
 import type { Files } from "@/lib/content/schemas";
+import type { CodeEditorHandle } from "@/lib/editor/CodeEditor";
 import { renderInline } from "@/lib/mdx/inline";
 import { traceFrames, type TraceFrame } from "@/lib/runner/format";
 import type { RuntimeError } from "@/lib/runner/types";
@@ -13,8 +14,11 @@ import type { RuntimeError } from "@/lib/runner/types";
  *
  * Milestone 12: below the top frame's place, a collapsed "Show full trace" disclosure lists
  * every frame of the mapped `RuntimeError.stack` (learner files only), newest call first.
- * Frames are plain text: the editor's error line is derived by each host from the error list
- * (`errorLineOf`), so selecting a frame would need every host to own that state.
+ * Follow-up: inside a host that provides `FrameLinksContext` (`useEditorFrameLinks`: the code
+ * exercise, the project workspace, the playground), each frame in a file the editor can show is
+ * a button ("Go to main.js line 4") that opens that file, moves the cursor to the line and
+ * focuses the editor. Elsewhere (the visualizer, challenge results, the landing demo) frames
+ * stay plain text.
  *
  * Milestone 12 (performance): the explainer is loaded on demand (lib/checker/explain-client.ts,
  * warmed with the runner); the error itself shows at once, the explanation once it has loaded.
@@ -35,7 +39,7 @@ export function ErrorCard({ error, files }: { error: RuntimeError; files: Files 
         {error.name}: {error.message}
       </p>
       {where ? <p className="mt-1 text-muted">At {where}</p> : null}
-      {frames.length > 0 ? <FullTrace frames={frames} /> : null}
+      {frames.length > 0 ? <FullTrace frames={frames} files={files} /> : null}
       {help ? (
         <>
           <p className="mt-2 font-medium">{renderInline(help.title)}</p>
@@ -59,9 +63,56 @@ export function ErrorCard({ error, files }: { error: RuntimeError; files: Files 
   );
 }
 
+/** What an error card needs to turn a stack frame into a link to its line in the editor. */
+export interface FrameLinks {
+  /** True when the editor can show `file` (one of its tabs). */
+  has(file: string): boolean;
+  /** Open `file`, place the cursor at `line` (and `column`), scroll to it and focus the editor. */
+  reveal(file: string, line: number, column?: number): void;
+}
+
+/** Provided by hosts with an editor; without it, frames are plain text. */
+export const FrameLinksContext = createContext<FrameLinks | null>(null);
+
+/**
+ * Frame links for a host's editor: `select` makes `file` the host's active tab (and shows the
+ * editor's pane on narrow screens); the next frame, after React has committed that, the editor
+ * moves to the line through `CodeEditorHandle.revealLine`. A hook only so the editor's ref may be
+ * handed to it during render; it reads the ref in the click handler.
+ */
+export function useEditorFrameLinks(
+  handle: RefObject<CodeEditorHandle | null>,
+  paths: readonly string[],
+  select: (file: string) => void,
+): FrameLinks {
+  return {
+    has: (file) => paths.includes(file),
+    reveal(file, line, column) {
+      if (!paths.includes(file)) return;
+      select(file);
+      requestAnimationFrame(() => handle.current?.revealLine(file, line, column));
+    },
+  };
+}
+
+/** The accessible name of a frame's button. */
+export function frameLinkLabel(frame: Pick<TraceFrame, "file" | "line">): string {
+  return `Go to ${frame.file} line ${frame.line}`;
+}
+
 /** The whole mapped trace in a disclosure, closed until the learner opens it. */
-export function FullTrace({ frames }: { frames: readonly TraceFrame[] }) {
+export function FullTrace({
+  frames,
+  files,
+}: {
+  frames: readonly TraceFrame[];
+  /** The run's files; frames in other files are never links. */
+  files?: Files;
+}) {
   const [open, setOpen] = useState(false);
+  const links = useContext(FrameLinksContext);
+  const linkable = (frame: TraceFrame) =>
+    links !== null && (!files || frame.file in files) && links.has(frame.file);
   const count = `${frames.length} ${frames.length === 1 ? "frame" : "frames"}`;
   return (
     <details
@@ -83,7 +134,20 @@ export function FullTrace({ frames }: { frames: readonly TraceFrame[] }) {
       >
         {frames.map((frame, i) => (
           <li key={i} className="break-words" data-file={frame.file} data-line={frame.line}>
-            {frame.text}
+            {linkable(frame) ? (
+              <button
+                type="button"
+                className="min-h-6 cursor-pointer text-left break-words text-foreground underline underline-offset-2 hover:no-underline"
+                aria-label={frameLinkLabel(frame)}
+                title={frameLinkLabel(frame)}
+                data-testid="error-trace-link"
+                onClick={() => links!.reveal(frame.file, frame.line, frame.column)}
+              >
+                {frame.text}
+              </button>
+            ) : (
+              frame.text
+            )}
           </li>
         ))}
       </ol>

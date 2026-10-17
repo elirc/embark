@@ -167,7 +167,7 @@ Here is an estimate with the arithmetic shown. It uses the scenario of 300,000 m
 - **Smallest slice you care about.** Say DOM-mode tasks, where the entry file is `index.html` (`DEFAULT_ENTRY` in `lib/content/constants.ts`), are 8% of hint requests.
 - **Pairs needed per slice.** [Evals](08-evals.md) shows that about 384 cases measure a rate near 90% to within 3 points. Round it to 400.
 - **Sample rate.** At 3%, the route shadows 30,000 × 0.03 = 900 requests a day. DOM-mode pairs: 900 × 0.08 = 72 a day, so 400 ÷ 72 ≈ 5.6 days.
-- **Cost.** Chapter 10's hypothetical rates give about $0.0043 for one hint call. A pairwise judge call of about 1,000 input and 60 output tokens at the same rates costs 1,000 × $1.50 ÷ 1,000,000 + 60 × $6.00 ÷ 1,000,000 ≈ $0.0019. One graded pair is about $0.0062. Seven days at 3% is 900 × 7 = 6,300 pairs, about $39.
+- **Cost.** Chapter 10's hypothetical rates, which are illustrative rates and not any vendor's price (for real numbers, read your vendor's current price list), give about $0.0043 for one hint call. A pairwise judge call of about 1,000 input and 60 output tokens at the same rates costs 1,000 × $1.50 ÷ 1,000,000 + 60 × $6.00 ÷ 1,000,000 ≈ $0.0019. One graded pair is about $0.0062. Seven days at 3% is 900 × 7 = 6,300 pairs, about $39.
 
 Ten percent for two days gives 3,000 × 2 = 6,000 pairs at about the same cost, because cost follows the number of pairs, not the rate. The rate changes how many learners' code goes to a second model, the extra load on your rate limit, and how many days you wait.
 

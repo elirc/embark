@@ -110,6 +110,9 @@ test("a guest solves `shout`: run visible tests, fail specifically, submit, earn
     { timeout: 60_000 },
   );
   await expect(page.getByTestId("first-failure")).toHaveText('shout("hello") returned "HELLO".');
+  // Said once: the first test's details (closed, nothing more to show) do not repeat it.
+  await expect(page.getByTestId("results")).not.toContainText('shout("hello") returned "HELLO".');
+  await expect(page.getByTestId("test-details")).toHaveCount(0);
   await expect(page.getByTestId("hidden-summary")).toContainText("Hidden tests: 0 of 4 pass");
   await expect(page.getByTestId("solution")).toHaveCount(0);
 

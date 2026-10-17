@@ -35,9 +35,12 @@ function CodeBlock({ children }: { children?: ReactNode }) {
   const className = code?.props.className;
   const text = textOf(code ? code.props.children : children).replace(/\n$/, "");
   const language = codeLanguage(className);
+  // Lines wrap as before; a token that cannot (a long URL or identifier) breaks rather than
+  // widening the block's min-content width, which pushed narrow cards and cheat sheets past
+  // a 360 px screen (audit catalogue-12). Anything still too wide scrolls inside the block.
   return (
     <pre
-      className="my-4 rounded-card border border-border bg-surface p-3 text-code leading-relaxed whitespace-pre-wrap break-words"
+      className="my-4 max-w-full overflow-x-auto rounded-card border border-border bg-surface p-3 text-code leading-relaxed [overflow-wrap:anywhere] whitespace-pre-wrap"
       data-language={language}
     >
       <code>{highlightNodes(text, language)}</code>

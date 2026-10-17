@@ -164,14 +164,14 @@ near-solution with blanks). Exercises that run code also have `mode`, `starter`,
 optional `wrongExample`, `fixtures`, `seed`, `fakeClock`, `entry`, `storage` and `storageKey`
 (see "Fixtures, randomness, time and storage").
 
-| `type`    | Extra fields                                                                     | Passes when                               |
-| --------- | -------------------------------------------------------------------------------- | ----------------------------------------- |
-| `code`    | `checks` (1+)                                                                    | every check passes                        |
-| `fix`     | `checks` (1+); `starter` holds the bug                                           | every check passes                        |
-| `predict` | `answer`, `answerMode` (`"type"` or `"choose"` with `options`), `wrongAnswer`    | the answer matches the real output        |
-| `order`   | `lines`, `accepted` (index arrays), `checkIndent`, `wrongOrder`, `file`, `files` | the order matches an accepted arrangement |
-| `choice`  | `question` (`options` each with an `explanation`, `correct` ids, `multi`)        | exact match of selected ids               |
-| `blanks`  | `blanks` (`id`, `answer`, `accept`), `checks`; `starter` has `{{id}}` markers    | the filled-in code passes the checks      |
+| `type`    | Extra fields                                                                                          | Passes when                               |
+| --------- | ----------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| `code`    | `checks` (1+)                                                                                         | every check passes                        |
+| `fix`     | `checks` (1+); `starter` holds the bug                                                                | every check passes                        |
+| `predict` | `answer`, `answerMode` (`"type"` or `"choose"` with `options`), `wrongAnswer`                         | the answer matches the real output        |
+| `order`   | `lines`, `accepted` (index arrays), `checkIndent`, `wrongOrder`, `file`, `files`, `seed`, `fakeClock` | the order matches an accepted arrangement |
+| `choice`  | `question` (`options` each with an `explanation`, `correct` ids, `multi`)                             | exact match of selected ids               |
+| `blanks`  | `blanks` (`id`, `answer`, `accept`), `checks`; `starter` has `{{id}}` markers                         | the filled-in code passes the checks      |
 
 Every runnable exercise needs a `wrongExample` (predict: `wrongAnswer`; order: `wrongOrder`): a
 plausible mistake that must fail. A missing one is a standards error; the validator runs it and
@@ -231,7 +231,10 @@ spaces collapsed, blank lines ignored, capitals significant). An uncaught error 
 
 `accepted` lists every arrangement that works, as indices into `lines`; lines no arrangement
 uses are distractors. With `checkIndent: true` the learner must also indent each line by its
-leading spaces. Optional `checks` run against the assembled program.
+leading spaces. Optional `checks` run against the assembled program, with the optional `seed`
+and `fakeClock` (same meaning and defaults as on a code exercise: no seed, real clock). Set
+`fakeClock: true` on any puzzle whose program uses timers or `Date`, so its checks do not depend
+on how fast the sandbox is.
 
 ```ts
 {

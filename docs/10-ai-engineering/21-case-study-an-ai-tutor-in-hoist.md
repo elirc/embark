@@ -219,7 +219,7 @@ That leaves two designs.
 | How it works | The browser adds a short summary of the last `RunResult` (`lib/runner/types.ts`: console entries, errors, `truncated`) next to `lastFailure` | The model asks for a run; the server passes the request to the browser; the browser runs it in the sandbox and posts the result; the server calls the model again |
 | Model calls per hint | 1 | 2 or more |
 | Latency | One model call | Two model calls plus a sandbox run, roughly twice as long |
-| Moving parts | One request, one response | A paused request, a second endpoint or stream, timeouts on both sides |
+| Pieces to build and run | One request, one response | A paused request, a second endpoint or stream, timeouts on both sides |
 | What the model can learn | What the learner's last run and check showed | Answers to its own questions, such as "what does `solve([])` return?" |
 | Trust | The learner can fake their own run summary, which harms only their own hint | The same, plus a loop that needs budgets and a stop rule ([Building agents](06-building-agents.md)) |
 
@@ -349,7 +349,7 @@ Watch on a dashboard ([Observability for model-backed features](09-observability
 
 ## Cost per learner
 
-All rates below are **hypothetical**, invented for this handbook, and the same as those in [Cost and latency engineering](10-cost-and-latency-engineering.md): $1.50 per million input tokens and $6.00 per million output tokens. They are not any vendor's price.
+All rates below are **hypothetical**, invented for this handbook, and the same as those in [Cost and latency engineering](10-cost-and-latency-engineering.md): $1.50 per million input tokens and $6.00 per million output tokens. They are illustrative rates, not any vendor's price; for real numbers, read your vendor's current price list.
 
 Tokens per request in this design, all assumptions:
 

@@ -29,6 +29,7 @@ export function StaticCodeEditor({
   height,
   noteId,
   fontSize = 14,
+  readOnly = false,
 }: {
   code: string;
   language?: CodeLanguage;
@@ -39,20 +40,25 @@ export function StaticCodeEditor({
   /** Id for the "Escape then Tab" note (the editor's `aria-describedby`). */
   noteId: string;
   fontSize?: number;
+  /** A read-only editor has nothing to leave: no "Escape then Tab" note (as in CodeEditor). */
+  readOnly?: boolean;
 }) {
   const lines = highlightLines(code, language);
   const texts = code.split("\n");
+  // CodeEditor's rule: only the default height fills the parent; an explicit one is the box's.
+  const fill = height === "100%";
   return (
     <div className="flex min-h-0 flex-col" data-testid="static-editor">
       <div
-        className="min-h-0 flex-1 overflow-hidden rounded-control border border-border"
+        className={`${fill ? "min-h-0 flex-1" : "shrink-0"} overflow-hidden rounded-control border border-border`}
         style={{ height }}
       >
         <div
           role="textbox"
           aria-multiline="true"
           aria-label={label}
-          aria-describedby={noteId}
+          aria-describedby={readOnly ? undefined : noteId}
+          aria-readonly={readOnly || undefined}
           tabIndex={0}
           className="relative h-full cursor-text overflow-hidden bg-surface font-mono text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
           style={{ fontSize: `${fontSize}px`, lineHeight: 1.6 }}
@@ -76,9 +82,11 @@ export function StaticCodeEditor({
           </div>
         </div>
       </div>
-      <p id={noteId} className={EDITOR_NOTE_CLASSES}>
-        Press Escape then Tab to leave the editor.
-      </p>
+      {readOnly ? null : (
+        <p id={noteId} className={EDITOR_NOTE_CLASSES}>
+          Press Escape then Tab to leave the editor.
+        </p>
+      )}
     </div>
   );
 }

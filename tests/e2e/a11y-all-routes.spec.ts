@@ -24,6 +24,9 @@ import {
 test.describe.configure({ timeout: 900_000 });
 test.use(SLOW_SERVER);
 
+/** The engineering handbook (not in SPEC 5.1): its home and one chapter. */
+const HANDBOOK_ROUTES = ["/handbook", "/handbook/08-system-design/01-approaching-a-design"];
+
 async function auditRoute(page: Page, label: string) {
   const findings = await axeViolations(page);
   const minor = findings.filter((v) => v.impact !== "serious" && v.impact !== "critical");
@@ -46,7 +49,7 @@ for (const theme of ["light", "dark"] as const) {
       await useTheme(page, theme);
     });
 
-    for (const route of ROUTES) {
+    for (const route of [...ROUTES, ...HANDBOOK_ROUTES]) {
       test(`${route} has no serious or critical axe violations`, async ({ page }) => {
         await open(page, route);
         await expect(page.locator("html")).toHaveAttribute("data-theme", theme);

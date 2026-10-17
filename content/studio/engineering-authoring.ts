@@ -1,4 +1,4 @@
-import { authorTrack, type ConceptDraft } from "./authoring";
+import { asSentence, authorTrack, named, type ConceptDraft } from "./authoring";
 
 /** The compact entries keep every teaching mode specific to its concept. */
 export interface EngineeringEntry {
@@ -53,19 +53,16 @@ export function engineeringTrack(track: string, entries: EngineeringEntry[]) {
         `The key is ${answer.toLowerCase()}. ${entry.limit}`,
       ],
       bug: [entry.bug[0], entry.bug[1], orderedBug, bugRight, entry.bug[3]],
-      recall: [
-        `What makes ${entry.title.toLowerCase()} work?`,
-        `${entry.mechanism} ${entry.limit}`,
-      ],
+      recall: [`What makes ${named(entry.title)} work?`, `${entry.mechanism} ${entry.limit}`],
       teach: [
-        `Explain the invariant behind ${entry.title.toLowerCase()}`,
+        `Explain the invariant behind ${named(entry.title)}`,
         `Trace the concrete example and its output`,
         `Describe the boundary: ${entry.steps[2]}`,
       ],
       interview: [
-        `How would you apply ${entry.title.toLowerCase()} to a new input?`,
+        `How would you apply ${named(entry.title)} to a new input?`,
         [entry.steps[0], entry.steps[1], entry.steps[2]],
-        `What input would reveal the mistake: ${entry.bug[2].toLowerCase()}?`,
+        `The mistake: ${asSentence(entry.bug[2])} What input would reveal it?`,
       ],
       compare: entry.compare,
       build: [

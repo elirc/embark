@@ -3810,3 +3810,208 @@ listed for the follow-up pass.
   invisible inner span and re-run green.
 - `npm run perf` on a fresh production build: all budgets met (numbers above); tsconfig.json
   restored after the build.
+
+## Handbook expansion 2 — system design, case studies and AI engineering
+
+Date: 2026-10-16 to 17. The user asked for three to five times more upskilling material with
+a system design and AI focus, with new sections and features to hold it. One workflow of 227
+Opus agents (eight section planners, one writer and one reviewer per piece, an integrator and a
+critic) added 109 pieces, about 471,000 words. The handbook now has 140 chapters in eleven
+sections, 42 graded exercises and 14 templates (about 815,000 words; it was 36 chapters and
+118,000 words on 2026-10-15). See DECISIONS.md, "Handbook expansion 2".
+
+### What was added
+
+- **Section 8, System design, chapters 13 to 26:** storage internals (LSM and B-trees, object
+  stores), consensus and replication in practice, multi-region and geo-distribution, API
+  gateways and the edge, real-time systems, search systems (from Hoist's MiniSearch index),
+  workflow and job orchestration, data pipelines and analytics, experimentation and feature
+  platforms, observability at scale, multi-tenant SaaS architecture, cost engineering,
+  migrating between systems, privacy and the data lifecycle.
+- **New section 9, System design case studies (20):** URL shortener, rate limiter as a
+  service, key-value store, distributed cache, leaderboard, news feed, chat, notifications,
+  typeahead, file sync, video streaming, ride matching, payments ledger, booking and inventory,
+  collaborative editor, code execution service, continuous integration, metrics and
+  monitoring, ad click aggregation, recommendations. Each: requirements and non-goals,
+  estimates with the arithmetic, a text diagram, data model, deep dives, failure modes,
+  evolution, interviewer probes and "how Hoist would do it".
+- **New section 10, AI engineering (22):** how models work for engineers; prompt design as
+  engineering; structured outputs and tool use; retrieval-augmented generation and its
+  evaluation; building agents and agent reliability; evals; observability for model features;
+  cost and latency engineering; prompting versus retrieval versus fine-tuning; fine-tuning and
+  distillation; safety and security; privacy and governance; designing products around
+  uncertainty; AI in the development workflow; building with the Claude API and the Agent SDK
+  (facts taken from the claude-api skill); multimodal inputs; model operations; economics and
+  ethics; an AI tutor in Hoist end to end; careers and interviews.
+- **New section 11, AI system design (8):** an AI tutor for failing checks, code feedback on
+  project steps, semantic search over practice variants, a lesson-authoring agent with the
+  validator in the loop, a handbook support assistant with citations, an evaluation platform,
+  an agent tool gateway, a model-chosen review scheduler.
+- **Fifteen chapters in sections 1 to 6:** memory and leaks; text, Unicode and encodings;
+  numbers and floating point; state machines and workflows; designing developer tools; flaky
+  tests; contract testing; load and chaos testing; CDNs and edge delivery; secrets, keys and
+  configuration; containers and orchestration; trunk-based development and monorepos;
+  infrastructure as code; giving and receiving feedback; writing a promotion case.
+- **Exercises 19 to 42:** six matching the new core chapters (Level 3), ten system design
+  (Level 4) and eight AI (a new Level 5) including a RAG answerer over the handbook, an eval
+  suite for the error explanations, a prompt-injection red team, a model-as-judge agreement
+  study, a cost router for an AI tutor and a shadow deployment. **Templates:** AI eval plan,
+  AI threat model, capacity plan, runbook, RFC, system design interview scorecard.
+
+### Integration
+
+`docs/README.md` was restructured: a four-part summary (core, practice, system design, AI
+engineering), tables for sections 9 to 11, the 42 exercises with a level column, the 14
+templates grouped by purpose, three reading paths (the 18-week core path, a 16-week system
+design path, a 9-week AI path; every chapter and exercise in exactly one), and an "AI
+engineering" row in the skills matrix. The how-to-use page, the practice README (five
+levels, the scripted fake model for Level 5) and the reading list (14 AI entries, five more
+system design entries) were updated, exercises 1 to 12 gained the newer header and footer
+shape, and the "Next:" chain runs through every section.
+
+### Verification
+
+- 109 of 109 reviews: 37 "ready", 72 "ready after edits", 0 rewrites; reviewers opened the
+  cited Hoist files, re-derived the estimates, and checked Claude API facts against the skill.
+  Every Claude price in the AI case studies matches the skill's table; no other vendor is
+  priced; invented rates used for worked arithmetic are labelled as illustrative.
+- Link check: 200 files, 3,804 relative links and anchors, 0 broken, 0 shape issues, 0 index
+  gaps; no duplicate titles. Prettier clean.
+- Chapters run 4,900 to 7,000 words (the briefs asked for 3,000 to 4,500); reviewers judged
+  the length earned by the worked estimates and case material and set reading times from the
+  real counts.
+- A polish pass after the critic reworded nine idioms, added time estimates to the "Try it"
+  sections that lacked one, trimmed two exercises to fit an hour, and linked the last core
+  chapter into the system design section.
+
+## Follow-up pass — open items, security hardening, perf tooling, Handbook reader
+
+Date: 2026-10-17. After the UI and performance pass, a review of what was still open (the audit's
+skipped items, README "Known limitations", the perf investigation's tooling notes) produced one
+wave of Opus agents with strict file ownership, then two more for the Handbook reader's
+progress and search, and a final check. See DECISIONS.md, "Follow-up pass".
+
+### Perf tooling (scripts/perf.ts, lighthouse.ts, perf-budgets.ts, compile-hints.ts)
+
+- `npm run perf` now prints a machine line (CPU, free memory, battery, Lighthouse's
+  benchmark index range), measures each page `--runs` times (default 3) and judges the median,
+  records every run and the machine in `.lighthouse/summary.json`, and fails fast when a port
+  is taken. Default ports moved from 3100 to 3101 and 3102.
+- `--baseline <distDir>` serves a reference build on a second port and alternates runs; timing
+  budgets are then judged against the baseline ("no regression" within 10%) as well as the
+  absolute number, which is the only honest way to measure on a shared laptop.
+- V8 compile hints are a checked budget: `scripts/compile-hints.ts --check` lists unhinted
+  chunks, `npm run perf:budgets` (and CI) fails when any chunk lacks the hint, and `perf` no
+  longer adds hints silently. A plain `next build` had shipped 0 of 107 hinted chunks, about
+  380 ms of blocking time on the lesson page.
+- Measured during the work, on battery (benchmark index 486 to 1,247): absolute timing
+  budgets missed by a wide margin, but against the baseline build the code showed no regression
+  (landing +8 Lighthouse points, lesson +1; editor time within 2 to 6%). The absolute budgets
+  need an AC-power run to be re-confirmed after this pass.
+
+### Security hardening (lib/auth, lib/access, app/api)
+
+- `HOIST_TRUST_PROXY=N` (1 to 10 hops) picks the client address as the Nth entry from the right
+  of `X-Forwarded-For`; unset in production, forwarded headers are ignored and there is no
+  per-IP bucket (a warning is logged once); development, test and the dev harness trust one hop
+  so the e2e suite's address isolation still works. `X-Real-IP` is no longer read. Next 16
+  route handlers expose no socket address, so this is the only safe design.
+- Per-email buckets on log-in (10, then 1 a minute) and password-reset requests (3, then 1
+  per 15 minutes), spent before the account lookup so known and unknown emails answer alike;
+  per-account buckets on password change, account deletion and `PATCH /api/account` (10,
+  then 1 per 30 s).
+- The limiter stores each bucket's rule, evicts least-recently-used and full buckets on
+  overflow and never clears everything, so a flood of fresh keys cannot reset a victim's bucket.
+- Malformed `hoist-billing-override` and `hoist_session` cookies read as absent instead of
+  answering 500. SECURITY.md's gaps table and README are updated; still open: a shared store
+  before running more than one instance, and the separate sandbox origin.
+- Tests: `tests/unit/security-rate-limits.test.ts` (21), updated auth unit and e2e suites;
+  auth-flows, security-headers and gating-billing green.
+
+### Determinism and error cards
+
+- Order exercises accept `fakeClock` and `seed` like every other exercise type; the async
+  track's `robot-steps` puzzle now runs on the fake clock, so no exercise depends on real
+  timers; documented in content/README.md and covered by a unit test and the validator's
+  execution pass.
+- Stack frames in the error card are buttons ("Go to main.js line 4") that switch the editor to
+  the file, place the cursor, scroll and focus, through a new `revealLine` on the editor handle;
+  wired in code exercises, the project workspace (switching to the Code pane on narrow screens)
+  and the playground; the challenge solver and the landing demo are not wired yet.
+- Unit coverage re-measured with the lazy-loading modules included: lib/runner 95.8%,
+  lib/checker 94.4%, lib/tracer 95.2%, lib/progress 97.2% (criterion 85%).
+
+### Handbook reader (/handbook)
+
+- The engineering handbook is rendered inside the product: a home page built from the
+  README (intro, section grid, the three reading paths), one page per chapter, exercise and
+  template (210 prerendered pages) with a collapsible sidebar, breadcrumbs, a header card
+  (reading time, prerequisites as links, summary), a table of contents (a details element on
+  mobile), previous and next in reading order, and a page per section. Relative links between
+  docs become handbook links with anchors; links to missing files render as text; code blocks
+  and text diagrams scroll inside their box at 360 px.
+- The markdown goes through the app's existing MDX pipeline in plain-markdown mode with the
+  same syntax highlighting; the only client component is the sidebar toggle, so the handbook
+  adds nothing to the main first-load JavaScript. The "Handbook" link lives in the footer
+  navigation (the header is full at 1280 px) and the mobile menu.
+- Reading progress and worksheets: a browser-local store (`hoist-handbook` in localStorage,
+  versioned, debounced writes with a flush on page hide, quota errors shown, one cross-tab
+  listener) records pages read, the last page visited and per-exercise worksheets. Chapters and
+  templates have a "Mark as read" toggle; the sidebar, section pages and prerequisites show read
+  state with a check mark; exercises render their acceptance criteria as real checkboxes, their
+  rubric as a 0/1/2 choice per row with a live total, and their reflection questions as autosaved
+  text boxes, all keyed by a hash of the item text so wording changes in whitespace keep answers.
+  The home page shows "Continue where you left off" and progress per reading path; /dashboard has
+  a handbook card ("n of 140 chapters read, continue with …"), /learn has an entry card, the
+  mobile menu links the handbook, and Settings points to the handbook's own JSON export and import.
+- Search: a separate, lazily loaded handbook index (`public/handbook-index.json`, 2,493
+  documents, one per page and per H2, 1,175.8 KiB raw and 329.7 KiB gzipped against a new 1,350
+  KiB budget) behind a sidebar search box, a results page at /handbook/search with section and
+  kind filters, highlighted matches and keyboard navigation, and a "/" shortcut. The global palette
+  gained 198 handbook chapters as a new "Handbook" kind (titles and summaries only), which took the
+  main index to 1,000.4 KiB; its budget rose from 950 to 1,075 KiB. Both index files use the
+  offline worker's stale-while-revalidate rule.
+- A bug found on the way: every file in docs/08 to 11 is a OneDrive cloud placeholder, which
+  `readdirSync`'s directory entries report as neither file nor folder, so the loader skipped
+  four sections (404s and "of 64" on the dashboard). The loader and the index builder now fall
+  back to `statSync` for such entries.
+- Tests: `tests/unit/handbook-loader.test.ts` (24), `tests/e2e/handbook.spec.ts` (17), the
+  handbook routes added to the a11y and mobile route suites; a production build with every
+  handbook page succeeded (1,121 pages).
+
+### UI follow-ups
+
+Ten items the UI audit had skipped because no area owner held the file: the challenge test
+results table no longer scrolls sideways at 360 px (values wrap at spaces, rows become cards
+below 32rem, the Details toggle has its own column, the first failure no longer repeats the
+verdict after a submit); an explicit editor height is honoured and loading skeletons take the
+same height (layout shift 0 on reference, lesson and challenge pages); the read-only static
+editor drops the keyboard note; the visualizer dialog uses the shared scrim token and its loading
+state takes the replay's shape; the practice page's loading skeleton matches the loaded page
+(layout shift 0.338 → 0 at 360 px); the difficulty badge's empty dots reach 3:1 in dark mode;
+code blocks in cards no longer push the page sideways; 456 generated Studio recall prompts and
+every teach and follow-up prompt now read as sentences; and an optional `HOIST_CONTACT_EMAIL`
+turns "contact us" on the pricing FAQ, the terms and the Settings plan card into a mailto link,
+pointing at the export and deletion tools when unset. Error-card frame links now also work in
+the challenge solver and the landing demo.
+
+### Verification
+
+- `npm run lint` and `npm run typecheck` clean; Prettier clean on every changed file.
+- `npm test`: 146 files, 4,260 of 4,261 tests passed; the one failure, a debounce-timing test
+  in `tests/unit/sync-client.test.ts`, passed 3 of 3 runs alone (the same load flake seen
+  earlier in the day).
+- End to end against the dev server (`--workers=1`): the handbook, handbook search, handbook
+  progress, UI follow-ups and UI leftovers specs, 53 of 54; the failure ("/" focused the sidebar
+  box instead of the search page's own field once the sidebar box was mounted) was fixed by
+  leaving the sidebar box off the search page, and the search spec then passed 6 of 6 with
+  nothing skipped. Earlier in the pass the agents ran auth-flows, security-headers,
+  gating-billing, error-trace, lesson-mouse, challenges-solve, landing-acceptance and
+  dashboard-settings green, and a production build with every handbook page succeeded.
+- Unit coverage (re-measured): lib/runner 95.8%, lib/checker 94.4%, lib/tracer 95.2%,
+  lib/progress 97.2%.
+- Search indexes: `search-index.json` 1,878 documents, 1,000.4 KiB (budget 1,075 KiB);
+  `handbook-index.json` 2,493 documents, 1,175.8 KiB raw, 329.7 KiB gzipped (budget 1,350 KiB).
+- Not re-measured: the absolute Lighthouse and editor-timing budgets. Every perf run in this
+  pass was on battery; against a baseline build the code showed no regression. Re-run
+  `npm run perf -- --baseline <reference build>` on AC power.

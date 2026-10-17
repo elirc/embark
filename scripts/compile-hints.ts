@@ -13,16 +13,22 @@
  * the page's longest tasks (measured: about a third of the main-thread scripting time of the
  * lesson page at 4x CPU). Browsers that do not know the comment ignore it (it is a comment).
  *
- * Idempotent: a chunk that already starts with the hint is left alone, so running it twice (or on
- * a `--skip-build` perf run) changes nothing. No source maps are emitted for browser chunks
- * (Next's default), so the extra first line shifts nothing. `--check` only reports chunks without
- * the hint and exits 1 when there are any.
+ * Idempotent: a chunk that already starts with the hint is left alone, so running it twice
+ * changes nothing. No source maps are emitted for browser chunks (Next's default), so the extra
+ * first line shifts nothing.
+ *
+ * `--check` changes nothing: it lists every chunk without the hint and exits 1 when there is one
+ * (or when there are no chunks at all). The same check is a budget in scripts/perf-budgets.ts
+ * (`npm run perf:budgets`, CI, `npm run perf`), because a plain `next build` skips `postbuild` and
+ * ships every chunk unhinted (0 of 107 on 2026-10-16: about 380 ms more blocking time and 10 to 17
+ * Lighthouse points less on the lesson page, indistinguishable from a code regression;
+ * DECISIONS.md, "UI and performance pass"). Deploys use `npm run build`; a one-off build made for
+ * a measurement runs this script afterwards with the same HOIST_DIST_DIR.
  *
  * DECISIONS.md, "Milestone 12 — performance round 2".
  */
 import fs from "node:fs";
 import path from "node:path";
-import { distDir } from "./perf-budgets";
 
 export const COMPILE_HINT = "//# allFunctionsCalledOnLoad";
 
@@ -47,6 +53,13 @@ export function listChunks(dir: string): string[] {
   return out;
 }
 
+/** Every chunk under `chunksDir` whose first line is not the hint (full paths), and the total. */
+export function missingCompileHints(chunksDir: string): { total: number; missing: string[] } {
+  const chunks = listChunks(chunksDir);
+  const missing = chunks.filter((file) => !hasCompileHint(fs.readFileSync(file, "utf8")));
+  return { total: chunks.length, missing };
+}
+
 /** Add the hint to every chunk under `chunksDir`; returns how many files changed. */
 export function addCompileHints(chunksDir: string): { total: number; changed: number } {
   const chunks = listChunks(chunksDir);
@@ -62,15 +75,44 @@ export function addCompileHints(chunksDir: string): { total: number; changed: nu
   return { total: chunks.length, changed };
 }
 
-function main() {
-  const chunksDir = path.join(distDir(process.cwd()), "static", "chunks");
-  if (process.argv.includes("--check")) {
-    const missing = listChunks(chunksDir).filter(
-      (file) => !hasCompileHint(fs.readFileSync(file, "utf8")),
-    );
-    console.log(`compile hints: ${missing.length} chunk(s) without the hint in ${chunksDir}`);
-    process.exit(missing.length > 0 ? 1 : 0);
+/**
+ * The `--check` report for a build directory: `ok` and the lines to print. Fails on any chunk
+ * without the hint and on a build without chunks.
+ */
+export function checkCompileHints(nextDir: string): { ok: boolean; lines: string[] } {
+  const chunksDir = path.join(nextDir, "static", "chunks");
+  const { total, missing } = missingCompileHints(chunksDir);
+  if (total === 0) {
+    return { ok: false, lines: [`compile hints: no chunks in ${chunksDir}; build first.`] };
   }
+  if (missing.length === 0) {
+    return { ok: true, lines: [`compile hints: all ${total} chunk(s) in ${chunksDir} are hinted`] };
+  }
+  return {
+    ok: false,
+    lines: [
+      `compile hints: ${missing.length} of ${total} chunk(s) in ${chunksDir} without the hint:`,
+      ...missing.map((file) => `  ${path.relative(nextDir, file).replace(/\\/g, "/")}`),
+      "Deploy with `npm run build` (postbuild adds the hint); after a one-off build run",
+      "`npx tsx scripts/compile-hints.ts` with the same HOIST_DIST_DIR.",
+    ],
+  };
+}
+
+/**
+ * The build output directory, as `distDir` in scripts/perf-budgets.ts (repeated so that this
+ * module, which perf-budgets imports, imports nothing back).
+ */
+const buildDir = (root: string) => path.join(root, process.env.HOIST_DIST_DIR || ".next");
+
+function main() {
+  const nextDir = buildDir(process.cwd());
+  if (process.argv.includes("--check")) {
+    const { ok, lines } = checkCompileHints(nextDir);
+    (ok ? console.log : console.error)(lines.join("\n"));
+    process.exit(ok ? 0 : 1);
+  }
+  const chunksDir = path.join(nextDir, "static", "chunks");
   const { total, changed } = addCompileHints(chunksDir);
   console.log(`compile hints: ${changed} of ${total} chunk(s) in ${chunksDir} updated`);
 }

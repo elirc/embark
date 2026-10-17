@@ -6,6 +6,7 @@ import { createSession, deleteUserSessions, setPassword } from "@/lib/auth/accou
 import {
   apiError,
   guardMutation,
+  limitUser,
   ok,
   readBody,
   requireSession,
@@ -20,6 +21,8 @@ export async function POST(request: Request) {
   if (blocked) return blocked;
   const auth = requireSession(request);
   if ("response" in auth) return auth.response;
+  const limited = limitUser("password", auth.session.user.id);
+  if (limited) return limited;
   const body = await readBody(request, ChangePasswordSchema);
   if ("response" in body) return body.response;
   const { user } = auth.session;

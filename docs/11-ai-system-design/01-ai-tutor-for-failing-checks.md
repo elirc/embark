@@ -393,7 +393,7 @@ The trade-off: we ship a narrow, opt-in tutor that gives up guests and offline u
 
 ## Try it
 
-Pick five exercises that have a `wrongExample` from lessons under `content/tracks/first-steps/lessons`. For each, paste its `wrongExample` into the exercise's editor in the app, press Check, and copy the first failing check's message. Write by hand the reply you would want from the tutor, in the `explanation`, `pointer` and `question` shape. Then apply layer 2 of the guard to your own replies: compare each against the lines of `solution` that are not in `wrongExample`. Did any of your replies leak? Write under 200 words on which leak was hardest to catch with a rule, and how you would add it to an evaluation set.
+Pick five exercises that have a `wrongExample` from lessons under `content/tracks/first-steps/lessons`. For each, paste its `wrongExample` into the exercise's editor in the app, press Check, and copy the first failing check's message. Write by hand the reply you would want from the tutor, in the `explanation`, `pointer` and `question` shape. Then apply layer 2 of the guard to your own replies: compare each against the lines of `solution` that are not in `wrongExample`. Did any of your replies leak? Write under 200 words on which leak was hardest to catch with a rule, and how you would add it to an evaluation set. Allow about 45 minutes.
 
 ## Senior signals
 

@@ -78,6 +78,43 @@ test("the error card shows the full trace across both files", async ({ page }) =
   expect(errors).toEqual([]);
 });
 
+test("a frame in the full trace moves the editor to its file and line", async ({ page }) => {
+  const errors = trackConsoleErrors(page);
+  await openProgram(page);
+  const card = page.getByTestId("error-card");
+  const summary = card.getByTestId("error-trace").locator("summary");
+  await summary.click();
+  await expect(summary).toHaveAttribute("aria-expanded", "true");
+
+  const editor = page.getByTestId("code-editor");
+  const activeFile = () => page.evaluate(() => window.__hoistEditor?.activeFile());
+  // The cursor's line number, from CodeMirror's active-line gutter marker.
+  const cursorLine = editor.locator(".cm-lineNumbers .cm-activeLineGutter");
+  // CodeMirror loads on demand: under load the error card can show before the editor.
+  await expect(editor.locator(".cm-content")).toBeVisible({ timeout: 120_000 });
+  await expect.poll(activeFile, { timeout: 30_000 }).toBe("main.js");
+
+  // Another file: the tab, the editor's file and the cursor all move, and the editor has focus.
+  const toCart = card.getByRole("button", { name: "Go to cart.js line 2" });
+  await expect(toCart).toHaveText(/^at lineTotal \(cart\.js:2:\d+\)$/);
+  await toCart.click();
+  await expect.poll(activeFile, { timeout: 30_000 }).toBe("cart.js");
+  await expect(
+    page.getByTestId("file-tabs").getByRole("button", { name: "cart.js" }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await expect(cursorLine).toHaveText("2");
+  await expect(editor.locator(".cm-editor")).toHaveClass(/cm-focused/);
+
+  // Keyboard: a focused frame button follows its link on Enter.
+  const toMain = card.getByRole("button", { name: "Go to main.js line 17" });
+  await toMain.focus();
+  await page.keyboard.press("Enter");
+  await expect.poll(activeFile, { timeout: 30_000 }).toBe("main.js");
+  await expect(cursorLine).toHaveText("17");
+  await expect(editor.locator(".cm-editor")).toHaveClass(/cm-focused/);
+  expect(errors).toEqual([]);
+});
+
 test("stacks the learner's code logs show file names, not blob URLs", async ({ page }) => {
   await openProgram(page);
   const output = page.getByTestId("console-output");

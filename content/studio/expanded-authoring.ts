@@ -1,4 +1,4 @@
-import { authorTrack, type ConceptDraft } from "./authoring";
+import { asSentence, authorTrack, named, type ConceptDraft } from "./authoring";
 
 /** Each record supplies its own objective, example, misconception, and transfer task. */
 export interface ExpandedLesson {
@@ -49,18 +49,18 @@ export function expandedTrack(track: string, lessons: ExpandedLesson[]) {
       question: [d.quiz[0], options, answer, `${d.quiz[1]}. ${d.core}`],
       bug: [d.bug[0], d.bug[1], bugOptions, bugAnswer, `${d.bug[2]}. ${d.use}`],
       recall: [
-        `What rule does ${d.title.toLowerCase()} add to an implementation?`,
+        `What rule does ${named(d.title)} add to an implementation?`,
         `${d.core} ${d.limit}`,
       ],
       teach: [
-        `Explain the decision in ${d.title.toLowerCase()}`,
+        `Explain the decision in ${named(d.title)}`,
         `Trace the exact output ${JSON.stringify(d.output)}`,
         `Name the model's boundary: ${d.limit}`,
       ],
       interview: [
-        `A team is implementing ${d.title.toLowerCase()}. What would you check first?`,
+        `A team is implementing ${named(d.title)}. What would you check first?`,
         [d.trace[0], d.trace[1], d.limit],
-        `How would you adapt the design when ${d.build[3].toLowerCase()}?`,
+        `Suppose the brief changes: ${asSentence(d.build[3])} How would you adapt the design?`,
       ],
       compare: d.compare,
       build: [d.build[0], d.build[1], [d.trace[0], d.trace[1], d.trace[2]], d.build[2]],

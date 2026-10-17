@@ -68,7 +68,7 @@ When billing is on, the plan comes from `config/pricing.json`: "Hoist Pro" at 19
 
 ### A worked estimate: a capped hint against a chat tutor
 
-The model rates below are the **hypothetical** ones from [Cost and latency engineering for model calls](10-cost-and-latency-engineering.md): $1.50 per million input tokens and $6.00 per million output tokens. They are invented for the handbook and are not any vendor's price. The audience is that chapter's scenario of 300,000 MAL.
+The model rates below are the **hypothetical** ones from [Cost and latency engineering for model calls](10-cost-and-latency-engineering.md): $1.50 per million input tokens and $6.00 per million output tokens. They are illustrative rates, not any vendor's price, invented for the handbook; for real numbers, read your vendor's current price list. The audience is that chapter's scenario of 300,000 MAL.
 
 **Design A, a capped hint.** One call per request, about 2,400 input tokens and 120 output tokens, with occasional repairs and tool turns. Chapter 10 works this out at about $0.0058 per hint request. With 20% of MAL asking for 15 hints a month, that is 900,000 requests, about $5,230 a month, or $0.017 per MAL.
 

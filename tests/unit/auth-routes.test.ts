@@ -219,17 +219,13 @@ describe("CSRF and rate limits", () => {
     expect(statuses.slice(10)).toEqual([429, 429]);
     expect(Number(last!.headers.get("retry-after"))).toBeGreaterThan(0);
     expect((await last!.json()).error.code).toBe("rate_limited");
-    // Another IP is not affected.
+    // Another IP is not affected for another email; the per-email bucket for this one is empty
+    // too (10 attempts per email), so rotating the address does not buy more guesses at it.
     currentIp = "203.0.113.99";
-    expect(
-      (
-        await login(
-          request("/api/auth/login", {
-            body: { email: "nobody@example.com", password: "whatever-123" },
-          }),
-        )
-      ).status,
-    ).toBe(401);
+    const attempt = (email: string) =>
+      login(request("/api/auth/login", { body: { email, password: "whatever-123" } }));
+    expect((await attempt("somebody-else@example.com")).status).toBe(401);
+    expect((await attempt("nobody@example.com")).status).toBe(429);
   });
 });
 

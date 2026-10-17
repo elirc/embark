@@ -321,7 +321,7 @@ Z1, Z2 and Z3 are zones in one region; R2 and R3 are other regions. Two nodes in
 - What a client that reads from A sees under plain leader reads, read-index and lease reads.
 - What happens to A's uncommitted entries when the network heals.
 
-Then repeat with the leader on the majority side and compare. Finish with two sentences on why the minority side's clients must treat a timeout as "unknown".
+Finish with two sentences on why the minority side's clients must treat a timeout as "unknown". Allow about 50 minutes for both parts.
 
 ## Senior signals
 

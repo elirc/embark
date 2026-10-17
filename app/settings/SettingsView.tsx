@@ -291,10 +291,13 @@ async function downloadExport(user: ClientUser | null) {
 export function SettingsView({
   billingEnabled,
   manageSubscription = false,
+  contact = null,
 }: {
   billingEnabled: boolean;
   /** Milestone 12: whether the BillingProvider has a subscription management page. */
   manageSubscription?: boolean;
+  /** `HOIST_CONTACT_EMAIL` as read by the server page (lib/contact.ts), or null. */
+  contact?: string | null;
 }) {
   const settings = useSettings();
   const theme = useSyncExternalStore(subscribeTheme, readStoredTheme, () => "system" as const);
@@ -458,6 +461,10 @@ export function SettingsView({
           <Link href="/studio?tab=notebook" className="underline underline-offset-2">
             My notebook
           </Link>
+          , and handbook reading progress and worksheets in{" "}
+          <Link href="/handbook#handbook-data" className="underline underline-offset-2">
+            Your handbook data
+          </Link>
           .
         </p>
         <div>
@@ -472,6 +479,7 @@ export function SettingsView({
           plan={user?.plan ?? null}
           billingEnabled={billingEnabled}
           manageAvailable={manageSubscription}
+          contact={contact}
         />
       </Section>
 

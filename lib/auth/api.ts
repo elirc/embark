@@ -10,8 +10,17 @@ import { NextResponse } from "next/server";
 import type { z } from "zod";
 import { getDb } from "@/lib/db/client";
 import { validateSession, type SessionLookup } from "./accounts";
-import { AUTH_RATE_LIMITS, authLimiter, type AuthRoute } from "./rate-limit";
-import { clientIp, isSameOrigin } from "./request";
+import {
+  AUTH_RATE_LIMITS,
+  authLimiter,
+  SUBJECT_RATE_LIMITS,
+  type AuthRoute,
+  type EmailLimitRoute,
+  type RateLimitResult,
+  type RateLimitRule,
+  type UserLimitRoute,
+} from "./rate-limit";
+import { clientIp, isSameOrigin, readCookie } from "./request";
 
 export type ApiErrorCode =
   | "bad_request"
@@ -103,29 +112,71 @@ export async function readBody<S extends z.ZodType>(
   return { data: parsed.data };
 }
 
+/** "30 seconds", "15 minutes". */
+function waitText(ms: number): string {
+  const seconds = Math.max(1, Math.ceil(ms / 1000));
+  if (seconds < 120) return `${seconds} second${seconds === 1 ? "" : "s"}`;
+  return `${Math.ceil(seconds / 60)} minutes`;
+}
+
+/**
+ * The one 429 every bucket answers with (per IP, per email, per account). Only the wait differs
+ * between rules; nothing in it depends on whether an email belongs to an account.
+ */
+function rateLimited(result: RateLimitResult): NextResponse<ApiErrorBody> {
+  const seconds = Math.max(1, Math.ceil(result.retryAfterMs / 1000));
+  return apiError(
+    429,
+    "rate_limited",
+    `Too many attempts. Try again in ${waitText(result.retryAfterMs)}.`,
+    undefined,
+    { "retry-after": String(seconds) },
+  );
+}
+
+function take(key: string, rule: RateLimitRule): NextResponse<ApiErrorBody> | null {
+  const result = authLimiter().take(key, rule);
+  return result.ok ? null : rateLimited(result);
+}
+
+let warnedUntrusted = false;
+
 /**
  * Checks for a state-changing request: the Origin must be this site (403 otherwise), and when
- * `route` is given its rate limit applies (429 with Retry-After). Returns an error response, or
- * null to carry on.
+ * `route` is given its per-IP rate limit applies (429 with Retry-After). Without a trusted
+ * client address (`clientIp` is null: production without `HOIST_TRUST_PROXY`) there is no
+ * per-IP bucket and the per-email and per-account limits below are the ones that hold.
+ * Returns an error response, or null to carry on.
  */
 export function guardMutation(request: Request, route?: AuthRoute): NextResponse | null {
   if (!isSameOrigin(request)) {
     return apiError(403, "forbidden_origin", "This request did not come from this site.");
   }
   if (route) {
-    const result = authLimiter().take(`${route}:${clientIp(request)}`, AUTH_RATE_LIMITS[route]);
-    if (!result.ok) {
-      const seconds = Math.max(1, Math.ceil(result.retryAfterMs / 1000));
-      return apiError(
-        429,
-        "rate_limited",
-        `Too many attempts. Try again in ${seconds} second${seconds === 1 ? "" : "s"}.`,
-        undefined,
-        { "retry-after": String(seconds) },
+    const ip = clientIp(request);
+    if (ip) return take(`${route}:ip:${ip}`, AUTH_RATE_LIMITS[route]);
+    if (!warnedUntrusted && process.env.NODE_ENV === "production") {
+      warnedUntrusted = true;
+      console.warn(
+        "[auth] No trusted client address (HOIST_TRUST_PROXY is not set): per-IP rate limits are off; per-email and per-account limits still apply.",
       );
     }
   }
   return null;
+}
+
+/**
+ * The per-email bucket for log-in and reset requests (`SUBJECT_RATE_LIMITS.email`). Call it
+ * with the validated, normalised email *before* looking the account up, so known and unknown
+ * emails spend tokens alike.
+ */
+export function limitEmail(route: EmailLimitRoute, email: string): NextResponse | null {
+  return take(`${route}:email:${email}`, SUBJECT_RATE_LIMITS.email[route]);
+}
+
+/** The per-account bucket for signed-in mutations (`SUBJECT_RATE_LIMITS.user`). */
+export function limitUser(route: UserLimitRoute, userId: string): NextResponse | null {
+  return take(`${route}:user:${userId}`, SUBJECT_RATE_LIMITS.user[route]);
 }
 
 // ---------------------------------------------------------------------------
@@ -160,15 +211,9 @@ export function clearSessionCookie(response: NextResponse) {
   });
 }
 
-/** The session token from the request's cookie header. */
+/** The session token from the request's cookie header (a malformed value counts as none). */
 export function sessionToken(request: Request): string | undefined {
-  const header = request.headers.get("cookie");
-  if (!header) return undefined;
-  for (const part of header.split(";")) {
-    const [name, ...rest] = part.trim().split("=");
-    if (name === SESSION_COOKIE) return decodeURIComponent(rest.join("="));
-  }
-  return undefined;
+  return readCookie(request, SESSION_COOKIE);
 }
 
 /** The signed-in session, if any (extends it when due; see `withSession`). */
