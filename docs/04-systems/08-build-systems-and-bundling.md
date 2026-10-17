@@ -273,4 +273,4 @@ In a scratch folder, set up a tiny project with esbuild (`esbuild main.js --bund
 
 ---
 
-Next: [Git mastery](../05-delivery/01-git-mastery.md)
+Next: [Memory and leaks in long-lived pages](09-memory-and-leaks.md)

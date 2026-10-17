@@ -3,6 +3,7 @@
 > **Level:** 2 Intermediate
 > **Time:** 6 to 10 hours
 > **Draws on:** [Performance engineering](../04-systems/01-performance.md), [CI/CD and release discipline](../05-delivery/02-ci-cd-and-release-discipline.md)
+> **Summary:** Measure editor-interactive time, set budgets, fail CI on regressions, then fix one.
 
 ## Goal
 
@@ -124,3 +125,5 @@ Three measures work together:
 2. How would you explain to a teammate what a passing timing test on CI hardware does and does not prove?
 3. Lazy-loading moved the cost rather than removing it. Where did it go, and who pays it now?
 4. How would you stop budgets creeping up a little at a time until they mean nothing? (See [Influence without authority](../06-people/02-influence-without-authority.md).)
+
+Back to the [practice set](README.md) or the [Hoist engineering handbook](../README.md).

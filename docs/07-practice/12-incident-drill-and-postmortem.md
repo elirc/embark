@@ -3,6 +3,7 @@
 > **Level:** 3 Advanced
 > **Time:** 3 to 5 hours (a 60 to 90 minute drill, plus preparation and writing)
 > **Draws on:** [Incident response and postmortems](../05-delivery/05-incident-response-and-postmortems.md), [Communicating technical ideas](../06-people/01-communicating-technical-ideas.md), [Ownership and judgment](../06-people/05-ownership-and-judgment.md)
+> **Summary:** Run a tabletop incident drill, then write a blameless postmortem.
 
 ## Goal
 
@@ -94,3 +95,5 @@ The scenario uses a real part of Hoist's design: signed-in progress syncs throug
 2. Was rolling back the right first move for code that runs in the browser rather than on a server?
 3. Where did the group lose most time: missing information, missing access or unclear roles?
 4. Which action item would you bet on to stop this class of incident, not just this one?
+
+Back to the [practice set](README.md) or the [Hoist engineering handbook](../README.md).

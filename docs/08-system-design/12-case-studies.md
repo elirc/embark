@@ -472,4 +472,4 @@ Pick one case and change one requirement by a factor of 10: 20,000 links a day i
 
 ---
 
-Next: [Back to the handbook index](../README.md)
+Next: [Storage internals an engineer must know](13-storage-internals.md)

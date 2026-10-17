@@ -3,6 +3,7 @@
 > **Level:** 2 Intermediate
 > **Time:** 4 to 6 hours
 > **Draws on:** [Accessibility as engineering](../04-systems/04-accessibility-as-engineering.md), [Testing strategy and the pyramid](../03-quality/01-testing-strategy.md)
+> **Summary:** Audit a code editor page with automated tools and by hand, and map every finding to a WCAG criterion.
 
 ## Goal
 
@@ -94,3 +95,5 @@ Automated tools reliably catch things like missing labels, low contrast and inva
 1. Which findings did axe catch, and which needed a human? What does that say about where automated checks belong in your [testing strategy](../03-quality/01-testing-strategy.md)?
 2. Capturing Tab helps most users and can trap some. How would you explain that trade-off to a product manager?
 3. What was the most surprising thing the screen reader said, or failed to say?
+
+Back to the [practice set](README.md) or the [Hoist engineering handbook](../README.md).

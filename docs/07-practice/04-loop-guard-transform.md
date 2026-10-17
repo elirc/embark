@@ -3,6 +3,7 @@
 > **Level:** 2 Intermediate
 > **Time:** 8 to 12 hours
 > **Draws on:** [Mental models of the JavaScript runtime](../01-foundations/04-the-javascript-runtime.md), [TDD and property-based thinking](../03-quality/02-tdd-and-property-thinking.md), [Writing testable code](../03-quality/03-writing-testable-code.md)
+> **Summary:** Rewrite every loop so it stops with a friendly error after 3 seconds, and prove it changes nothing else.
 
 ## Goal
 
@@ -119,3 +120,5 @@ A `while (true) {}` never yields to the event loop, so nothing else on that thre
 2. Did your property test find anything your example tests missed?
 3. Would counting iterations instead of milliseconds be better for learners, or easier to test?
 4. If a learner names a variable `__hoistClock`, what happens with your design, and what should?
+
+Back to the [practice set](README.md) or the [Hoist engineering handbook](../README.md).

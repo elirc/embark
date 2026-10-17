@@ -3,6 +3,7 @@
 > **Level:** 1 Foundation
 > **Time:** 1.5 to 3 hours
 > **Draws on:** [The debugging method](../01-foundations/02-the-debugging-method.md), [Git mastery](../05-delivery/01-git-mastery.md)
+> **Summary:** Find the commit that broke a function with `git bisect run` and a test script.
 
 ## Goal
 
@@ -103,3 +104,5 @@ Hoist's design calls for a loop guard that makes any loop throw a friendly error
 2. If the regression were in a dependency rather than your code, how would you adapt the bisect?
 3. The bug was a one-character change. What habit from [Writing testable code](../03-quality/03-writing-testable-code.md) would make that kind of change visible before merge?
 4. When would bisecting be the wrong first move?
+
+Back to the [practice set](README.md) or the [Hoist engineering handbook](../README.md).

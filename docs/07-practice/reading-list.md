@@ -202,7 +202,7 @@ A classic guide to clear non-fiction writing, focused on simplicity, cutting clu
 
 ## System design
 
-These go with the [system design](../08-system-design/01-approaching-a-design.md) section and the Level 4 exercises. If you have not read *Designing Data-Intensive Applications*, listed under Design above, start there. Most of the section builds on the ideas it explains.
+These go with the [system design](../08-system-design/01-approaching-a-design.md) section, the [case studies](../09-system-design-case-studies/01-url-shortener.md) and the Level 4 exercises. If you have not read *Designing Data-Intensive Applications*, listed under Design above, start there. Most of the section builds on the ideas it explains.
 
 ### *Understanding Distributed Systems*
 
@@ -263,6 +263,124 @@ A short article about why the slowest few percent of responses come to dominate 
 Jay Kreps, 2013 (blog post).
 
 A long post that treats an ordered, append-only log as the common idea behind database replication, messaging and stream processing. It is the clearest way into event-driven designs, and it also helps you see when a plain table is enough. Read it with [Event-driven architecture and streaming](../08-system-design/08-event-driven-architecture.md).
+
+### *In Search of an Understandable Consensus Algorithm*
+
+Diego Ongaro and John Ousterhout, USENIX ATC 2014.
+
+The paper that introduced Raft, a consensus algorithm designed first of all to be easy to understand. It splits the problem into leader election, log replication and safety, and that split is the vocabulary most engineers now use when they talk about replicated logs. Read it to understand what the managed services you buy are doing for you, not to write your own. It pairs with [Consensus and replication in practice](../08-system-design/14-consensus-and-replication-in-practice.md) and [Case study: a distributed key-value store](../09-system-design-case-studies/03-key-value-store.md).
+
+### *Spanner: Google's Globally-Distributed Database*
+
+James C. Corbett and co-authors, OSDI 2012.
+
+A paper describing a database that replicates data across continents and still offers transactions with strong guarantees, by leaning on carefully bounded clock uncertainty. It is worth reading for how plainly it states what each guarantee costs in waiting time. It also shows why "just use global time" is far harder than it sounds. It pairs with [Multi-region and geo-distribution](../08-system-design/15-multi-region-and-geo-distribution.md) and [Consistency and coordination](../08-system-design/06-consistency-and-coordination.md).
+
+### *Streaming Systems*
+
+Tyler Akidau, Slava Chernyak and Reuven Lax, 2018.
+
+A book about processing data that never stops arriving: the difference between when an event happened and when it was processed, windows, watermarks and what to do with late data. Those ideas matter as soon as events come from devices that go offline, which describes Hoist's learners. The early chapters carry most of the value for an application engineer. It pairs with [Data pipelines and analytics](../08-system-design/20-data-pipelines-and-analytics.md) and [Case study: ad click aggregation](../09-system-design-case-studies/19-ad-click-aggregation.md).
+
+### *Trustworthy Online Controlled Experiments: A Practical Guide to A/B Testing*
+
+Ron Kohavi, Diane Tang and Ya Xu, 2020.
+
+A practical book on running experiments on a live product, written by people who ran large experimentation platforms. Its strength is the long list of ways an experiment can mislead you, and the checks that catch each one. Read it before you trust a dashboard that says a change won. It pairs with [Experimentation and feature platforms](../08-system-design/21-experimentation-and-feature-platforms.md) and [Exercise 25: Design a feature-flag platform](25-design-a-feature-flag-platform.md).
+
+### *Introduction to Information Retrieval*
+
+Christopher D. Manning, Prabhakar Raghavan and Hinrich Schütze, 2008.
+
+A textbook on how search works: inverted indexes, tokenising and normalising text, ranking, and measuring whether results are any good. You do not need all of it. The chapters on index construction, scoring and evaluation are enough to reason about MiniSearch, a search cluster, or the retrieval half of a model-backed feature. It pairs with [Search systems](../08-system-design/18-search-systems.md), [Exercise 30: Design a search cluster for learners' own code](30-design-a-search-cluster.md) and [Retrieval-augmented generation](../10-ai-engineering/04-retrieval-augmented-generation.md).
+
+## AI engineering
+
+These go with the [AI engineering](../10-ai-engineering/01-how-llms-work-for-engineers.md) and [AI system design](../11-ai-system-design/01-ai-tutor-for-failing-checks.md) sections and the Level 5 exercises. The field moves quickly, so this list favours works that explain lasting ideas (how models are built, how to measure them, how they fail) over ones that describe a particular product. For any vendor's current models, limits and prices, read that vendor's own documentation on the day you need it.
+
+### *AI Engineering: Building Applications with Foundation Models*
+
+Chip Huyen, 2025.
+
+A broad book about building products on top of large pre-trained models: evaluation, prompting, retrieval, agents, fine-tuning and the costs of each. It treats evaluation as the centre of the work, which matches this handbook's view. Use it as a map of the field, then go deeper through the papers below. It pairs with [How large language models work, for engineers](../10-ai-engineering/01-how-llms-work-for-engineers.md), [Evals](../10-ai-engineering/08-evals.md) and [Choosing between prompting, retrieval and fine-tuning](../10-ai-engineering/11-prompting-retrieval-or-fine-tuning.md).
+
+### *Designing Machine Learning Systems*
+
+Chip Huyen, 2022.
+
+A book about machine learning as a production system rather than a modelling exercise: data, features, deployment, monitoring and the ways a model's performance drifts after launch. It was written before the current wave of language-model products, and that is part of its value: the operational problems it describes have not gone away. Read the chapters on deployment and monitoring with [Model operations for app teams](../10-ai-engineering/19-model-operations-for-app-teams.md) and [Fine-tuning and distillation for app teams](../10-ai-engineering/12-fine-tuning-and-distillation-basics.md).
+
+### *Attention Is All You Need*
+
+Ashish Vaswani and co-authors, NeurIPS 2017.
+
+The paper that introduced the transformer, the architecture behind today's large language models. You do not need to follow every equation. Read it for the shape of the idea, and to understand why context length has a cost that grows faster than the input. It pairs with [How large language models work, for engineers](../10-ai-engineering/01-how-llms-work-for-engineers.md).
+
+### *Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks*
+
+Patrick Lewis and co-authors, NeurIPS 2020.
+
+The paper that gave retrieval-augmented generation its name: a model that looks up passages from a document collection and uses them to write its answer. Production systems now look quite different from its set-up, but the core split between a retriever and a generator, each measurable on its own, comes from here. It pairs with [Retrieval-augmented generation](../10-ai-engineering/04-retrieval-augmented-generation.md) and [Exercise 41: Build and evaluate a RAG answerer over this handbook](41-rag-answerer-over-the-handbook.md).
+
+### *Lost in the Middle: How Language Models Use Long Contexts*
+
+Nelson F. Liu and co-authors, 2023; Transactions of the Association for Computational Linguistics, 2024.
+
+A study of how well models use information depending on where it sits in a long input. Its result is a good reason not to assume that a bigger context window removes the need for careful retrieval and ordering. Re-run its kind of test on the model you actually use, because results differ between models and versions. It pairs with [Retrieval-augmented generation](../10-ai-engineering/04-retrieval-augmented-generation.md) and [Cost and latency engineering for model calls](../10-ai-engineering/10-cost-and-latency-engineering.md).
+
+### *ReAct: Synergizing Reasoning and Acting in Language Models*
+
+Shunyu Yao and co-authors, ICLR 2023.
+
+A paper about interleaving a model's reasoning steps with actions such as tool calls, and feeding each result back in. Most agent loops in use today follow a pattern close to this one. Reading it makes clear why an agent's trace, step by step, is the thing to log and evaluate. It pairs with [Building agents](../10-ai-engineering/06-building-agents.md) and [Agent reliability](../10-ai-engineering/07-agent-reliability.md).
+
+### *Building effective agents*
+
+Erik Schluntz and Barry Zhang, Anthropic, 2024 (engineering blog post).
+
+A short post from a model vendor's engineering team arguing for the simplest design that works: fixed workflows first, and an agent loop only when the task really needs one. It names a handful of workflow patterns that are useful as shared vocabulary in a design review. It pairs with [Building agents](../10-ai-engineering/06-building-agents.md) and [AI case 4: a lesson-authoring agent with the content validator in the loop](../11-ai-system-design/04-lesson-authoring-agent.md).
+
+### *Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena*
+
+Lianmin Zheng and co-authors, NeurIPS 2023.
+
+A study of using one model to grade another model's answers, including how often the grading model agrees with people and which biases it shows, such as favouring the first answer it sees. It is the paper to read before you put a model-as-judge in a release gate. It pairs with [Evals](../10-ai-engineering/08-evals.md) and [Exercise 39: Build a model-as-judge grader and measure its agreement with humans](39-model-as-judge-agreement.md).
+
+### *Not What You've Signed Up For: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection*
+
+Kai Greshake and co-authors, 2023.
+
+A paper showing that instructions hidden in content a model reads, such as a web page, a document or a tool result, can take over an application that never showed the attacker's text to the user. It changed how many teams think about where the trust boundary sits. Read it before you give a model any tool or any input you did not write. It pairs with [Safety and security of model-backed features](../10-ai-engineering/13-safety-and-security-of-model-features.md) and [Exercise 42: Design and red-team a prompt-injection defence for a tool-using agent](42-red-team-a-prompt-injection-defence.md).
+
+### *Distilling the Knowledge in a Neural Network*
+
+Geoffrey Hinton, Oriol Vinyals and Jeff Dean, 2015.
+
+A short paper about training a small model to imitate a large one, using the large model's full output rather than only its final answers. The setting predates language-model products, but the idea underlies most distillation work today. It helps you judge when a smaller, cheaper model could take over a narrow task. It pairs with [Fine-tuning and distillation for app teams](../10-ai-engineering/12-fine-tuning-and-distillation-basics.md).
+
+### *Hidden Technical Debt in Machine Learning Systems*
+
+D. Sculley and co-authors, NeurIPS 2015.
+
+A paper arguing that the model is a small part of a machine learning system, and that the code and data around it collect debt in ways ordinary software does not. Its examples, such as hidden feedback loops and undeclared consumers of a model's output, apply directly to model-backed features. It pairs with [Model operations for app teams](../10-ai-engineering/19-model-operations-for-app-teams.md) and [Managing technical debt](../03-quality/08-managing-technical-debt.md).
+
+### *Model Cards for Model Reporting*
+
+Margaret Mitchell and co-authors, FAT* 2019.
+
+A short paper proposing a standard document that travels with a model and says what it was evaluated on, for whom it works less well, and what it should not be used for. The habit transfers to app teams: write down what your feature was tested on before anyone asks. It pairs with [The economics and ethics of AI features](../10-ai-engineering/20-economics-and-ethics-of-ai-features.md) and [Model operations for app teams](../10-ai-engineering/19-model-operations-for-app-teams.md).
+
+### *On the Dangers of Stochastic Parrots: Can Language Models Be Too Big?*
+
+Emily M. Bender, Timnit Gebru, Angelina McMillan-Major and Shmargaret Shmitchell, FAccT 2021.
+
+A paper that raises costs of large language models that are easy to leave out of a product decision: environmental cost, what the training data contains and who it leaves out, and the risk of fluent text being trusted more than it deserves. You do not have to agree with all of it to find it useful. It gives you questions to ask before building. It pairs with [The economics and ethics of AI features](../10-ai-engineering/20-economics-and-ethics-of-ai-features.md) and [Designing products around uncertainty](../10-ai-engineering/15-designing-products-around-uncertainty.md).
+
+### *Intro to Large Language Models*
+
+Andrej Karpathy, 2023 (talk, recorded video).
+
+A one-hour talk for a general technical audience on what a large language model is, how it is trained in stages, and where the security problems come from. It is a good first hour before the papers above, and a good thing to send a colleague who asks how these models work. Watch it with [How large language models work, for engineers](../10-ai-engineering/01-how-llms-work-for-engineers.md).
 
 ## Papers
 

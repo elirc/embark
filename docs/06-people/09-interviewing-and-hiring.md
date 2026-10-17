@@ -294,4 +294,4 @@ Write one interview question for one round in the loop table above, based on som
 
 ---
 
-Next: [Practice set](../07-practice/README.md)
+Next: [Giving and receiving feedback](10-giving-and-receiving-feedback.md)

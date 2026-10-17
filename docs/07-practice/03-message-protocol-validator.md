@@ -3,6 +3,7 @@
 > **Level:** 1 Foundation
 > **Time:** 3 to 5 hours
 > **Draws on:** [API design and versioned protocols](../02-design/03-api-design-and-versioned-protocols.md), [TypeScript at scale](../01-foundations/05-typescript-at-scale.md)
+> **Summary:** Build a Zod-validated, versioned host-to-sandbox protocol with a handshake and stale-run rejection.
 
 ## Goal
 
@@ -122,3 +123,5 @@ Three details make it harder than it looks:
 1. Why is giving `event.data` a TypeScript type not enough? What could go wrong that the compiler cannot see?
 2. Which rejections would you log, count or ignore silently, and why?
 3. If a service worker cached an old sandbox document and the host updated first, which messages could arrive in an old shape? How does your design cope?
+
+Back to the [practice set](README.md) or the [Hoist engineering handbook](../README.md).

@@ -3,6 +3,7 @@
 > **Level:** 1 Foundation
 > **Time:** 4 to 6 hours
 > **Draws on:** [Error handling as design](../02-design/05-error-handling-as-design.md), [Reading stack traces and specs](../01-foundations/03-reading-stack-traces-and-specs.md)
+> **Summary:** Map raw engine errors to plain-language explanations, with a fallback and fixtures.
 
 ## Goal
 
@@ -105,3 +106,5 @@ The engineering problem: error *messages* are not standardized. The ECMAScript s
 2. After launch, how would you learn that a browser update changed a message your rule no longer matches? (See [Observability for frontend engineers](../04-systems/06-observability.md).)
 3. Where did you draw the line between explaining the error and giving away the fix?
 4. What did you learn about the difference between the error type, which the specification defines, and the message, which it does not?
+
+Back to the [practice set](README.md) or the [Hoist engineering handbook](../README.md).

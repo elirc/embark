@@ -3,6 +3,7 @@
 > **Level:** 3 Advanced
 > **Time:** 6 to 10 hours
 > **Draws on:** [Data modelling and schema design](../02-design/02-data-modelling-and-schema-design.md), [State management and local-first sync](../02-design/04-state-management-and-local-first-sync.md), [TDD and property-based thinking](../03-quality/02-tdd-and-property-thinking.md)
+> **Summary:** Specify the merge rules and prove their invariants with generated inputs.
 
 ## Goal
 
@@ -121,3 +122,5 @@ Example tests are weak here, because you only test cases you already thought of.
 2. Did a failing property ever teach you something about your rules rather than your code?
 3. Describe a real sequence of events in which the sign-up merge runs twice.
 4. What would change if two offline devices could be signed in to the same account at once?
+
+Back to the [practice set](README.md) or the [Hoist engineering handbook](../README.md).

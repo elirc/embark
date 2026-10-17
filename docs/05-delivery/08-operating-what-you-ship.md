@@ -207,4 +207,4 @@ Pick one Hoist feature: account sync, the rate limiter, password reset, the serv
 
 ---
 
-Next: [Communicating technical ideas](../06-people/01-communicating-technical-ideas.md)
+Next: [Trunk-based development, merge queues and monorepos](09-trunk-based-development-and-monorepos.md)

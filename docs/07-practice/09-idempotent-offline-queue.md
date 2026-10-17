@@ -3,6 +3,7 @@
 > **Level:** 3 Advanced
 > **Time:** 8 to 12 hours
 > **Draws on:** [Offline and resilience](../04-systems/05-offline-and-resilience.md), [State management and local-first sync](../02-design/04-state-management-and-local-first-sync.md), [Observability for frontend engineers](../04-systems/06-observability.md)
+> **Summary:** Build an offline queue with ordered replay, idempotency keys, backoff and poison-message handling.
 
 ## Goal
 
@@ -110,3 +111,5 @@ Two more ideas complete the design:
 2. Why must the key be created at enqueue time? Describe the bug the other choice causes.
 3. Your queue chose order over throughput. When would that be wrong?
 4. When an event is dead-lettered, what should the learner see, and what should an engineer see?
+
+Back to the [practice set](README.md) or the [Hoist engineering handbook](../README.md).

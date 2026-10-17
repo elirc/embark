@@ -3,6 +3,7 @@
 > **Level:** 3 Advanced
 > **Time:** 6 to 10 hours
 > **Draws on:** [Threat modelling the Hoist sandbox](../04-systems/03-threat-modelling-the-sandbox.md), [Security fundamentals for web engineers](../04-systems/02-web-security-fundamentals.md), [Testing strategy and the pyramid](../03-quality/01-testing-strategy.md)
+> **Summary:** Write a full STRIDE threat model of the sandbox, with a test for each mitigation.
 
 ## Goal
 
@@ -101,3 +102,5 @@ One subtlety first. The sandboxed iframe has an opaque origin, so it cannot reac
 2. Where do two layers cover one threat? Was each layer tested on its own?
 3. How will this model stay current as the runner changes, and who owns it?
 4. Explain the worker-origin gap to a junior engineer in three sentences.
+
+Back to the [practice set](README.md) or the [Hoist engineering handbook](../README.md).

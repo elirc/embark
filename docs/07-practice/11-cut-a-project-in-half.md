@@ -3,6 +3,7 @@
 > **Level:** 3 Advanced
 > **Time:** 2 to 4 hours
 > **Draws on:** [Estimating, scoping and cutting](../05-delivery/06-estimating-scoping-and-cutting.md), [Working with product and design](../06-people/07-working-with-product-and-design.md)
+> **Summary:** Scope a guided project down by half without losing its arc.
 
 ## Goal
 
@@ -89,3 +90,5 @@ That is 12 steps and 8 tasks, inside the spec's ranges.
 1. Which cut was hardest, and why?
 2. Did naming the core change any decision?
 3. How would you present this to a product manager who wanted all 12 steps by the same date? (See [Influence without authority](../06-people/02-influence-without-authority.md).)
+
+Back to the [practice set](README.md) or the [Hoist engineering handbook](../README.md).

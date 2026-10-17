@@ -10,7 +10,7 @@ You can read every chapter in this folder and change nothing about how you work.
 
 The gap is not knowledge. You probably already know you should write a failing test before a fix, or measure before you optimise. The gap is habit. Senior engineers do these things without thinking about them, under pressure, on a Friday afternoon, when the build is red and someone is waiting. Habits are built by doing, not by reading.
 
-So treat this handbook as a training plan, not a library. Each chapter gives you a model of how something works and one small exercise. The [practice set](07-practice/README.md) gives you eighteen larger exercises. The rest of this chapter explains how to work through them so the skills stick.
+So treat this handbook as a training plan, not a library. Each chapter gives you a model of how something works and one small exercise. The [practice set](07-practice/README.md) gives you forty-two larger exercises. The rest of this chapter explains how to work through them so the skills stick.
 
 There are four tools:
 
@@ -27,7 +27,7 @@ Deliberate practice is different. It has four parts.
 
 **A specific target.** Not "get better at testing" but "write tests that would fail if the code were wrong". Not "learn security" but "find every way code in a sandboxed iframe could send data out". The "Senior signals" at the end of each chapter are written to be specific targets. Pick one at a time.
 
-**Work at the edge of your ability.** If an exercise feels easy, you are rehearsing, not practising. If it feels impossible, you will give up. The right level is uncomfortable but possible. The exercises are graded in four levels so you can find that edge. If a Level 2 exercise takes you an hour, move to Level 3. If it takes three days and you are still stuck, drop back and read the prerequisites again. Level 4 is design work; leave it until you have read the [system design](08-system-design/01-approaching-a-design.md) chapters it draws on.
+**Work at the edge of your ability.** If an exercise feels easy, you are rehearsing, not practising. If it feels impossible, you will give up. The right level is uncomfortable but possible. The exercises are graded in five levels so you can find that edge. If a Level 2 exercise takes you an hour, move to Level 3. If it takes three days and you are still stuck, drop back and read the prerequisites again. Level 4 is design work; leave it until you have read the [system design](08-system-design/01-approaching-a-design.md) chapters it draws on. Level 5 is AI engineering, building and testing features where a language model writes some of the output; it draws on the [AI engineering](10-ai-engineering/01-how-llms-work-for-engineers.md) chapters.
 
 **Fast, honest feedback.** You need to know quickly whether you got it right. Tests give you some of this. Each exercise also has acceptance criteria, which are binary: met or not met. And each has a rubric that describes what "working" looks like and what "senior" looks like. Be strict when you score yourself. A score you inflate teaches you nothing.
 
@@ -147,14 +147,20 @@ Every chapter follows the same shape, so you know where to look.
 
 ## A suggested rhythm
 
-The [18-week path in the README](README.md#an-18-week-path) suggests what to read and build each week. Weeks 1 to 12 are the core, weeks 13 and 14 go deeper, and weeks 15 to 18 cover [system design](08-system-design/01-approaching-a-design.md). Inside each week, a rhythm like this works for most people:
+The README has three reading paths, each of which says what to read and build every week:
+
+- **The [18-week core path](README.md#an-18-week-path).** Everyone starts here. Weeks 1 to 12 are the core, weeks 13 and 14 go deeper, and weeks 15 to 18 cover reliable tests, failure on purpose, secrets and infrastructure, and the evidence that carries you to the next level.
+- **The [system design path](README.md#the-system-design-path), 16 weeks.** The [system design](08-system-design/01-approaching-a-design.md) chapters, the [case studies](09-system-design-case-studies/01-url-shortener.md) and the design exercises, for engineers preparing for staff-level design work.
+- **The [AI engineering path](README.md#the-ai-engineering-path), 9 weeks.** The [AI engineering](10-ai-engineering/01-how-llms-work-for-engineers.md) and [AI system design](11-ai-system-design/01-ai-tutor-for-failing-checks.md) chapters and the Level 5 exercises, for engineers adding model-backed features.
+
+The two themed paths build on the core path, and each chapter and exercise belongs to exactly one path. All three take 43 weeks. Inside each week, a rhythm like this works for most people:
 
 1. **Early in the week:** read the chapters. Take short notes. Do each "Try it".
 2. **Mid-week:** start the weekly exercise. Get to a first working version, even a rough one.
 3. **Late in the week:** finish the exercise, score yourself on the rubric, and ask for a review if you can.
 4. **End of the week:** write your [weekly self-review](templates/weekly-self-review.md). Update your decision log. Choose next week's single focus.
 
-Keep the total to something you can sustain: five to seven hours a week is plenty. Eighteen weeks of steady work beats two weeks of heroics followed by nothing.
+Keep the total to something you can sustain: five to seven hours a week is plenty for the core path, and the themed paths ask for six to eight. Eighteen weeks of steady work beats two weeks of heroics followed by nothing, and a break of a few weeks between paths is fine.
 
 ## What "senior" means here
 

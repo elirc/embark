@@ -3,6 +3,7 @@
 > **Level:** 2 Intermediate
 > **Time:** 3 to 5 hours
 > **Draws on:** [Writing design docs and ADRs](../02-design/06-design-docs-and-adrs.md), [Dependency management and upgrades](../05-delivery/03-dependency-management.md)
+> **Summary:** Compare SQLite drivers against real criteria and record the decision.
 
 ## Goal
 
@@ -77,3 +78,5 @@ This is a good ADR subject because the trade-offs are real and the landscape mov
 1. Which criterion did you weight highest, and what in the spec made you do so?
 2. What did your experiments show that the documentation did not?
 3. A synchronous driver blocks the Node event loop during each query. Under what load would that matter for Hoist, and how would you notice? (See [Mental models of the JavaScript runtime](../01-foundations/04-the-javascript-runtime.md).)
+
+Back to the [practice set](README.md) or the [Hoist engineering handbook](../README.md).

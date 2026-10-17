@@ -248,4 +248,4 @@ Build and start Hoist (`npm run build`, then `npm start`, on port 3000). Take th
 
 ---
 
-Next: [Designing for change](../02-design/01-designing-for-change.md)
+Next: [Text, Unicode and encodings](08-text-unicode-and-encodings.md)

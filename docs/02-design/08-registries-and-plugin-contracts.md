@@ -221,4 +221,4 @@ In a scratch folder outside the repository, copy the registry pattern: a Zod dis
 
 ---
 
-Next: [Testing strategy and the pyramid](../03-quality/01-testing-strategy.md)
+Next: [State machines and workflows](09-state-machines-and-workflows.md)
