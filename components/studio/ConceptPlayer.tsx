@@ -323,7 +323,8 @@ function PlayerContent({
             <p className="mb-2 text-xs font-medium uppercase tracking-wider text-accent-text">
               Refine your learning
             </p>
-            <h2 className="font-heading text-lg">How was {mode.title.toLowerCase()}?</h2>
+            {/* Learner-UI test pass: "How was flashcards?" read badly for most titles. */}
+            <h2 className="font-heading text-lg">How did “{mode.title}” go?</h2>
             <p className="mt-2 text-sm leading-relaxed text-muted">
               Keep what helps. Your ratings and feedback build a shortlist in the studio.
             </p>

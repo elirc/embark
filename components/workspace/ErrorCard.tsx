@@ -15,10 +15,10 @@ import type { RuntimeError } from "@/lib/runner/types";
  * Milestone 12: below the top frame's place, a collapsed "Show full trace" disclosure lists
  * every frame of the mapped `RuntimeError.stack` (learner files only), newest call first.
  * Follow-up: inside a host that provides `FrameLinksContext` (`useEditorFrameLinks`: the code
- * exercise, the project workspace, the playground), each frame in a file the editor can show is
- * a button ("Go to main.js line 4") that opens that file, moves the cursor to the line and
- * focuses the editor. Elsewhere (the visualizer, challenge results, the landing demo) frames
- * stay plain text.
+ * exercise, the project workspace, the playground, the challenge solver, the landing demo once
+ * its real editor is there), each frame in a file the editor can show is a button ("Go to
+ * main.js line 4") that opens that file, moves the cursor to the line and focuses the editor.
+ * Elsewhere (the visualizer) frames stay plain text.
  *
  * Milestone 12 (performance): the explainer is loaded on demand (lib/checker/explain-client.ts,
  * warmed with the runner); the error itself shows at once, the explanation once it has loaded.
@@ -95,9 +95,17 @@ export function useEditorFrameLinks(
   };
 }
 
-/** The accessible name of a frame's button. */
-export function frameLinkLabel(frame: Pick<TraceFrame, "file" | "line">): string {
-  return `Go to ${frame.file} line ${frame.line}`;
+/**
+ * The accessible name of a frame's button. Learner-UI test pass: two frames on one line (a
+ * callback and the function around it, `rows.map((r) => r.x.y)`) read as two identical buttons;
+ * with `sameLine` (another linked frame has the same file and line) the name adds the column.
+ */
+export function frameLinkLabel(
+  frame: Pick<TraceFrame, "file" | "line"> & { column?: number },
+  sameLine = false,
+): string {
+  const base = `Go to ${frame.file} line ${frame.line}`;
+  return sameLine && frame.column ? `${base}, column ${frame.column}` : base;
 }
 
 /** The whole mapped trace in a disclosure, closed until the learner opens it. */
@@ -114,6 +122,13 @@ export function FullTrace({
   const linkable = (frame: TraceFrame) =>
     links !== null && (!files || frame.file in files) && links.has(frame.file);
   const count = `${frames.length} ${frames.length === 1 ? "frame" : "frames"}`;
+  const label = (frame: TraceFrame) =>
+    frameLinkLabel(
+      frame,
+      frames.some(
+        (f) => f !== frame && f.file === frame.file && f.line === frame.line && linkable(f),
+      ),
+    );
   return (
     <details
       className="mt-1"
@@ -138,8 +153,8 @@ export function FullTrace({
               <button
                 type="button"
                 className="min-h-6 cursor-pointer text-left break-words text-foreground underline underline-offset-2 hover:no-underline"
-                aria-label={frameLinkLabel(frame)}
-                title={frameLinkLabel(frame)}
+                aria-label={label(frame)}
+                title={label(frame)}
                 data-testid="error-trace-link"
                 onClick={() => links!.reveal(frame.file, frame.line, frame.column)}
               >

@@ -73,6 +73,28 @@ export function fieldErrors(error: z.ZodError): Record<string, string> {
 
 const DEFAULT_MAX_BODY = 16 * 1024;
 
+/**
+ * The body as UTF-8 text, or null once it passes `maxBytes`. Reads the stream and stops at the
+ * cap, so a chunked body without a `Content-Length` cannot make the server buffer all of it.
+ */
+async function readCapped(request: Request, maxBytes: number): Promise<string | null> {
+  if (!request.body) return "";
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > maxBytes) {
+      await reader.cancel().catch(() => {});
+      return null;
+    }
+    chunks.push(value);
+  }
+  return Buffer.concat(chunks).toString("utf8");
+}
+
 /** Read and validate a JSON body. */
 export async function readBody<S extends z.ZodType>(
   request: Request,
@@ -83,13 +105,13 @@ export async function readBody<S extends z.ZodType>(
   if (length > maxBytes) {
     return { response: apiError(413, "payload_too_large", "That request is too large.") };
   }
-  let text: string;
+  let text: string | null;
   try {
-    text = await request.text();
+    text = await readCapped(request, maxBytes);
   } catch {
     return { response: apiError(400, "bad_request", "The request body could not be read.") };
   }
-  if (text.length > maxBytes) {
+  if (text === null) {
     return { response: apiError(413, "payload_too_large", "That request is too large.") };
   }
   let json: unknown;

@@ -93,8 +93,14 @@ test("a guest solves `shout`: run visible tests, fail specifically, submit, earn
   const rows = page.getByTestId("test-row");
   await expect(rows).toHaveCount(3, { timeout: 60_000 });
   await expect(page.getByTestId("verdict-text")).toHaveText("0 of 3 visible tests pass.");
-  await expect(rows.first().getByTestId("test-input")).toHaveText('"hello"');
-  await expect(rows.first().getByTestId("test-expected")).toHaveText('"HELLO!"');
+  // innerText: each cell also holds a card label ("Input", "Expected") that only narrow
+  // layouts show, so compare what is rendered rather than the raw text content.
+  await expect(rows.first().getByTestId("test-input")).toHaveText('"hello"', {
+    useInnerText: true,
+  });
+  await expect(rows.first().getByTestId("test-expected")).toHaveText('"HELLO!"', {
+    useInnerText: true,
+  });
   await expect(rows.first().getByTestId("test-actual")).toContainText('"hello"');
   // The first failure is expanded with its message; others expand on request.
   await expect(page.getByTestId("test-details")).toHaveCount(1);

@@ -4015,3 +4015,101 @@ the challenge solver and the landing demo.
 - Not re-measured: the absolute Lighthouse and editor-timing budgets. Every perf run in this
   pass was on battery; against a baseline build the code showed no regression. Re-run
   `npm run perf -- --baseline <reference build>` on AC power.
+
+## Test pass — everything added on 2026-10-16 and 17
+
+Date: 2026-10-17 to 18. Four Opus agents tested the new work as users and attackers, each
+fixing what it found in its own files with a regression test: a full end-to-end run on a fresh
+production build; the Handbook reader, progress, worksheets and search; the security hardening
+and the contact address; the learner-facing changes. The orchestrator ran the content validator,
+the docs link check, the unit suite and the performance check. See DECISIONS.md, "Test pass".
+
+### Full end-to-end run on production
+
+`HOIST_DIST_DIR=.next/e2e HOIST_DEV_HARNESS=1 NEXT_PUBLIC_HOIST_DEV_HARNESS=1 npm run build`:
+1,123 pages, 111 of 111 chunks with compile hints. `PLAYWRIGHT_BASE_URL=http://localhost:3200
+HOIST_E2E_PRODUCTION=1 npx playwright test --workers=2`: **421 tests, 411 passed, 10 failed, 0
+skipped, 50.9 minutes.** The 10: the six billing tests that toggle billing with a cookie
+production ignores (all 8 billing and pricing tests pass against `next dev`); one landing test
+that timed out under load and passes alone; one test reading hidden card labels in the new test
+results table (fixed: it compares rendered text); and the visualizer axe test, a real regression
+(below), fixed and passing 15 of 15.
+
+### Bugs found and fixed (19)
+
+| Area       | Bug                                                                                                                                                      | Fix                                                                                          |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Visualizer | Once explicit editor heights were honoured, the event-loop example's code scrolled inside its 18rem box with no keyboard-reachable element (axe serious) | read-only editors give `.cm-content` `tabindex="0"`, one tab stop; unit test                 |
+| Content    | `search-rotated` built a million-item array in the sandbox; on a loaded machine the build crossed the 3 s loop guard                                     | the driver works each item out on read, never stores the list; validator 14 s                |
+| Security   | The per-IP limit could be dodged by rotating source ports or IPv6 addresses within a /64                                                                 | `ipKey()` drops ports, maps IPv4-in-IPv6, keys IPv6 by /64                                   |
+| Security   | A flood of fresh keys could still evict a victim's spent bucket                                                                                          | eviction drops full buckets, then the fullest first, down to 45,000                          |
+| Security   | Request bodies without a Content-Length were read in full before the size check                                                                          | a streaming reader stops at the cap and answers 413 (32 MiB chunked POST: 413 after 576 KiB) |
+| Security   | `HOIST_CONTACT_EMAIL` could inject recipients into the mailto link (`?cc=`)                                                                              | a strict plain-address pattern; anything else falls back to the Settings link                |
+| Handbook   | Another tab's reading progress could be lost after a client-side navigation away and back                                                                | the cross-tab listener is installed once and never removed                                   |
+| Handbook   | A write the browser refused could be lost when another tab saved                                                                                         | refused changes stay pending and are replayed and retried                                    |
+| Handbook   | The "storage full" notice rendered below the notes box, out of view                                                                                      | fixed to the bottom of the window                                                            |
+| Handbook   | "Clear score" dropped keyboard focus                                                                                                                     | focus moves to the row's first choice                                                        |
+| Handbook   | Previous and next disagreed at every section boundary                                                                                                    | section pages are stops in the reading chain                                                 |
+| Handbook   | The handbook home had no way into handbook search                                                                                                        | a search field under the title                                                               |
+| Handbook   | The home page was labelled and counted as a chapter in search                                                                                            | kind "page"                                                                                  |
+| Docs       | `                                                                                                                                                        |                                                                                              | ` inside table cells split rows in exercise 11 | escaped; a test checks no table row has more cells than its header |
+| Studio     | The Socratic question lowercased step titles                                                                                                             | the title is quoted with its case kept                                                       |
+| Studio     | 120 follow-up prompts ended in a bare value                                                                                                              | the value is quoted                                                                          |
+| Studio     | Rating headings read "How was flashcards?"                                                                                                               | "How did “Flashcards” go?"                                                                   |
+| Error card | A callback and its caller on one line gave two buttons the same name                                                                                     | ", column N" only when file and line collide                                                 |
+| Test       | The challenge spec read hidden card labels as text                                                                                                       | compares rendered text                                                                       |
+
+### Verified and working as documented
+
+The security tester checked every `HOIST_TRUST_PROXY` edge value, the production behaviour on a
+real server (rotating `X-Forwarded-For` gains nothing without a trusted proxy; the right-most
+entry is used with one), per-email normalisation (plus-addressed emails are separate accounts,
+now documented), identical 429 bodies for known and unknown emails, `Retry-After`, per-account
+buckets, and a sweep of 18 API handlers with 15 malformed or oversized cookies each (no 500).
+The handbook tester rendered all 199 pages offline and all 210 routes in a browser at 360 px
+(no overflow, artefacts or broken anchors; all four placeholder sections render), ran axe on
+five page types in both themes, walked the worksheet by keyboard, filled worksheets on seven
+exercises across all five levels, and pinned search relevance for seven queries with a unit
+test. The learner-UI tester exercised stack-frame links in all five hosts by mouse and
+keyboard, the saved-code timing change (debounce, reload, navigation, two tabs, no double
+saves), challenges and practice at 360 px with layout shift measured (0 to 0.008), the order
+exercise 10 times in a row, the visualizer from a lesson and the landing page, 22 Studio concepts,
+and landing anchors, find-in-page and a failed-chunk retry.
+
+### Verification
+
+- `npm run lint` and `npm run typecheck` clean; Prettier clean on every changed file.
+- `npm test`: 149 files, 4,306 tests passed (after all fixes).
+- `npm run validate:content -- --strict-totals` with the execution pass: content valid apart
+  from `search-rotated`, fixed and re-validated ("content valid", execution 14 s); totals 91 /
+  39 / 300 / 340 / 10.
+- Docs link check: 200 files, 3,804 relative links and anchors, 0 broken, 0 shape issues.
+- End to end: the full production run above, and each tester's specs green on the dev server
+  after their fixes (handbook 4 specs, 50 tests; security, legal, pricing and billing specs;
+  error-trace, ui-leftovers, visualizer-a11y 15/15, a11y-lesson-workspace, challenges-solve,
+  studio-layout); `npm run test:learning` 2,870.
+- Performance on mains power, built fresh into `.next/baseline` (kept as the reference build)
+  and compared by alternating runs against this morning's production build: size budgets met
+  (landing 195.6 / 200 KiB, lesson 216.7 / 300 KiB, search index 1,000.4 / 1,075 KiB, handbook
+  index 1,175.8 / 1,350 KiB, sandbox 88.3 / 120 KiB, 0 unhinted chunks). With 7 runs per build,
+  editor time-to-interactive differs by +2.4% (lesson) and +5.3% (workspace) and Lighthouse by
+  -1 and -3 points: no regression. A 3-run comparison had flagged +30% to +39% on samples whose
+  ranges overlapped almost completely; the 7-run rerun shows it was noise. Absolute budgets were
+  not met on this machine during the run (Lighthouse benchmark index 397 to 940, 1.1 of
+  11.6 GiB memory free, OneDrive syncing the fresh build's files); the reference build in
+  `.next/baseline` lets the next quiet run judge them.
+
+### Known gaps, not fixed
+
+- Handbook search indexes only the first 20 words of each section, so a term defined deeper in
+  a chapter (for example "LSM tree") can miss the chapter that explains it; indexing defined
+  terms would cost about 120 KiB of the 1,350 KiB budget.
+- The global palette indexes handbook titles and summaries only; handbook search covers headings.
+- Stack-frame button names ("Go to main.js line 4") do not contain the frame's visible text
+  (WCAG 2.5.3, label in name).
+- Unreproduced: the first characters typed into a Studio answer box on one fresh load on an
+  overloaded dev server were dropped.
+- Deployment: set `HOIST_PUBLIC_URL` (reset links otherwise take the request's host) and
+  `HOIST_TRUST_PROXY` (sign-up email enumeration is otherwise unthrottled); add a shared
+  rate-limit store before running more than one instance; the sandbox still shares the app's
+  origin.

@@ -216,7 +216,8 @@ describe("self-assessed studio activities", () => {
     const draft = screen.getByRole("textbox", { name: "Your running explanation" });
     fireEvent.change(draft, { target: { value: "It prints the number three." } });
     fireEvent.click(next);
-    expect(screen.getByText(/why does bind matter/i)).toBeInTheDocument();
+    // The first step is quoted with its case kept (learner-UI test pass).
+    expect(screen.getByText(/why does the step “Bind” matter/)).toBeInTheDocument();
     expect(next).toBeEnabled();
     fireEvent.change(draft, {
       target: { value: "It prints the number three. The binding stores three and log reads it." },
@@ -565,6 +566,8 @@ describe("studio session shell", () => {
 
   it("updates the standalone URL and records mode preferences", () => {
     render(<ConceptPlayer concept={concept} />);
+    // Learner-UI test pass: the rating heading was "How was concept check?" for every title.
+    expect(screen.getByRole("heading", { name: "How did “Step by step” go?" })).toBeInTheDocument();
     fireEvent.change(screen.getByRole("combobox"), { target: { value: "recall" } });
     expect(replace).toHaveBeenCalledWith("/studio/sample?mode=recall", { scroll: false });
     expect(store.setPreferredMode).toHaveBeenCalledWith("recall");

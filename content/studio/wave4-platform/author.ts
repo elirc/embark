@@ -144,7 +144,7 @@ export function platformTrack(track: string, topic: string, lesson: string, case
       interview: [
         `How would you model ${named(title)} for a second case?`,
         ["Name the source state", rule, `Test the boundary: ${boundary}`],
-        `What changes if the sample produces ${badOutput}?`,
+        `What changes if the sample prints ${JSON.stringify(badOutput)} instead?`,
       ],
       compare: [
         "Competing policy",

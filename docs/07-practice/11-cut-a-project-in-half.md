@@ -27,13 +27,13 @@ Hoist's guided projects follow a fixed arc (section 5.6 of `SPEC.md`): welcome, 
 | # | Kind | Title | Summary | Tasks |
 |---|---|---|---|---|
 | 1 | intro | Welcome | Meet the race: two racers, one die, a 20-cell track. | 0 |
-| 2 | intro | What you will learn | Random whole numbers, `while`, comparisons, `&&` and `||`, `break`. | 0 |
+| 2 | intro | What you will learn | Random whole numbers, `while`, comparisons, `&&` and `\|\|`, `break`. | 0 |
 | 3 | intro | What you are building | Run the finished race and watch two cells move to the finish. | 0 |
 | 4 | concept | Rolling a die | `Math.random`, `Math.floor`, and turning a fraction into 1 to 6. | 0 |
 | 5 | practice | Roll and show | Store a roll in a constant; color the cell at that position. | 2 |
 | 6 | concept | Repeating with `while` | A loop runs while its condition holds; the condition must eventually change. | 0 |
 | 7 | practice | One racer to the finish | Roll repeatedly until one racer reaches cell 20; count and log the turns. | 2 |
-| 8 | concept | Deciding with comparisons | Comparing positions; combining conditions with `&&` and `||`. | 0 |
+| 8 | concept | Deciding with comparisons | Comparing positions; combining conditions with `&&` and `\|\|`. | 0 |
 | 9 | practice | Two racers take turns | Alternate racers each turn; stop when either finishes. | 2 |
 | 10 | practice | House rules | A 6 earns another roll; a marked cell sends a racer back two. | 2 |
 | 11 | recap | What you learned | Review the concepts with the finished race on screen. | 0 |

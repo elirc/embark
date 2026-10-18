@@ -73,8 +73,17 @@ export function tabExtensions(tabWidth: number): Extension {
   return [EditorState.tabSize.of(tabWidth), indentUnit.of(" ".repeat(tabWidth))];
 }
 
+/**
+ * A read-only editor (the visualizer's code view, reference examples) keeps its content focusable
+ * and says so with `tabindex="0"`: once an explicit height makes it scroll inside its box, axe's
+ * scrollable-region-focusable rule does not count the contenteditable as a keyboard way in
+ * (CodeMirror gives the scroller itself `tabindex="-1"`). The content was already the one tab
+ * stop, so this adds none.
+ */
 export function editableExtensions(readOnly: boolean): Extension {
-  return [EditorState.readOnly.of(readOnly)];
+  return readOnly
+    ? [EditorState.readOnly.of(true), EditorView.contentAttributes.of({ tabindex: "0" })]
+    : [EditorState.readOnly.of(false)];
 }
 
 /** `describedBy` is the "Escape then Tab" note; a read-only editor has none. */

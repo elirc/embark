@@ -228,7 +228,15 @@ export function WorksheetRubric({
                   variant="ghost"
                   size="sm"
                   className="mt-2"
-                  onClick={() => handbookActions.setScore(slug, row.key, null)}
+                  onClick={(event) => {
+                    // The button goes away with the score: keep focus in the row, on its first
+                    // choice, rather than dropping it to the page.
+                    event.currentTarget
+                      .closest("fieldset")
+                      ?.querySelector<HTMLInputElement>('input[type="radio"]')
+                      ?.focus();
+                    handbookActions.setScore(slug, row.key, null);
+                  }}
                 >
                   Clear score<span className="sr-only"> for {row.criterion}</span>
                 </Button>

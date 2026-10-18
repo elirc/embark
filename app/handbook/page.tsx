@@ -8,6 +8,7 @@ import {
   StepProgress,
   type PathChapter,
 } from "@/components/handbook/ReadingProgress";
+import { SearchBox } from "@/components/handbook/SearchBox";
 import { buttonClasses } from "@/components/ui/Button";
 import { getHandbook, getHandbookTree } from "@/lib/handbook/loader";
 import { markdownLinks, resolveDocLink } from "@/lib/handbook/parse";
@@ -107,6 +108,8 @@ export default async function HandbookHome() {
         <header className="max-w-3xl space-y-4">
           <p className="text-sm font-medium text-muted">For engineers · {total} pages</p>
           <h1 className="text-3xl font-bold sm:text-4xl">{home.title}</h1>
+          {/* The home has no sidebar: its own search field (and the "/" shortcut) live here. */}
+          <SearchBox className="max-w-md" />
           {lead ? <div className="text-lg [&_p]:my-3">{lead}</div> : null}
           {first ? (
             <p>

@@ -300,6 +300,53 @@ describe("the handbook store", () => {
     }
   });
 
+  it("follows another tab's write made while nothing is mounted, and keeps it on the next write", () => {
+    // Tab A leaves the handbook (client-side) for a page without handbook parts...
+    const first = renderHook(() => useHandbookProgress());
+    act(() => first.result.current.markRead(CHAPTER, "2026-10-17T00:00:00.000Z"));
+    first.unmount();
+    // ...tab B marks another chapter as read...
+    const other = {
+      ...emptyHandbookData(),
+      read: { [CHAPTER]: "2026-10-17T00:00:00.000Z", "a/two": "2026-10-17T01:00:00.000Z" },
+    };
+    localStorage.setItem(HANDBOOK_STORAGE_KEY, JSON.stringify(other));
+    window.dispatchEvent(new StorageEvent("storage", { key: HANDBOOK_STORAGE_KEY }));
+    // ...and tab A comes back: it shows B's change, and its own next write keeps it.
+    const again = renderHook(() => useHandbookProgress((s) => s.data.read));
+    expect(again.result.current["a/two"]).toBe("2026-10-17T01:00:00.000Z");
+    act(() => handbookActions.markRead("a/three"));
+    expect(Object.keys(stored().read).sort()).toEqual([CHAPTER, "a/three", "a/two"].sort());
+  });
+
+  it("replays a refused write over another tab's update and retries it", () => {
+    const { result } = renderHook(() => useHandbookProgress());
+    const setItem = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new DOMException("full", "QuotaExceededError");
+    });
+    act(() => {
+      result.current.markRead(CHAPTER, "2026-10-17T00:00:00.000Z");
+      result.current.setNotes(EXERCISE, "typed while full");
+      result.current.flush();
+    });
+    expect(result.current.storageError).toBe(true);
+    setItem.mockRestore();
+    // Another tab frees space and writes.
+    const other = { ...emptyHandbookData(), read: { "a/two": "2026-10-17T01:00:00.000Z" } };
+    localStorage.setItem(HANDBOOK_STORAGE_KEY, JSON.stringify(other));
+    act(() => {
+      window.dispatchEvent(new StorageEvent("storage", { key: HANDBOOK_STORAGE_KEY }));
+    });
+    expect(result.current.data.read[CHAPTER]).toBe("2026-10-17T00:00:00.000Z");
+    expect(result.current.data.read["a/two"]).toBe("2026-10-17T01:00:00.000Z");
+    expect(result.current.data.worksheets[EXERCISE]!.notes).toBe("typed while full");
+    // The next flush writes it all.
+    act(() => window.dispatchEvent(new Event("pagehide")));
+    expect(result.current.storageError).toBe(false);
+    expect(Object.keys(stored().read).sort()).toEqual([CHAPTER, "a/two"].sort());
+    expect(stored().worksheets[EXERCISE]!.notes).toBe("typed while full");
+  });
+
   it("ignores other keys and follows a cleared storage", () => {
     const { result } = renderHook(() => useHandbookProgress());
     act(() => result.current.markRead(CHAPTER));

@@ -169,3 +169,35 @@ describe("CodeEditorHandle.revealLine", () => {
     expect(view.state.doc.toString()).toBe(files["main.js"]);
   });
 });
+
+// Learner-UI test pass: a callback and the function around it on one line gave two buttons with
+// the same name ("Go to util.js line 2" twice); the column tells them apart, only when needed.
+describe("frame link names on a shared line", () => {
+  it("adds the column only to frames that share a file and line", () => {
+    const sameLine: RuntimeError = {
+      ...error,
+      stack: "TypeError: x\n    at util.js:2:30\n    at total (util.js:2:15)\n    at main.js:5:13",
+    };
+    const reveal = vi.fn();
+    const twoFiles = { "main.js": "", "util.js": "" };
+    render(
+      <FrameLinksContext value={{ has: (f) => f in twoFiles, reveal }}>
+        <ErrorCard error={sameLine} files={twoFiles} />
+      </FrameLinksContext>,
+    );
+    open();
+    expect(
+      screen.getAllByTestId("error-trace-link").map((b) => b.getAttribute("aria-label")),
+    ).toEqual([
+      "Go to util.js line 2, column 30",
+      "Go to util.js line 2, column 15",
+      "Go to main.js line 5",
+    ]);
+    fireEvent.click(screen.getByRole("button", { name: "Go to util.js line 2, column 15" }));
+    expect(reveal).toHaveBeenCalledWith("util.js", 2, 15);
+    expect(frameLinkLabel({ file: "a.js", line: 1, column: 4 })).toBe("Go to a.js line 1");
+    expect(frameLinkLabel({ file: "a.js", line: 1, column: 4 }, true)).toBe(
+      "Go to a.js line 1, column 4",
+    );
+  });
+});

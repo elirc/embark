@@ -181,12 +181,22 @@ function SelfReview({
   );
 }
 
+/**
+ * The Socratic mode's second question names the concept's first step. Step titles are
+ * imperatives ("Identify the input") with their own capitals ("Match ID"), so the title is quoted
+ * whole instead of lowercased into the sentence ("why does identify the input matter").
+ */
+export function socraticStep(concept: { steps: readonly { title: string }[] }): string {
+  const title = concept.steps[0]?.title.trim();
+  return title ? `the step “${title}”` : "the first step";
+}
+
 export function SocraticActivity({ concept, onResult, draft, onDraftChange }: ActivityProps) {
   const { current, update } = useActivityDraft({ draft, onDraftChange });
   const [stage, setStage] = useState(0);
   const prompts = [
     `Predict: what will this example output? What in the code led you there?`,
-    `Explain: why does ${concept.steps[0]?.title.toLowerCase() ?? "the first step"} matter to the result? Trace one value through the code.`,
+    `Explain: why does ${socraticStep(concept)} matter to the result? Trace one value through the code.`,
     `Probe: what small change or edge case might alter the result? What would you expect then?`,
   ];
   return (

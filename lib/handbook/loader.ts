@@ -106,7 +106,8 @@ function walk(root: string, dir = ""): string[] {
 function kindOf(file: string, title: string): HandbookKind {
   const parts = file.split("/");
   const name = parts[parts.length - 1]!;
-  if (parts.length === 1) return "chapter";
+  // docs/README.md is the handbook home, not a chapter (search shows its kind).
+  if (parts.length === 1) return name === "README.md" ? "page" : "chapter";
   if (name === "README.md") return "section";
   if (parts[0] === "templates") return "template";
   if (/^Exercise\b/i.test(title) || (/practice/i.test(parts[0]!) && folderNumber(name) !== null)) {
@@ -334,22 +335,34 @@ export function getAllSlugs(): string[] {
   return [...slugs];
 }
 
+/** A section's own page as a stop in the previous-and-next chain. */
+const sectionStop = (section: HandbookSection): HandbookEntry => ({
+  slug: section.id,
+  href: section.href,
+  file: section.readmeSlug ? `${section.readmeSlug}/README.md` : "",
+  section: section.id,
+  number: section.number,
+  kind: "section",
+  title: section.title,
+  summary: section.description ?? "",
+  readingTime: null,
+  readingMinutes: null,
+  level: null,
+  wordCount: 0,
+});
+
 /**
- * The pages before and after `slug` in reading order (sections in order, each section's pages
- * by number). A section page's previous is the last page of the section before it and its
- * next is its own first page. The pages' own "Next:" lines (`HandbookPage.next`) are not used
- * here: while chapters are being added, older "Next:" lines skip the new ones, and following
- * them would make previous and next disagree.
+ * The pages before and after `slug` in reading order: each section's own page, then its pages
+ * by number, section after section. Section pages are stops in the chain (rather than pointing
+ * into it from outside), so previous and next always agree: when A's next is B, B's previous
+ * is A. The pages' own "Next:" lines (`HandbookPage.next`) are not used here: while chapters
+ * are being added, older "Next:" lines skip the new ones, and following them would make
+ * previous and next disagree.
  */
 export function getNeighbours(slug: string): HandbookNeighbours {
-  const { order, tree } = getHandbook();
-  const section = tree.sections.find((s) => s.id === slug);
-  if (section) {
-    const first = section.chapters[0];
-    const at = first ? order.findIndex((e) => e.slug === first.slug) : -1;
-    return { previous: at > 0 ? order[at - 1]! : null, next: first ?? null };
-  }
-  const at = order.findIndex((e) => e.slug === slug);
+  const { tree } = getHandbook();
+  const chain = tree.sections.flatMap((s) => [sectionStop(s), ...s.chapters]);
+  const at = chain.findIndex((e) => e.slug === slug);
   if (at === -1) return { previous: null, next: null };
-  return { previous: at > 0 ? order[at - 1]! : null, next: order[at + 1] ?? null };
+  return { previous: at > 0 ? chain[at - 1]! : null, next: chain[at + 1] ?? null };
 }

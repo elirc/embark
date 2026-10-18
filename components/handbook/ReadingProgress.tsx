@@ -48,12 +48,20 @@ function useReadMap(): { read: Record<string, string>; ready: boolean } {
   return { read: ready ? read : EMPTY_READ, ready };
 }
 
-/** Shown when the browser refused to save (quota, privacy mode). */
+/**
+ * Shown when the browser refused to save (quota, privacy mode). Fixed to the bottom of the
+ * window, so someone typing in a reflection near the top of an exercise sees it rather than
+ * only a screen reader announcing it far down the page. Each page renders one.
+ */
 export function HandbookStorageNotice() {
   const storageError = useHandbookProgress((s) => s.storageError);
   if (!storageError) return null;
   return (
-    <p role="alert" className="basis-full text-sm" data-testid="handbook-storage-error">
+    <p
+      role="alert"
+      className="fixed inset-x-4 bottom-4 z-40 mx-auto max-w-xl rounded-card border border-border bg-surface p-4 text-sm shadow-lg"
+      data-testid="handbook-storage-error"
+    >
       This browser did not save your latest change: its storage is full or blocked. The change stays
       on this page until you leave it. Export your handbook data from the{" "}
       <Link href="/handbook#handbook-data" prefetch={false} className="underline">

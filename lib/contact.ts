@@ -6,8 +6,12 @@
  */
 type Env = Record<string, string | undefined>;
 
-/** A plain address: no spaces, no angle brackets or quotes, one `@`, a dot in the domain. */
-const ADDRESS = /^[^\s@<>"'()]+@[^\s@<>"'()]+\.[^\s@<>"'()]+$/;
+/**
+ * A plain address: letters, digits and `.`, `_`, `+`, `-` before the `@`, dot-separated labels
+ * after it. Deliberately narrower than RFC 5322 so nothing can reach the `mailto:` href that a
+ * mail client would read as more than an address (`?cc=`, `&body=`, `%0A`, `#`, `,`).
+ */
+const ADDRESS = /^[A-Za-z0-9._+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+$/;
 
 /** The configured contact address, or null when it is unset or not a plain email address. */
 export function contactEmail(env: Env = process.env): string | null {

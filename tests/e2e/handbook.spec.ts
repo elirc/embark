@@ -134,6 +134,11 @@ test("a section page lists its pages and unknown slugs are 404", async ({ page }
   expect(await pages.getByRole("listitem").count()).toBeGreaterThanOrEqual(18);
   await expect(pages.locator(`a[href="${EXERCISE}"]`)).toBeVisible();
 
+  // The section page is a stop in the reading order: its next page leads back to it.
+  await expect(page.getByTestId("handbook-next")).toHaveAttribute("href", EXERCISE);
+  await open(page, EXERCISE);
+  await expect(page.getByTestId("handbook-prev")).toHaveAttribute("href", SECTION);
+
   // Requests, not navigations: a dev-server reload while the 404 page loads aborts a navigation.
   for (const route of ["/handbook/no-such-chapter", "/handbook/01-foundations/no-such-chapter"]) {
     const response = await page.request.get(route, { timeout: 300_000 });

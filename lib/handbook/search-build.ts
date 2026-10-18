@@ -73,7 +73,8 @@ function walk(root: string, dir = ""): string[] {
 function kindOf(file: string, title: string): HandbookKind {
   const parts = file.split("/");
   const name = parts[parts.length - 1]!;
-  if (parts.length === 1) return "chapter";
+  // docs/README.md is the handbook home, not a chapter (search shows its kind).
+  if (parts.length === 1) return name === "README.md" ? "page" : "chapter";
   if (name === "README.md") return "section";
   if (parts[0] === "templates") return "template";
   if (/^Exercise\b/i.test(title) || (/practice/i.test(parts[0]!) && folderNumber(name) !== null)) {

@@ -152,6 +152,68 @@ test("an exercise's checklist, rubric and reflections persist", async ({ page })
   expect(errors).toEqual([]);
 });
 
+test("another tab's progress survives this tab leaving the handbook and coming back", async ({
+  page,
+  context,
+}) => {
+  // Regression: the store dropped its cross-tab listener when the last handbook part unmounted,
+  // so a tab that left the handbook client-side kept a stale copy and its next write (the
+  // visit recorded on return) erased what the other tab had saved.
+  await open(page, CHAPTER);
+  await page.getByRole("navigation", { name: "Footer" }).locator('a[href="/privacy"]').click();
+  await expect(page).toHaveURL(/\/privacy$/);
+
+  const other = await context.newPage();
+  await open(other, "/handbook/01-foundations/03-reading-stack-traces-and-specs");
+  await other.getByRole("button", { name: "Mark as read" }).click();
+  await expect(other.getByTestId("read-toggle")).toHaveAttribute("data-read", "true");
+
+  await page.goBack(); // client-side, back to the chapter
+  await expect(page).toHaveURL(new RegExp(`${CHAPTER}$`));
+  // This tab shows the other tab's change...
+  await expect(
+    page
+      .getByTestId("handbook-sidebar")
+      .locator('a[href="/handbook/01-foundations/03-reading-stack-traces-and-specs"]')
+      .getByTestId("read-mark"),
+  ).toBeAttached();
+  // ...and its own next write keeps it.
+  await page.getByRole("button", { name: "Mark as read" }).click();
+  await expect
+    .poll(async () => Object.keys((await storedData(page))?.read ?? {}).sort())
+    .toEqual([CHAPTER_SLUG, "01-foundations/03-reading-stack-traces-and-specs"].sort());
+});
+
+test("a refused write shows a notice in view and keeps the answer", async ({ page }) => {
+  // Simulate a full storage for the handbook key only.
+  await page.addInitScript((key) => {
+    const setItem = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (k: string, v: string) {
+      if (k === key && sessionStorage.getItem("full") === "1") {
+        throw new DOMException("The quota has been exceeded.", "QuotaExceededError");
+      }
+      return setItem.call(this, k, v);
+    };
+  }, KEY);
+  await open(page, EXERCISE);
+  const answer = page.getByTestId("reflection-answer").first();
+  await expect(answer).toBeEnabled();
+  await page.evaluate(() => sessionStorage.setItem("full", "1"));
+  await answer.fill("Typed while the storage is full.");
+  const notice = page.getByTestId("handbook-storage-error");
+  await expect(notice).toBeVisible();
+  await expect(notice).toBeInViewport();
+  await expect(answer).toHaveValue("Typed while the storage is full.");
+
+  // Space comes back: the next change saves everything, the notice goes.
+  await page.evaluate(() => sessionStorage.removeItem("full"));
+  await page.getByTestId("worksheet-checklist").getByRole("checkbox").first().check();
+  await expect(notice).toHaveCount(0);
+  await expect
+    .poll(async () => JSON.stringify((await storedData(page))?.worksheets ?? {}))
+    .toContain("Typed while the storage is full.");
+});
+
 test("a reading path's Continue link goes to its first unread chapter", async ({ page }) => {
   // Week 1 of the 18-week path reads How to use this material, then the first two foundations.
   await seed(page, { "how-to-use-this": "2026-10-16T09:00:00Z" }, CHAPTER_SLUG);

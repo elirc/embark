@@ -7,6 +7,7 @@
 import { describe, expect, it } from "vitest";
 import { asSentence, named } from "@/content/studio/authoring";
 import { STUDIO_CONCEPTS } from "@/content/studio";
+import { socraticStep } from "@/components/studio/activities/MoreModes";
 
 /** A sentence: starts with a capital (or an opening quote), ends with ? or ., no doubled stops. */
 function readsAsSentence(text: string) {
@@ -58,5 +59,26 @@ describe("Studio template prompts", () => {
 
   it("the teaching prompt names the concept by its title", () => {
     for (const c of STUDIO_CONCEPTS) expect(c.teach.prompt).toContain(named(c.title));
+  });
+
+  // Learner-UI test pass: the Socratic mode lowercased the first step's title into its second
+  // question ("why does identify the input matter to the result?", "match id").
+  it("the Socratic question quotes the first step's title with its case kept", () => {
+    expect(socraticStep({ steps: [{ title: "Match ID" }] })).toBe("the step “Match ID”");
+    expect(socraticStep({ steps: [] })).toBe("the first step");
+    for (const c of STUDIO_CONCEPTS) {
+      const text = `Explain: why does ${socraticStep(c)} matter to the result?`;
+      expect(text).toContain(`“${c.steps[0]!.title}”`);
+    }
+  });
+
+  // Learner-UI test pass: the platform follow-up put a bare output value at the end of the
+  // question ("What changes if the sample produces use?"); the value is quoted like the bug's.
+  it("follow-up questions quote the output values they name", () => {
+    const bare = /sample (produces|prints) [^"“]/;
+    const bad = STUDIO_CONCEPTS.filter((c) => bare.test(c.interview.followUp));
+    expect(bad.map((c) => `${c.id}: ${c.interview.followUp}`)).toEqual([]);
+    const quoted = /sample prints ".*" instead\?$/;
+    expect(STUDIO_CONCEPTS.some((c) => quoted.test(c.interview.followUp))).toBe(true);
   });
 });

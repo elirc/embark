@@ -152,6 +152,47 @@ test("the sidebar search field lists results inline and opens one", async ({ pag
   await expect(page).toHaveURL(/\/handbook\/search\?q=retries$/, { timeout: 150_000 });
 });
 
+test("the handbook home has its own search field", async ({ page }) => {
+  // Regression: the home has no sidebar, so it had no way into handbook search at all.
+  const errors = trackConsoleErrors(page);
+  await open(page, "/handbook");
+  const box = page.getByTestId("handbook-search-box");
+  const input = box.getByRole("combobox", { name: "Search the handbook" });
+  await page.locator("body").click({ position: { x: 1, y: 1 } });
+  await page.keyboard.press("/");
+  await expect(input).toBeFocused();
+  await page.keyboard.type("consensus");
+  await expect(box.getByRole("option").first()).toContainText("Consensus", { timeout: 150_000 });
+  await input.press("Enter");
+  await expect(page).toHaveURL(/\/handbook\/search\?q=consensus$/, { timeout: 150_000 });
+  expect(errors).toEqual([]);
+});
+
+test.describe("without the index", () => {
+  // The offline worker would answer from its cache; block it so the route below applies.
+  test.use({ serviceWorkers: "block" });
+
+  test("search says it is unavailable and nothing breaks", async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    await page.route("**/handbook-index.json", (route) => route.abort("internetdisconnected"));
+    await open(page, CHAPTER);
+    const box = page.getByTestId("handbook-search-box");
+    await box.getByRole("combobox", { name: "Search the handbook" }).fill("retries");
+    await expect(box.getByTestId("handbook-search-status")).toContainText(
+      /not available|connection/,
+    );
+    await expect(box.getByRole("option")).toHaveCount(0);
+
+    await open(page, "/handbook/search?q=retries");
+    await expect(page.getByTestId("handbook-search-echo")).toContainText(
+      /not available|connection/,
+    );
+    await expect(page.getByRole("link", { name: "browse the handbook by section" })).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+});
+
 test.describe("360 px", () => {
   test.use({ viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true });
 

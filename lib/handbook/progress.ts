@@ -9,8 +9,11 @@
  * every subscriber through `useSyncExternalStore`; discrete changes (a checkbox, a score, "Mark
  * as read") are written at once, typing (reflections, notes) and page visits are debounced and
  * flushed on `pagehide` and when the page is hidden; a refused write (quota, privacy mode) sets
- * `storageError` and keeps the change in memory; and one module-level `storage` listener parses
- * another tab's write once for all subscribers, replaying this tab's unsaved typing on top.
+ * `storageError` and keeps the change in memory (and replayable, like unsaved typing); and one
+ * module-level `storage` listener parses another tab's write once for all subscribers, replaying
+ * this tab's unsaved changes on top. The listener stays installed when the last subscriber
+ * unmounts (a client-side visit to a page without handbook parts), so the in-memory snapshot never
+ * goes stale and the next write never drops what another tab saved meanwhile.
  */
 import { useSyncExternalStore } from "react";
 import {
@@ -50,7 +53,10 @@ let snapshot: HandbookSnapshot | null = null;
 const listeners = new Set<() => void>();
 /** Typing and visits wait this long, so a keystroke never serializes all the data. */
 export const HANDBOOK_WRITE_DELAY_MS = 300;
-/** Deferred changes not yet in storage, replayed over another tab's update. */
+/**
+ * Changes not yet in storage (deferred typing, or writes the browser refused), replayed over
+ * another tab's update.
+ */
 let pending: Updater[] = [];
 let flushTimer: ReturnType<typeof setTimeout> | null = null;
 let pageListenersInstalled = false;
@@ -108,8 +114,10 @@ function clearFlushTimer() {
 export function flushHandbook() {
   clearFlushTimer();
   if (!pending.length || !snapshot) return;
-  pending = [];
   const storageError = !persist(snapshot.data);
+  // A refused write keeps its changes pending: another tab's update replays them, and the next
+  // flush retries.
+  if (!storageError) pending = [];
   if (storageError !== snapshot.storageError) {
     snapshot = { ...snapshot, storageError };
     emit();
@@ -134,18 +142,18 @@ function onVisibilityChange() {
 function installPageListeners() {
   if (pageListenersInstalled) return;
   pageListenersInstalled = true;
-  // Never removed: a write pending after the last subscriber unmounts must still land.
+  // Never removed: a write pending after the last subscriber unmounts must still land, and
+  // another tab's write while nothing is mounted must still reach the snapshot.
   window.addEventListener("pagehide", flushHandbook);
   document.addEventListener("visibilitychange", onVisibilityChange);
+  window.addEventListener("storage", onStorage);
 }
 
 function subscribe(listener: () => void) {
   installPageListeners();
-  if (listeners.size === 0) window.addEventListener("storage", onStorage);
   listeners.add(listener);
   return () => {
     listeners.delete(listener);
-    if (listeners.size === 0) window.removeEventListener("storage", onStorage);
   };
 }
 
@@ -164,9 +172,10 @@ function update(updater: Updater, { defer = false }: { defer?: boolean } = {}) {
     clearFlushTimer();
     flushTimer = setTimeout(flushHandbook, HANDBOOK_WRITE_DELAY_MS);
   } else {
-    pending = [];
     clearFlushTimer();
-    snapshot = { data, ready: true, storageError: !persist(data) };
+    const storageError = !persist(data);
+    pending = storageError ? [...pending, updater] : [];
+    snapshot = { data, ready: true, storageError };
   }
   emit();
 }

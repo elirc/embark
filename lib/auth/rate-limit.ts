@@ -41,25 +41,43 @@ interface Bucket {
 export interface RateLimiter {
   take(key: string, rule: RateLimitRule, now?: number): RateLimitResult;
   reset(): void;
+  /** Buckets currently held (bounded by `MAX_BUCKETS`). */
+  size(): number;
 }
 
 const MAX_BUCKETS = 50_000;
+/** After a prune that had to forget non-full buckets, keep this many (so it is not per request). */
+const PRUNE_TO = MAX_BUCKETS * 0.9;
 
 export function createRateLimiter(): RateLimiter {
   // Insertion order is kept as least recently used first: every take re-inserts its key.
   const buckets = new Map<string, Bucket>();
 
+  /** How full a bucket is now, 0 (spent) to 1 (full), judged by its own rule. */
+  const fill = (bucket: Bucket, now: number) =>
+    Math.min(
+      1,
+      (bucket.tokens + (now - bucket.updatedAt) / bucket.rule.refillMs) / bucket.rule.capacity,
+    );
+
   function prune(now: number) {
-    // Full buckets carry no information; drop them (judged by their own rule) first.
+    // Full buckets carry no information; drop them first.
     for (const [key, bucket] of buckets) {
       if (buckets.size <= MAX_BUCKETS / 2) break;
-      if (bucket.tokens + (now - bucket.updatedAt) / bucket.rule.refillMs >= bucket.rule.capacity) {
-        buckets.delete(key);
-      }
+      if (fill(bucket, now) >= 1) buckets.delete(key);
     }
-    // Still too many (a flood of fresh keys): forget the least recently used ones, never all.
-    for (const key of buckets.keys()) {
-      if (buckets.size <= MAX_BUCKETS) break;
+    if (buckets.size <= MAX_BUCKETS) return;
+    // Still too many (a flood of fresh keys): forget the fullest first, least recently used among
+    // equals. A flood key has spent one token at most, so a spent bucket (the one an attacker
+    // wants reset) goes last, never all at once.
+    const ranked = [...buckets].map(([key, bucket], order) => ({
+      key,
+      order,
+      fill: fill(bucket, now),
+    }));
+    ranked.sort((a, b) => b.fill - a.fill || a.order - b.order);
+    for (const { key } of ranked) {
+      if (buckets.size <= PRUNE_TO) break;
       buckets.delete(key);
     }
   }
@@ -89,6 +107,9 @@ export function createRateLimiter(): RateLimiter {
     },
     reset() {
       buckets.clear();
+    },
+    size() {
+      return buckets.size;
     },
   };
 }

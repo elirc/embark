@@ -2,25 +2,23 @@ import { defineChallenge } from "@/lib/content/define";
 
 const DRIVER = `// The tests call checkRotated. Leave everything below as it is.
 // spec is an array of values, or { size, shift } for a big generated list of
-// odd numbers 1, 3, 5, ... rotated by shift. Every list.at call is counted.
+// odd numbers 1, 3, 5, ... rotated by shift, worked out on each read rather than
+// stored. Every list.at call is counted.
 function checkRotated(spec, target) {
-  let values = spec;
-  if (!Array.isArray(spec)) {
-    values = [];
-    for (let i = 0; i < spec.size; i++) {
-      values.push(((i + spec.shift) % spec.size) * 2 + 1);
-    }
-  }
+  const generated = !Array.isArray(spec);
+  const length = generated ? spec.size : spec.length;
   let reads = 0;
   const list = {
-    length: values.length,
+    length,
     at(index) {
       reads++;
-      return values[index];
+      if (!generated) return spec[index];
+      if (!Number.isInteger(index) || index < 0 || index >= length) return undefined;
+      return ((index + spec.shift) % length) * 2 + 1;
     },
   };
   const index = findRotated(list, target);
-  const allowed = 3 * Math.ceil(Math.log2(values.length + 1)) + 3;
+  const allowed = 3 * Math.ceil(Math.log2(length + 1)) + 3;
   return { index, fewReads: reads <= allowed };
 }
 `;
@@ -73,8 +71,16 @@ ${DRIVER}`,
     { args: [[], 5], expected: { index: -1, fewReads: true }, label: "an empty list" },
     { args: [[8], 8], expected: { index: 0, fewReads: true }, label: "one item, found" },
     { args: [[8], 3], expected: { index: -1, fewReads: true }, label: "one item, not found" },
-    { args: [[5, 1, 2, 3, 4], 5], expected: { index: 0, fewReads: true }, label: "the largest value at the front" },
-    { args: [[2, 3, 4, 5, 1], 1], expected: { index: 4, fewReads: true }, label: "the smallest value at the back" },
+    {
+      args: [[5, 1, 2, 3, 4], 5],
+      expected: { index: 0, fewReads: true },
+      label: "the largest value at the front",
+    },
+    {
+      args: [[2, 3, 4, 5, 1], 1],
+      expected: { index: 4, fewReads: true },
+      label: "the smallest value at the back",
+    },
     {
       args: [{ size: 1_000_000, shift: 654_321 }, 1],
       expected: { index: 345_679, fewReads: true },

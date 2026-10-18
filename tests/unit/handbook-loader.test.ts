@@ -12,6 +12,7 @@ import {
   buildHandbook,
   getAllSlugs,
   getChapter,
+  getHandbook,
   getHandbookTree,
   getNeighbours,
   type Handbook,
@@ -27,6 +28,7 @@ import {
 } from "@/lib/handbook/parse";
 import { renderMarkdown } from "@/lib/handbook/render";
 import { deKebab } from "@/lib/handbook/sections";
+import { tableCells } from "@/lib/handbook/worksheet";
 
 describe("slugs and plain text", () => {
   it("makes GitHub-style heading ids, de-duplicated", () => {
@@ -545,6 +547,23 @@ describe("the real docs folder", { timeout: 60_000 }, () => {
     }
   });
 
+  it("has no table row with more cells than its header (an unescaped | in a code span)", () => {
+    // GFM splits a row at every unescaped pipe, code spans included, and drops the cells past
+    // the header's count: `a || b` in a cell loses the rest of the row. Write `\|\|` instead.
+    const problems: string[] = [];
+    for (const page of getHandbook().pages.values()) {
+      const lines = page.body.replace(/^(`{3,}|~{3,}).*\n[\s\S]*?^\1.*$/gm, "").split("\n");
+      for (let i = 1; i < lines.length; i++) {
+        if (!/^\s*\|?\s*:?-{3,}:?\s*\|/.test(lines[i]!) || !lines[i - 1]!.includes("|")) continue;
+        const width = tableCells(lines[i - 1]!).length;
+        for (let j = i + 1; j < lines.length && lines[j]!.includes("|"); j++) {
+          if (tableCells(lines[j]!).length > width) problems.push(`${page.file}: ${lines[j]}`);
+        }
+      }
+    }
+    expect(problems).toEqual([]);
+  });
+
   it("gives every page a title and a summary, and chains previous and next", () => {
     const tree = getHandbookTree();
     for (const section of tree.sections) {
@@ -553,9 +572,33 @@ describe("the real docs folder", { timeout: 60_000 }, () => {
         expect(entry.summary.length, entry.slug).toBeGreaterThan(0);
       }
     }
-    const first = tree.sections[0]!.chapters[0]!;
-    expect(getNeighbours(first.slug).previous).toBeNull();
-    const second = getNeighbours(first.slug).next!;
-    expect(getNeighbours(second.slug).previous?.slug).toBe(first.slug);
+    // The chain starts at the first section's page, which has no previous.
+    const start = tree.sections[0]!;
+    expect(getNeighbours(start.id).previous).toBeNull();
+    const first = start.chapters[0]!;
+    expect(getNeighbours(start.id).next?.slug).toBe(first.slug);
+    expect(getNeighbours(first.slug).previous?.slug).toBe(start.id);
+  });
+
+  it("agrees on previous and next everywhere: when A's next is B, B's previous is A", () => {
+    // Regression: a section page's next was its first page, whose previous was the last page of
+    // the section before, so the two links disagreed at every section boundary.
+    const slugs = getAllSlugs();
+    let visited = 0;
+    for (const slug of slugs) {
+      const { previous, next } = getNeighbours(slug);
+      expect(previous ?? next, slug).not.toBeNull();
+      if (next) expect(getNeighbours(next.slug).previous?.slug, slug).toBe(slug);
+      if (previous) expect(getNeighbours(previous.slug).next?.slug, slug).toBe(slug);
+      visited++;
+    }
+    expect(visited).toBe(slugs.length);
+    // Every served page is on the chain, so following Next from the start visits them all.
+    const seen = new Set<string>();
+    for (let at: string | undefined = getHandbookTree().sections[0]!.id; at;) {
+      seen.add(at);
+      at = getNeighbours(at).next?.slug;
+    }
+    expect([...seen].sort()).toEqual([...slugs].sort());
   });
 });

@@ -3811,3 +3811,36 @@ column?)` method on the editor handle; frames stay plain text where no editor ha
 - **Subagent work stopped on the account's weekly limit on 2026-10-17**; the orchestrator
   finished the last wiring (sidebar search box, contact prop on Settings, offline rule for the
   handbook index, palette description) and ran the checks itself.
+
+## Test pass (2026-10-17 to 18)
+
+- **Large challenge inputs are computed on read, not stored.** A driver that builds a million
+  items in a loop depends on machine speed and can cross the loop guard on a slow machine; when
+  the learner's function reads through an accessor (as `search-rotated` does), the driver works
+  each value out on demand instead.
+- **Read-only editors are one tab stop.** `.cm-content` gets `tabindex="0"` when the editor is
+  read-only, because CodeMirror sets its scroller to `tabindex="-1"` and axe does not treat a
+  contenteditable as focusable; a read-only code box that scrolls would otherwise be unreachable
+  by keyboard. Editable editors are unchanged.
+- **Client addresses are normalised before keying.** Ports are dropped, IPv4-mapped IPv6 reads
+  as IPv4, IPv6 is keyed by its /64 and long values are cut to 64 characters, so rotating source
+  ports or addresses within one allocation earns no fresh bucket.
+- **The limiter evicts the fullest buckets first** after dropping full ones, so spent (empty)
+  buckets go last; a flood of cheap requests cannot reset a victim's limit short of emptying
+  about 50,000 buckets, which a shared store would remove entirely.
+- **Request bodies are read through a capped stream**, so a body without a Content-Length is cut
+  off at the limit (413) rather than buffered whole.
+- **`HOIST_CONTACT_EMAIL` accepts only a plain address** (`local@domain`, letters, digits and
+  `._+-`); query characters, encodings and anything else fall back to the Settings data link.
+- **Plus-addressed emails are separate accounts and separate log-in buckets.** Reset mail goes
+  only to an exact match, so plus addressing cannot multiply mail.
+- **The handbook's cross-tab listener lives for the page**, not for the mounted components, and a
+  refused write stays pending until a later flush succeeds; section pages are stops in the
+  previous/next chain so the two directions agree.
+- **Handbook search keeps 20-word excerpts** for now; indexing defined terms for better recall is
+  left for a later decision against the index budget.
+- **The reference build lives in `.next/baseline`** (built 2026-10-18 from this pass's code),
+  and timing verdicts on this laptop use at least 7 alternating runs: with 3, two overlapping
+  sample sets produced a false +30% "regression". Production builds inside the OneDrive folder
+  make OneDrive sync over a thousand files, which slows the machine for the following runs;
+  measuring with `--skip-build` after the sync settles gives steadier numbers.

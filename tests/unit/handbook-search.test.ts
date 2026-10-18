@@ -184,6 +184,17 @@ describe("the handbook index", () => {
       "07-practice/01-bisect",
       "templates/adr",
     ]);
+    // The home is a page, not a chapter: results label it so and the Chapters filter skips it.
+    expect(file.pages.map((p) => p.kind)).toEqual([
+      "page",
+      "chapter",
+      "chapter",
+      "chapter",
+      "chapter",
+      "section",
+      "exercise",
+      "template",
+    ]);
     expect(file.sections.map((s) => s.id)).toEqual([
       "start",
       "01-foundations",
@@ -331,6 +342,28 @@ describe("searching the handbook", () => {
       { text: "cached", hit: true },
     ]);
     expect(highlightRuns("plain", [])).toEqual([{ text: "plain", hit: false }]);
+  });
+});
+
+describe("relevance on the real docs/", { timeout: 120_000 }, () => {
+  // Spot checks a reader would make: the obviously right chapter is in the top three.
+  const CASES: [string, string][] = [
+    ["rate limiter", "09-system-design-case-studies/02-rate-limiter-service"],
+    ["consensus", "08-system-design/14-consensus-and-replication-in-practice"],
+    ["prompt injection", "10-ai-engineering/13-safety-and-security-of-model-features"],
+    ["RAG evaluation", "10-ai-engineering/05-evaluating-rag"],
+    ["technical debt", "03-quality/08-managing-technical-debt"],
+    ["LSM tree", "09-system-design-case-studies/03-key-value-store"],
+    ["idempotency", "08-system-design/07-service-boundaries-and-contracts"],
+  ];
+  it("puts the expected chapter in the top three", () => {
+    const real = readHandbookSources(path.join(process.cwd(), "docs"));
+    const index = loaded(buildHandbookSearchDocs(real).file);
+    for (const [query, slug] of CASES) {
+      if (!real.some((s) => s.slug === slug)) continue; // the docs are being rewritten
+      const top = searchHandbookIndex(index, query, { limit: 3 }).map((r) => r.page.slug);
+      expect(top, query).toContain(slug);
+    }
   });
 });
 

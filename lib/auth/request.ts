@@ -94,7 +94,43 @@ export function clientIp(request: Request, env: Env = process.env): string | nul
     .map((entry) => entry.trim())
     .filter(Boolean);
   const client = entries[entries.length - hops];
-  return client ? client.slice(0, 64) : null;
+  return client ? ipKey(client) : null;
+}
+
+const IPV4 = /^\d{1,3}(?:\.\d{1,3}){3}$/;
+
+/**
+ * One `X-Forwarded-For` entry as a bucket key: a port some proxies append ("1.2.3.4:5678",
+ * "[::1]:443") is dropped, IPv4-mapped IPv6 reads as IPv4, and IPv6 is keyed by its /64 (one
+ * subscriber's allocation; rotating addresses inside it must not buy fresh buckets). Anything
+ * else is kept as written, cut to 64 characters.
+ */
+export function ipKey(entry: string): string {
+  let ip = entry.trim().toLowerCase();
+  const bracketed = /^\[([^\]]*)\](?::\d+)?$/.exec(ip);
+  if (bracketed) ip = bracketed[1]!;
+  else if (/^\d{1,3}(?:\.\d{1,3}){3}:\d+$/.test(ip)) ip = ip.slice(0, ip.lastIndexOf(":"));
+  if (ip.startsWith("::ffff:") && IPV4.test(ip.slice(7))) return ip.slice(7);
+  return (ip.includes(":") && ipv6Prefix64(ip)) || ip.slice(0, 64);
+}
+
+/** "2001:db8:1:2::/64" for any address in that /64, or null when `ip` is not IPv6. */
+function ipv6Prefix64(ip: string): string | null {
+  const halves = ip.split("%")[0]!.split("::");
+  if (halves.length > 2) return null;
+  const groups = halves.map((half) => (half ? half.split(":") : []));
+  // A trailing dotted IPv4 part fills the last two groups.
+  const last = groups.at(-1)!;
+  if (last.length && IPV4.test(last.at(-1)!)) last.splice(-1, 1, "0", "0");
+  if (!groups.flat().every((g) => /^[0-9a-f]{1,4}$/.test(g))) return null;
+  const [head, tail = []] = groups as [string[], string[]?];
+  const missing = 8 - head.length - tail.length;
+  if (halves.length === 1 ? missing !== 0 : missing < 1) return null;
+  const full = [...head, ...Array<string>(halves.length === 1 ? 0 : missing).fill("0"), ...tail];
+  return `${full
+    .slice(0, 4)
+    .map((g) => parseInt(g, 16).toString(16))
+    .join(":")}::/64`;
 }
 
 /**
